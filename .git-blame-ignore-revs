@@ -1,0 +1,6 @@
+# Commits listed here are skipped by `git blame`.
+# Enable locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Use full 40-character hashes, one per line.
+
+# Normalize line endings to LF and add .gitattributes
+99ec8fc55400f1e3f5094ee030c07dcc4a3dc12e
