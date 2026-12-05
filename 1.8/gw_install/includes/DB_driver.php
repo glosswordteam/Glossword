@@ -1124,22 +1124,24 @@ class CI_DB_driver
         exit;
     }
 
+    /**
+     * Legacy CodeIgniter error display, kept for backward compatibility.
+     *
+     * The original implementation relied on the CodeIgniter global $LANG and
+     * load_class(), neither of which exists in Glossword, so it would end with
+     * a fatal error. It now delegates to display_error().
+     *
+     * @deprecated Use display_error() instead.
+     *
+     * @param string  $error  The error message
+     * @param string  $swap   Any "swap" values (unused)
+     * @param boolean $native Whether to localize the message (unused)
+     *
+     * @return void
+     */
     public function old_display_error($error = '', $swap = '', $native = false)
     {
-        global $LANG;
-        $LANG->load('db');
-
-        $heading = $LANG->line('db_error_heading');
-
-        if ($native == true) {
-            $message = $error;
-        } else {
-            $message = (!is_array($error)) ? [str_replace('%s', $swap, $LANG->line($error))] : $error;
-        }
-
-        $error =& load_class('Exceptions');
-        echo $error->show_error($heading, $message, 'error_db');
-        exit;
+        $this->display_error($error, $swap, $native);
     }
 
 }

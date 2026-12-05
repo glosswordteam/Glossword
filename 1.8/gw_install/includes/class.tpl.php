@@ -490,7 +490,13 @@ if (!defined('IS_CLASS_TPL')) {
             $this->curLevel = 0;
         }
 
-        /* */
+        /**
+         * Export collected block information as PHP code for the compiled template.
+         *
+         * @param int $is_delete Clear collected block data after export
+         *
+         * @return string
+         */
         public function get_contents_c($is_delete = 1)
         {
             $str = '';
@@ -507,7 +513,7 @@ if (!defined('IS_CLASS_TPL')) {
                 }
             }
             if ($is_delete) {
-                $this->arBlocksC = $this->arBlocksI = [];
+                $this->arBlockC = $this->arBlockI = [];
             }
             return $str;
         }

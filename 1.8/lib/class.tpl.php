@@ -520,12 +520,6 @@ class gwv_template
 
 class gwv_template_cmd extends gwv_template
 {
-	/** @var array Plural-form collection of compiled blocks (vs. parent's $arBlockC) */
-	public $arBlocksC = [];
-
-	/** @var array Plural-form collection of include blocks (vs. parent's $arBlockI) */
-	public $arBlocksI = [];
-
 	/* */
 	public function __construct()
 	{
@@ -545,7 +539,13 @@ class gwv_template_cmd extends gwv_template
         $this->curLevel = 0;
     }
 
-    /* */
+    /**
+     * Export collected block information as PHP code for the compiled template.
+     *
+     * @param int $is_delete Clear collected block data after export
+     *
+     * @return string
+     */
     public function get_contents_c($is_delete = 1)
 	{
 		$str = '';
@@ -568,7 +568,7 @@ class gwv_template_cmd extends gwv_template
 		}
 		if ($is_delete)
 		{
-			$this->arBlocksC = $this->arBlocksI = [];
+			$this->arBlockC = $this->arBlockI = [];
 		}
 		return $str;
 	}

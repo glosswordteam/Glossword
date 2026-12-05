@@ -815,6 +815,21 @@ switch ( $gw_this['vars']['layout'] )
 		}
 		$ar_user = $oSess->user_load_values( $gw_this['vars']['id'], 'return' );
 
+		/* User not found: render the profile template with a message instead of empty fields */
+		if ( empty( $ar_user ) )
+		{
+			$oTpl->addVal( 'v:avatar_img', '' );
+			$oTpl->addVal( 'v:user_name', '' );
+			$oTpl->addVal( 'block:user_contact', '<span class="xr">' . $oL->m( '1233' ) . '</span>' );
+			$gw_this['id_tpl_page'] = GW_TPL_PROFILE;
+			break;
+		}
+		/* Settings are stored serialized; unserialize() returns false for empty or broken data */
+		if ( !is_array( $ar_user['user_settings'] ) )
+		{
+			$ar_user['user_settings'] = [];
+		}
+
 		$tmp['str_user_contact'] = '';
 #		$tmp['str_user_contact'] .= '<h3>'.$oL->m('user_profile').'</h3>';
 		$tmp['str_user_contact'] .= '<dl class="profile">';
@@ -822,9 +837,10 @@ switch ( $gw_this['vars']['layout'] )
 		if ( $ar_user['is_show_contact'] )
 		{
 			$tmp['str_user_contact'] .= '<dd>' . $oFunc->text_mailto( '<a href="mailto:' . $ar_user['user_email'] . '">' . $oL->m( '1105' ) . '</a>' ) . '</dd>';
-			if ( $ar_user['user_settings']['location'] != '' )
+			if ( !empty( $ar_user['user_settings']['location'] ) )
 			{
-				$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'user_location' ) . ':</dt><dd>' . $ar_user['location'] . '</dd>';
+				/* Location is stored as raw user input, escape it for HTML output */
+				$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'user_location' ) . ':</dt><dd>' . htmlspecialchars( $ar_user['user_settings']['location'] ) . '</dd>';
 			}
 		}
 		$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'date_register' ) . ':</dt><dd>' . date_extract_int( $ar_user['date_reg'], "%d %F %Y" ) . '</dd>';
@@ -833,7 +849,7 @@ switch ( $gw_this['vars']['layout'] )
 		$tmp['str_user_contact'] .= '</dl>';
 #prn_r( $ar_user );
 		$ar_v['avatar_img'] = '';
-		if ( $ar_user['user_settings']['is_use_avatar'] )
+		if ( !empty( $ar_user['user_settings']['is_use_avatar'] ) )
 		{
 			$ar_v['avatar_img'] = '<img src="' . $sys['server_dir'] . '/' . $sys['path_temporary'] . '/a/' . $ar_user['user_settings']['avatar_img'] . '" width="' . $ar_user['user_settings']['avatar_img_x'] . '" height="' . $ar_user['user_settings']['avatar_img_y'] . '" alt="" />';
 		}
