@@ -150,7 +150,6 @@ $lang[1025] = 'Produkto versija';
 $lang['is_dict_as_index'] = 'Priskirti žodyną kaip pagrindinį puslapį';
 $lang['is_show_full'] = 'Rodyti pilną paaiškinimo tekstą vietoj peržiūros';
 $lang['after_post_3'] = 'Atidaryti paskutinės paieškos rezultatus';
-$lang['after_post_is_save_term'] = 'Išsaugoti HTML formos nustatymus';
 $lang['after_post_1'] = 'Atnaujinti žodyno statistiką';
 $lang['after_post'] = 'Po&3160;rašoma...';
 $lang['xml_is_term_id'] = 'Termino ID';

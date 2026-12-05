@@ -165,7 +165,6 @@ $lang['1025'] = 'Versión del producto';
 $lang['is_dict_as_index'] = 'Asignar este diccionario como página principal';
 $lang['is_show_full'] = 'Mostrar el texto completo de las definiciones';
 $lang['after_post_3'] = 'Abrir los últimos resultados de búsqueda';
-$lang['after_post_is_save_term'] = 'Guardar la configuración del formato HTML';
 $lang['after_post_1'] = 'Actualizar las estadísticas del diccionario';
 $lang['after_post'] = 'Al&#160;ejecutar…';
 $lang['term_after_return_search'] = 'Después de guardar, volverá a los últimos resultados de búsqueda.';

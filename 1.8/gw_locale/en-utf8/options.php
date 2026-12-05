@@ -165,7 +165,6 @@ $lang['1025'] = 'Product version';
 $lang['is_dict_as_index'] = 'Assign this dictionary as main page';
 $lang['is_show_full'] = 'Show the full text of definitions instead of preview';
 $lang['after_post_3'] = 'Open the last search results';
-$lang['after_post_is_save_term'] = 'Save HTML-form settings';
 $lang['after_post_1'] = 'Update dictionary statistics';
 $lang['after_post'] = 'After&#160;posting…';
 $lang['term_after_return_search'] = 'After saving, you will be returned to the last search results.';
