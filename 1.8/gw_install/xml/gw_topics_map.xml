@@ -7,6 +7,11 @@
 			<topic_descr><![CDATA[This is the list of interesting dictionaries.]]></topic_descr>
 			<id_topic_phrase><![CDATA[1]]></id_topic_phrase>
 		</lang>
+		<lang xml:lang="ka">
+			<topic_title><![CDATA[ლექსიკონების სია]]></topic_title>
+			<topic_descr><![CDATA[ეს არის საინტერესო ლექსიკონების სია.]]></topic_descr>
+			<id_topic_phrase><![CDATA[3]]></id_topic_phrase>
+		</lang>
 		<lang xml:lang="ru">
 			<topic_title><![CDATA[Список словарей]]></topic_title>
 			<topic_descr><![CDATA[Это список интересных словарей.]]></topic_descr>

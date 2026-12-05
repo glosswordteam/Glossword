@@ -18,6 +18,13 @@
 			<page_keywords></page_keywords>
 			<id_page_phrase><![CDATA[23]]></id_page_phrase>
 		</lang>
+		<lang xml:lang="ka">
+			<page_title><![CDATA[დაგვიკავშირდით]]></page_title>
+			<page_content><![CDATA[{block:feedback}]]></page_content>
+			<page_descr></page_descr>
+			<page_keywords></page_keywords>
+			<id_page_phrase><![CDATA[27]]></id_page_phrase>
+		</lang>
 		<lang xml:lang="ru">
 			<page_title><![CDATA[Обратная связь]]></page_title>
 			<page_content><![CDATA[{block:feedback}]]></page_content>
@@ -107,6 +114,21 @@ $oTpl->addVal( 'block:term_updated',
 			<page_keywords></page_keywords>
 			<id_page_phrase><![CDATA[20]]></id_page_phrase>
 		</lang>
+		<lang xml:lang="ka">
+			<page_title><![CDATA[10 საუკეთესო]]></page_title>
+			<page_content><![CDATA[{block:average_hits}
+<br />
+{block:dict_updated}
+<br />
+{block:dict_newest}
+<br />
+{block:search_last}
+<br />
+{block:user_top}]]></page_content>
+			<page_descr></page_descr>
+			<page_keywords></page_keywords>
+			<id_page_phrase><![CDATA[28]]></id_page_phrase>
+		</lang>
 		<lang xml:lang="ru">
 			<page_title><![CDATA[10 самых]]></page_title>
 			<page_content><![CDATA[{block:average_hits}
@@ -143,6 +165,13 @@ $oTpl->addVal( 'block:term_updated',
 			<page_keywords></page_keywords>
 			<id_page_phrase><![CDATA[26]]></id_page_phrase>
 		</lang>
+		<lang xml:lang="ka">
+			<page_title><![CDATA[შესვლა]]></page_title>
+			<page_content></page_content>
+			<page_descr></page_descr>
+			<page_keywords></page_keywords>
+			<id_page_phrase><![CDATA[29]]></id_page_phrase>
+		</lang>
 		<lang xml:lang="ru">
 			<page_title><![CDATA[Вход]]></page_title>
 			<page_content></page_content>
@@ -171,6 +200,13 @@ $oTpl->addVal( 'block:term_updated',
 			<page_keywords></page_keywords>
 			<id_page_phrase><![CDATA[17]]></id_page_phrase>
 		</lang>
+		<lang xml:lang="ka">
+			<page_title><![CDATA[ლექსიკონები]]></page_title>
+			<page_content><![CDATA[{block:catalog}]]></page_content>
+			<page_descr></page_descr>
+			<page_keywords></page_keywords>
+			<id_page_phrase><![CDATA[30]]></id_page_phrase>
+		</lang>
 		<lang xml:lang="ru">
 			<page_title><![CDATA[Словари]]></page_title>
 			<page_content><![CDATA[{block:catalog}]]></page_content>
@@ -198,6 +234,13 @@ $oTpl->addVal( 'block:term_updated',
 			<page_descr><![CDATA[Escriba su texto aquí]]></page_descr>
 			<page_keywords></page_keywords>
 			<id_page_phrase><![CDATA[15]]></id_page_phrase>
+		</lang>
+		<lang xml:lang="ka">
+			<page_title><![CDATA[საიტის შესახებ]]></page_title>
+			<page_content><![CDATA[ეს საიტი შექმნილია <a href="http://glossword.biz/">Glossword</a>-ის ბაზაზე — პროგრამისა, რომელიც განკუთვნილია მრავალენოვანი ლექსიკონების, გლოსარიუმების, ცნობარებისა და ენციკლოპედიების შესაქმნელად და ონლაინ გამოსაქვეყნებლად.]]></page_content>
+			<page_descr><![CDATA[მოკლედ საიტის შესახებ]]></page_descr>
+			<page_keywords></page_keywords>
+			<id_page_phrase><![CDATA[31]]></id_page_phrase>
 		</lang>
 		<lang xml:lang="ru">
 			<page_title><![CDATA[О сайте]]></page_title>
