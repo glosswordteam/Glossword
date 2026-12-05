@@ -191,7 +191,7 @@ $tmp['ar_queries'] = [
 						ORDER BY cm.int_sort ASC, cm.id_component, 
 						cmm.icon ASC, cmm.id_action
 					',
-    'get-custompages-lang'        => 'SELECT gp.id_page, gpph.id_lang
+    'get-custompages-lang'        => 'SELECT MIN(gp.id_page) AS id_page, gpph.id_lang
 						FROM ' . $sys['tbl_prefix'] . 'pages AS gp, ' . $sys['tbl_prefix'] . 'pages_phrase AS gpph
 						WHERE %s
 						AND gp.id_page = gpph.id_page
@@ -234,12 +234,12 @@ $tmp['ar_queries'] = [
 						AND gp.is_active = "1"
 						LIMIT 1
 					',
-    'get-topics_id-by-p'          => 'SELECT tp.id_topic, tpph.topic_title, tp.id_user, tpph.topic_descr
+    'get-topics_id-by-p'          => 'SELECT tp.id_topic, MIN(tpph.topic_title) AS topic_title, tp.id_user, MIN(tpph.topic_descr) AS topic_descr
 						FROM ' . $sys['tbl_prefix'] . 'topics AS tp, ' . $sys['tbl_prefix'] . 'topics_phrase AS tpph
 						WHERE tp.id_topic = tpph.id_topic
 						AND tp.id_parent = "%d"
 						GROUP BY tp.id_topic
-						ORDER BY tpph.id_lang, tpph.topic_title
+						ORDER BY MIN(tpph.id_lang), MIN(tpph.topic_title)
 					',
     'get-subtopics-list'          => 'SELECT tpph.topic_title AS title, tp.id_user, tpph.topic_descr, tpph.id_lang, tp.id_topic, 
 						tp.id_parent AS p, tp.topic_icon, tp.int_sort, tp.is_active, tp.int_items
