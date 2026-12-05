@@ -1089,8 +1089,13 @@ function gw_get_term_sql_by_id($termId)
 {
     global $gw_this, $arDictParam, $oSqlQ, $sys;
 
+    $table_name = isset($arDictParam['tablename']) ? (string) $arDictParam['tablename'] : '';
+    if ($table_name === '') {
+        return '';
+    }
+
     if (GW_IS_BROWSE_ADMIN) {
-        return $oSqlQ->getQ('get-term-by-id-adm', $arDictParam['tablename'], $termId);
+        return $oSqlQ->getQ('get-term-by-id-adm', $table_name, $termId);
     }
 
     switch ($sys['pages_link_mode']) {
@@ -1098,7 +1103,7 @@ function gw_get_term_sql_by_id($termId)
         case GW_PAGE_LINK_URI:
             $sql = $oSqlQ->getQ(
                 'get-term-by-term',
-                $arDictParam['tablename'],
+                $table_name,
                 gw_text_sql($termId),
                 gw_text_sql($termId),
                 $sys['time_now_db']
@@ -1108,7 +1113,7 @@ function gw_get_term_sql_by_id($termId)
             if (is_numeric($termId) || $gw_this['vars']['a'] == GW_A_CUSTOMPAGE) {
                 $sql = $oSqlQ->getQ(
                     'get-term-by-id',
-                    $arDictParam['tablename'],
+                    $table_name,
                     gw_text_sql($termId),
                     $sys['time_now_db']
                 );
@@ -1119,7 +1124,7 @@ function gw_get_term_sql_by_id($termId)
         default:
             return $oSqlQ->getQ(
                 'get-term-by-id',
-                $arDictParam['tablename'],
+                $table_name,
                 gw_text_sql($termId),
                 $sys['time_now_db']
             );
@@ -1138,6 +1143,9 @@ function gw_get_term_by_id($termId)
 
     $default_term = gw_get_term_param_default();
     $sql = gw_get_term_sql_by_id($termId);
+    if ($sql === '') {
+        return $default_term;
+    }
 
     $rows = $oDb->sqlExec($sql, sprintf('%05d', $gw_this['vars'][GW_ID_DICT]), 0);
 

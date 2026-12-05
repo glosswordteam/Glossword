@@ -111,8 +111,6 @@ class gw_htmlforms extends gwForms
 			if ($oFunc->is_num($arParam[0]))
 			{
 				$vJs = "'" .  $arParam[1] . "_'+id";
-				$this->setTag('input', 'onmouseover', "this.className='btnO'");
-				$this->setTag('input', 'onmouseout', "this.className='btn'");
 				if ($arParam[0] == 1)
 				{
 					$this->setTag('input', 'onclick', 'sTextTag('.$id.', \''. $arParam[3].'\')');

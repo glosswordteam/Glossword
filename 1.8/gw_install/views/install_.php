@@ -222,7 +222,7 @@ function INSTALL_select_db_name(id)
         }
         /* Check database connection */
         $db_name = $this->gv['arp']['db_name_existent'] ? $this->gv['arp']['db_name_existent'] : $this->gv['arp']['db_name_new'];
-        $db_conn = @mysqli_connect(
+        $db_conn = $this->_db_connect(
             $this->gv['arp']['db_host'],
             $this->gv['arp']['db_user'],
             $this->gv['arp']['db_pass'],
@@ -232,7 +232,7 @@ function INSTALL_select_db_name(id)
         if ($db_conn) {
             if ($this->gv['arp']['use_db'] == 'new') {
                 /* Create new database */
-                if (@mysqli_select_db($db_conn, $this->gv['arp']['db_name_new'])) {
+                if ($this->_db_select_db($db_conn, $this->gv['arp']['db_name_new'])) {
                     /* Database already exists */
                     $this->oTpl->addVal(
                         'v:note_afterpost',
@@ -250,9 +250,9 @@ function INSTALL_select_db_name(id)
                     return;
                 }
 
-                $sql = "CREATE DATABASE `" . mysqli_real_escape_string($db_conn, $this->gv['arp']['db_name_new']) . "`";
+                $sql = "CREATE DATABASE `" . $this->_db_escape($db_conn, $this->gv['arp']['db_name_new']) . "`";
 
-                if (!mysqli_query($db_conn, $sql)) {
+                if (!$this->_db_query($db_conn, $sql)) {
                     /* Unable to create new database */
                     $this->oTpl->addVal(
                         'v:note_afterpost',
@@ -271,7 +271,7 @@ function INSTALL_select_db_name(id)
                 }
             } elseif ($this->gv['arp']['use_db'] == 'existent') {
                 /* Use an existent database */
-                if (@mysqli_select_db($db_conn, $this->gv['arp']['db_name_existent'])) {
+                if ($this->_db_select_db($db_conn, $this->gv['arp']['db_name_existent'])) {
                     /* New database selected */
                     $this->oTpl->addVal(
                         'v:note_afterpost',
@@ -307,7 +307,7 @@ function INSTALL_select_db_name(id)
                         20047,
                         '<strong>' . $this->gv['arp']['db_host'] . '</strong>',
                         '<strong>' . $this->gv['arp']['db_user'] . '</strong>'
-                    ) . '<br />' . $this->oTkit->_(20048) . '<br />' . mysqli_connect_errno() . ' - ' . mysqli_connect_error(),
+                    ) . '<br />' . $this->oTkit->_(20048) . '<br />' . $this->_db_connect_error(),
                     false
                 )
             );
@@ -334,7 +334,7 @@ function INSTALL_select_db_name(id)
         $points = $this->oChecker->GetPoints();
 
         /* Select version */
-        $result = mysqli_query($db_conn, 'SELECT VERSION() AS version');
+        $result = $this->_db_query($db_conn, 'SELECT VERSION() AS version');
         $db_version = '';
         if ($result) {
             while ($arV = mysqli_fetch_assoc($result)) {
@@ -352,7 +352,7 @@ function INSTALL_select_db_name(id)
             'status'  => (version_compare($db_version, '5.7.0') > 0),
         ];
         /* Select max_packed size */
-        $result = mysqli_query($db_conn, 'SHOW VARIABLES LIKE "max_allowed_packet"');
+        $result = $this->_db_query($db_conn, 'SHOW VARIABLES LIKE "max_allowed_packet"');
         $db_max_allowed_packet = 0;
         if ($result) {
             while ($arV = mysqli_fetch_assoc($result)) {

@@ -364,9 +364,11 @@ function gw_import_xml()
 						$qT['term_uri'] = $qT['id'].'-';
 					}
 					/* */
-					$qT['is_active'] = intval($oDom->get_attribute('is_active', $v2['tag'], $v2));
+					$is_active_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
+					$qT['is_active'] = ($is_active_attr === '') ? 1 : intval($is_active_attr);
 					$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? $qT['is_active'] : 0;
-					$qT['is_complete'] = intval($oDom->get_attribute('is_complete', $v2['tag'], $v2));
+					$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
+					$qT['is_complete'] = ($is_complete_attr === '') ? 1 : intval($is_complete_attr);
 #prn_r( $qT );
 					$str_term_filtered = $oCase->nc($str_term_filtered);
 					$str_term_filtered = gw_text_wildcards($str_term_filtered);
@@ -460,9 +462,6 @@ function gw_import_xml()
 							$qT['term_'.$ar_field_names[$cnt_letter]] = text_str2ord($letter);
 						}
 					}
-					$qT['is_active'] = ($qT['is_active'] == '') ? 1 : $qT['is_active'];
-					$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? $qT['is_active'] : 0;
-					$qT['is_complete'] = ($qT['is_complete'] == '') ? 1 : $qT['is_complete'];
 
 					/* Store definition contents (raw XML-data) */
 					$qT['defn'] = $v_raw;
@@ -1587,7 +1586,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		{
 			$gw_this['vars']['date_start'] = $this->sys['time_now_gmt_unix'] - $sys['time_spend'];
 		}
-		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1369).':</td><td><strong>' . $this->oFunc->date_SecToTime($this->sys['time_now_gmt_unix']-$gw_this['vars']['date_start'])  . '</strong></td></tr>';
+		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1369).':</td><td><strong>' . $this->oFunc->dateSecToTime($this->sys['time_now_gmt_unix']-$gw_this['vars']['date_start'])  . '</strong></td></tr>';
 		/* Filename */
 		if (isset($file_location['name']) && ($file_location['name'] != ''))
 		{

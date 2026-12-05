@@ -95,7 +95,7 @@ switch ($this->gv['step']) {
         $this->oDb->select('tablename');
         $this->oDb->from('dict');
         $query = $this->oDb->get();
-        $arSql = $query->result_array();
+        $arSql = $query ? $query->result_array() : [];
         foreach ($arSql as $k => $arV) {
             $v = str_replace('\_', '_', $arV['tablename']);
             $v = str_replace($ar_params['db_prefix'], '', $v);
@@ -143,7 +143,7 @@ switch ($this->gv['step']) {
         $this->oDb->select('tablename');
         $this->oDb->from('dict');
         $query = $this->oDb->get();
-        $arSql = $query->result_array();
+        $arSql = $query ? $query->result_array() : [];
         foreach ($arSql as $k => $arV) {
             $v = str_replace('\_', '_', $arV['tablename']);
             $v = str_replace($ar_params['db_prefix'], '', $v);

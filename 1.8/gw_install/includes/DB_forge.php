@@ -35,6 +35,7 @@ class CI_DB_forge
     public $keys         = [];
     public $primary_keys = [];
     public $db_char_set  = '';
+    public $db;
 
     /**
      * Constructor

@@ -73,6 +73,8 @@ class CI_DB_driver
     public $cachedir      = '';
     public $cache_autodel = false;
     public $CACHE; // The cache class object
+    public $active_r = true;
+    public $forge;
 
 
     // These are use with Oracle
@@ -582,7 +584,7 @@ class CI_DB_driver
      */
     public function is_write_type($sql)
     {
-        if (!preg_match('/^\s*"?(SET|INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|LOAD DATA|COPY|ALTER|GRANT|REVOKE|LOCK|UNLOCK)\s+/i', $sql)) {
+        if (!preg_match('/^\s*"?(SET|INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|LOAD DATA|COPY|ALTER|GRANT|REVOKE|LOCK|UNLOCK|TRUNCATE|RENAME)\s+/i', $sql)) {
             return false;
         }
         return true;
@@ -722,6 +724,10 @@ class CI_DB_driver
         $retval = [];
         $query = $this->query($sql);
 
+        if (!$query) {
+            return false;
+        }
+
         if ($query->num_rows() > 0) {
             foreach ($query->result_array() as $row) {
                 if (isset($row['TABLE_NAME'])) {
@@ -745,7 +751,8 @@ class CI_DB_driver
      */
     public function table_exists($table_name)
     {
-        return (!in_array($this->prep_tablename($table_name), $this->list_tables())) ? false : true;
+        $tables = $this->list_tables();
+        return is_array($tables) && in_array($this->prep_tablename($table_name), $tables);
     }
 
     // --------------------------------------------------------------------
@@ -780,6 +787,10 @@ class CI_DB_driver
 
         $query = $this->query($sql);
 
+        if (!$query) {
+            return false;
+        }
+
         $retval = [];
         foreach ($query->result_array() as $row) {
             if (isset($row['COLUMN_NAME'])) {
@@ -804,7 +815,8 @@ class CI_DB_driver
      */
     public function field_exists($field_name, $table_name)
     {
-        return (!in_array($field_name, $this->list_fields($table_name))) ? false : true;
+        $fields = $this->list_fields($table_name);
+        return is_array($fields) && in_array($field_name, $fields);
     }
 
     // --------------------------------------------------------------------
@@ -836,6 +848,9 @@ class CI_DB_driver
         }
 
         $query = $this->query($this->_field_data($this->prep_tablename($table)));
+        if (!$query) {
+            return false;
+        }
         return $query->field_data();
     }
 

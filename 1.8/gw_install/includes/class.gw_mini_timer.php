@@ -24,7 +24,7 @@ class gw_mini_timer
 
     public function start($p = '')
     {
-        $this->p                 = $p ? $p : mktime();
+        $this->p                 = $p ? $p : time();
         $this->a[$this->p . 's'] = array_sum(explode(' ', microtime()));
     }
 

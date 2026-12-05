@@ -451,16 +451,31 @@ $gw_this['vars']['id'] = ($gw_this['vars']['d'] == '') ? $gw_this['vars']['id'] 
 
 /* Process selected terms from search results */
 if (isset($gw_this['vars']['arPost']) && is_array($gw_this['vars']['arPost'])) {
+    /* The search form posts its dictionary as `arPost[id_source]`; the form
+       action has no query string, so `d`/`id` are otherwise lost. */
+    $search_source_dict_id = isset($gw_this['vars']['arPost']['id_source'])
+        ? (int) $gw_this['vars']['arPost']['id_source']
+        : 0;
     if (isset($gw_this['vars']['arPost']['selected_term_on'])
         || isset($gw_this['vars']['arPost']['selected_term_off'])
         || isset($gw_this['vars']['arPost']['selected_term_move'])
     ) {
         $gw_this['vars'][GW_ACTION] = GW_A_EDIT;
         $gw_this['vars'][GW_TARGET] = GW_T_TERMS;
+        /* Publish/unpublish act on the source dictionary. Move keeps the
+           target dictionary posted through the `d` form field. */
+        if (!isset($gw_this['vars']['arPost']['selected_term_move']) && $search_source_dict_id > 0) {
+            $gw_this['vars']['d'] = $search_source_dict_id;
+            $gw_this['vars']['id'] = $search_source_dict_id;
+        }
     } elseif (isset($gw_this['vars']['arPost']['selected_term_remove'])) {
         $gw_this['vars'][GW_ACTION] = GW_A_EDIT;
         $gw_this['vars'][GW_TARGET] = GW_T_TERMS;
         $gw_this['vars']['remove'] = 1;
+        if ($search_source_dict_id > 0) {
+            $gw_this['vars']['d'] = $search_source_dict_id;
+            $gw_this['vars']['id'] = $search_source_dict_id;
+        }
     }
 }
 
@@ -588,6 +603,9 @@ if ($gw_this['vars'][GW_ACTION] == GW_A_SEARCH) {
     if ($gw_this['arSrchResults']['found'] > 0) {
         $oTpl->tmp['d']['if:found'] = '';
     }
+    /* Search results may switch the active dictionary, so refresh the value
+       used by the bulk-action form (`arPost[id_source]`). */
+    $oTpl->addVal('d', $gw_this['vars']['d']);
     $oTpl->addVal('l:search_matches', $oL->m('srch_matches'));
     $oTpl->addVal('l:search_phrase', $oL->m('srch_phrase'));
     $oTpl->addVal('l:search_total', $oL->m('srch_5'));

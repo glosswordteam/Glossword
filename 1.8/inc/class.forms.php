@@ -37,6 +37,7 @@ class gwForms {
     public $formname            = 'vbform';
     public $formvalue           = 'none';
     public $formwidth           = '100%';
+    public $text_align          = 'center';
     public $isButtonDel         = 0;
     public $isButtonHelp        = 0;
     public $isButtonCancel      = 1;
@@ -309,7 +310,7 @@ class gwForms {
         $ar['accept-charset'] = $this->charset;
         $ar['onkeypress'] = 'gwctrlenter=function(e,o){e=(e)?e:window.event;if(((e.keyCode==13)||(e.keyCode==10))&amp;&amp;(e.ctrlKey==true)){document.forms[o].submit1.click()}};return gwctrlenter(event,\''.$this->formname.'\')';
         // HTML start here
-        $str .= '<div style="text-align:center">';
+        $str .= '<div style="text-align:' . $this->text_align . '">';
         $str .= '<form'. $this->htmlParamValue($ar) . '>';
         $str .= '<table width="'.$this->formwidth.'" border="0" cellspacing="1" cellpadding="1" style="margin: 0 auto;background:'.$this->formbordercolor.'">';
         $str .= '<tbody><tr><td style="background:'.$this->formbordercolorL.'">';

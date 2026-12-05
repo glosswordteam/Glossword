@@ -13,7 +13,7 @@
  */
 
 /**
- * XMLReader wrapper for PHP 5.
+ * XMLReader wrapper for PHP 8.5.
  *
  * Converts XML file into array.
  */

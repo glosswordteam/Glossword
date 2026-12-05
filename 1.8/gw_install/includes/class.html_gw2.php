@@ -41,6 +41,7 @@ if (!defined('IS_CLASS_GW2_HTML')) {
 
         /* gzip */
         public $gzip_enc = false;
+        public $HTTP_ACCEPT_ENCODING = '';
 
         public function append($s)
         {

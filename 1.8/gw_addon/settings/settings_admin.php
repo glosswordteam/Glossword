@@ -352,6 +352,7 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
 		$oForm->Set('align_buttons', $this->sys['css_align_right']);
 		$oForm->Set('charset', 'UTF-8');
+		$oForm->Set('text_align', $this->sys['css_align_left']);
 
 		$trClass = 'xt';
 		$str_form = '';
@@ -447,6 +448,7 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
 		$oForm->Set('align_buttons', $this->sys['css_align_right']);
 		$oForm->Set('charset', 'UTF-8');
+		$oForm->Set('text_align', $this->sys['css_align_left']);
 
 		$trClass = 'xt';
 		$str_form = '';

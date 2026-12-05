@@ -18,6 +18,7 @@ class gw_reqcheck
     public $ar_results, $ar_info;
     public $is_checked = 1;
     public $is_checked_total = 1;
+    public $map = [];
 	/* */
 	public function SetVars($ar = [])
 	{
@@ -101,7 +102,7 @@ class gw_reqcheck
 		switch ($tag)
 		{
 			case 'ini':
-				$val_ini = strtolower(ini_get($p['name']));
+				$val_ini = strtolower((string) ini_get($p['name']));
 				$val_ini = ($val_ini == 'on' || $val_ini == '1') ? true : $val_ini;
 				$val_ini = ($val_ini === 'off' || $val_ini === '0' || $val_ini === '') ? false : $val_ini;
 				if (isset($p['value']))
@@ -112,11 +113,21 @@ class gw_reqcheck
 					{
 						if (strpos($p['value'], '|') !== false)
 						{
-							@eval( '?'.'><'.'?php $val_req = '. $p['value'] .';?'.'>' );
+							/* Bitwise combination of constants, e.g. "E_ALL|E_STRICT".
+							   Do not eval, because removed constants throw an Error. */
+							$val_req = 0;
+							foreach (explode('|', $p['value']) as $constant_name)
+							{
+								$constant_name = trim($constant_name);
+								if ($constant_name !== '' && defined($constant_name))
+								{
+									$val_req |= (int) constant($constant_name);
+								}
+							}
 						}
 						else
 						{
-							$val_req = @constant($p['value']);
+							$val_req = defined($p['value']) ? constant($p['value']) : strtolower($p['value']);
 						}
 					}
 					else
@@ -154,7 +165,7 @@ class gw_reqcheck
 					case '!=':
 						if ( $val_ini != $val_req )
 						{
-							$return = $p['return'];
+							$return = isset($p['return']) ? $p['return'] : false;
 							if (isset($p['point']))
 							{
 								$this->points += $p['point'];
@@ -168,7 +179,7 @@ class gw_reqcheck
 					case '&':
 						if ( intval($val_ini) & $val_req )
 						{
-							$return = $p['return'];
+							$return = isset($p['return']) ? $p['return'] : false;
 							if (isset($p['point']))
 							{
 								$this->points += $p['point'];
@@ -187,9 +198,17 @@ class gw_reqcheck
 					case '-1':
 						$val_req = -1;
 					break;
+					case '>=':
+						/* Special rule for PHP_VERSION */
+						if (isset($p['name']) && $p['name'] == 'PHP_VERSION')
+						{
+							$return = version_compare(PHP_VERSION, $p['value'], '>=');
+							$val_ini = PHP_VERSION;
+						}
+					break;
 					case '>':
 						/* Special rule for PHP_VERSION */
-						if ($p['name'] == 'PHP_VERSION')
+						if (isset($p['name']) && $p['name'] == 'PHP_VERSION')
 						{
 							/* the left is lower than the right */
 							$return = version_compare(PHP_VERSION, $p['value']) > 0;
@@ -197,7 +216,7 @@ class gw_reqcheck
 						}
 					break;
 					case '==':
-						if (defined($p['name']) && constant($p['name']) == $p['value'])
+						if (isset($p['name']) && defined($p['name']) && constant($p['name']) == $p['value'])
 						{
 							$return = true;
 							if (isset($p['point']))
@@ -311,7 +330,7 @@ class gw_reqcheck
 			}
 			$this->ar_results[] = array(
 				'tag' => $tag,
-				'name' => $p['name'],
+				'name' => isset($p['name']) ? $p['name'] : '',
 				'val_ini' => $val_ini,
 				'val_req' => $val_req,
 				'status' => $return,

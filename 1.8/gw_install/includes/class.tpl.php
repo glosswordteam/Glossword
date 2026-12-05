@@ -67,6 +67,8 @@ if (!defined('IS_CLASS_TPL')) {
         public $varsRun      = [];
         /* */
         public $ua_number = false;
+        public $oCmd;
+        public $var_last_parsed = '';
 
 // --------------------------------------------------------
 // Autostart

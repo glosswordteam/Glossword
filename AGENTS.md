@@ -8,8 +8,7 @@ This file provides context and working rules for AI coding assistants contributi
 
 Glossword is a PHP-based glossary/dictionary compiler.
 
-- **Current compatibility requirement:** during the restoration phase, all new code must run on PHP 5.6
-- **Planned platform:** after the restoration phase, the target runtime is PHP 8.3
+- **Runtime target:** the latest PHP 8.5.x release line; all new code must run on PHP 8.5.x
 - **Database target:** MySQL 5.7, with a forward path to MySQL 8
 ---
 
@@ -37,9 +36,9 @@ Glossword is a PHP-based glossary/dictionary compiler.
 
 ## Legacy Compatibility Rules
 
-- During the current restoration phase, all code must remain executable on PHP 5.6.
-- Do not introduce syntax or built-in functions unavailable in PHP 5.6 while this phase is active.
-- Prefer changes that simplify the later transition to PHP 8.3.
+- All code must remain executable on the latest PHP 8.5.x release line.
+- Do not use syntax or built-in functions unavailable in PHP 8.5.x.
+- Prefer changes that stay compatible with the newest PHP 8.5.x patch releases.
 - Do not replace project-specific legacy conventions with framework-style abstractions unless explicitly requested.
 - Preserve backward compatibility in public behavior, URL parameters, request keys, and storage-related structures unless the task explicitly requires changing them.
 ---

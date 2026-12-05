@@ -113,7 +113,7 @@ class tkit
     }
 
     /* Load phrases by tag */
-    public function import_tag($ar = [], $lang)
+    public function import_tag($ar, $lang)
     {
         settype($ar, 'array');
         $this->load_lang_settings($lang);

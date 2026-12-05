@@ -18,7 +18,7 @@ if (!defined('IN_GW')) {
 /**
  * Minimal installer site controller.
  *
- * Compatible with PHP 5.6.
+ * Compatible with PHP 8.5.
  */
 class gw_mini_site
 {
@@ -61,6 +61,11 @@ class gw_mini_site
      * @var object
      */
     public $oXml;
+
+    /**
+     * @var object
+     */
+    public $oDb;
 
     /**
      * @var object
@@ -338,24 +343,36 @@ class gw_mini_site
 
         require_once($this->g('path_includes') . '/DB.php');
 
-        $ar_params['hostname'] = $ar_params['db_host'];
-        $ar_params['username'] = $ar_params['db_user'];
-        $ar_params['database'] = $ar_params['db_name'];
-        $ar_params['password'] = $ar_params['db_pass'];
-        $ar_params['dbprefix'] = $ar_params['db_prefix'];
-        $ar_params['dbdriver'] = $ar_params['db_type'];
-        $ar_params['pconnect'] = false;
-        $ar_params['active_r'] = true;
-        $ar_params['db_debug'] = false;
-        $ar_params['db_debug_q'] = false;
-        $ar_params['cache_on'] = false;
-        $ar_params['cachedir'] = '';
-
-        if ($is_return === true) {
-            return ci_db($ar_params, $this->g('path_includes'));
+        $db_name = isset($ar_params['db_name']) ? $ar_params['db_name'] : '';
+        if ($db_name === '') {
+            if (isset($ar_params['use_db']) && $ar_params['use_db'] === 'existent') {
+                $db_name = isset($ar_params['db_name_existent']) ? $ar_params['db_name_existent'] : '';
+            } else {
+                $db_name = isset($ar_params['db_name_new']) ? $ar_params['db_name_new'] : '';
+            }
         }
 
-        return ci_db($ar_params, $this->g('path_includes'));
+        /* Pass only the keys expected by the CodeIgniter DB driver. */
+        $db_params = [
+            'hostname'   => isset($ar_params['db_host']) ? $ar_params['db_host'] : '',
+            'username'   => isset($ar_params['db_user']) ? $ar_params['db_user'] : '',
+            'password'   => isset($ar_params['db_pass']) ? $ar_params['db_pass'] : '',
+            'database'   => $db_name,
+            'dbprefix'   => isset($ar_params['db_prefix']) ? $ar_params['db_prefix'] : '',
+            'dbdriver'   => isset($ar_params['db_type']) ? $ar_params['db_type'] : '',
+            'pconnect'   => false,
+            'active_r'   => true,
+            'db_debug'   => false,
+            'db_debug_q' => false,
+            'cache_on'   => false,
+            'cachedir'   => '',
+        ];
+
+        if ($is_return === true) {
+            return ci_db($db_params, $this->g('path_includes'));
+        }
+
+        return ci_db($db_params, $this->g('path_includes'));
     }
 
     /**
@@ -367,6 +384,104 @@ class gw_mini_site
     {
         /* require_once($this->g('path_includes') . '/DB_forge.php'); */
         /* return new CI_DB_forge; */
+    }
+
+    /**
+     * Connect to MySQL without letting mysqli throw on PHP 8.
+     *
+     * @param string $host
+     * @param string $user
+     * @param string $password
+     * @param string $database
+     *
+     * @return mysqli|false
+     */
+    private function _db_connect($host, $user, $password, $database)
+    {
+        try {
+            return @mysqli_connect($host, $user, $password, $database);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Select a database without letting mysqli throw on PHP 8.
+     *
+     * @param mixed  $connection
+     * @param string $database
+     *
+     * @return bool
+     */
+    private function _db_select_db($connection, $database)
+    {
+        if (!($connection instanceof \mysqli)) {
+            return false;
+        }
+
+        try {
+            return @mysqli_select_db($connection, $database);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Run a query without letting mysqli throw on PHP 8.
+     *
+     * @param mixed  $connection
+     * @param string $sql
+     *
+     * @return mysqli_result|bool
+     */
+    private function _db_query($connection, $sql)
+    {
+        if (!($connection instanceof \mysqli)) {
+            return false;
+        }
+
+        try {
+            return @mysqli_query($connection, $sql);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Escape a value without letting mysqli throw on PHP 8.
+     *
+     * @param mixed $connection
+     * @param mixed $value
+     *
+     * @return string
+     */
+    private function _db_escape($connection, $value)
+    {
+        $value = (string) $value;
+
+        if (!($connection instanceof \mysqli)) {
+            return addslashes($value);
+        }
+
+        try {
+            return mysqli_real_escape_string($connection, $value);
+        } catch (\Throwable $e) {
+            return addslashes($value);
+        }
+    }
+
+    /**
+     * Return the last connection error as a printable string.
+     *
+     * @return string
+     */
+    private function _db_connect_error()
+    {
+        if (!function_exists('mysqli_connect_error')) {
+            return 'mysqli extension is not available';
+        }
+
+        return mysqli_connect_errno() . ' - ' . mysqli_connect_error();
     }
 
     /**
@@ -693,7 +808,7 @@ class gw_mini_site
                             $q2[$setting_index]['id_theme'] = $q1['id_theme'];
                             $q2[$setting_index]['date_modified'] = $this->g('time_gmt');
                             $q2[$setting_index]['settings_key'] = $ar_v3['attributes']['key'];
-                            $q2[$setting_index]['settings_value'] = $ar_v3['value'];
+                            $q2[$setting_index]['settings_value'] = isset($ar_v3['value']) ? (string) $ar_v3['value'] : '';
                             $q2[$setting_index]['settings_value'] = str_replace('&lt;![CDATA[', '<![CDATA[', $q2[$setting_index]['settings_value']);
                             $q2[$setting_index]['settings_value'] = str_replace(']]&gt;', ']]>', $q2[$setting_index]['settings_value']);
                             $q2[$setting_index]['code'] = '';
@@ -702,9 +817,10 @@ class gw_mini_site
 
                         case 'binary':
                             $binary_filename = $this->g('path_temp_app') . '/t/' . $theme_dir . '/' . $ar_v3['attributes']['key'];
+                            $binary_value = isset($ar_v3['value']) ? (string) $ar_v3['value'] : '';
                             $this->oFunc->file_put_contents(
                                 $binary_filename,
-                                pack('H' . strlen($ar_v3['value']), $ar_v3['value']),
+                                pack('H' . strlen($binary_value), $binary_value),
                                 'w'
                             );
                             break;
@@ -748,8 +864,10 @@ class gw_mini_site
         $this->oDb->select_max('id_profile');
         $query = $this->oDb->get('custom_az_profiles');
 
-        foreach ($query->result() as $row) {
-            $id_profile = ((int) $row->id_profile) + 1;
+        if ($query) {
+            foreach ($query->result() as $row) {
+                $id_profile = ((int) $row->id_profile) + 1;
+            }
         }
 
         $q1['id_profile'] = $id_profile;

@@ -24,6 +24,8 @@ class tkit_template extends gwv_template
 
     public $path_source;
     public $path_cache;
+    public $id_style = '';
+    public $tmp = [];
 
     /* File-based */
     public function init($id_style)

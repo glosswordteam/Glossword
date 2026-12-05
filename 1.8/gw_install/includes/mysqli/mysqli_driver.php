@@ -63,7 +63,7 @@ class CI_DB_mysqli_driver extends CI_DB {
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         try {
             return mysqli_connect($this->hostname, $this->username, $this->password, $this->database, $this->port);
-        } catch (\mysqli_sql_exception $e) {
+        } catch (\Throwable $e) {
             return false;
         }
 	}
@@ -91,9 +91,12 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function db_select()
 	{
+        if (!($this->conn_id instanceof \mysqli)) {
+            return false;
+        }
         try {
             return mysqli_select_db($this->conn_id, $this->database);
-        } catch (\mysqli_sql_exception $e) {
+        } catch (\Throwable $e) {
             return false;
         }
     }
@@ -110,9 +113,12 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function db_set_charset($charset, $collation)
 	{
+        if (!($this->conn_id instanceof \mysqli)) {
+            return false;
+        }
         try {
             return mysqli_query($this->conn_id, "SET NAMES '" . $this->escape_str($charset) . "' COLLATE '" . $this->escape_str($collation) . "'");
-        } catch (\mysqli_sql_exception $e) {
+        } catch (\Throwable $e) {
             return false;
         }
 	}
@@ -141,10 +147,13 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function _execute($sql)
 	{
+        if (!($this->conn_id instanceof \mysqli)) {
+            return false;
+        }
         $sql = $this->_prep_query($sql);
         try {
             return mysqli_query($this->conn_id, $sql);
-        } catch (\mysqli_sql_exception $e) {
+        } catch (\Throwable $e) {
             return false;
         }
 	}
@@ -275,7 +284,15 @@ class CI_DB_mysqli_driver extends CI_DB {
             }
             return $str;
         }
-        return mysqli_real_escape_string($this->conn_id, $str);
+        $str = (string) $str;
+        if (!($this->conn_id instanceof \mysqli)) {
+            return addslashes($str);
+        }
+        try {
+            return mysqli_real_escape_string($this->conn_id, $str);
+        } catch (\Throwable $e) {
+            return addslashes($str);
+        }
     }
 		
 	// --------------------------------------------------------------------
@@ -288,6 +305,9 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function affected_rows()
 	{
+        if (!($this->conn_id instanceof \mysqli)) {
+            return 0;
+        }
         return mysqli_affected_rows($this->conn_id);
 	}
 	
@@ -301,6 +321,9 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function insert_id()
 	{
+        if (!($this->conn_id instanceof \mysqli)) {
+            return 0;
+        }
         return mysqli_insert_id($this->conn_id);
 	}
 
@@ -408,7 +431,10 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function _error_number()
 	{
-        return mysqli_errno( $this->conn_id );
+        if (!($this->conn_id instanceof \mysqli)) {
+            return 0;
+        }
+        return mysqli_errno($this->conn_id);
 	}
 	
 	// --------------------------------------------------------------------
@@ -461,6 +487,10 @@ class CI_DB_mysqli_driver extends CI_DB {
 
 		// This function may get "item1 item2" as a string, and so
 		// we may need "`item1` `item2`" and not "`item1 item2`"
+		if (!is_string($item))
+		{
+			$item = (string) $item;
+		}
 		if (ctype_alnum($item) === FALSE)
 		{
 			if (strpos($item, '.') !== FALSE)
@@ -682,9 +712,12 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function _close($conn_id)
 	{
+        if (!($conn_id instanceof \mysqli)) {
+            return;
+        }
         try {
             mysqli_close($conn_id);
-        } catch (\mysqli_sql_exception $e) {
+        } catch (\Throwable $e) {
             // connection already closed or invalid — nothing to do
         }
 	}

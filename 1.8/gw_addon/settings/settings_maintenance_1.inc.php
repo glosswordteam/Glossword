@@ -97,10 +97,10 @@ function gw_get_cfg()
     $arSql = $oDb->sqlExec('SELECT version() as v');
     $arInfoA = [
         '{API}'             => PHP_SAPI,
+        '{PHP_VERSION}'     => PHP_VERSION,
         '{DOCUMENT_ROOT}'   => getenv('DOCUMENT_ROOT'),
         '{SCRIPT_FILENAME}' => getenv('SCRIPT_FILENAME'),
         '{SERVER_SOFTWARE}' => getenv('SERVER_SOFTWARE'),
-        '{GW_REQUEST_URI}'  => preg_replace('/[0-9a-f]{32}/', '', GW_REQUEST_URI),
         '{sys_server}'      => $sys['server_proto'] . $sys['server_host'] . $sys['server_dir'],
     ];
     $arInfoT = [
@@ -124,9 +124,7 @@ function gw_get_cfg()
     if (function_exists('get_loaded_extensions')) {
         $ar = get_loaded_extensions();
         sort($ar);
-        foreach ($ar as $k => $v) {
-            $str .= '<see>' . $v . '</see>' . CRLF;
-        }
+        $str .= '<see>' . implode(', ', $ar) . '</see>' . CRLF;
     }
     $str .= '</defn>' . CRLF;
     $str .= '</line>' . CRLF;

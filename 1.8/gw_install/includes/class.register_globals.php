@@ -111,7 +111,7 @@ class tkit_register_globals {
 		}
 		else
 		{
-			$v = preg_replace('/\0+/', '', $v);
+			$v = preg_replace('/\0+/', '', (string) $v);
 			$v = preg_replace('/(\\\\0)+/', '', $v);
 			$arb = array(
 						'document.cookie' => '[removed]',
@@ -149,11 +149,11 @@ class tkit_register_globals {
 	/* */
     public function do_alphanum(&$v)
 	{
-		$v = preg_replace('#[^a-zA-Z0-9_.,%\-]#', '', $v);
+		$v = preg_replace('#[^a-zA-Z0-9_.,%\-]#', '', (string) $v);
 	}
     public function do_numeric_one(&$v)
 	{
-		$v = preg_replace('#[^0-9]#', '', $v);
+		$v = preg_replace('#[^0-9]#', '', (string) $v);
 		$v = !$v ? 1 : $v;
 	}
     public function do_numeric_zero(&$v)

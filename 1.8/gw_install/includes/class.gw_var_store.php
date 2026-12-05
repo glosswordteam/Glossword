@@ -12,6 +12,7 @@
  * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
 
+#[\AllowDynamicProperties]
 class gw_var_store
 {
 
