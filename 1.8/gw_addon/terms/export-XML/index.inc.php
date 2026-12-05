@@ -137,26 +137,6 @@ function getFormXml($vars, $runtime = 0, $arBroken = [], $arReq = [])
 			</tr>';
     $strForm .= '</tbody></table>';
 
-    $arBoxId = [];
-
-    $strForm .= gw_get_form_title_nav($oL->m('1044'));
-
-    $strForm .= '<table cellspacing="3" cellpadding="0" border="0" width="100%" class="gw2TableFieldset">';
-    $strForm .= '<tbody><tr><td style="width:30%"></td><td style="width:70%"></td></tr>';
-    $arBoxId['id'] = 'cmptblty_new';
-    $strForm .= '
-			<tr>
-			<td class="td1">' . $form->field('radio', 'arPost[cmptblty]', 'new', $vars['is_cmptblty_new'], $arBoxId) . '</td>
-			<td class="td2"><label for="cmptblty_new">Glossword 1.8.4+</label></td>
-			</tr>';
-    $arBoxId['id'] = 'cmptblty_old';
-    $strForm .= '
-			<tr>
-			<td class="td1">' . $form->field('radio', 'arPost[cmptblty]', 'old', $vars['is_cmptblty_old'], $arBoxId) . '</td>
-			<td class="td2"><label for="cmptblty_old">Glossword &lt; 1.8.4</label></td>
-			</tr>';
-    $strForm .= '</tbody></table>';
-
 
     $strForm .= '</td>';
     $strForm .= '</tr>';
@@ -194,8 +174,6 @@ $is_term_t2 = isset($arPost['is_term_t2']) ? $arPost['is_term_t2'] : 0;
 $is_term_t3 = isset($arPost['is_term_t3']) ? $arPost['is_term_t3'] : 0;
 $is_term_id = isset($arPost['is_term_id']) ? $arPost['is_term_id'] : 0;
 $is_term_uri = isset($arPost['is_term_uri']) ? $arPost['is_term_uri'] : 0;
-$vars['is_cmptblty_old'] = (isset($arPost['cmptblty']) && $arPost['cmptblty'] == 'old') ? 1 : 0;
-$vars['is_cmptblty_new'] = (isset($arPost['cmptblty']) && $arPost['cmptblty'] == 'new') ? 1 : 0;
 $intSplit = 500;
 if (!isset($arPost[GW_TARGET])) {
     $post = '';
@@ -206,7 +184,6 @@ if ($this->gw_this['vars']['w1'] == '2') {
     $vars['int_terms'] = isset($arSql['0']['n']) ? $arSql['0']['n'] : 0;
 
     /* */
-    $vars['is_cmptblty_new'] = 1;
     $vars['intsplit'] = $intSplit;
     $vars['is_list1'] = $is_list1;
     $vars['is_list2'] = $is_list2;
@@ -254,11 +231,7 @@ if ($this->gw_this['vars']['w1'] == '2') {
             $arSql = $oDb->sqlExec($sql);
 
             $strQ .= '<' . '?xml version="1.0" encoding="UTF-8"?' . '>' . CRLF;
-            if ($vars['is_cmptblty_old']) {
-                $strQ .= '<glossword>' . CRLF;
-            } else {
-                $strQ .= '<glossword version="' . $sys['version'] . '">' . CRLF;
-            }
+            $strQ .= '<glossword version="' . $sys['version'] . '">' . CRLF;
             //
             foreach ($arSql as $k => $v) {
                 $strQ .= '<line>';
@@ -268,21 +241,11 @@ if ($this->gw_this['vars']['w1'] == '2') {
                     $str_is_term_t3 = ($is_term_t3) ? sprintf(' t3="%s"', $v['term_3']) : '';
                     $str_is_term_id = ($is_term_id) ? sprintf(' id="%s"', $v['id']) : '';
                     $str_is_term_uri = ($is_term_uri) ? sprintf(' uri="%s"', $v['term_uri']) : '';
-                    if ($vars['is_cmptblty_old']) {
-                        $str_is_term_t3 = '';
-                        $strQ .= sprintf('<term%s>%s</term>',
-                            $str_is_term_t1 . $str_is_term_t2 . $str_is_term_id, $v['term']
-                        );
-                    } else {
-                        $strQ .= sprintf('<term%s><![CDATA[%s]]></term>',
-                            $str_is_term_t1 . $str_is_term_t2 . $str_is_term_t3 . $str_is_term_uri . $str_is_term_id, $v['term']
-                        );
-                    }
+                    $strQ .= sprintf('<term%s><![CDATA[%s]]></term>',
+                        $str_is_term_t1 . $str_is_term_t2 . $str_is_term_t3 . $str_is_term_uri . $str_is_term_id, $v['term']
+                    );
                 }
                 if ((($arPost['td_mode'] == 'td') || ($arPost['td_mode'] == 'd')) && ($v['defn'] != '')) {
-                    if ($vars['is_cmptblty_old']) {
-                        $v['defn'] = str_replace(['><![CDATA[', ']]><'], ['> ', ' <'], $v['defn']);
-                    }
                     $strQ .= trim($v['defn']);
                 }
                 $strQ .= '</line>' . CRLF;
