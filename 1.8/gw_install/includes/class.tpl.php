@@ -387,7 +387,7 @@ if (!defined('IS_CLASS_TPL')) {
             $this->arBlockPos[$dynName]++;
 
             if ($this->varsRun[$dynName] == 'end') {
-                unset($this->arBlockPos[$dynName]);
+                /* Keep the position so nested blocks resume on the next parent iteration */
                 array_pop($this->arBlockC);
                 return false;
             }

@@ -380,6 +380,10 @@
 </tbody>
 </table>
 
+{d if:emptydict}
+<p class="xt center">{v:emptydict}</p>
+{/d}
+
 <!-- Layout for one column -->
 {d if:one_column}
 

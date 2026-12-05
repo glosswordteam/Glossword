@@ -261,8 +261,10 @@ $gw_this['vars']['funcnames'][GW_T_DICT] = isset($gw_this['vars']['funcnames'][G
 /* Replace main page by dictionary page */
 if (!$gw_this['vars'][GW_ID_DICT] && ($gw_this['vars'][GW_ACTION] == '')) {
     foreach ($gw_this['ar_dict_list'] as $kDict => $vDict) {
-        $arDictParam = gw_get_dict_param($vDict['dict_uri']);
-        if (isset($arDictParam['is_dict_as_index']) && $arDictParam['is_dict_as_index']) {
+        /* URI link mode compares by dict_uri; other modes accept the numeric ID */
+        $dict_lookup = ($sys['pages_link_mode'] == GW_PAGE_LINK_URI) ? $vDict['dict_uri'] : $vDict['id'];
+        $arDictParam = gw_get_dict_param($dict_lookup);
+        if (!empty($arDictParam['is_dict_as_index'])) {
             $gw_this['vars'][GW_ID_DICT] = $arDictParam['uri'];
             $gw_this['vars']['layout'] = $gw_this['vars'][GW_ACTION] = GW_A_LIST;
             if (!$gw_this['vars']['visualtheme']) {

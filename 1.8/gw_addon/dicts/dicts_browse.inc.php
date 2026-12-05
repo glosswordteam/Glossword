@@ -23,6 +23,16 @@ $this->str .= $this->_get_nav();
 /* The list of dictionaries */
 $arSql =& $this->gw_this['ar_dict_list'];
 
+/* The dictionary assigned as the site main page */
+$int_main_dict_id = 0;
+foreach ($arSql as $ar_dict_item) {
+    $ar_dict_settings = @unserialize($ar_dict_item['dict_settings']);
+    if (!empty($ar_dict_settings['is_dict_as_index'])) {
+        $int_main_dict_id = (int) $ar_dict_item['id'];
+        break;
+    }
+}
+
 /* The list of languages */
 $languagelist =& $this->gw_this['vars']['ar_languages'];
 
@@ -120,31 +130,12 @@ if (isset($ar[0]['ch'])) // Root branch ->
 } // end of parsing childs for root level
 $cnt = 0;
 
-include_once($this->sys['path_gwlib'] . '/class.cells_tpl.php');
-$oCells = new gw_cells_tpl();
-$oCells->class_tpl = $this->sys['class_tpl'];
-$oCells->tpl = 'tpl_cells_topic';
-$oCells->id_theme = $this->gw_this['vars']['visualtheme'];
-$oCells->arK = $arVar;
-$oCells->X = 2;
-$oCells->Y = 99;
-$oCells->tBorder = 0;
-$oCells->tSpacing = 2;
-$oCells->tPadding = 2;
-$oCells->tAttrClass = 'tbl-browse';
-$this->str .= $oCells->output();
 /* */
-$arAlltopics = [];
-$arId = [];
-if ($this->gw_this['vars']['w1']) {
-    $arAlltopics = gw_ctlg_get_tree($ar, $this->gw_this['vars']['w1']);
-}
-
-foreach ($arAlltopics as $kp => $tp) {
-    /* Topic selected */
-    if (isset($arDictMap[$tp]) && is_array($arDictMap[$tp])) {
+foreach ($arDictMap as $tp => $arTopicDicts) {
+    /* Flat list of dictionaries; topic grouping is only used on the front end */
+    if (is_array($arTopicDicts)) {
         $cnt_dict = 0;
-        foreach ($arDictMap[$tp] as $k => $arV) {
+        foreach ($arTopicDicts as $k => $arV) {
             $is_allow_terms = 0;
             if ($this->oSess->is('is-sys-settings')
                 || $this->oSess->is('is-dicts')
@@ -201,11 +192,20 @@ foreach ($arAlltopics as $kp => $tp) {
 
             /* 1.8.7: Turn on/off */
             $href_onoff = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&tid=' . $arV['id'] . '&id=' . $arV['id'] . '&w1=' . $this->gw_this['vars']['w1'];
-            $this->str .= '<td class="actions-third" style="width:1%;text-align:center">';
+            $this->str .= '<td class="actions-third" style="width:120px;white-space:nowrap;text-align:center">';
             if ($is_allow_terms) {
                 $this->str .= ($arV['is_active']
                     ? $this->oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $this->oL->m('is_1') . '</span>')
                     : $this->oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $this->oL->m('is_0') . '</span>', $this->oL->m('1057')));
+                /* Assign or unassign the dictionary as the main page */
+                $is_default = ($int_main_dict_id === (int) $arV['id']);
+                $this->oHtml->setTag('a', 'class', $is_default ? 'btn-default-on' : 'btn-default-off');
+                $this->str .= ' ' . $this->oHtml->a(
+                    $href_onoff . '&mode=default',
+                    $this->oL->m('Default'),
+                    $this->oL->m('dict_main_page')
+                );
+                $this->oHtml->setTag('a', 'class', '');
             } else {
                 $this->str .= '&#160;' . ($arV['is_active']
                         ? '<del><span class="green">' . $this->oL->m('is_1') . '</span></del>'

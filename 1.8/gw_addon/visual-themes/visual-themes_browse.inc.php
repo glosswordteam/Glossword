@@ -120,7 +120,10 @@ foreach ($arSql as $k => $arV) {
         $this->str .= ($arV['is_active'] ? $this->oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $this->oL->m('is_1') . '</span>') : $this->oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $this->oL->m('is_0') . '</span>', $this->oL->m('1057')));
 
         /* 28 Sep 2010: Assign theme by default */
+        $is_default_theme = ($arV['id_theme'] == $this->sys['visualtheme']);
+        $this->oHtml->setTag('a', 'class', $is_default_theme ? 'btn-default-on' : 'btn-default-off');
         $this->str .= $this->oHtml->a($href_onoff . '&mode=default', $this->oL->m('Default'));
+        $this->oHtml->setTag('a', 'class', '');
     }
 
 

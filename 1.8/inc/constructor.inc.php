@@ -302,7 +302,15 @@ switch ( $gw_this['vars']['layout'] )
                     1,
                     $arDictParam['is_show_full']
                 );
-                if ($p > 1) {
+                /* An empty dictionary returns no list */
+                if (!is_array($listA)) {
+                    $listA = [0 => '', 1 => 0, 2 => '', 3 => 0];
+                    if (empty($arDictParam['int_terms'])) {
+                        $oTpl->addVal('v:emptydict', $oL->m('dict_in_progress'));
+                        $oTpl->tmp['d']['if:emptydict'] = '';
+                    }
+                }
+                if ($gw_this['vars']['p'] > 1) {
                     $gw_this['arTitle'][] = sprintf(
                         $oL->m('str_page_of_page'),
                         $oFunc->number_format(
@@ -321,6 +329,14 @@ switch ( $gw_this['vars']['layout'] )
                         $gw_this['vars']['p']
                     );
                 }
+			}
+			/* An empty dictionary returns no list; avoid reading a missing array */
+			if (!is_array($listA)) {
+				$listA = [0 => '', 1 => 0, 2 => '', 3 => 0];
+				if (empty($arDictParam['int_terms'])) {
+					$oTpl->addVal('v:emptydict', $oL->m('dict_in_progress'));
+					$oTpl->tmp['d']['if:emptydict'] = '';
+				}
 			}
 			$sys['total'] = $listA[1];
 			$intSumPages = $listA[3];

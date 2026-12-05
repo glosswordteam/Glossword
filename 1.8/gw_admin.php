@@ -757,6 +757,15 @@ $oTpl->AddVal('block:SearchSelect', getDictSrch('', 1, 99, '', 1, $gw_this['vars
 $int_dictionary_count = is_array($gw_this['ar_dict_list']) ? count($gw_this['ar_dict_list']) : 0;
 if ($int_dictionary_count > 1) {
     $str_search_select = getDictSrch('', 1, 99, '', 1, $gw_this['vars']['d']);
+    /* Do not offer moving terms into the dictionary being searched */
+    $int_source_dict = (int) $gw_this['vars']['d'];
+    if ($int_source_dict > 0) {
+        $str_search_select = preg_replace(
+            '/<option\b[^>]*\bvalue="' . $int_source_dict . '"[^>]*>.*?<\/option>/is',
+            '',
+            $str_search_select
+        );
+    }
     $str_search_select = str_replace(' selected="selected"', '', $str_search_select);
     $str_search_select = preg_replace('/<select\b/', '<select id="term-move-dictionary" data-source-dict="' . (int)$gw_this['vars']['d'] . '" disabled="disabled" onchange="return term_move_dictionary(this)"', $str_search_select, 1);
     $int_select_end = strpos($str_search_select, '>');

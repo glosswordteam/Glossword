@@ -353,6 +353,10 @@ gwJS.Put('str_select_visualtheme', '{v:select_visualtheme}');
 </tbody>
 </table>
 
+{d if:emptydict}
+<p class="xt center">{v:emptydict}</p>
+{/d}
+
 <!-- Layout for one column -->
 {d if:one_column}
 

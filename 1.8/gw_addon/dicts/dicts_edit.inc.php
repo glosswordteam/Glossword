@@ -57,6 +57,38 @@ if ($this->gw_this['vars']['mode'] == 'off') {
 						WHERE `id` = "' . $this->gw_this['vars']['id'] . '"';
     $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], 0);
     return;
+} elseif ($this->gw_this['vars']['mode'] == 'default') {
+    $int_dict_id = (int) $this->gw_this['vars']['id'];
+    $int_main_dict_id = 0;
+    foreach ($this->gw_this['ar_dict_list'] as $ar_dict_item) {
+        $ar_dict_settings = @unserialize($ar_dict_item['dict_settings']);
+        if (!empty($ar_dict_settings['is_dict_as_index'])) {
+            $int_main_dict_id = (int) $ar_dict_item['id'];
+            break;
+        }
+    }
+    /* Toggle: assigning a new default resets the previous one, clicking the
+       current default turns it off. */
+    $is_default_on = ($int_main_dict_id !== $int_dict_id);
+    foreach ($this->gw_this['ar_dict_list'] as $ar_dict_item) {
+        $ar_dict_settings = @unserialize($ar_dict_item['dict_settings']);
+        if (!is_array($ar_dict_settings)) {
+            continue;
+        }
+        $int_item_id = (int) $ar_dict_item['id'];
+        $is_default = ($is_default_on && $int_item_id === $int_dict_id) ? 1 : 0;
+        if ((int) !empty($ar_dict_settings['is_dict_as_index']) === $is_default) {
+            continue;
+        }
+        $ar_dict_settings['is_dict_as_index'] = $is_default;
+        $arQ[] = gw_sql_update(
+            ['dict_settings' => serialize($ar_dict_settings)],
+            gw_get_tbl_name('dict'),
+            'id = "' . $int_item_id . '"'
+        );
+    }
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], 0);
+    return;
 }
 
 
@@ -222,6 +254,25 @@ if ($this->gw_this['vars']['post'] == '') {
         $q['int_terms'] = gw_sys_dict_count_terms();
         $q['int_terms_total'] = gw_sys_dict_count_terms_total();
         $q['int_bytes'] = gw_sys_dict_count_bytes();
+
+        /* Only one dictionary may be assigned as the site main page */
+        if (!empty($arDictNewSettings['is_dict_as_index'])) {
+            foreach ($this->gw_this['ar_dict_list'] as $arDictItem) {
+                if ((int) $arDictItem['id'] === (int) $this->gw_this['vars']['id']) {
+                    continue;
+                }
+                $arOtherSettings = @unserialize($arDictItem['dict_settings']);
+                if (!is_array($arOtherSettings) || empty($arOtherSettings['is_dict_as_index'])) {
+                    continue;
+                }
+                $arOtherSettings['is_dict_as_index'] = 0;
+                $arQ[] = gw_sql_update(
+                    ['dict_settings' => serialize($arOtherSettings)],
+                    gw_get_tbl_name('dict'),
+                    'id = "' . (int) $arDictItem['id'] . '"'
+                );
+            }
+        }
 
         /* Save dictionary settings */
         $arQ[] = gw_sql_update($q, gw_get_tbl_name('dict'), 'id = "' . $this->gw_this['vars']['id'] . '"');
