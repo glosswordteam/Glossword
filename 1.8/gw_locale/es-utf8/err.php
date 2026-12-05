@@ -48,7 +48,6 @@ $lang['reason_11'] = 'No se pudo eliminar';
 $lang['reason_10'] = 'Fichero `%s` no encontrado';
 $lang['reason_9'] = 'Incorrecto';
 $lang['reason_8'] = 'La función %s no está instalada';
-$lang['reason_6'] = 'Imposible cargar la extensión PHP `iconv` o `recode`';
 $lang['reason_5'] = 'No hay resultados';
 $lang['reason_4'] = 'No se encontraron diccionarios';
 $lang['reason_3'] = 'Diccionarios encontrados en esta categoría';

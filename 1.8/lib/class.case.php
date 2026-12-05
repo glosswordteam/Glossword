@@ -37,9 +37,6 @@ if ( ! class_exists('gwv_casemap')) {
         public $arp    = [1];
         public $arp_sp = [1];
 
-        /* Enable usage of PHP-extension `mbstring' */
-        public $is_use_mbstring = 0;
-
         /* No any of case mappings is in memory */
         public $is_loaded    = 0;
         public $is_loaded_sp = 0;
@@ -64,16 +61,19 @@ if ( ! class_exists('gwv_casemap')) {
         }
 
         /**
-         * @access private
+         * Load normalization and transliteration maps for the given profiles.
+         *
+         * Letter case itself is changed by mb_strtoupper()/mb_strtolower();
+         * the `uc' and `lc' maps are only used as source keys for nc() and translit().
+         *
+         * @param array $ar Profile IDs
+         *
+         * @return void
          */
         public function _load_profile($ar = [1])
         {
-            /* Exit when `mbstring' is enabled or the casemap has been loaded before */
-            if ((function_exists('mb_strtoupper')
-                    && function_exists('mb_strtolower')
-                    && $this->is_use_mbstring)
-                || $this->is_loaded
-            ) {
+            /* Exit when the casemap has been loaded before */
+            if ($this->is_loaded) {
                 return;
             }
             $this->ar['lc'] = $this->ar['uc'] = $this->ar['nn'] = $this->ar['tr'] = [];
@@ -108,19 +108,17 @@ if ( ! class_exists('gwv_casemap')) {
         }
 
         /**
-         * Change a letter case
+         * Replace characters from one profile map with characters from another.
          *
-         * @access private
+         * @param string $t Text
+         * @param string $src Source map: lc, uc
+         * @param string $trg Target map: nn, tr
+         *
+         * @return string
          */
         public function _c($t, $src = 'lc', $trg = 'uc')
         {
-            /* Read settings */
-            $is_use_mbstring = $this->is_use_mbstring;
-            /* Disable usage of `mbstring' to allow custom case mapping */
-            $this->is_use_mbstring = 0;
             $this->_load_profile($this->arp);
-            /* Restore settings */
-            $this->is_use_mbstring = $is_use_mbstring;
             if (isset($this->ar[$src]) && isset($this->ar[$trg])) {
                 foreach ($this->ar[$trg] as $k => $v) {
                     if (isset($this->ar[$src][$k])) {
@@ -135,31 +133,27 @@ if ( ! class_exists('gwv_casemap')) {
         }
 
         /**
-         * Extended Uppercase function
+         * Uppercase a string.
          *
-         * @access public
+         * @param string $t Text
+         *
+         * @return string
          */
         public function uc($t)
         {
-            if (function_exists('mb_strtoupper') && $this->is_use_mbstring) {
-                return mb_strtoupper($t, $this->encoding);
-            }
-
-            return $this->_c($t, 'lc', 'uc');
+            return mb_strtoupper($t, $this->encoding);
         }
 
         /**
-         * Extended Lowercase function
+         * Lowercase a string.
          *
-         * @access public
+         * @param string $t Text
+         *
+         * @return string
          */
         public function lc($t)
         {
-            if (function_exists('mb_strtolower') && $this->is_use_mbstring) {
-                return mb_strtolower($t, $this->encoding);
-            }
-
-            return $this->_c($t, 'uc', 'lc');
+            return mb_strtolower($t, $this->encoding);
         }
 
         /**

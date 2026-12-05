@@ -602,10 +602,6 @@ class gw_functions
      */
     public function gw_numeric2character($string)
     {
-        if (!function_exists('mb_decode_numericentity')) {
-            return $string;
-        }
-
         $convMap = [0x0000, 0x2FFFF, 0, 0xFFFF];
 
         return mb_decode_numericentity($string, $convMap);
@@ -622,62 +618,32 @@ class gw_functions
      */
     public function gw_character2numeric($string)
     {
-        if (!function_exists('mb_encode_numericentity')) {
-            return $string;
-        }
-
         $convMap = [0x0000, 0x2FFFF, 0, 0xFFFF];
 
         return mb_encode_numericentity($string, $convMap);
     }
 
     /**
-     * Converts string between character encodings.
-     *
-     * Prefers iconv() when available because conversion results may differ
-     * between iconv() and mb_convert_encoding() for some legacy encodings.
+     * Converts string between character encodings with mb_convert_encoding().
      *
      * @param string $string Input string
      * @param string $fromEncoding Source encoding
      * @param string $toEncoding Target encoding
-     * @return string Converted string
+     * @return string Converted string, or the original string when an encoding is not supported
      */
     public function gwConvertCharset($string, $fromEncoding, $toEncoding)
     {
         // Skip conversion when encodings are the same
-        if ($fromEncoding === $toEncoding) {
+        if (strcasecmp($fromEncoding, $toEncoding) === 0) {
             return $string;
         }
 
-        // Prefer iconv() when available
-        if (function_exists('iconv')) {
-            $result = @iconv($fromEncoding, $toEncoding, $string);
-
-            if ($result !== false) {
-                return $result;
-            }
+        try {
+            return mb_convert_encoding($string, $toEncoding, $fromEncoding);
+        } catch (\ValueError $e) {
+            // Unknown encoding name
+            return $string;
         }
-
-        // Fallback to mb_convert_encoding()
-        if (function_exists('mb_convert_encoding')) {
-            $result = @mb_convert_encoding($string, $toEncoding, $fromEncoding);
-
-            if ($result !== false) {
-                return $result;
-            }
-        }
-
-        // Legacy fallback for older environments
-        if (function_exists('recode_string')) {
-            $result = @recode_string($fromEncoding . '..' . $toEncoding, $string);
-
-            if ($result !== false) {
-                return $result;
-            }
-        }
-
-        // Return original string if no converter is available
-        return $string;
     }
 
     /**

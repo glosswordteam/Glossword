@@ -48,7 +48,6 @@ $lang['reason_11'] = 'Can\'t remove';
 $lang['reason_10'] = 'File `%s` not found.';
 $lang['reason_9'] = 'Incorrect';
 $lang['reason_8'] = 'Function %s not installed.';
-$lang['reason_6'] = 'Unable to load `iconv\' or `recode\' PHP-extension.';
 $lang['reason_5'] = 'No matches.';
 $lang['reason_4'] = 'No dictionaries found.';
 $lang['reason_3'] = 'Dictionaries found in this topic.';

@@ -33,7 +33,6 @@ $lang['reason_11'] = 'Negalima ištrinti';
 $lang['reason_10'] = 'Failas \'%s\' nerastas.';
 $lang['reason_9'] = 'Neteisingai';
 $lang['reason_8'] = 'Funkcija %s neįdiegta.';
-$lang['reason_6'] = 'Nepavyksta įkelti \'iconv\' ar \'recode\' PHP priedo.';
 $lang['reason_5'] = 'Nėra atitikmenų.';
 $lang['reason_4'] = 'Žodynai nerasti.';
 $lang['reason_3'] = 'Žodynai rasti pagal temą.';

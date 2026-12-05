@@ -318,7 +318,7 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 
 						/* 18 July 2007: Enable auto-asterisks for Chinese characters */
 						/* 06 May 2008: Enable auto-asterisks for Japanese and Korean characters */
-                        if (mb_strlen($keyword) == 1 && function_exists('mb_encode_numericentity')) {
+                        if (mb_strlen($keyword) == 1) {
                             $keyword_numeric = $keyword;
                             $keyword_numeric = mb_encode_numericentity($keyword_numeric, [0x3040, 0x312F, 0, 0xFFFF]);
                             $keyword_numeric = mb_encode_numericentity($keyword_numeric, [0x3400, 0x9FFF, 0, 0xFFFF]);
@@ -456,7 +456,7 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 					}
 					/* 18 July 2007: Enable auto-asterisks for Chinese characters */
 					/* 06 May 2008: Enable auto-asterisks for Japanese and Korean characters */
-					if ( mb_strlen( $v ) == 1 && function_exists( 'mb_encode_numericentity' ) )
+					if ( mb_strlen( $v ) == 1 )
 					{
 						$v_numeric = $v;
 						/* Hiragana, Katakana, Bopomofo */
