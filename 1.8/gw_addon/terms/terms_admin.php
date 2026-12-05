@@ -233,20 +233,11 @@ class gw_addon_terms_admin extends gw_addon
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_ADD) {
             $tmp['intFormHeight'] = 8;
             $str_form .= $oForm->field('hidden', GW_ACTION, GW_A_ADD);
-            $str_form .= gw_get_form_title_nav($this->oL->m('term'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+            $str_form .= gw_get_form_title_nav($this->oL->m('term'));
         } else {
             $str_form .= $oForm->field('hidden', 'arPre[date_created]', $vars['date_created']);
             $str_form .= $oForm->field('hidden', GW_ACTION, GW_A_EDIT);
-            $str_form .= gw_get_form_title_nav(
-                $this->oL->m('term'),
-                ($vars['is_active'] == 3
-                    ? ''
-                    : '<span style="float:right">' .
-                    $oForm->get_button('submit', 2) .
-                    '<input style="width:24px" class="submitdel" title="' . $this->oL->m('3_remove') . ' ' .
-                    '" type="submit" value="&#215;" name="remove" ' .
-                    'onclick="vbcontrol.style.visibility=\'hidden\'" /></span>')
-            );
+            $str_form .= gw_get_form_title_nav($this->oL->m('term'));
         }
 
         // Send XML array to $oForm class
@@ -254,16 +245,112 @@ class gw_addon_terms_admin extends gw_addon
 
         // prepare form fields
         $str_form .= '<script type="text/javascript">/*<![CDATA[*/
+var gw_term_html_source_label = ' .
+            json_encode($this->oL->m('defn') . ' (' . $this->oL->m('term_html_source') . ')') . ';
+var gw_term_html_preview_label = ' .
+            json_encode($this->oL->m('defn') . ' (' . $this->oL->m('term_html_preview') . ')') . ';
+function gw_preview_url_is_safe(url)
+{
+	var value = String(url || "").toLowerCase();
+	if (!value) { return false; }
+	if (value.indexOf("//") === 0) { return false; }
+	return value.indexOf("http://") === 0 || value.indexOf("https://") === 0 ||
+		value.indexOf("mailto:") === 0 || value.indexOf("tel:") === 0 ||
+		value.indexOf("/") === 0 || value.indexOf("#") === 0 || value.indexOf("./") === 0 ||
+		value.indexOf("../") === 0 || (value.indexOf(":") === -1 && value.indexOf("//") !== 0);
+}
+function gw_preview_copy_node(source, target)
+{
+	if (source.nodeType === 3) {
+		target.appendChild(document.createTextNode(source.nodeValue));
+		return;
+	}
+	if (source.nodeType !== 1) { return; }
+	var source_tag = source.nodeName.toLowerCase();
+	if (source_tag === "script" || source_tag === "style" || source_tag === "iframe" ||
+		source_tag === "object" || source_tag === "embed" || source_tag === "form") { return; }
+	var tag = source_tag === "xref" ? "a" : (source_tag === "stress" ? "span" : source_tag);
+	var allowed = {a:1, b:1, big:1, blockquote:1, br:1, caption:1, code:1, dd:1, del:1,
+		dl:1, dt:1, div:1, em:1, h1:1, h2:1, h3:1, h4:1, h5:1, h6:1, hr:1, i:1,
+		img:1, li:1, mark:1, ol:1, p:1, pre:1, s:1, small:1, span:1, strong:1, sub:1,
+		sup:1, table:1, tbody:1, td:1, tfoot:1, th:1, thead:1, tr:1, tt:1, u:1, ul:1};
+	if (!Object.prototype.hasOwnProperty.call(allowed, tag)) {
+		for (var child = 0; child < source.childNodes.length; child++) {
+			gw_preview_copy_node(source.childNodes[child], target);
+		}
+		return;
+	}
+	var element = document.createElement(tag);
+	if (source_tag === "xref") {
+		var link = source.getAttribute("link");
+		if (gw_preview_url_is_safe(link)) { element.setAttribute("href", link); }
+	}
+	if (source_tag === "a" || source_tag === "img") {
+		var url = source.getAttribute(source_tag === "img" ? "src" : "href");
+		if (gw_preview_url_is_safe(url)) { element.setAttribute(source_tag === "img" ? "src" : "href", url); }
+	}
+	var title = source.getAttribute("title");
+	if (title) { element.setAttribute("title", title); }
+	if (source_tag === "span" && source.getAttribute("class") === "underline") {
+		element.setAttribute("class", "underline");
+	}
+	if (source_tag === "stress") { element.setAttribute("class", "stress"); }
+	if (source_tag === "img") {
+		var alt = source.getAttribute("alt");
+		if (alt) { element.setAttribute("alt", alt); }
+	} else {
+		for (var index = 0; index < source.childNodes.length; index++) {
+			gw_preview_copy_node(source.childNodes[index], element);
+		}
+	}
+	target.appendChild(element);
+}
+function gw_render_definition_preview(id)
+{
+	var source = gw_getElementById("arPre_" + id + "_value_");
+	var preview = gw_getElementById("d_" + id);
+	if (!window.DOMParser) {
+		preview.textContent = source.value;
+		return;
+	}
+	var parser = new DOMParser();
+	var parsed = parser.parseFromString(source.value, "text/html");
+	while (preview.firstChild) { preview.removeChild(preview.firstChild); }
+	for (var index = 0; index < parsed.body.childNodes.length; index++) {
+		gw_preview_copy_node(parsed.body.childNodes[index], preview);
+	}
+}
 function switch2edit(id)
 {
-	el = gw_getElementById("arPre_" + id + "_value_");
-	el_d = gw_getElementById("d_" + id);
-	el_d.style.display = "none";
-	el.style.display = "block";
+	var editor = gw_getElementById("term-editor-shell-" + id.split("_").pop());
+	var source = gw_getElementById("arPre_" + id + "_value_");
+	var preview = gw_getElementById("d_" + id);
+	var key = id.split("_").pop();
+	editor.style.display = "block";
+	preview.style.display = "none";
+	gw_getElementById("toolbar_" + id).style.display = "block";
+	gw_getElementById("term-preview-button-" + key).style.display = "inline-flex";
+	gw_getElementById("term-edit-button-" + key).style.display = "none";
+	gw_getElementById("term-definition-label-" + key).innerHTML = gw_term_html_source_label;
+	source.focus();
+}
+function switch2preview(id)
+{
+	var key = id.split("_").pop();
+	var editor = gw_getElementById("term-editor-shell-" + key);
+	var preview = gw_getElementById("d_" + id);
+	gw_render_definition_preview(id);
+	editor.style.display = "none";
+	preview.style.display = "block";
+	toolbar_off(key);
+	gw_getElementById("term-preview-button-" + key).style.display = "none";
+	gw_getElementById("term-edit-button-" + key).style.display = "inline-flex";
+	gw_getElementById("term-definition-label-" + key).innerHTML = gw_term_html_preview_label;
 }
 /*]]>*/</script>';
-        $str_form .= '<table class="gw2TableFieldset" width="100%"><tbody>';
+        $str_form .= '<table class="gw2TableFieldset term-root-fields" width="100%"><tbody>';
         $oForm->Set('arFields', $arFields);
+        $is_definitions_form = false;
         // Go for each configured root field.
         foreach ($arFields as $fK => $fV) {
             if (isset($fV[4]) && $fV[4]) // select root elements only here
@@ -275,61 +362,71 @@ function switch2edit(id)
                     // other tags are switchable, parsed inside $oForm class
                     if ($arDictParam['is_' . $fV[0]]) {
                         $str_form .= $oForm->tag2field($fV[0]);
+                        if ($fV[0] == 'defn') {
+                            $is_definitions_form = true;
+                        }
                     }
                 }
             } // end of root elements
         } // end of per-field process
-        $str_form .= '</tbody></table>';
+        $str_form .= '</tbody></table>' . ($is_definitions_form ? '</fieldset></div>' : '');
 
         /* 1.6.3 */
-        $str_form .= gw_get_form_title_nav($this->oL->m('options'));
         $tmp['after_post'] = $this->oSess->user_get('after_post_term');
         if (!$tmp['after_post']) {
             $tmp['after_post'] = GW_AFTER_TERM_ADD;
         }
-        $tmp['ar_after_posting'] = [
-            GW_AFTER_TERM_ADD    => $this->oL->m('3_add_term'),
-            GW_AFTER_DICT_UPDATE => $this->oL->m('after_post_1'),
-            GW_AFTER_SRCH_BACK   => $this->oL->m('after_post_3'),
-        ];
-        /* */
-        $oForm->unsetTag('select');
-        $oForm->setTag('select', 'class', 'input50');
+        $is_edit_form = ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT);
+        $is_return_search = $is_edit_form && ($tmp['after_post'] == GW_AFTER_SRCH_BACK);
 
-        $str_form .= '<fieldset class="admform">';
-        $str_form .= '<legend onclick="return toggle_collapse(\'term-dates\')" style="cursor:pointer" class="xt gray">';
-        $str_form .= '<img style="vertical-align:middle;padding: 0 5px" id="ci-term-dates" src="' . $this->sys['path_img'] . '/collapse_off.png" alt="" width="9" height="21" />';
-        $str_form .= $this->oL->m('date_created');
-        $str_form .= '</legend>';
-        $str_form .= '<table style="display:none" id="co-term-dates" class="gw2TableFieldset" cellpadding="3" cellspacing="0" border="0" width="100%"><tbody>';
-        $str_form .= '<tr><td style="width:20%"></td><td></td></tr>';
-        $str_form .= '<tr>' .
-            '<td class="td1">' . $this->oL->m('date_created') . ':</td>' .
-            '<td class="td2">' . htmlFormSelectDate("arPost[date_created]", date("YmdHis", $vars['date_created'] + $this->oSess->user_get_time_seconds())) . '</td>' .
-            '</tr>';
-        $str_form .= '<tr>' .
-            '<td class="td1">' . $this->oL->m('date_modif') . ':</td>' .
-            '<td class="disabled">' . date_extract_int($vars['date_modified'] + ($this->oSess->user_get_time_seconds()), "%d %F %Y %H:%i") . '&#160;</td>' .
-            '</tr>';
-        $str_form .= '</tbody></table>';
-        $str_form .= '</fieldset>';
+        $date_created = date('YmdHis', $vars['date_created'] + $this->oSess->user_get_time_seconds());
+        $str_form .= $oForm->field('hidden', 'arPost[date_createdY]', substr($date_created, 0, 4));
+        $str_form .= $oForm->field('hidden', 'arPost[date_createdM]', substr($date_created, 4, 2));
+        $str_form .= $oForm->field('hidden', 'arPost[date_createdD]', substr($date_created, 6, 2));
+        $str_form .= $oForm->field(
+            'hidden',
+            'arPost[date_createdS]',
+            substr($date_created, 8, 2) . ':' . substr($date_created, 10, 2) . ':' . substr($date_created, 12, 2)
+        );
 
-        $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-        $str_form .= '<table class="gw2TableFieldset" width="100%"><tbody>';
+        $str_form .= $oForm->field('hidden', 'arPost[after]', GW_AFTER_TERM_ADD);
+        $str_form .= $oForm->field('hidden', 'arPost[after_is_save]', 1);
+        $str_form .= '<fieldset class="admform"><legend class="xt gray">' . $this->oL->m('options') . '</legend>';
+        $str_form .= '<table class="gw2TableFieldset" width="100%" cellpadding="0" cellspacing="0"><tbody>';
         $str_form .= '<tr>' .
-            '<td class="td1">' . $this->oL->m('after_post') . '</td>' .
-            '<td class="td2">' . $oForm->field('select', 'arPost[after]', $tmp['after_post'], '', $tmp['ar_after_posting']) . '</td>' .
+            '<td class="td1" style="width:13%">' . $oForm->field('checkbox', 'arPost[is_parse_url]', $vars['is_parse_url']) . '</td>' .
+            '<td class="td2"><label for="' . $oForm->text_field2id('arPost[is_parse_url]') . '">' . $this->oL->m('1118') . '</label></td>' .
             '</tr>';
-        $str_form .= '<tr>' .
-            '<td class="td1">' . $oForm->field('checkbox', 'arPost[after_is_save]', $vars['after_is_save']) . '</td>' .
-            '<td class="td2"><label for="arPost_after_is_save_">' . $this->oL->m('after_post_is_save_term') . '</label></td>' .
-            '</tr>';
-        $str_form .= '<tr>' .
-            '<td class="td1">' . $oForm->field('checkbox', 'arPost[is_parse_url]', $vars['is_parse_url']) . '</td>' .
-            '<td class="td2"><label for="arPost_is_parse_url_">' . $this->oL->m('1118') . '</label></td>' .
-            '</tr>';
-        $str_form .= '</tbody></table>';
-        $str_form .= '</fieldset>';
+        if ($is_edit_form) {
+            $str_form .= '<tr>' .
+                '<td class="td1">' . $oForm->field('checkbox', 'arPost[after_return_search]', $is_return_search ? 1 : 0) . '</td>' .
+                '<td class="td2"><label for="' . $oForm->text_field2id('arPost[after_return_search]') . '">' . $this->oL->m('term_after_return_search') . '</label></td>' .
+                '</tr>';
+        }
+        $str_form .= '</tbody></table></fieldset>';
+
+        $str_form .= '<table class="gw2TableFieldset" width="100%"><tbody><tr>';
+        $oForm->submitok = $this->oL->m('3_save');
+        $oForm->submitcancel = $this->oL->m('3_cancel');
+        if ($is_edit_form) {
+            $oForm->submitdel = $this->oL->m('3_remove');
+        }
+        $str_form .= '<td style="text-align:right"><span class="term-action-main">';
+        $str_form .= '<span class="term-action-buttons">';
+        $str_form .= $oForm->get_button('cancel');
+        if ($is_edit_form) {
+            $str_form .= $oForm->get_button('delete');
+        }
+        $str_form .= '<button type="submit" class="term-save-add-another" name="post" value="add_another">' .
+            $this->oL->m('term_save_add_another') . '</button>';
+        if ($oForm->isButtonSubmit) {
+            $str_form .= $oForm->get_button('submit');
+        }
+        $str_form .= '</span></span></td></tr></tbody></table>';
+        $oForm->isButtonCancel = 0;
+        $oForm->isButtonDel = 0;
+        $oForm->isButtonSubmit = 0;
+        $oForm->strNotes = '';
         return $oForm->Output($str_form);
     }
 

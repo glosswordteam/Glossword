@@ -84,11 +84,23 @@ $tmp['ar_queries'] = [
                                     AND wm.dict_id = "%d"
                                     ORDER BY wm.term_match DESC, wl.word_text
 						',
-    'top-search-last'             => 'SELECT `id_dict`, `q`, `date_created`
-                                    FROM `' . $sys['tbl_prefix'] . 'stat_search`
-                                    WHERE `found` > 0
-                                    GROUP BY `q`
-                                    ORDER BY `date_created` DESC
+    'top-search-last'             => 'SELECT s.`id_dict`, s.`q`, s.`date_created`
+                                    FROM `' . $sys['tbl_prefix'] . 'stat_search` AS s
+                                    WHERE s.`found` > 0
+                                    AND NOT EXISTS (
+                                        SELECT 1
+                                        FROM `' . $sys['tbl_prefix'] . 'stat_search` AS newer
+                                        WHERE newer.`found` > 0
+                                        AND newer.`q` <=> s.`q`
+                                        AND (
+                                            newer.`date_created` > s.`date_created`
+                                            OR (
+                                                newer.`date_created` = s.`date_created`
+                                                AND newer.`id_stat_search` > s.`id_stat_search`
+                                            )
+                                        )
+                                    )
+                                    ORDER BY s.`date_created` DESC
                                     LIMIT 0, %d
 					',
     'get-themes-adm'              => 'SELECT th.*
@@ -135,7 +147,6 @@ $tmp['ar_queries'] = [
 						AND th.is_active = "1"
 						AND ths.settings_key = g.settings_key
 						AND g.id_group IN (%s)
-						GROUP BY g.settings_key
 						ORDER BY g.id_group, g.int_sort
 					',
     'get-abbr-code'               => 'SELECT a.id_group, a.id_abbr, b.abbr_short, b.abbr_long
@@ -330,7 +341,7 @@ $tmp['ar_queries'] = [
 						WHERE t.is_active = "1"
 						AND t.date_created <= %s
 						GROUP BY L1, L2, L3
-						ORDER BY %s t.term_1, t.term_2, t.term_3, t.term
+						ORDER BY %s L1, L2, L3
 					',
     'get-az-terms'                => 'SELECT t.term_1 AS L1, t.term, t.id AS id_term, t.term_uri
 						FROM `%s` AS t

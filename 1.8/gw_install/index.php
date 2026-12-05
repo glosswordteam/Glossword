@@ -1,5 +1,12 @@
 <?php
 error_reporting(E_ALL);
+
+if (!class_exists('XMLReader') || !method_exists('XMLReader', 'open')) {
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo 'Error: PHP XMLReader extension is required.';
+    exit;
+}
+
 /**
  * Glossword - glossary compiler (http://glossword.biz/)
  * © 2008-2026 Glossword.biz team <team at glossword dot biz>

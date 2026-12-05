@@ -114,6 +114,12 @@ textarea.disabled, input.disabled, select.disabled { background: #E0E0E0; color:
 textarea.w25, input.w25, select.w25 { width: 25%; }
 textarea.w50, input.w50, select.w50 { width: 50%; }
 textarea.w75, input.w75, select.w75 { width: 75%; }
+.password-field { position: relative; display: inline-block; width: 25%; vertical-align: middle; }
+.password-field.w50 { width: 50%; }
+.password-field input.inp { box-sizing: border-box; width: 100%; padding-right: 28px; }
+.password-toggle { position: absolute; top: 50%; right: 6px; width: 24px; height: 24px; transform: translateY(-50%); border: 0; padding: 0; background: transparent; color: #777; font: 16px sans-serif; line-height: 1; cursor: pointer; }
+.password-toggle:hover, .password-toggle:focus { border: 0; background: transparent; color: #000; }
+.password-toggle.is-visible:after { content: ""; position: absolute; top: 50%; left: 50%; width: 22px; border-top: 2px solid currentColor; transform: translate(-50%, -50%) rotate(-45deg); }
 textarea.inp:hover, input.inp:hover, select.inp:hover {
 	border: 2px solid #ccccee;
 	background: #FFF;

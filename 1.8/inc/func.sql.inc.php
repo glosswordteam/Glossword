@@ -20,6 +20,25 @@ if (!defined('IN_GW')) {
  */
 
 /**
+ * Returns a CRC32 checksum as a signed 32-bit integer.
+ *
+ * PHP's crc32() returns an unsigned value on 64-bit systems, which exceeds
+ * the signed INT range of the `crc32u` column. Converting it to a signed
+ * 32-bit value keeps checksums storable and matches 32-bit PHP behavior.
+ *
+ * @param string $str Input string
+ * @return int Signed 32-bit checksum
+ */
+function gw_crc32_signed($str)
+{
+    $crc = crc32($str);
+    if ($crc > 0x7FFFFFFF) {
+        $crc -= 0x100000000;
+    }
+    return $crc;
+}
+
+/**
  * Adds or updates a term.
  * @param array $arPre Data in structured array
  * @param int $id_dict Dictionary id
@@ -308,7 +327,7 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
         gw_add_keywords($id_dict, $qT['id'], $arKeywords, $id_old, $isCleanMap, $qT['date_created']);
         $qT['int_bytes'] = strlen($qT['defn']);
         /* Checksum */
-        $qT['crc32u'] = crc32($str_term_src_uc);
+        $qT['crc32u'] = gw_crc32_signed($str_term_src_uc);
         /* Add User ID to term */
         if ($gw_this['vars'][GW_ACTION] == GW_A_ADD) {
             $qT['id_user'] = $oSess->id_user;

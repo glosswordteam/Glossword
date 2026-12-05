@@ -34,6 +34,7 @@ const LOCALE_LANG_RULES     = 4;
 if (!defined('IS_CLASS_GWTK')) {
     define('IS_CLASS_GWTK', 1);
 
+    #[AllowDynamicProperties]
     class gwtk
     {
         private $_pathHomeDir = 'locale';

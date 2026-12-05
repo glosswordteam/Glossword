@@ -136,7 +136,10 @@ switch ($this->gv['step']) {
 </label>
 
 <label for="arp-db-pass-"' . $ar_class_incorrect['db_pass'] . '><em>' . $this->oTkit->_(20035) . '&#160;<strong class="state-warning">*</strong></em>
-	<input id="arp-db-pass-" type="password" class="inp w25" name="arp[db_pass]" value="' . $this->gv['arp']['db_pass'] . '"/>
+	<span class="password-field">
+		<input id="arp-db-pass-" type="password" class="inp" name="arp[db_pass]" value="' . $this->gv['arp']['db_pass'] . '"/>
+		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-db-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">&#128065;</button>
+	</span>
 	<em class="tip">' . $this->oTkit->_(20036) . '</em>
 </label>
 
@@ -174,6 +177,7 @@ function INSTALL_select_db_name(id)
 {
 	document.forms[0][id].checked = true;
 }
+
 </script>
 				'
         );
@@ -629,7 +633,10 @@ function INSTALL_select_db_name(id)
 </label>
 
 <label for="arp-admin-pass-"' . $ar_class_incorrect['admin_pass'] . '><em>' . $this->oTkit->_(20058) . '&#160;<strong class="state-warning">*</strong></em>
-	<input id="arp-admin-pass-" type="password" class="inp w50" name="arp[admin_pass]" value="' . $this->gv['arp']['admin_pass'] . '" />
+	<span class="password-field w50">
+		<input id="arp-admin-pass-" type="password" class="inp" name="arp[admin_pass]" value="' . $this->gv['arp']['admin_pass'] . '" />
+		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-admin-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">&#128065;</button>
+	</span>
 </label>
 </fieldset>
 

@@ -113,9 +113,9 @@ table.tbl-browse tr, table.tbl-browse tr td {
 }
 table.tbl-browse thead th {
 	font: bold 76% "Segoe UI", sans-serif;
-	line-height: 100%;
+	height: 20px;
 	text-align: center;
-	padding: 6px 2px;
+	padding: 0px 2px;
 	vertical-align: middle;
 	color: #fffffc;
 	background: #47c0c7 url('bg_thead.png');
@@ -138,10 +138,9 @@ table.tbl-browse td.n { color: #999; background: #F8F8F8; }
 
 /* */
 .xmtitle td {
-	padding: 6px 6px;
-	font: 100% "Segoe UI", arial, sans-serif;
-	color: #222;
-	background: #b9e3de url('bg_h3.png');
+	padding: 3px 3px;
+	font: 100% "Segoe UI",arial,sans-serif;
+	color: #222; background: #b9e3de url('bg_h3.png'); 
 }
 
 /* actions */
@@ -196,7 +195,7 @@ div.actions-secondary {
 	white-space: nowrap;
 }
 .actions-third span { white-space: nowrap; }
-.actions-third a, .actions-third a:visited {
+.actions-third a, .actions-third a:visited, .actions-third button {
 	background: #eaf8ce url("bg_button_edit.png");
 	border-bottom: #acc872 1px solid;
 	border-left: #e6ffaf 1px solid;
@@ -216,7 +215,7 @@ div.actions-secondary {
 	
 }
 
-.actions-third a:hover {
+.actions-third a:hover, .actions-third button:hover {
 	text-decoration: none;
 	border: 1px solid #a5def6;
 	color: #077cae; 

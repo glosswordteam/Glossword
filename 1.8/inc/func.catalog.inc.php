@@ -446,7 +446,7 @@ function getDictList($language = '', $dict_nmax = 5, $x = 1, $y = 99, $qStrOrder
  *
  * @return  array
  */
-function getCatalogTitle($ar, $arDictMap, $p = 0, $depth = 1, $dict_nmax, $runtime = 0)
+function getCatalogTitle($ar, $arDictMap, $p, $depth, $dict_nmax, $runtime = 0)
 {
 	global $curDateMk, $curDate, $oL, $sys, $oFunc, $oHtml, $gw_this, $ar_theme;
 
@@ -1192,11 +1192,11 @@ function gw_get_thread_pages2($ar = [], $startId = 0, $cntRow = 1)
 
                 if ($gw_this['vars'][GW_TARGET] == 'topics') {
                     /* Check permission to edit the topic */
-                    $is_allow_edit = ($oSess->is('is-topics') ? 1 : ($oSess->is('is-topics-own') && ($ar[$startId]['id_user'] == $oSess->id_user)) ? 1 : 0);
+                    $is_allow_edit = ($oSess->is('is-topics') ? 1 : (($oSess->is('is-topics-own') && ($ar[$startId]['id_user'] == $oSess->id_user)) ? 1 : 0));
                 } else {
                     if ($gw_this['vars'][GW_TARGET] == 'custom-pages') {
                         /* Check permission to edit the page */
-                        $is_allow_edit = ($oSess->is('is-cpages') ? 1 : ($oSess->is('is-cpages-own') && ($ar[$startId]['id_user'] == $oSess->id_user)) ? 1 : 0);
+                        $is_allow_edit = ($oSess->is('is-cpages') ? 1 : (($oSess->is('is-cpages-own') && ($ar[$startId]['id_user'] == $oSess->id_user)) ? 1 : 0));
                     }
                 }
 
@@ -1299,7 +1299,7 @@ function gw_breadcrumbs_pages_ar($ar, $tid = 0, $ar_bc = [])
 	return $ar_bc;
 }
 /* */
-function gw_breadcrumbs_is_in_root($ar, $tid = 0, $id_root)
+function gw_breadcrumbs_is_in_root($ar, $tid, $id_root)
 {
 	$id_parent = isset($ar[$tid]['p']) ? $ar[$tid]['p'] : 0;
 	if ($id_parent == $id_root)

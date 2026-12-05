@@ -677,7 +677,7 @@ class gw_render extends gw_htmlforms
 		return $this->make_html_see($fieldname, $ar, $tag);
 	}
 	//
-	public function make_xml_set_textarea($fieldname, $ar = [], $tag)
+	public function make_xml_set_textarea($fieldname, $ar, $tag)
 	{
 		$tmp['strxml'] = $tmp['str'] = '';
 		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
@@ -700,7 +700,7 @@ class gw_render extends gw_htmlforms
 		return $tmp['strxml'];
 	}
 	//
-	public function make_html_set_textarea($fieldname, $ar = [], $tag)
+	public function make_html_set_textarea($fieldname, $ar, $tag)
 	{
 		$tmp['str'] = '';
 		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
@@ -730,7 +730,7 @@ class gw_render extends gw_htmlforms
 		return $tmp['str'];
 	}
 	//
-	public function make_xml_set_array2textarea($fieldname, $ar = [], $tag)
+	public function make_xml_set_array2textarea($fieldname, $ar, $tag)
 	{
 		/* */
 		$tmp['strform'] = $tmp['str'] = '';
@@ -762,7 +762,7 @@ class gw_render extends gw_htmlforms
 		return $tmp['str'];
 	}
 
-	public function make_html_set_array2textarea($fieldname, $ar = [], $tag)
+	public function make_html_set_array2textarea($fieldname, $ar, $tag)
 	{
 		/* */
 		$tmp['str'] = '';

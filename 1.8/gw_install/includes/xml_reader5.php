@@ -48,7 +48,7 @@ class gw2_xmlreader5
         $xml_reader = new XMLReader();
         $libxml_options = defined('LIBXML_NONET') ? LIBXML_NONET : 0;
 
-        if (!xmlreader_open($xml_reader, $filename, null, $libxml_options)) {
+        if (!$xml_reader->open($filename, null, $libxml_options)) {
             return false;
         }
 
@@ -88,8 +88,11 @@ class gw2_xmlreader5
 
                 case XMLReader::TEXT:
                 case XMLReader::CDATA:
+                case XMLReader::WHITESPACE:
                 case XMLReader::SIGNIFICANT_WHITESPACE:
-                    $result .= $xml_reader->value;
+                    if (trim($xml_reader->value) !== '') {
+                        $result .= $xml_reader->value;
+                    }
                     break;
 
                 case XMLReader::END_ELEMENT:

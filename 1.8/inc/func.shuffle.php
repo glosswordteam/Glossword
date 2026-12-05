@@ -22,7 +22,7 @@ if (!defined('IN_GW')) {
 // --------------------------------------------------------
 
 
-function gwShuffle($maxBanners=1, $Array){
+function gwShuffle($maxBanners, $Array){
     $ArrayC = count($Array);
     ### init new array
     for ($i=0; $i < $ArrayC; $i++) { $randA[$i] = $i; }
@@ -53,7 +53,7 @@ function gwShuffle($maxBanners=1, $Array){
 	return $str;
 }
 function rnd($val){
-    mt_srand((double)microtime()*1000000000);
+    mt_srand((float)microtime()*1000000000);
     $v = rand(0,$val);
     return $v;
 } # end of function

@@ -177,9 +177,9 @@ if (isset($ar_allowed_dicts[$this->gw_this['vars']['id']])) {
     /* Conditions 1a, 1b, 1c. */
     $is_allow_edit = ($this->oSess->is('is-terms')
         ? 1
-        : (($arTermParam['id_user'] == $this->oSess->id_guest)
+        : ((($arTermParam['id_user'] == $this->oSess->id_guest)
             || ($this->oSess->is('is-terms-own') && ($arTermParam['id_user'] == $this->oSess->id_user)))
-            ? 1 : 0
+            ? 1 : 0)
     );
 }
 /* Condition 2. */
@@ -447,6 +447,15 @@ if ($this->gw_this['vars']['post'] == '') {
     $oDom = new gw_domxml;
     $oDom->setCustomArray($arPre);
     $isPostError = 0;
+    $is_add_another = ($this->gw_this['vars']['post'] === 'add_another');
+    $arPost['after'] = $is_add_another
+        ? GW_AFTER_TERM_ADD
+        : (!empty($arPost['after_return_search'])
+            ? GW_AFTER_SRCH_BACK
+            : (isset($arPost['after']) ? $arPost['after'] : GW_AFTER_TERM_ADD));
+    if (!$is_add_another) {
+        $this->oSess->user_set('after_post_term', $arPost['after']);
+    }
     $arPre['after_is_save'] = isset($arPost['after_is_save']) ? 1 : 0;
     $arPre['is_parse_url'] = isset($arPost['is_parse_url']) ? 1 : 0;
     /* Check for broken fields */
@@ -528,6 +537,15 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= gw_tmp_clear($this->gw_this['vars']['id']);
         /* */
         $queryA[] = 'UPDATE `' . gw_get_tbl_name('dict') . '` SET `date_modified` = ' . $this->sys['time_now_gmt_unix'] . ' WHERE `id` = \'' . $this->gw_this['vars']['id'] . '\'';
+        $this->oSess->user_set('is_parse_url', $arPre['is_parse_url']);
+        $this->oSess->user_set('after_is_save', $arPre['after_is_save']);
+        if ($arPre['after_is_save']) {
+            $arPre['term'][0]['attributes']['t1'] = '';
+            $arPre['term'][0]['attributes']['t2'] = '';
+            $arPre['term'][0]['attributes']['t3'] = '';
+            $arPre['term'][0]['attributes']['uri'] = '';
+            $this->oSess->user_set('form_term_' . $this->gw_this['vars']['id'], array_clear_key($arPre, 'value'));
+        }
         /* Redirect to... */
         $str_url = gw_after_redirect_url($arPost['after'], $this->gw_this['vars']['tid']);
         $this->str .= postQuery($queryA, $str_url, $this->sys['isDebugQ'], 0);

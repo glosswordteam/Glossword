@@ -39,6 +39,18 @@
 <?php while ($this->_dRun("GW::1202360912")) : ?>
 
 <div class="inp">
+  <script type="text/javascript">
+    function INSTALL_toggle_password(button) {
+      var password = document.getElementById(button.getAttribute("data-input-id"));
+      var is_hidden = password.type == "password";
+      password.type = is_hidden ? "text" : "password";
+      button.className = is_hidden ? button.className + " is-visible" : button.className.replace(" is-visible", "");
+      button.setAttribute("aria-pressed", is_hidden ? "true" : "false");
+      button.title = is_hidden ? button.getAttribute("data-label-hide") : button.getAttribute("data-label-show");
+      button.setAttribute("aria-label", button.title);
+    }
+  </script>
+
   <?php $this->_e("GW::1296780815");?>
 
   <?php $this->_e("GW::246387629");?>

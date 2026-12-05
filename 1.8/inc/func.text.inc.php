@@ -413,7 +413,7 @@ function gw_bbcode_html_tag($t)
     }
     $t = strtolower($t);
     switch ($t) {
-        case 'form';
+        case 'form':
         case 'input':
         case 'select':
         case 'option':

@@ -214,7 +214,9 @@ if ( ! class_exists('gw_domxml')) {
             @xml_parser_set_option($p, XML_OPTION_SKIP_WHITE, $this->is_skip_white);
             @xml_parser_set_option($p, XML_OPTION_CASE_FOLDING, $this->is_case_folding);
             xml_parse_into_struct($p, $this->strData, $vals);
-            xml_parser_free($p);
+            if (PHP_VERSION_ID < 80000) {
+                xml_parser_free($p);
+            }
             /* */
             $ar_last = end($vals);
             if (isset($ar_last['level'])) {

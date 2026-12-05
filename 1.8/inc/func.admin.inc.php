@@ -538,9 +538,6 @@ function gw_ParsePre($arParsed, $arPre)
             }
             // Now script knows what are `chK' and `ehK' for current tag
 
-            // How many keys (definitions) in the current tag
-            $tmp['intCurChilds'] = (sizeof($arParsed[$target_name][$tmp['elK']]) - 1); // -1 because array
-
             if ($tmp['action'] == GW_A_ADD) {
                 // add empty values
                 if (!empty($arDictParam)) {
@@ -568,13 +565,12 @@ function gw_ParsePre($arParsed, $arPre)
                 }
                 //
                 if (($target_name == 'abbr') || ($target_name == 'trns')) {
-                    // do not add empty attributes
-                    if (($arParsed[$target_name][$tmp['elK']][$tmp['intCurChilds']]['value'] != '') ||
-                        ($arParsed[$target_name][$tmp['elK']][$tmp['intCurChilds']]['attributes']['lang'] != '--')
-                    ) {
-                        $arParsed[$target_name][$tmp['elK']][($tmp['intCurChilds'] + 1)]['value'] = '';
-                        $arParsed[$target_name][$tmp['elK']][($tmp['intCurChilds'] + 1)]['attributes']['lang'] = '--';
-                    }
+                    $ar_children = isset($arParsed[$target_name][$tmp['elK']]) && is_array($arParsed[$target_name][$tmp['elK']])
+                        ? $arParsed[$target_name][$tmp['elK']]
+                        : [];
+                    $int_new_child = empty($ar_children) ? 0 : max(array_keys($ar_children)) + 1;
+                    $arParsed[$target_name][$tmp['elK']][$int_new_child]['value'] = '';
+                    $arParsed[$target_name][$tmp['elK']][$int_new_child]['attributes']['lang'] = '--';
                 } elseif ($target_name == 'defn') {
                     //
                     gw_array_insert($arParsed[$target_name], $tmp['elK'],
@@ -609,13 +605,9 @@ function gw_ParsePre($arParsed, $arPre)
                 // `Remove' pressed
                 //
                 if (($target_name == 'abbr') || ($target_name == 'trns')) {
-                    // do not remove empty attributes
-                    if (($arParsed[$target_name][$tmp['elK']][$tmp['chK']]['value'] != '') ||
-                        ($arParsed[$target_name][$tmp['elK']][$tmp['chK']]['attributes']['lang'] != '--')
-                    ) {
+                    if (isset($arParsed[$target_name][$tmp['elK']][$tmp['chK']])) {
                         unset($arParsed[$target_name][$tmp['elK']][$tmp['chK']]);
                     }
-                    unset($arParsed[$target_name][$tmp['elK']][$tmp['chK']]);
                 } else {
                     // Remove current key from definition and all related to key tags
                     foreach ($arParsed as $targetK => $targetV) {

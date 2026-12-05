@@ -103,6 +103,7 @@ if ($this->gw_this['vars']['post'] == '') {
 
     // A custom DOM model
     $arPre['term'][0]['tag'] = 'term';
+    $arPost['after'] = GW_AFTER_TERM_ADD;
     $arPre['after_is_save'] = isset($arPost['after_is_save']) ? 1 : 0;
     $arPre['is_parse_url'] = isset($arPost['is_parse_url']) ? 1 : 0;
     $arPre['term'][0]['attributes']['is_complete'] = isset($arPre['term'][0]['attributes']['is_complete']) ? 1 : 0;

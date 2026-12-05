@@ -95,6 +95,11 @@ if (!class_exists('gw_register_globals')) {
                 }
             }
 
+            /* 'is' is a namespace for checkbox flags and must always be an array */
+            if (isset($tmp['is']) && !is_array($tmp['is'])) {
+                $tmp['is'] = [];
+            }
+
             return $tmp;
         }
 
@@ -132,7 +137,7 @@ if (!class_exists('gw_register_globals')) {
 
         public function do_default(&$t, $v)
         {
-            $t = (trim($t) == '') ? $v : $t;
+            $t = (trim((string) $t) == '') ? $v : $t;
         }
 
         public function do_numeric(&$t)

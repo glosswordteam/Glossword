@@ -1,0 +1,209 @@
+# AGENTS.md — Glossword Developer Guide for AI Agents
+
+This file provides context and working rules for AI coding assistants contributing to the Glossword project.
+
+---
+
+## Project Overview
+
+Glossword is a PHP-based glossary/dictionary compiler.
+
+- **Current compatibility requirement:** during the restoration phase, all new code must run on PHP 5.6
+- **Planned platform:** after the restoration phase, the target runtime is PHP 8.3
+- **Database target:** MySQL 5.7, with a forward path to MySQL 8
+---
+
+## Agent Response Rules
+
+- Respond to the user in Russian unless explicitly asked otherwise.
+- Keep code comments in English.
+- When analyzing code, explain risks, edge cases, and possible decomposition.
+- Prefer minimal, localized, and backward-compatible changes over broad rewrites.
+- Preserve existing project conventions unless the task explicitly requires changing them.
+
+---
+
+## Code Style
+
+- Follow **PER-CS 2.0.0** PHP coding standard.
+- Use **short array syntax** `[]` instead of `array()`.
+- Use `snake_case` for local variables and function/method arguments.
+- Use `snake_case` with the `gw_` prefix for global functions and legacy-style global methods.
+- Prefix private properties and methods with `_`, for example `_data`, `_build()`.
+- Keep code comments in English.
+- Add or update brief PHPDoc blocks for methods that are changed or introduced.
+
+---
+
+## Legacy Compatibility Rules
+
+- During the current restoration phase, all code must remain executable on PHP 5.6.
+- Do not introduce syntax or built-in functions unavailable in PHP 5.6 while this phase is active.
+- Prefer changes that simplify the later transition to PHP 8.3.
+- Do not replace project-specific legacy conventions with framework-style abstractions unless explicitly requested.
+- Preserve backward compatibility in public behavior, URL parameters, request keys, and storage-related structures unless the task explicitly requires changing them.
+---
+
+## Domain Entities
+
+The main domain entities used in Glossword include constants and targets for dictionaries, terms, topics, users, visual themes, virtual keyboards, custom pages, custom alphabetical indexes, abbreviations, and admin menu management.
+
+| Entity | Project target/key |
+|---|---|
+| Dictionary topics | `topics` |
+| Dictionaries | `dicts` |
+| Terms | `terms` |
+| Users | `users` |
+| Virtual keyboards | `virtual-keyboards` |
+| Visual themes | `visual-themes` |
+| Alphabetical indexes | `custom-az` |
+| Custom pages | `custom-pages` |
+| Admin menu items | `menumanager` |
+| Abbreviations | `abbr` |
+
+---
+
+## Directory Structure
+
+The repository has a legacy-oriented layout, with the main application code in `1.8/` and environment/container files at repository root .
+
+- `1.8/` — main application source code for the current Glossword branch.
+    - This directory contains the legacy PHP application, business logic, admin/frontend handlers, libraries, templates, and feature-specific code.
+    - Most application-level code changes should happen here.
+
+- `docker/` — Docker-related helper files and environment-specific container assets .
+- `Dockerfile` — base container definition for the project runtime .
+- `entrypoint.sh` — container startup script .
+- `docker-compose.yml` — main local development stack definition .
+- `docker-compose.override.yml` — local override for development-specific adjustments .
+- `README.markdown` — top-level repository notes .
+
+### Structure inside `1.8/`
+
+The internal structure of `1.8/` follows a legacy application layout. When documenting or changing code, use the following responsibility areas as guidance:
+
+- bootstrap/config files — global constants, initialization, environment setup, backward-compatibility definitions
+- libraries/core classes — reusable low-level classes and shared infrastructure
+- feature-specific legacy handlers and modules — admin/frontend target-specific code
+- templates/views — rendering layer and HTML output
+- maintenance/import/export tools — technical scripts related to data processing and project maintenance
+
+### Directory Conventions for AI Agents
+
+- Prefer minimal and localized changes inside the existing directory layout.
+- Do not move legacy files between directories unless the task explicitly requires restructuring.
+- When adding new reusable code, place it near the existing responsibility area instead of creating a new top-level structure.
+- If a directory has mixed responsibilities because of legacy history, preserve the current organization and improve it incrementally.
+
+### Change Placement Rules
+
+- PHP application logic usually belongs inside `1.8/`.
+- Runtime and container changes usually belong in root files or `docker/`.
+- Do not duplicate constants or routing identifiers across files; reuse existing central definitions.
+- When new actions or targets are required, add them next to existing ones and keep naming consistent.
+- Use existing URL helpers and constants instead of inventing new routing schemes unless the task explicitly requires routing redesign.
+- Do not edit PHP files in `1.8/gw_install/temp/`; these are generated compiled-template output. Make changes in the original template/source files instead.
+- The `gw_admin` JavaScript template is in `1.8/gw_temp/t/gw_admin/scripts.js` and is also embedded in `1.8/gw_install/xml/visual-themes_gw_admin_2012-09[Sep]-30.xml`. When changing this script, update both copies so the live template and installer remain in sync.
+
+---
+
+## Stability and "Handle with Care" Areas
+
+This is an actively maintained legacy project. Almost everything can be changed, but some areas should be treated as stable protocol and modified only with a clear reason.
+
+**Handle with care:**
+
+- License headers and copyright notices.
+- Core constants for actions, targets, and DB table names (`GWA*`, `GWT*`, `TBL_*`, etc.).
+- Dictionary field definitions and their numeric keys, because they are part of a stable storage/import-export format.
+- Existing URL parameter conventions such as `a`, `t`, `tid` / `GW_TARGET_ID`, `w1`, `w2`.
+- Environment and Docker configuration files in repository root .
+- Historical version markers and legacy comments tied to previous releases.
+
+If these areas are changed, there must be a clear reason such as protocol redesign, migration work, or explicit human review.
+
+**Usually safe to refactor in normal tasks:**
+
+- Internal helper methods and private functions.
+- Replacing old array syntax with `[]`.
+- Replacing manual table prefix concatenation with `gw_get_tbl_name()`.
+- Removing duplication by extracting private helper methods.
+- Improving PHPDoc, comments, and local variable naming without changing external behavior.
+
+---
+
+## Architecture Conventions
+
+- Use `gw_get_tbl_name('<table_name>')` instead of `$this->sys['tbl_prefix'].'<table_name>'`.
+- `$this->gw_this['vars']` is already normalized, filtered, and validated; do **not** re-normalize it and do **not** re-apply defaults in business code.
+- SQL queries must be compatible with MySQL 5.7 and written with future MySQL 8 compatibility in mind.
+- Inside loops over DB result rows, do **not** add redundant key existence checks for columns that are already selected by the query.
+- Preserve existing public API names, request keys, and protocol-level parameter names unless the task explicitly requires changing them.
+
+### `$this->gw_this` Structure
+
+- `$gw_this` is a global associative array that stores project-wide runtime variables, settings, and internal structures.
+- Inside classes, it is accessed through `$this->gw_this`.
+
+Key points:
+
+- `$gw_this['vars']` is a filtered and validated copy of `$_REQUEST`.
+- In class code, request data must be read through `$this->gw_this['vars']`, not directly from `$_GET`, `$_POST`, or `$_REQUEST`.
+- Values in `$this->gw_this['vars']` are already prepared for application use, including normalization and defaults where applicable.
+- Other keys in `$gw_this` may contain routing context, user/session-related runtime state, language/theme-related values, and module/addon-specific structures.
+- `$gw_this` is not a generic place for new ad-hoc data; new keys should be introduced only when justified at architecture level.
+
+Guidelines:
+
+- Treat `$this->gw_this` as read-only in most class-level code unless working on bootstrap/core initialization logic.
+- When adding new request parameters, ensure validation and normalization happen before values are placed into `$gw_this['vars']`.
+- Prefer reading shared per-request context from `$this->gw_this` instead of introducing new globals.
+
+---
+
+## Database Conventions
+
+- SQL must be compatible with MySQL 5.7, with a forward path to MySQL 8.
+- Avoid MySQL-8-only syntax unless the task explicitly requires it and compatibility impact is addressed.
+- Reuse the project's existing DB helpers and query style instead of introducing a parallel DB access approach.
+- Keep schema-related assumptions compatible with legacy import/export and dictionary field definitions.
+
+---
+
+## Naming and Refactoring Notes
+
+- Preserve existing public API names, array keys, and request parameter names unless the task explicitly includes protocol refactoring.
+- Prefer local cleanup and wrapper/helper methods over mass renaming in legacy code.
+- Keep global helper naming consistent with existing `gw_` conventions.
+- Do not perform broad stylistic rewrites in unrelated files.
+
+---
+
+## Security
+
+- Always validate and sanitize user input before use.
+- Use the project's existing SQL abstraction and proper escaping/parameter handling consistently.
+- Be aware of XSS risks when outputting user-supplied data into HTML.
+- Be careful with request parameters reused in URLs, SQL, HTML attributes, and JavaScript contexts.
+- When refactoring legacy code, check whether the existing behavior relies on implicit trust boundaries and make such risks explicit.
+
+---
+
+## When Reviewing or Writing Code
+
+- Suggest decomposition opportunities where they improve readability and maintenance.
+- Note best-practice alternatives for similar tasks, but keep recommendations compatible with the current project architecture.
+- Preserve existing comments where possible; fix inaccuracies, grammar, and outdated wording when editing nearby code.
+- Flag potential security vulnerabilities and backward-compatibility risks.
+- Prefer small, reviewable changes over large rewrites.
+
+---
+
+## Environment
+
+The repository includes Docker-based local environment files at the top level, while the main application source code lives in `1.8/`.
+
+- `docker-compose.yml` / `docker-compose.override.yml` — local development stack
+- `Dockerfile` and `entrypoint.sh` — container runtime setup
+- `docker/` — helper files for containerized environment
+- `1.8/` — main legacy application source code

@@ -850,7 +850,7 @@ function gw_get_dict_stats()
  * @param string $url URL pattern without page number suffix
  * @return string HTML code ready to use in layout
  */
-function gw_get_pagination($pageTotal, $pageCurrent = 1, $url)
+function gw_get_pagination($pageTotal, $pageCurrent, $url)
 {
     global $sys, $oHtml, $ar_theme;
 
@@ -1549,9 +1549,10 @@ function getLettersArray($id_dict, $w = '')
     $az_sql = '';
 
     if ($arDictParam['az_order']) {
-        $az_sql = 'FIELD(t.term_a, ' . $arDictParam['az_order'] .
-            '), FIELD(t.term_b, ' . $arDictParam['az_order'] .
-            '), FIELD(t.term_c, ' . $arDictParam['az_order'] . '), ';
+        /* MIN() keeps the query compatible with sql_mode=only_full_group_by */
+        $az_sql = 'FIELD(MIN(t.term_a), ' . $arDictParam['az_order'] .
+            '), FIELD(MIN(t.term_b), ' . $arDictParam['az_order'] .
+            '), FIELD(MIN(t.term_c), ' . $arDictParam['az_order'] . '), ';
     }
 
     // Since 1.8.4: cannot be cached because of delayed postings

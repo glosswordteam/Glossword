@@ -31,6 +31,9 @@ class pch_template extends gwv_template
     /** @var string Name of the last parsed variable; used for cache invalidation */
     public $var_last_parsed = '';
 
+    /** @var array Per-request template data storage */
+    public $tmp = [];
+
     /* File-based */
     /*
     public function init()

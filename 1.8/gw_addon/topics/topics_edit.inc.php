@@ -41,7 +41,7 @@ $arParsed['ar'] =& $this->gw_this['ar_topics_list'];
 $arParsed['date_created'] += ($this->oSess->user_get_time_seconds());
 $arParsed['date_modified'] += ($this->oSess->user_get_time_seconds());
 
-$is_allow_edit = ($this->oSess->is('is-topics') ? 1 : ($this->oSess->is('is-topics-own') && ($arParsed['id_user'] == $this->oSess->id_user)) ? 1 : 0);
+$is_allow_edit = ($this->oSess->is('is-topics') ? 1 : (($this->oSess->is('is-topics-own') && ($arParsed['id_user'] == $this->oSess->id_user)) ? 1 : 0));
 if (!$is_allow_edit) {
     $this->str .= '<p class="xu">' . $this->oL->m('reason_13') . '</p>';
     return;

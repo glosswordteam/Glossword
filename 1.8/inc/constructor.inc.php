@@ -1038,7 +1038,7 @@ var gw_path_temp = "' . $sys['path_temporary'] . '";
 gwVT.init();
 ';
 /* */
-if ( $arDictParam['id']
+if ( !empty( $arDictParam['id'] )
 		&& (($gw_this['vars'][GW_ACTION] == 'index')
 		|| ($gw_this['vars'][GW_ACTION] == GW_A_SEARCH)
 		|| ($gw_this['vars'][GW_ACTION] == 'term')
@@ -1172,7 +1172,7 @@ if ( sizeof( $gw_this['ar_themes_select'] ) > 1 )
 	$oTpl->addVal( 'v:select_visualtheme', $gw_this['select_themes'] );
 }
 $oTpl->addVal( 'l:visual_theme', $oL->m( 'visual_theme' ) );
-$oTpl->addVal('v:select_dict', getDictSrch('', 1, 99, '', 1, $arDictParam['id']));
+$oTpl->addVal('v:select_dict', getDictSrch('', 1, 99, '', 1, isset($arDictParam['id']) ? $arDictParam['id'] : 0));
 $oTpl->addVal('v:breadcrumb', implode($sys['txt_sep_breadcrump'], $gw_this['ar_breadcrumb']));
 $oTpl->addVal('v:html_title', strip_tags(implode($sys['txt_sep_htmltitle'], $gw_this['arTitle'])));
 $oTpl->addVal('v:meta_keywords', strip_tags(gw_searchkeys(array_merge($k, $kw))));

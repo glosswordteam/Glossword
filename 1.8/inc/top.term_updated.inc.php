@@ -142,10 +142,10 @@ foreach ($ar_terms as $arV) {
             $oSess->is('is-terms')
                 ? 1
                 : (
-                ($arV['id_user'] == $oSess->id_guest)
-                || ($oSess->is('is-terms-own') && ($arV['id_user'] == $oSess->id_user))
+                (($arV['id_user'] == $oSess->id_guest)
+                || ($oSess->is('is-terms-own') && ($arV['id_user'] == $oSess->id_user)))
+                    ? 1 : 0
             )
-                ? 1 : 0
         ) {
             $str_edit = $oHtml->a($href_edit, $oL->m('3_edit'), $oL->m('terms') . ': ' . $oL->m('3_edit'));
             $url_term = $oHtml->a($href_edit, strip_tags($arV['term']));

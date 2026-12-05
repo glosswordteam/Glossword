@@ -398,7 +398,7 @@
 <div style="display:table-cell;vertical-align:top">
 <div style="display:table;width:100%">
 <div style="display:table-cell;vertical-align:top">
-<strong class="xw">{v:term}</strong> <span class="xt">{v:status}</span>
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px"><strong class="xw">{v:term}</strong><span class="xt">{v:status}</span></div>
 <label class="defnpreview" for="id-term-{v:id_term}" style="display:block;margin:8px 0 0">{v:defn}</label>
 </div>
 <div style="display:table-cell;width:150px;vertical-align:top;text-align:right;white-space:nowrap;padding-left:12px">
