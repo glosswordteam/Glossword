@@ -127,7 +127,7 @@ switch ($this->gv['step']) {
 
 <label for="arp-db-host-"' . $ar_class_incorrect['db_host'] . '><em>' . $this->oTkit->_(20031) . '&#160;<strong class="state-warning">*</strong></em>
 	<input id="arp-db-host-" type="text" class="inp w50" name="arp[db_host]" value="' . $this->gv['arp']['db_host'] . '"/>
-	<em class="tip">' . $this->oTkit->_(20032) . '</em>
+	<em class="tip">' . $this->oTkit->_(20032) . ' ' . $this->oTkit->_(20078) . '</em>
 </label>
 
 <label for="arp-db-user-"' . $ar_class_incorrect['db_user'] . '><em>' . $this->oTkit->_(20033) . '&#160;<strong class="state-warning">*</strong></em>
@@ -580,11 +580,14 @@ function INSTALL_select_db_name(id)
 
         /* Admin account and installation path */
         if (!isset($this->gv['arp']['post'])) {
+            $server_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : (isset($_SERVER['SERVER_NAME']) ? $_SERVER['SERVER_NAME'] : '');
+            /* E-mail addresses cannot contain a port, so use the host name only. */
+            $email_host = preg_replace('/:[0-9]+$/', '', $server_host);
             $this->gv['arp']['admin_name'] = 'Admin User';
             $this->gv['arp']['admin_login'] = 'admin';
             $this->gv['arp']['admin_pass'] = '';
-            $this->gv['arp']['server_host'] = (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '');
-            $this->gv['arp']['admin_email'] = 'admin@' . $this->gv['arp']['server_host'];
+            $this->gv['arp']['server_host'] = $server_host;
+            $this->gv['arp']['admin_email'] = 'admin@' . ($email_host !== '' ? $email_host : 'localhost');
             $this->gv['arp']['server_dir'] = dirname(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '');
             $ar_path = explode("/", $this->gv['arp']['server_dir']);
             unset($ar_path[sizeof($ar_path) - 1]);
@@ -609,7 +612,7 @@ function INSTALL_select_db_name(id)
             'v:text_after',
             '<div class="center">' . '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
-            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . '<input type="hidden" name="arp[db_settings]" value="' . ($this->gv['arp']['db_settings']) . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . '<input type="hidden" name="arp[db_settings]" value="' . ($this->gv['arp']['db_settings'] ?? '') . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
                 20007
             ) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(
                 10002
@@ -656,7 +659,7 @@ function INSTALL_select_db_name(id)
 
 <label>
 <em>' . $this->oTkit->_(20063) . '</em>
-<textarea rows="2" cols="40" id="full-path" type="text" class="inp w75 disabled" disabled="disabled"></textarea>
+<textarea rows="2" cols="40" id="full-path" class="inp w75 disabled" disabled="disabled"></textarea>
 </label>
 
 </fieldset>
@@ -1122,6 +1125,14 @@ start_timer_full_path();
                 $this->gv['arp']['server_dir'],
                 '/'
             );
+
+        /* Resolve the lock file path for the notice below. */
+        $lock_dir = realpath(dirname($this->g('file_lock')));
+        $lock_path = $lock_dir
+            ? $lock_dir . '/' . basename($this->g('file_lock'))
+            : $this->g('file_lock');
+        $lock_path = str_replace('\\', '/', $lock_path);
+
         $this->oTpl->addVal(
             'v:text_inside',
             '
@@ -1141,6 +1152,7 @@ start_timer_full_path();
 <em>' . $this->oTkit->_(20073) . '</em>
 <a href="#" onclick="window.open(\'' . $this->gv['arp']['server_url'] . '/\');return false;">' . $this->gv['arp']['server_url'] . '/</a>
 </label>
+<p class="note-afterpost" style="text-align: left;">' . $this->oTkit->_(20079, '<samp>' . $lock_path . '</samp>') . '</p>
 '
         );
 

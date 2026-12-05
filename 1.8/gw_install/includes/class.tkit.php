@@ -76,6 +76,10 @@ class tkit
             include($filename);
             $this->ar_languages[] = $a;
         }
+        /* Keep a stable order independent of the filesystem glob() order. */
+        usort($this->ar_languages, function ($left, $right) {
+            return (int) $left['id_lang'] <=> (int) $right['id_lang'];
+        });
     }
 
     /* */

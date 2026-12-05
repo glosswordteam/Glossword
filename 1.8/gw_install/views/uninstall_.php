@@ -155,6 +155,7 @@ switch ($this->gv['step']) {
             $this->oDb->forge->drop_table($tablename);
         }
         $ar_status[] = $this->oTkit->_(20019);
+        $ar_status[] = '<a href="' . $this->g('file_index') . '">' . $this->oTkit->_(20021) . '</a>';
         break;
 }
 

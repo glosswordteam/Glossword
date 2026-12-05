@@ -32,7 +32,7 @@ foreach ($ar_languages as $il => $iname) {
 }
 $this->oTpl->addVal(
     'v:form_select_il',
-    '<select size="3" id="arg-il-" name="arg[il]" class="inp">' . $str_il . '</select>'
+    '<select size="5" id="arg-il-" name="arg[il]" class="inp">' . $str_il . '</select>'
 );
 
 /* */

@@ -1064,6 +1064,14 @@ class gw_mini_site
             }
         }
 
+        /*
+         * `arp` can be either an array of fields (early steps) or a base64-encoded
+         * string passed between later steps, so only replace an empty value.
+         */
+        if (!isset($this->gv['arp']) || $this->gv['arp'] === '') {
+            $this->gv['arp'] = [];
+        }
+
         $o_globals->do_default($this->gv['target'], 'chooselanguage');
         $o_globals->do_default($this->gv['il'], 'english');
         $o_globals->do_default($this->gv['step'], '1');
