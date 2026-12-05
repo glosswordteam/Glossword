@@ -280,7 +280,7 @@ if ($this->gw_this['vars']['w1'] == '2') {
             $strQ = '';
             $filename = $this->sys['path_export'] . '/' .
                 date("Y-m[M]-d", $this->sys['time_now_gmt_unix']) .
-                '_id' . $this->gw_this['vars']['id'] . '_' . $arDictParam['tablename'] . '_dict.' . FORMAT_EXT;
+                '_id' . $this->gw_this['vars']['id'] . '_' . $arDictParam['tablename'] . '_dict_' . gw_get_export_hash() . '.' . FORMAT_EXT;
 
             $this->str .= '<li>';
             $this->str .= $oHtml->a($filename, $filename) . '&#8230; ';
@@ -307,7 +307,7 @@ if ($this->gw_this['vars']['w1'] == '2') {
             $strQ = '';
             $filename = $this->sys['path_export'] . '/' .
                 date("Y-m[M]-d", $this->sys['time_now_gmt_unix']) .
-                '_id' . $this->gw_this['vars']['id'] . '_' . $arDictParam['tablename'] . '_stats.' . FORMAT_EXT;
+                '_id' . $this->gw_this['vars']['id'] . '_' . $arDictParam['tablename'] . '_stats_' . gw_get_export_hash() . '.' . FORMAT_EXT;
 
             $this->str .= '<li>';
             $this->str .= $oHtml->a($filename, $filename) . '&#8230; ';
@@ -325,7 +325,7 @@ if ($this->gw_this['vars']['w1'] == '2') {
             $strQ = '';
             $filename = $this->sys['path_export'] . '/' .
                 date("Y-m[M]-d", $this->sys['time_now_gmt_unix']) .
-                '_id' . $this->gw_this['vars']['id'] . '_' . $arDictParam['tablename'] . '_structure.' . FORMAT_EXT;
+                '_id' . $this->gw_this['vars']['id'] . '_' . $arDictParam['tablename'] . '_structure_' . gw_get_export_hash() . '.' . FORMAT_EXT;
             $this->str .= '<li>';
             $this->str .= $oHtml->a($filename, $filename) . '&#8230; ';
             $strQ .= '# <!-- ' . $filename . ' -->' . CRLF;

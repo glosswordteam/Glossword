@@ -288,7 +288,7 @@ class gw_addon_topic_admin extends gw_addon
             } else {
                 /* Write to disk */
                 $mode = 'w';
-                $filename = $this->sys['path_export'] . '/topics/' . $filename;
+                $filename = $this->sys['path_export'] . '/topics/' . gw_get_export_hashed_name($filename);
                 $this->str .= '<ul class="xt">';
                 $this->str .= '<li><span class="gray">';
                 $this->str .= $this->oHtml->a($filename, $filename) . '</span>&#8230; ';

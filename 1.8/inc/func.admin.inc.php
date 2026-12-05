@@ -743,3 +743,34 @@ function gw_admin_get_menu_items()
 
     return $ar_result;
 }
+
+/**
+ * Returns a random md5 hash shared by all files of the current export run.
+ * Exported files are reachable over HTTP, the hash makes their names unguessable.
+ *
+ * @return string 32 hex characters.
+ */
+function gw_get_export_hash()
+{
+    static $hash = '';
+    if ($hash === '') {
+        $hash = md5(random_bytes(16));
+    }
+    return $hash;
+}
+
+/**
+ * Inserts the export hash before the file extension.
+ * Example: "gw_topics_map_2026-12[Dec]-05.xml" -> "gw_topics_map_2026-12[Dec]-05_<md5>.xml".
+ *
+ * @param string $filename File name with extension, without directory.
+ * @return string
+ */
+function gw_get_export_hashed_name($filename)
+{
+    $pos = strrpos($filename, '.');
+    if ($pos === false) {
+        return $filename . '_' . gw_get_export_hash();
+    }
+    return substr($filename, 0, $pos) . '_' . gw_get_export_hash() . substr($filename, $pos);
+}

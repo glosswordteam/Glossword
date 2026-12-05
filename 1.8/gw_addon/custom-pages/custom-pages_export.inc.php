@@ -155,7 +155,7 @@ if (!isset($this->gw_this['vars']['arPost']['fmt'])) {
 
     /* Write XML to disk and show the result in admin UI. */
     $mode = 'w';
-    $filename = $this->sys['path_export'] . '/' . $filename;
+    $filename = $this->sys['path_export'] . '/' . gw_get_export_hashed_name($filename);
 
     $this->str .= '<ul class="xt">';
     $this->str .= '<li><span class="gray">';

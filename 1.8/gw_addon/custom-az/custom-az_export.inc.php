@@ -97,7 +97,7 @@ if ($this->gw_this['vars']['post'] == '') {
     } else {
         /* Write to disk */
         $mode = 'w';
-        $filename = $this->sys['path_export'] . '/' . $this->filename;
+        $filename = $this->sys['path_export'] . '/' . gw_get_export_hashed_name($this->filename);
         $this->str .= '<ul class="xt">';
         $this->str .= '<li><span class="gray">';
         $this->str .= $this->oHtml->a(urldecode($filename), $filename) . '</span>&#8230; ';

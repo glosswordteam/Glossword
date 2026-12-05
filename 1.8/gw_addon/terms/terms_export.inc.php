@@ -20,11 +20,23 @@ if (!defined('IN_GW')) {
 $this->str .= $this->_get_nav();
 
 
-function getExportFilename($f, $cnt, $fmt)
-{
-    $r = strlen($cnt);
-    $seq = "_%0" . $r . "d_of_%0" . $r . "d";
-    return $f . $seq . '.' . $fmt;
+if (!function_exists('gw_get_export_filename')) {
+    /**
+     * Build export filename with the export hash and a sequence placeholder.
+     * Example result pattern: "file_<md5>_%02d_of_%02d.ext".
+     * Used by export-XML, export-CSV and export-SQL.
+     *
+     * @param string $filename    Base filename without extension.
+     * @param int    $parts_count Total parts count.
+     * @param string $format      File extension or format.
+     * @return string
+     */
+    function gw_get_export_filename($filename, $parts_count, $format)
+    {
+        $digits = strlen((string) $parts_count);
+        $sequence_pattern = '_%0' . $digits . 'd_of_%0' . $digits . 'd';
+        return $filename . '_' . gw_get_export_hash() . $sequence_pattern . '.' . $format;
+    }
 }
 
 
