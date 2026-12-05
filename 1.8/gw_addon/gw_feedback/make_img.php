@@ -12,6 +12,15 @@
  * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
 
+/*
+ * The CAPTCHA image is served directly, outside the application bootstrap.
+ * The shared libraries below are guarded by IN_GW, so define it before
+ * including them; otherwise the script stops before storing the code.
+ */
+if (!defined('IN_GW')) {
+    define('IN_GW', true);
+}
+
 /* ------------------------------------------------------- */
 /**
  * Pick a random sample of $maxchar characters from $alphabet, without repetition.
@@ -35,8 +44,8 @@ function gw_make_captcha()
     /* font settings */
     $alphabet = 'QWRUSDFGZ23456789';
     $alphabet_length = strlen($alphabet);
-    /* characters for a new image */
-    $chars = gw_str_random('QWRUSDFGZ23456789', mt_rand(3, 6));
+    /* characters for a new image (max length must fit the `captcha` column, varchar(5)) */
+    $chars = gw_str_random('QWRUSDFGZ23456789', mt_rand(3, 5));
     $len = strlen($chars);
     $foreground_color = [mt_rand(0, 100), mt_rand(0, 100), mt_rand(0, 100)];
     $background_color = [mt_rand(200, 255), mt_rand(200, 255), mt_rand(200, 255)];
@@ -186,10 +195,19 @@ function gw_make_captcha()
     include('../../' . $sys['path_gwlib'] . '/class.func.php');
     include('../../' . $sys['path_gwlib'] . '/class.db.mysqli.php');
     $oDb = new gwtkDb;
-    /* Clean old entries */
-    $oDb->sqlExec('DELETE FROM `' . $sys['tbl_prefix'] . 'captcha` WHERE date_created < ' . ($sys['time_gmt'] - 3600));
-    /* Insert number */
-    $oDb->sqlExec('INSERT INTO `' . $sys['tbl_prefix'] . 'captcha` (`date_created`, `captcha`) VALUES (\'' . $sys['time_gmt'] . '\',\'' . $chars . '\')');
+    /*
+     * The image is already sent, so a database error must not leak into the
+     * response. Catch it here; a failed store simply means the code is not
+     * accepted (the user can request a new CAPTCHA).
+     */
+    try {
+        /* Clean old entries */
+        $oDb->sqlExec('DELETE FROM `' . $sys['tbl_prefix'] . 'captcha` WHERE date_created < ' . ($sys['time_gmt'] - 3600));
+        /* Insert number */
+        $oDb->sqlExec('INSERT INTO `' . $sys['tbl_prefix'] . 'captcha` (`date_created`, `captcha`) VALUES (\'' . $sys['time_gmt'] . '\',\'' . $chars . '\')');
+    } catch (\Throwable $e) {
+        error_log('CAPTCHA store failed: ' . $e->getMessage());
+    }
 }
 
 /* Auto time for server */

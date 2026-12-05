@@ -540,7 +540,8 @@ if (!class_exists('gwtkDataBase')) {
 
         private function _isSelectQuery($q)
         {
-            return (bool)preg_match('/^\s*SELECT\b/i', $q);
+            /* Statements that return a result set, not just plain SELECT. */
+            return (bool)preg_match('/^\s*(SELECT|SHOW|DESCRIBE|DESC|EXPLAIN|WITH)\b/i', $q);
         }
 
         private function _isExecQuery($q)

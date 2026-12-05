@@ -77,7 +77,7 @@ function gw_export_sqltable($tablename)
     $sql = 'SHOW CREATE TABLE `' . $tablename . '`';
     $arSql = $oDb->sqlExec($sql);
 
-    $strQ .= $arSql[0]['Create Table'] . ';' . CRLF;
+    $strQ .= ($arSql[0]['Create Table'] ?? '') . ';' . CRLF;
     $q_mysql = 'SQL_BIG_RESULT';
     $sql = 'SELECT ' . $q_mysql . ' * FROM `' . $tablename . '`';
     $arSql = $oDb->sqlExec($sql);

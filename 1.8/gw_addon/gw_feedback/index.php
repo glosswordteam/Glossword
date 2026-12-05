@@ -151,10 +151,6 @@ class gw_addon_feedback extends gw_addon
                     '<td class="td2">' . $ar_broken_msg['email'] . $oForm->field('input', 'email', textcodetoform($vars['email'])) . '</td>' .
                     '</tr>';
                 $str_form .= '<tr>' .
-                    '<td class="td1">' . $this->oL->m('1278') . ':' . $ar_req_msg['email1'] . '</td>' .
-                    '<td class="td2">' . $ar_broken_msg['email1'] . $oForm->field('input', 'arPost[email1]', textcodetoform($vars['email1'])) . '</td>' .
-                    '</tr>';
-                $str_form .= '<tr>' .
                     '<td class="td1">' . $this->oL->m('1080') . ':' . $ar_req_msg['subject'] . '</td>' .
                     '<td class="td2">' . $ar_broken_msg['subject'] . $oForm->field('input', 'arPost[subject]', textcodetoform($vars['subject'])) . '</td>' .
                     '</tr>';
@@ -179,11 +175,12 @@ class gw_addon_feedback extends gw_addon
                 break;
         }
         $oForm->setTag('input', 'class', 'input50');
-        $oForm->setTag('input', 'style', 'font-size:200%');
+        $oForm->setTag('input', 'style', 'font-size:200%;text-transform:uppercase');
         /* CAPTCHA, 20 june 2007 */
         if (function_exists('imagecreatefrompng')) {
             $this->oHtml->setTag('a', 'onclick', 'gw_getElementById(\'captcha\').src=\'' . $this->sys['server_dir'] . '/' . $this->sys['path_addon'] . '/gw_feedback/make_img.php?' . '\'+Math.random();return false');
-            $oForm->setTag('input', 'maxlength', '6');
+            $oForm->setTag('input', 'maxlength', '5');
+            $oForm->setTag('input', 'oninput', 'this.value=this.value.toUpperCase()');
             $url_page_refresh = $this->oHtml->a('#', $this->oL->m('1279'));
             $str_form .= '<tr>' .
                 '<td class="td1">' . $this->oL->m('1269') . ':' . $ar_req_msg['captcha'] . '</td>' .
@@ -191,9 +188,10 @@ class gw_addon_feedback extends gw_addon
                 '<span style="float:right;margin:2em 2em 0 0">' . $url_page_refresh . '</span>' .
                 '<img id="captcha" src="' . $this->sys['server_dir'] . '/' . $this->sys['path_addon'] . '/gw_feedback/make_img.php?' . time() . '" width="175" height="60" alt="CAPTCHA" />' .
                 '<br />' . $ar_broken_msg['captcha'] . $oForm->field('input', 'arPost[captcha]', textcodetoform($vars['captcha'])) .
-                '<br />' . $this->oL->m('1280') . '</td>' .
+                '</td>' .
                 '</tr>';
             $oForm->setTag('input', 'maxlength', '');
+            $oForm->setTag('input', 'oninput', '');
         }
         $str_form .= '</tbody></table>';
         $str_form .= $oForm->field('hidden', GW_ACTION, GW_A_CUSTOMPAGE);
@@ -217,7 +215,7 @@ class gw_addon_feedback extends gw_addon
     {
         global $str;
 
-        $fields = ['message', 'term', 'defn', 'title', 'url', 'subject', 'email1'];
+        $fields = ['message', 'term', 'defn', 'title', 'url', 'subject'];
         foreach ($fields as $f) {
             $vars[$f] = (isset($this->gw_this['vars']['arPost'][$f])
                 && (trim($this->gw_this['vars']['arPost'][$f]) != '')) ? $this->gw_this['vars']['arPost'][$f] : '';
@@ -234,7 +232,7 @@ class gw_addon_feedback extends gw_addon
                 $ar_req_fields = ['defn', 'captcha'];
                 break;
             case 'sendpage':
-                $ar_req_fields = ['name', 'email', 'email1', 'subject', 'message', 'captcha'];
+                $ar_req_fields = ['name', 'email', 'subject', 'message', 'captcha'];
                 $vars['subject'] = ($vars['subject']) ? $vars['subject'] : $this->oL->m('1277');
                 $vars['message'] = ($vars['message']) ? $vars['message'] : sprintf($this->oL->m('1276'), CRLF . $vars['title'], CRLF . str_replace('&amp;', '&', $vars['url']));
                 break;
@@ -330,7 +328,6 @@ class gw_addon_feedback extends gw_addon
                 $mail_body .= '<br />';
 
                 $mail_subject = $vars['subject'] ? $vars['subject'] : gw_htmlspecialchars_ltgt($this->sys['site_name']) . ' ' . $this->oL->m('web_m_fb');
-                $mail_to = $vars['email1'] ? gw_htmlspecialchars_ltgt($vars['email1']) : $this->sys['y_email'];
                 $mail_body .= '<br /><div>' . $vars['name'] . '<br/> ' . $vars['email'];
                 $mail_body .= '</div><br /><div style="font-size:70%">' . REMOTE_IP;
                 $mail_body .= '<br />' . REMOTE_UA . '</div>';
