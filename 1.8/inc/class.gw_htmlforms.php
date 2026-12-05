@@ -32,6 +32,10 @@ class gw_htmlforms extends gwForms
     public $oFieldExt     = [];
     public $arFields      = [];
     public $arEl          = [];
+    /** @var array Abbreviations loaded from the database */
+    public $arAbbr        = [];
+    /** @var array Translations loaded from the database */
+    public $arTrns        = [];
     public $is_abbr_short = 0; // [ 0 - abbreviation | 1 - abbr.   ]
 
     // available functions
@@ -575,7 +579,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		{
 			$tmp['cur_element'] = 'arTrns';
 		}
-		$tmp['cur_array'] = $this->$tmp['cur_element'];
+		$tmp['cur_array'] = $this->{$tmp['cur_element']};
 
 		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		//

@@ -130,7 +130,6 @@ if ($this->gw_this['vars']['post'] == '') {
         'is_filter_specials',
         'is_filter_stopwords',
         'is_show_az',
-        'is_leech',
         'is_sens_num',
         'is_sens_alp',
         'is_sens_chr',

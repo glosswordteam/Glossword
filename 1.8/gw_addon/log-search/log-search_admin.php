@@ -443,7 +443,7 @@ class gw_addon_log_search_admin extends gw_addon
     public function alpha()
     {
         global $strR;
-        if (is_array($this->gw_this['vars']['arControl'])) {
+        if (!empty($this->gw_this['vars']['arControl'])) {
             $arControl = array_keys($this->gw_this['vars']['arControl']);
             $this->gw_this['vars'][GW_ACTION] = $arControl[0];
             $this->gw_this['vars']['tid'] = $this->gw_this['vars']['arPost']['id_abbr'];

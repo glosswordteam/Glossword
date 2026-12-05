@@ -145,7 +145,9 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->oDb->sqlExec($sql);
     }
 
-    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_CUSTOMPAGE);
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_CUSTOMPAGE, [
+        'note_afterpost' => $this->oL->m('custom_page_created'),
+    ]);
 
     $this->str .= postQuery(
         $ar_queries,

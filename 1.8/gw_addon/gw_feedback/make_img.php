@@ -84,7 +84,7 @@ function gw_make_captcha()
     for ($i = 0; $i < $len; $i++) {
         $font_file_id = mt_rand(0, sizeof($ar_fonts) - 1);
         $m = $font_metrics[$font_file_id][$chars[$i]];
-        $y = mt_rand(-$fluctuation_amplitude, $fluctuation_amplitude) + ($height - $fontfile_height[$font_file_id]) / 2 + 2;
+        $y = (int) (mt_rand(-$fluctuation_amplitude, $fluctuation_amplitude) + ($height - $fontfile_height[$font_file_id]) / 2 + 2);
         /* Font size -6 big .. 6 small */
         $shift = $resize = mt_rand(-6, 6);
         imagecopyresampled($im1, $font_resource[$font_file_id],
@@ -100,7 +100,9 @@ function gw_make_captcha()
     /* Clean font images */
     if (!empty($font_resource)) {
         foreach ($font_resource as $k => $v) {
-            imagedestroy($v);
+            if (PHP_VERSION_ID < 80000) {
+                imagedestroy($v);
+            }
         }
     }
     /* The distortion algorithm was taken from KCAPTCHA http://captcha.ru/ */
@@ -130,10 +132,10 @@ function gw_make_captcha()
                 $color_y = 255;
                 $color_xy = 255;
             } else {
-                $color = imagecolorat($im1, $sx, $sy) & 0xFF;
-                $color_x = imagecolorat($im1, $sx + 1, $sy) & 0xFF;
-                $color_y = imagecolorat($im1, $sx, $sy + 1) & 0xFF;
-                $color_xy = imagecolorat($im1, $sx + 1, $sy + 1) & 0xFF;
+                $color = imagecolorat($im1, (int) $sx, (int) $sy) & 0xFF;
+                $color_x = imagecolorat($im1, (int) $sx + 1, (int) $sy) & 0xFF;
+                $color_y = imagecolorat($im1, (int) $sx, (int) $sy + 1) & 0xFF;
+                $color_xy = imagecolorat($im1, (int) $sx + 1, (int) $sy + 1) & 0xFF;
             }
             if ($color == 0 && $color_x == 0 && $color_y == 0 && $color_xy == 0) {
                 $newred = $foreground_color[0];
@@ -160,7 +162,7 @@ function gw_make_captcha()
                     $newblue = $newcolor0 * $foreground_color[2] + $newcolor * $background_color[2];
                 }
             }
-            imagesetpixel($im2, $x, $y, imagecolorallocate($im2, $newred, $newgreen, $newblue));
+            imagesetpixel($im2, $x, $y, imagecolorallocate($im2, (int) $newred, (int) $newgreen, (int) $newblue));
         }
     }
     imagecopymerge($im2, imagecreatefrompng('img/bg.png'), 0, 0, mt_rand(0, 60), mt_rand(0, 10), 300, 60, mt_rand(5, 25));
@@ -172,8 +174,10 @@ function gw_make_captcha()
     header("Pragma: no-cache");
     header('Content-type: image/jpeg');
     imagejpeg($im2, $file = null, 25);
-    imagedestroy($im1);
-    imagedestroy($im2);
+    if (PHP_VERSION_ID < 80000) {
+        imagedestroy($im1);
+        imagedestroy($im2);
+    }
 
     /* Insert CAPTCHA number into database */
     global $sys;

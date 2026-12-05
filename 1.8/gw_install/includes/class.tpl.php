@@ -229,7 +229,7 @@ if (!defined('IS_CLASS_TPL')) {
 #					$tmp['cmd'] = trim(preg_replace("# +|\t+#", " ", $cmd_src));
                         if (strstr($tmp['cmd'], ' ')) /* not a variable */ {
                             $arCmdParts = explode(' ', $tmp['cmd']);
-                            $arRpl[] = $this->oCmd->$arCmdParts[0]($arCmdParts[1]);
+                            $arRpl[] = $this->oCmd->{$arCmdParts[0]}($arCmdParts[1]);
                         } elseif (substr($tmp['cmd'], 0, 1) == "/") /* block */ {
                             /* search for functions */
                             $func = '_' . substr($tmp['cmd'], 1) . 'End';

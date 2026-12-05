@@ -227,10 +227,8 @@ if ($this->gw_this['vars']['post'] == '') {
     } // $file_location
 
     /* Redirect */
-    $url_to = GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . GW_T_USERS;
-    if ($this->gw_this['vars']['w1'] != $this->oSess->id_user) {
-        $url_to .= '&w1=' . $this->gw_this['vars']['w1'];
-    } else {
+    $url_to = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_USERS);
+    if ($this->gw_this['vars'][GW_ACTION] == 'edit-own') {
         $url_to = GW_ACTION . '=edit-own&' . GW_TARGET . '=' . GW_T_USERS;
     }
 

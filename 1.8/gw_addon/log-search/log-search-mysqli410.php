@@ -38,7 +38,7 @@ $tmp['ar_queries'] = [
 				WHERE found > 0
 				GROUP BY q
 			',
-    'get-rp04'           => 'SELECT count(*) AS n, q, found
+    'get-rp04'           => 'SELECT count(*) AS n, q, SUM(found) AS found
 				FROM `' . $sys['tbl_prefix'] . 'stat_search` 
 				WHERE found > 0
 				GROUP BY q

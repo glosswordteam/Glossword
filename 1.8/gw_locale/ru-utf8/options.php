@@ -189,7 +189,6 @@ $lang['min_srch_length'] = 'Минимальная длина поисковой
 $lang['user_notice'] = 'Отправить уведомление о регистрации';
 $lang['allow_user'] = 'Доступ разрешен';
 $lang['allow_htmleditor'] = 'Показать HTML-редактор';
-$lang['allow_leecher'] = 'Включить анти-личер';
 $lang['user_dictionaries'] = 'Назначенные словари';
 $lang['date_logged'] = 'Дата последнего подключения';
 $lang['date_register'] = 'Дата регистрации';

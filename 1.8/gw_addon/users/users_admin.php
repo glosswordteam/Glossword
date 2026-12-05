@@ -532,13 +532,13 @@ document.forms[\'vbform\'][\'submit1\'].click();
             $str_form .= '<table class="gw2TableFieldset" width="100%">';
             $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
             $str_form .= '<tr><td></td><td class="td2 gray">
-					<a href="#" onclick="return setCheckboxesPerm(1)">' . $this->oL->m('3_profile') . ' 1</a>
+					<a href="#" onclick="return setCheckboxesPerm(1)">' . $this->oL->m('role_editor') . '</a>
 					&#8226;
-					<a href="#" onclick="return setCheckboxesPerm(2)">' . $this->oL->m('3_profile') . ' 2</a>
+					<a href="#" onclick="return setCheckboxesPerm(2)">' . $this->oL->m('role_dict_editor') . '</a>
 					&#8226;
-					<a href="#" onclick="return setCheckboxesPerm(3)">' . $this->oL->m('3_profile') . ' 3</a>
+					<a href="#" onclick="return setCheckboxesPerm(3)">' . $this->oL->m('role_moderator') . '</a>
 					&#8226;
-					<a href="#" onclick="return setCheckboxesPerm(4)">' . $this->oL->m('3_profile') . ' 4</a>
+					<a href="#" onclick="return setCheckboxesPerm(4)">' . $this->oL->m('role_administrator') . '</a>
 					&#8226;
 					<a href="#" onclick="return setCheckboxesPerm(false)">' . $this->oL->m('select_off') . '</a>
 				</td>

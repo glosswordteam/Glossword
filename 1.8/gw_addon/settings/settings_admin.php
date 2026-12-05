@@ -495,7 +495,7 @@ class gw_addon_settings_admin extends gw_addon
 		global $strR;
 
 		/* On remove */
-		if (is_array($this->gw_this['vars']['arControl']))
+		if (!empty($this->gw_this['vars']['arControl']))
 		{
 			$arControl = array_keys($this->gw_this['vars']['arControl']);
 			$this->gw_this['vars'][GW_ACTION] = $arControl[0];

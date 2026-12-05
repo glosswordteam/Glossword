@@ -65,11 +65,75 @@ function gw_get_virtual_keyboard($id_profile = false, $id_dict = false)
 /* */
 function gw_get_note_afterpost($text, $status = 0)
 {
+    $text = gw_note_afterpost_sanitize($text);
     $text = '<span class="' . ($status == true ? "green" : "red") . '">' . $text . '</span>';
     return '<div class="note-afterpost" id="note-afterpost">' .
         '<a href="#" onclick="gw_getElementById(\'note-afterpost\').style.display=\'none\';return false" style="font-size:120%;padding:0 5px;display:block;float:right">×</a>' .
         '<script type="text/javascript">/*<![CDATA[*/gwJS.FXfadeOpac(\'note-afterpost\');/*]]>*/</script>' .
         $text . '</div>';
+}
+
+/**
+ * Escape a status message while keeping safe local links.
+ *
+ * @param mixed $text
+ * @return string
+ */
+function gw_note_afterpost_sanitize($text)
+{
+    $text = is_scalar($text) ? (string) $text : '';
+    if ($text === '') {
+        return '';
+    }
+    if (strpos($text, '<') === false || !class_exists('DOMDocument')) {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+    $doc = new DOMDocument('1.0', 'UTF-8');
+    $use_errors = libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="UTF-8"><html><body>' . $text . '</body></html>');
+    libxml_clear_errors();
+    libxml_use_internal_errors($use_errors);
+    $body = $doc->getElementsByTagName('body')->item(0);
+    if (!$body) {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+    return gw_note_afterpost_sanitize_nodes($body);
+}
+
+/**
+ * Render only text nodes and safe local anchors from a status message.
+ *
+ * @param DOMNode $node
+ * @return string
+ */
+function gw_note_afterpost_sanitize_nodes($node)
+{
+    $str = '';
+    foreach ($node->childNodes as $child) {
+        if ($child->nodeType === XML_TEXT_NODE || $child->nodeType === XML_CDATA_SECTION_NODE) {
+            $str .= htmlspecialchars((string) $child->nodeValue, ENT_QUOTES, 'UTF-8');
+            continue;
+        }
+        if ($child->nodeType !== XML_ELEMENT_NODE) {
+            continue;
+        }
+        $tag_name = strtolower($child->nodeName);
+        if (in_array($tag_name, ['script', 'style', 'iframe', 'object', 'embed', 'form'], true)) {
+            continue;
+        }
+        if ($tag_name === 'a') {
+            $href = str_replace(["\r", "\n"], '', trim((string) $child->getAttribute('href')));
+            $label = gw_note_afterpost_sanitize_nodes($child);
+            if ($href !== '' && preg_match('~^(?:/|\./|\.\./|#)~', $href)) {
+                $str .= '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '">' . $label . '</a>';
+            } else {
+                $str .= $label;
+            }
+            continue;
+        }
+        $str .= gw_note_afterpost_sanitize_nodes($child);
+    }
+    return $str;
 }
 
 /* */
@@ -1244,18 +1308,9 @@ function date_extract_int($d, $fmt = "%d %M %Y %H:%i:%s")
  */
 function append_url($url, $vars = [])
 {
-    global $oSess, $arDictParam, $sys;
+    global $oSess;
     /* removes &amp; to avoid any problems with & */
-    $url      = str_replace("&amp;", "&", $url);
-    $str_file = $param = '';
-    $ar_param = [];
-    if (preg_match("/\?/", $url) && preg_match("/a=term/", $url) && !preg_match("/q=/", $url)) // encode link to a term
-    {
-        list($str_file, $param) = explode("?", $url);
-        if (isset($arDictParam['is_leech']) && ($arDictParam['is_leech'] == 1)) {
-            $url = $str_file . '?' . url_encrypt($sys['is_hideurl'], $param);
-        }
-    }
+    $url = str_replace("&amp;", "&", $url);
     if (isset($oSess) && $oSess->id_sess) {
         $url = str_replace(GW_SID . '=' . $oSess->id_sess, '', $url);
         $url = $oSess->url($url);

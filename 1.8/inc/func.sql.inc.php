@@ -168,11 +168,8 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
     $qT['date_created'] = isset($arPre['date_created']) ? $arPre['date_created'] : $sys['time_now_gmt_unix'];
     $qT['date_modified'] = $sys['time_now_gmt_unix'] - 61;
     $qT['date_created'] -= 61;
-    /* 21 jul 2003: Better protection by adding random Next ID number */
-    $arTermParam['tid'] = $qT['id'] = ($qT['id'] == '') ? mt_rand(
-        $id_w,
-        ($sys['leech_factor'] * 2) + $id_w
-    ) : $qT['id'];
+    /* Use the next available term ID */
+    $arTermParam['tid'] = $qT['id'] = ($qT['id'] == '') ? $id_w : $qT['id'];
     $qT['term'] = $str_term_src;
     /* 15 sep 2007: Term URI */
     /* 08 apr 2008: Make link to added term */

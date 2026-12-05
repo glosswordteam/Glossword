@@ -1,7 +1,8 @@
 <?php
 
 $lang['1400'] = 'Un usuario administrador tiene acceso a todos los diccionarios.';
-$lang['1378'] = 'Mostar una versión simplificada de esta página para imprimirla.';
+$lang['1379'] = 'Imprimir';
+$lang['1378'] = 'Mostrar una versión simplificada de esta página para imprimirla.';
 $lang['1377'] = 'Incluya este diccionario entre los motores de búsqueda de su navegador.';
 $lang['1376'] = 'Avísenos de algún error que haya encontrado.';
 $lang['1375'] = 'Envíe un término nuevo para este diccionario.';
@@ -133,11 +134,19 @@ $lang['total'] = 'Total';
 $lang['terms'] = 'Términos';
 $lang['see'] = 'Ver también';
 $lang['3_profile'] = 'Perfil';
+$lang['role_editor'] = 'Editor';
+$lang['role_dict_editor'] = 'Editor de diccionarios';
+$lang['role_moderator'] = 'Moderador';
+$lang['role_administrator'] = 'Administrador';
+$lang['topic_created'] = 'Tema creada';
+$lang['vkbd_created'] = 'Teclado virtual creado';
+$lang['custom_page_created'] = 'Página personalizada creada';
 $lang['y_email'] = 'Su email';
 $lang['array_month_short'] = 'Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic';
 $lang['array_month_decl'] = 'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre';
 $lang['array_month_long'] = 'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre';
 $lang['user'] = 'Usuario';
+$lang['user_added'] = 'Usuario agregado';
 $lang['src'] = 'Fuente';
 $lang['defn'] = 'Definición';
 $lang['syn'] = 'Sinónimo(s)';

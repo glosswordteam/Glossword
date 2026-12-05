@@ -688,7 +688,7 @@ $isPostError = 1;
 
 ## --------------------------------------------------------
 ## Preview items (translation, transcription, pages etc.)
-if (is_array($arPre)) {
+if (!empty($arPre)) {
     /* Change current action to "Edit" */
     if ($gw_this['vars'][GW_ACTION] != GW_A_ADD) {
         $gw_this['vars'][GW_ACTION] = GW_A_EDIT;

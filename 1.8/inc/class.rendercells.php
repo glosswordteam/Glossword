@@ -119,7 +119,7 @@ class htmlRenderCells
                     $intCellwidth += intval(100 / $this->x);
                     if ($ThumbRows == $this->x)
                     {
-                        $cellwidth = $cellwidth + (100 - $intCellwidth) . '%';
+                        $cellwidth = (intval(100 / $this->x) + (100 - $intCellwidth)) . '%';
                     }
                     $str.= '<col width="'.$cellwidth.'"/>';
                 }

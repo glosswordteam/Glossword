@@ -72,7 +72,9 @@ function gw_image_resize($srcFile, $trgFile, $maxSize, $isDebug = 0)
 
     $trgImage = imagecreatetruecolor($trgWidth, $trgHeight);
     if (!$trgImage) {
-        imagedestroy($srcImage);
+        if (PHP_VERSION_ID < 80000) {
+            imagedestroy($srcImage);
+        }
 
         return false;
     }
@@ -94,8 +96,10 @@ function gw_image_resize($srcFile, $trgFile, $maxSize, $isDebug = 0)
     imagejpeg($trgImage, null, $sys['int_jpeg_compression']);
     $imageContent = ob_get_clean();
 
-    imagedestroy($srcImage);
-    imagedestroy($trgImage);
+    if (PHP_VERSION_ID < 80000) {
+        imagedestroy($srcImage);
+        imagedestroy($trgImage);
+    }
 
     if ($isDebug) {
         print '<br />' . $srcFile . ' => ' . $trgFile;

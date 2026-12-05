@@ -91,7 +91,7 @@ if ($this->gw_this['vars']['post'] == '') {
     /* */
     $arParsed['date_created'] = $arParsed['date_modified'] = $this->sys['time_now_gmt_unix'];
     /* Additional actions */
-    if (is_array($arPre)) {
+    if (!empty($arPre)) {
         $is_first = 0;
         $arParsed = gw_ParsePre($arParsed, $arPre);
     }

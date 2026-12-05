@@ -342,7 +342,7 @@ gw_menumanager_get_option(\'menu-item-name\', gw_getElementById(\'arPost_id_acti
         global $strR;
 
         /* On remove */
-        if (is_array($this->gw_this['vars']['arControl'])) {
+        if (!empty($this->gw_this['vars']['arControl'])) {
             $arControl = array_keys($this->gw_this['vars']['arControl']);
             $this->gw_this['vars'][GW_ACTION] = $arControl[0];
         }

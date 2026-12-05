@@ -147,7 +147,11 @@ if ($this->gw_this['vars']['post'] == '') {
 
         $this->str .= postQuery(
             $ar_query,
-            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [GW_TARGET_ID => $this->gw_this['vars'][GW_TARGET_ID], 'r' => time()]),
+            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+                GW_TARGET_ID => $this->gw_this['vars'][GW_TARGET_ID],
+                'r' => time(),
+                'note_afterpost' => $this->oL->m('1332'),
+            ]),
             $isDebugQ,
             $isPause
         );

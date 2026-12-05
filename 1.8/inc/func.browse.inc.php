@@ -1670,7 +1670,8 @@ function getLetterHtml($letters, $dictId, $w1 = '', $w2 = '', $w3 = '')
             $linkData['href']['w1'] = urlencode($key1);
 
             // Current letter
-            $letterHex = (ord($key1) >= 127) ? $oFunc->text_bytes_to_hex($key1, 0) : dechex(ord($key1));
+            $letterOrd = ord(substr((string) $key1, 0, 1));
+            $letterHex = ($letterOrd >= 127) ? $oFunc->text_bytes_to_hex((string) $key1, 0) : dechex($letterOrd);
 
             if ($arDictParam['id_custom_az'] == 1) {
                 foreach ($unicodeMap as $key2 => $value2) {

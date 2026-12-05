@@ -413,7 +413,7 @@ class gw_addon_dicts_admin extends gw_addon
             }
             $objCells = new htmlRenderCells();
             $objCells->x = 3;
-            $objCells->x = 99;
+            $objCells->y = 99;
             $objCells->ar = $ar_page_options_cell;
             $objCells->t_class = 'table-cells';
             $str_form .= $objCells->RenderCells();
@@ -513,10 +513,6 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_dict_as_index]', $vars['is_dict_as_index']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="arPost_is_dict_as_index_">' . $this->oL->m('is_dict_as_index') . '</label></td>' .
-                '</tr>';
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_leech]', $vars['is_leech']) . '</td>' .
-                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_leech]') . '">' . $this->oL->m('allow_leecher') . '</label></td>' .
                 '</tr>';
             $str_form .= '</tbody></table>';
 

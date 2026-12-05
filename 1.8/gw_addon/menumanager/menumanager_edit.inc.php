@@ -21,10 +21,10 @@ if (!defined('IN_GW')) {
 if ($this->gw_this['vars']['w2']) {
     $sql_sort = 'int_sort';
     switch ($this->gw_this['vars']['w2']) {
-        case 'up';
+        case 'up':
             $sql_sort = 'int_sort - 15';
             break;
-        case 'down';
+        case 'down':
             $sql_sort = 'int_sort + 15';
             break;
     }

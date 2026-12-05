@@ -95,9 +95,11 @@ if (!class_exists('gw_register_globals')) {
                 }
             }
 
-            /* 'is' is a namespace for checkbox flags and must always be an array */
-            if (isset($tmp['is']) && !is_array($tmp['is'])) {
-                $tmp['is'] = [];
+            /* Array-valued request namespaces; PHP 8 forbids writing offsets on strings */
+            foreach (['is', 'arPost', 'arControl', 'arPre'] as $array_field) {
+                if (isset($tmp[$array_field]) && !is_array($tmp[$array_field])) {
+                    $tmp[$array_field] = [];
+                }
             }
 
             return $tmp;

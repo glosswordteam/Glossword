@@ -337,8 +337,8 @@ function gw_import_xml()
 					$qT['id'] = $oDom->get_attribute('id', $v2['tag'], $v2);
 					$qT['id'] = preg_replace("/[^0-9]/", '', trim($qT['id']));
 					$id_term_db = $oDb->NextId($arDictParam['tablename'], 'id');
-					/* 21 jul 2003: Better protection by using random number for Next ID */
-					$qT['id'] = ($qT['id'] == '') ? mt_rand($id_term_db, ($sys['leech_factor']) + $id_term_db) : $qT['id'];
+					/* Use a custom term ID or the next available one */
+					$qT['id'] = ($qT['id'] == '') ? $id_term_db : $qT['id'];
 
 					/* Used for keywords */
 					$str_term_filtered = trim(gw_unhtmlspecials_amp($oDom->get_content($v2)));
@@ -858,7 +858,7 @@ function gw_import_csv()
 							$arDuplicates[$uid][$k1][$fK] = implode('', $ar_trnsabbr);
 						}
 					break;
-					case 'trsp';
+					case 'trsp':
 					case 'usg':
 					case 'src':
 					case 'phone':
@@ -976,7 +976,7 @@ function gw_import_csv()
 		if ($qT['id'] == '')
 		{
 			$id_term_db = $oDb->NextId($arDictParam['tablename'], 'id');
-			$qT['id'] = mt_rand($id_term_db, ($sys['leech_factor'] * 2) + $id_term_db);
+			$qT['id'] = $id_term_db;
 		}
 		/* Set time */
 		$qT['date_modified'] = $qT['date_created'] = $sys['time_now_gmt_unix'] - 60;

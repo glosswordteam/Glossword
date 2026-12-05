@@ -432,7 +432,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $oDom->setCustomArray($arParsed);
         /* */
         $is_first = 1;
-        if (is_array($arPre)) {
+        if (!empty($arPre)) {
             $is_first = 0;
             $arParsed = gw_ParsePre($arParsed, $arPre);
         }

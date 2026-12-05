@@ -423,6 +423,14 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
     $strContinue = isset($GLOBALS['oL']) ? $GLOBALS['oL']->m('2_continue') : 'Continue';
     $urlTo = ($url == '') ? $sys['page_admin'] : $url;
 
+    /* Resolve bare query strings against the admin script, not the current path */
+    if ($urlTo !== ''
+        && strpos($urlTo, '?') === false
+        && !preg_match('~^(?:https?:)?//|^/~', $urlTo)
+        && preg_match('~^&?[A-Za-z0-9_\[\]%.-]+=~', $urlTo)) {
+        $urlTo = $sys['page_admin'] . '?' . ltrim($urlTo, '&');
+    }
+
     if ($isDebug) {
         return htmlspecialchars3($arQuery) . '<p>' . $oHtml->a($urlTo, $strContinue) . ' <span id="countdown"></span></p>';
     }
@@ -458,7 +466,7 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
 
     /* Try to update dictionary settings */
     global $arDictParam, $arPost;
-    if (isset($arDictParam) && is_array($arPost)) {
+    if (isset($arDictParam) && !empty($arPost)) {
         gw_sys_dict_update();
     }
 
@@ -500,7 +508,7 @@ function gw_ParsePre($arParsed, $arPre)
     global $arDictParam, $gw_this;
 
     $arControl =& $gw_this['vars']['arControl'];
-    if (!is_array($arParsed) || !is_array($arPre)) {
+    if (!is_array($arParsed) || empty($arPre)) {
         return $arParsed;
     }
     // go for $arPre

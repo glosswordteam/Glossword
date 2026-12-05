@@ -419,6 +419,7 @@ class gw_addon_abbr_admin extends gw_addon
                             'w2' => $q2['id_group'],
                             'r'  => time(),
                             'w3' => $this->gw_this['vars']['w3'],
+                            'note_afterpost' => $this->oL->m('1332'),
                         ]
                     ),
                     $this->sys['isDebugQ'],
@@ -578,7 +579,7 @@ class gw_addon_abbr_admin extends gw_addon
     public function alpha()
     {
         global $strR;
-        if (is_array($this->gw_this['vars']['arControl'])) {
+        if (!empty($this->gw_this['vars']['arControl'])) {
             $arControl = array_keys($this->gw_this['vars']['arControl']);
             $this->gw_this['vars'][GW_ACTION] = $arControl[0];
             $this->gw_this['vars'][GW_TARGET_ID] = $this->gw_this['vars']['arPost']['id_abbr'];

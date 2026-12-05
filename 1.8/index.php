@@ -218,7 +218,7 @@ $oHtml->id_sess_name = GW_SID;
 
 /* Get the list of dictionaries */
 $gw_this['ar_dict_list'] = getDictArray();
-$arDictParam = ['is_leech' => 0, 'id' => 0];
+$arDictParam = ['id' => 0];
 
 /* Dictionary selected */
 if ($gw_this['vars'][GW_ID_DICT]) {
@@ -229,32 +229,6 @@ if ($gw_this['vars'][GW_ID_DICT]) {
         gwtk_header($sys['server_proto'] . $sys['server_host'] . $sys['page_index'], $sys['is_delay_redirect'], __FILE__ . __LINE__);
     }
 }
-/* Encrypted Term ID selected */
-if ($gw_this['vars'][GW_TARGET]
-    && !$gw_this['vars'][GW_ID_DICT]
-    && ($gw_this['vars'][GW_ACTION] == 'term')) {
-    $u = $gw_this['vars'][GW_TARGET];
-    $udecoded = url_decrypt($sys['is_hideurl'], $u);
-    if (!preg_match("/&d=/", $udecoded)) {
-        $udecoded = url_decrypt(2, $u);
-    }
-    if (!preg_match("/&d=/", $udecoded)) {
-        $udecoded = url_decrypt(1, $u);
-    }
-    if (!preg_match("/&d=/", $udecoded)) {
-        $udecoded = url_decrypt(0, $u);
-    }
-    $u = $udecoded;
-    if ($u != '') {
-        parse_str($udecoded, $ar_u);
-        $gw_this['vars'][GW_ID_DICT] = $ar_u['d'];
-        $gw_this['vars']['t'] = $ar_u['t'];
-        $arDictParam = gw_get_dict_param($gw_this['vars'][GW_ID_DICT]);
-    } else {
-        $gw_this['vars']['layout'] = 'catalog';
-    }
-}
-
 /* Not installed */
 if (!isset($sys['version'])) {
     if (file_exists('gw_install/index.php')) {
@@ -262,7 +236,7 @@ if (!isset($sys['version'])) {
     }
     $sys['y_email'] = $sys['y_name'] = $sys['site_name'] = $sys['site_desc'] = '';
     $sys['path_img'] = 'img';
-    $sys['is_hideurl'] = $sys['time_new'] = $sys['time_upd'] = 1;
+    $sys['time_new'] = $sys['time_upd'] = 1;
     $sys['version'] = 'not installed';
     $sys['locale_name'] = 'en-utf8';
 }

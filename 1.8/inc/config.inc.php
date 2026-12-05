@@ -56,7 +56,6 @@ define('GW_A_CUSTOMPAGE', 'viewpage');
 ## path_img             Path to directory where images are stored.
 ## path_tpl             Path to directory where templates are stored.
 ## path_admin           Path to login directory.
-## leech_factor         [ 1..99 ] Increases amount of pages in `n' times when anti-leecher is turned on.
 ## filters_output       [ array ] Additional function names to use for HTML-output
 ## filters_output_defn  [ array ] Additional function names to use for HTML-code of a definition
 ## gzip_level           [ 1..9 ] 9 is the best compression mode. Requires more CPU than mode 1.
@@ -95,7 +94,6 @@ $sys['path_cache_sql'] = $sys['path_temporary'] . '/gw_cache_sql';
 $sys['path_export'] = $sys['path_temporary'] . '/gw_export';
 $sys['path_logs'] = $sys['path_temporary'] . '/gw_logs';
 $sys['refreshtime'] = 2;
-$sys['leech_factor'] = 2;
 $sys['is_tpl_show_names'] = 0;
 $sys['is_delay_redirect'] = 0;
 $sys['filters_output'] = ['gw_text_smooth'];
