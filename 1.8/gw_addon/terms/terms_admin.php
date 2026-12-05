@@ -386,7 +386,6 @@ function switch2preview(id)
         );
 
         $str_form .= $oForm->field('hidden', 'arPost[after]', GW_AFTER_TERM_ADD);
-        $str_form .= $oForm->field('hidden', 'arPost[after_is_save]', 1);
         $str_form .= '<fieldset class="admform"><legend class="xt gray">' . $this->oL->m('options') . '</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%" cellpadding="0" cellspacing="0"><tbody>';
         $str_form .= '<tr>' .
@@ -424,6 +423,31 @@ function switch2preview(id)
         $oForm->isButtonSubmit = 0;
         $oForm->strNotes = '';
         return $oForm->Output($str_form);
+    }
+
+    /**
+     * Stores the field set of a saved term for the next "Terms: Add" form.
+     * Used after "Save & Add Another" only; the add form reads it once.
+     * Only the structure is kept: no values, sort keys, URI, dates or generated XML.
+     *
+     * @param array $ar_pre Posted term structure.
+     * @return void
+     */
+    private function _save_form_next($ar_pre)
+    {
+        unset(
+            $ar_pre['parameters'],
+            $ar_pre['date_created'],
+            $ar_pre['date_modified'],
+            $ar_pre['is_specialchars'],
+            $ar_pre['is_overwrite'],
+            $ar_pre['term'][0]['attributes']['term_order']
+        );
+        $ar_pre['term'][0]['attributes']['t1'] = '';
+        $ar_pre['term'][0]['attributes']['t2'] = '';
+        $ar_pre['term'][0]['attributes']['t3'] = '';
+        $ar_pre['term'][0]['attributes']['uri'] = '';
+        $this->oSess->user_set('form_term_next_' . $this->gw_this['vars']['id'], array_clear_key($ar_pre, 'value'));
     }
 
     /* */

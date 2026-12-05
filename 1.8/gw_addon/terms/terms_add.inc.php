@@ -78,12 +78,22 @@ if ($this->gw_this['vars']['post'] == '') {
     $arParsed['abbr'][0][0]['value'] = '';
     $arParsed['abbr'][0][0]['attributes']['lang'] = '';
     $arParsed['defn'][0]['value'] = '';
-    $arParsed['after_is_save'] = $this->oSess->user_get('after_is_save');
     $arParsed['is_parse_url'] = $this->oSess->user_get('is_parse_url');
 
-    /* Restore term settings */
+    /* 1.8.13: drop a field set stored by earlier versions after any save */
     if ($this->oSess->user_get('form_term_' . $this->gw_this['vars']['id'])) {
-        $arParsed = $this->oSess->user_get('form_term_' . $this->gw_this['vars']['id']);
+        $this->oSess->user_unset('form_term_' . $this->gw_this['vars']['id']);
+    }
+    /* 1.8.13: a field set saved by "Save & Add Another" is used once,
+       any later add form starts with the default field set */
+    $str_key_form_next = 'form_term_next_' . $this->gw_this['vars']['id'];
+    $ar_form_next = $this->oSess->user_get($str_key_form_next);
+    if ($ar_form_next) {
+        $this->oSess->user_unset($str_key_form_next);
+        if (is_array($ar_form_next)) {
+            $ar_form_next['is_parse_url'] = $arParsed['is_parse_url'];
+            $arParsed = $ar_form_next;
+        }
     }
     /* 1.8.6 */
     $arParsed['is_active'] = 1;
@@ -104,7 +114,6 @@ if ($this->gw_this['vars']['post'] == '') {
     // A custom DOM model
     $arPre['term'][0]['tag'] = 'term';
     $arPost['after'] = GW_AFTER_TERM_ADD;
-    $arPre['after_is_save'] = isset($arPost['after_is_save']) ? 1 : 0;
     $arPre['is_parse_url'] = isset($arPost['is_parse_url']) ? 1 : 0;
     $arPre['term'][0]['attributes']['is_complete'] = isset($arPre['term'][0]['attributes']['is_complete']) ? 1 : 0;
     $arPre['term'][0]['attributes']['is_active'] = isset($arPre['term'][0]['attributes']['is_active']) ? 1 : 0;
@@ -199,18 +208,12 @@ if ($this->gw_this['vars']['post'] == '') {
 
         /* Add term settings to user settings */
         $this->oSess->user_set('is_parse_url', $arPre['is_parse_url']);
-        $this->oSess->user_set('after_is_save', $arPre['after_is_save']);
 
-        if ($arPre['after_is_save']) {
-            /* Save, but clear keys */
-            $arPre['term'][0]['attributes']['t1'] = '';
-            $arPre['term'][0]['attributes']['t2'] = '';
-            $arPre['term'][0]['attributes']['t3'] = '';
-            $arPre['term'][0]['attributes']['uri'] = '';
-            $this->oSess->user_set('form_term_' . $this->gw_this['vars']['id'], array_clear_key($arPre, 'value'));
-        } else {
-            $this->oSess->user_unset('form_term_' . $this->gw_this['vars']['id']);
+        /* Keep the field set for the next add form only after "Save & Add Another" */
+        if ($this->gw_this['vars']['post'] === 'add_another') {
+            $this->_save_form_next($arPre);
         }
+
         if (empty($strR)) {
             /* Redirect to... */
             $str_url = gw_after_redirect_url($arPost['after'], $arTermParam['tid']);

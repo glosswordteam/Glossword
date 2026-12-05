@@ -419,7 +419,6 @@ if ($this->gw_this['vars']['post'] == '') {
         $arParsed['term'][0]['attributes']['t3'] = $arTermParam['term_3'];
         $arParsed['term'][0]['attributes']['uri'] = $arTermParam['term_uri'];
         $arParsed['term'][0]['attributes']['term_order'] = $arTermParam['term_order'];
-        $arParsed['after_is_save'] = $this->oSess->user_get('after_is_save');
         $arParsed['is_parse_url'] = $this->oSess->user_get('is_parse_url');
         $arParsed['date_created'] = $arTermParam['date_created'];
         $arParsed['date_modified'] = $arTermParam['date_modified'];
@@ -456,7 +455,6 @@ if ($this->gw_this['vars']['post'] == '') {
     if (!$is_add_another) {
         $this->oSess->user_set('after_post_term', $arPost['after']);
     }
-    $arPre['after_is_save'] = isset($arPost['after_is_save']) ? 1 : 0;
     $arPre['is_parse_url'] = isset($arPost['is_parse_url']) ? 1 : 0;
     /* Check for broken fields */
     if ($arPre['term'][0]['value'] == '') {
@@ -538,13 +536,9 @@ if ($this->gw_this['vars']['post'] == '') {
         /* */
         $queryA[] = 'UPDATE `' . gw_get_tbl_name('dict') . '` SET `date_modified` = ' . $this->sys['time_now_gmt_unix'] . ' WHERE `id` = \'' . $this->gw_this['vars']['id'] . '\'';
         $this->oSess->user_set('is_parse_url', $arPre['is_parse_url']);
-        $this->oSess->user_set('after_is_save', $arPre['after_is_save']);
-        if ($arPre['after_is_save']) {
-            $arPre['term'][0]['attributes']['t1'] = '';
-            $arPre['term'][0]['attributes']['t2'] = '';
-            $arPre['term'][0]['attributes']['t3'] = '';
-            $arPre['term'][0]['attributes']['uri'] = '';
-            $this->oSess->user_set('form_term_' . $this->gw_this['vars']['id'], array_clear_key($arPre, 'value'));
+        /* Keep the field set for the next add form only after "Save & Add Another" */
+        if ($is_add_another) {
+            $this->_save_form_next($arPre);
         }
         /* Redirect to... */
         $str_url = gw_after_redirect_url($arPost['after'], $this->gw_this['vars']['tid']);
