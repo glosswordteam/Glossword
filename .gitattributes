@@ -1,0 +1,18 @@
+# Store text files with LF line endings and check them out with LF,
+# regardless of the local core.autocrlf setting.
+* text=auto eol=lf
+
+# Binary files: no line-ending conversion, no text diff.
+*.png   binary
+*.gif   binary
+*.jpg   binary
+*.jpeg  binary
+*.ico   binary
+*.bmp   binary
+*.webp  binary
+*.zip   binary
+*.gz    binary
+*.pdf   binary
+*.ttf   binary
+*.woff  binary
+*.woff2 binary
