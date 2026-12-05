@@ -55,6 +55,7 @@ $lang['reason_3'] = 'Dictionaries found in this topic.';
 $lang['reason_2'] = 'There are more topics inside this topic.';
 $lang['reason_1'] = 'Last topic. At least one topic should exist.';
 $lang['reason_7'] = 'No dictionaries found.';
+$lang['user_notice_no_email'] = 'Enter an e-mail address to send the registration notice.';
 /**
  * The end of translation file.
  */

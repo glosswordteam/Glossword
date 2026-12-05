@@ -105,6 +105,10 @@ if ($this->gw_this['vars']['post'] == '') {
                 $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_18') . '</span></p>';
             }
         }
+    } elseif ($arPost['is_send_notice']) {
+        /* Registration notice requires an e-mail address */
+        $arBroken['user_email'] = true;
+        $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('user_notice_no_email') . '</span></p>';
     }
     /* parse password change */
     $is_pass_changed = 0;

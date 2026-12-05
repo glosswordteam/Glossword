@@ -228,13 +228,12 @@ class gw_addon_users_admin extends gw_addon
         }
         /* Send notice */
         if ($this->ar_state['is_user_add']) {
-            $oForm->setTag('checkbox', 'onchange', 'is_allow_checkbox(this, \'arPost_user_email_\');');
+            // The checkbox is always clickable; an empty e-mail is reported on submit.
             $str_form .= '<tr>';
             $str_form .= '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_send_notice]', $vars['is_send_notice']) . '</td>';
             $str_form .= '<td class="' . $v_class_2 . '"><label for="arPost_is_send_notice_">' . $this->oL->m('user_notice') . '</label>';
             $str_form .= '</td>';
             $str_form .= '</tr>';
-            $oForm->setTag('checkbox', 'onchange', '');
         }
         /* */
         if ($this->ar_state['is_user_edit']) {

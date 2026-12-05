@@ -55,6 +55,7 @@ $lang['reason_3'] = 'Diccionarios encontrados en esta categoría';
 $lang['reason_2'] = 'Hay más categorías dentro de esta categoría.';
 $lang['reason_1'] = 'Última categoría. Al menos una de las categorías debe existir';
 $lang['reason_7'] = 'No se encontraron diccionarios';
+$lang['user_notice_no_email'] = 'Indique una dirección de correo para enviar el aviso de registro.';
 /**
  * The end of translation file.
  */

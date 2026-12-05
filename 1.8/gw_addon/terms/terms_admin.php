@@ -371,13 +371,9 @@ function switch2preview(id)
         } // end of per-field process
         $str_form .= '</tbody></table>' . ($is_definitions_form ? '</fieldset></div>' : '');
 
-        /* 1.6.3 */
-        $tmp['after_post'] = $this->oSess->user_get('after_post_term');
-        if (!$tmp['after_post']) {
-            $tmp['after_post'] = GW_AFTER_TERM_ADD;
-        }
         $is_edit_form = ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT);
-        $is_return_search = $is_edit_form && ($tmp['after_post'] == GW_AFTER_SRCH_BACK);
+        // Return to search results is automatic when editing and a previous search exists.
+        $is_return_search = $is_edit_form && ((string) $this->oSess->user_get('q') !== '');
 
         $date_created = date('YmdHis', $vars['date_created'] + $this->oSess->user_get_time_seconds());
         $str_form .= $oForm->field('hidden', 'arPost[date_createdY]', substr($date_created, 0, 4));
@@ -397,10 +393,10 @@ function switch2preview(id)
             '<td class="td1" style="width:13%">' . $oForm->field('checkbox', 'arPost[is_parse_url]', $vars['is_parse_url']) . '</td>' .
             '<td class="td2"><label for="' . $oForm->text_field2id('arPost[is_parse_url]') . '">' . $this->oL->m('1118') . '</label></td>' .
             '</tr>';
-        if ($is_edit_form) {
+        if ($is_return_search) {
             $str_form .= '<tr>' .
-                '<td class="td1">' . $oForm->field('checkbox', 'arPost[after_return_search]', $is_return_search ? 1 : 0) . '</td>' .
-                '<td class="td2"><label for="' . $oForm->text_field2id('arPost[after_return_search]') . '">' . $this->oL->m('term_after_return_search') . '</label></td>' .
+                '<td class="td1">' . $oForm->field('hidden', 'arPost[after_return_search]', 1) . '</td>' .
+                '<td class="td2"><span class="gray">' . $this->oL->m('term_after_return_search') . '</span></td>' .
                 '</tr>';
         }
         $str_form .= '</tbody></table></fieldset>';

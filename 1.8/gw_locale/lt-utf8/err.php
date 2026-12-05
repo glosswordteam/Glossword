@@ -40,3 +40,4 @@ $lang['reason_3'] = 'Žodynai rasti pagal temą.';
 $lang['reason_2'] = 'Šioje temoje yra daugiau temų.';
 $lang['reason_1'] = 'Paskutinė tema. Bent viena tema turi egzsituoti.';
 $lang['reason_7'] = 'Žodynai nerasti.';
+$lang['user_notice_no_email'] = 'Nurodykite el. pašto adresą, kad būtų išsiųstas pranešimas apie registraciją.';
