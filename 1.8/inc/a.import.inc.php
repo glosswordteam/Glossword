@@ -589,7 +589,7 @@ function gw_import_xml()
 		if (isset($gw_this['vars']['arPost']['id_session']))
 		{
 			/* Update session */
-			$oDb->sqlExec( gw_sql_update($q, $sys['tbl_prefix'].'import_sessions', 'id_session = "'. $gw_this['vars']['arPost']['id_session'].'"') );
+			$oDb->sqlExec( gw_sql_update($q, $sys['tbl_prefix'].'import_sessions', 'id_session = "'.gw_text_sql($gw_this['vars']['arPost']['id_session']).'"') );
 			$gw_this['vars']['id_session'] =& $gw_this['vars']['arPost']['id_session'];
 		}
 		else
@@ -1142,7 +1142,7 @@ function gw_import_csv()
 		if (isset($gw_this['vars']['arPost']['id_session']))
 		{
 			/* Update session */
-			$oDb->sqlExec( gw_sql_update($q, $sys['tbl_prefix'].'import_sessions', 'id_session = "'. $gw_this['vars']['arPost']['id_session'].'"') );
+			$oDb->sqlExec( gw_sql_update($q, $sys['tbl_prefix'].'import_sessions', 'id_session = "'.gw_text_sql($gw_this['vars']['arPost']['id_session']).'"') );
 			$gw_this['vars']['id_session'] =& $gw_this['vars']['arPost']['id_session'];
 		}
 		else
@@ -1500,6 +1500,28 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 			return;
 		}
 
+		/* Security: the import session ID is used in SQL and in temporary file paths.
+		   Accept only IDs created by the import (md5, 32 hex chars)
+		   and stored for the current dictionary. */
+		if (isset($this->gw_this['vars']['arPost']['id_session']))
+		{
+			$id_session = $this->gw_this['vars']['arPost']['id_session'];
+			$ar_session = [];
+			if (is_string($id_session) && preg_match('/^[a-f0-9]{32}$/D', $id_session))
+			{
+				$ar_session = $this->oDb->sqlExec('SELECT id_session FROM `'.gw_get_tbl_name('import_sessions').'`
+					WHERE id_session = "'.$id_session.'"
+					AND id_dict = "'.(int)$this->gw_this['vars']['id'].'"
+					LIMIT 1'
+				);
+			}
+			if (empty($ar_session))
+			{
+				$this->str .= '<p class="xu">'.$this->oL->m('reason_9').': id_session</p>';
+				return;
+			}
+		}
+
 		$arStatus = [];
 		$xml_file = '';
 		$cnt = 0;
@@ -1566,7 +1588,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 			{
 				$q['date_end'] = $this->sys['time_now_gmt_unix'];
 				$q['int_items_passed'] = $this->gw_this['vars']['int_items_passed'];
-				$this->oDb->sqlExec( gw_sql_update($q, $this->sys['tbl_prefix'].'import_sessions', 'id_session = "'. $this->gw_this['vars']['arPost']['id_session'].'"') );
+				$this->oDb->sqlExec( gw_sql_update($q, $this->sys['tbl_prefix'].'import_sessions', 'id_session = "'.gw_text_sql($this->gw_this['vars']['arPost']['id_session']).'"') );
 			}
 
 		}

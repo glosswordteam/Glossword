@@ -102,6 +102,12 @@ if ($this->gw_this['vars']['post'] == '') {
     $vars['max'] += $this->oSess->user_get_time_seconds();
     $this->str .= $this->get_form_export($vars);
 } else {
+    /* Security: `fmt` is a part of the included file path, accept only existing export formats */
+    $ar_formats = file_readDirD($this->sys['path_addon'] . '/' . $this->gw_this['vars'][GW_TARGET] . '/', '/^export-/');
+    if (!isset($arPost['fmt']) || !is_string($arPost['fmt']) || !isset($ar_formats['export-' . $arPost['fmt']])) {
+        $this->str .= '<p class="xu">' . $this->oL->m('reason_9') . ': fmt</p>';
+        return;
+    }
     $vars['fmt'] = $arPost['fmt'];
 
     if ($this->gw_this['vars']['w1'] == 3) {

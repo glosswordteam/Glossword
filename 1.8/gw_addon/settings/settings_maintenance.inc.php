@@ -45,8 +45,10 @@ if (!$this->gw_this['vars']['w1']) {
     $this->str .= '</ul>';
     $this->str .= '</div>';
 }
-$tmp['filename'] = $this->sys['path_addon'] . '/' . $this->gw_this['vars'][GW_TARGET] . '/' . $this->gw_this['vars'][GW_TARGET] . '_' . $this->gw_this['vars'][GW_ACTION] . '_' . $this->gw_this['vars']['w1'] . '.inc.php';
-if (file_exists($tmp['filename'])) {
+/* Security: `w1` is a part of the included file path, accept task numbers only */
+$tmp['int_task'] = (int)$this->gw_this['vars']['w1'];
+$tmp['filename'] = $this->sys['path_addon'] . '/' . $this->gw_this['vars'][GW_TARGET] . '/' . $this->gw_this['vars'][GW_TARGET] . '_' . $this->gw_this['vars'][GW_ACTION] . '_' . $tmp['int_task'] . '.inc.php';
+if ($tmp['int_task'] > 0 && file_exists($tmp['filename'])) {
     include_once($tmp['filename']);
 }
 
