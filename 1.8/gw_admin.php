@@ -181,8 +181,10 @@ $gw_this['vars']['locale_name'] = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['
 /* Translation engine */
 $oL = new gwtk;
 $oL->setHomeDir($sys['path_locale']);
-$oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $gw_this['vars']['ar_languages'] = $oL->getLanguages();
+/* Use the default interface language when the selected one is not installed */
+gw_fix_interface_locale($gw_this['vars'], $gw_this['vars']['ar_languages'], $sys['locale_name']);
+$oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 //
 // Language files
 $oL->applyCustomPhrases('actions', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);

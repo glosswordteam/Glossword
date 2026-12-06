@@ -603,3 +603,23 @@ function gw_html_escape($value)
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+
+/**
+ * Reset the interface language to the default one when the selected locale is not installed.
+ *
+ * Updates the `il`, `lang_enc` and `locale_name` request variables in place.
+ *
+ * @param array $vars Request variables, usually `$gw_this['vars']`.
+ * @param array $ar_languages Installed locales, as returned by gwtk::getLanguages().
+ * @param string $default_locale Default locale name, for example `en-utf8`.
+ * @return void
+ */
+function gw_fix_interface_locale(array &$vars, array $ar_languages, $default_locale)
+{
+    if (isset($ar_languages[$vars['locale_name']])) {
+        return;
+    }
+    $vars[GW_LANG_I] = preg_replace('/-([a-z0-9])+$/', '', $default_locale);
+    $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $default_locale);
+    $vars['locale_name'] = $vars[GW_LANG_I] . '-' . $vars['lang_enc'];
+}
