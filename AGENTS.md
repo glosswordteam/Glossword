@@ -186,6 +186,15 @@ Guidelines:
 - Be careful with request parameters reused in URLs, SQL, HTML attributes, and JavaScript contexts.
 - When refactoring legacy code, check whether the existing behavior relies on implicit trust boundaries and make such risks explicit.
 
+### Disclosure in Public Texts
+
+The repository is public. Commit messages, PR descriptions, release notes, changelogs and code comments must not explain how to exploit a vulnerability.
+
+- Describe a security fix by what the code now does, for example "Accept only 32-char hex session IDs; escape the ID in SQL queries".
+- Do not name the vulnerability class with its entry point or impact, for example "pre-auth SQL injection via `sid`" or "login without a password".
+- Do not include payloads, proof-of-concept requests, or steps to reproduce an attack.
+- Keep exploitation details in private channels only: chat with the maintainer, or local files that are not tracked.
+
 ---
 
 ## When Reviewing or Writing Code
