@@ -7,3 +7,4 @@ kilo.jsonc
 /1.8/db_config.php
 /1.8/gw_install/temp/*
 !/1.8/gw_install/temp/index.html
+/docs/
