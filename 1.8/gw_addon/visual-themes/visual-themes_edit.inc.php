@@ -231,15 +231,23 @@ if ($this->gw_this['vars']['post'] == '') {
             $vars[$k] = str_replace(['{%', '%}'], ['{', '}'], $vars[$k]);
         }
         $path_css = $this->sys['path_temporary'] . '/t/' . $this->gw_this['ar_themes'][$this->gw_this['vars']['tid']]['id_theme'];
-        $isWrite = $this->oFunc->file_put_contents($path_css . '/style.css', $vars['css_style'], 'w');
+        /* Form field => CSS file name */
+        $ar_css_files = [
+            'css_style' => 'style.css',
+            'css_print' => 'style_print.css',
+        ];
         $this->str .= '<ul class="xt">';
-        $this->str .= '<li><span class="gray">';
-        $this->str .= $path_css . '/style.css' . '</span>&#8230; ';
-        $this->str .= ($isWrite ? 'ok (' . $this->oFunc->number_format(strlen($vars['css_style']), 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . " " . $this->oL->m('bytes') . ')' : $this->oL->m('error')) . '</li>';
-        $this->str .= '<li><span class="gray">';
-        $this->str .= $path_css . '/style_print.css' . '</span>&#8230; ';
-        $this->str .= ($isWrite ? 'ok (' . $this->oFunc->number_format(strlen($vars['css_print']), 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . " " . $this->oL->m('bytes') . ')' : $this->oL->m('error')) . '</li>';
-        $this->str .= '</ol>';
+        foreach ($ar_css_files as $field_name => $file_name) {
+            /* Do not overwrite a file whose field was not submitted */
+            if (!isset($vars[$field_name])) {
+                continue;
+            }
+            $is_write = $this->oFunc->file_put_contents($path_css . '/' . $file_name, $vars[$field_name], 'w');
+            $this->str .= '<li><span class="gray">';
+            $this->str .= $path_css . '/' . $file_name . '</span>&#8230; ';
+            $this->str .= ($is_write ? 'ok (' . $this->oFunc->number_format(strlen($vars[$field_name]), 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . " " . $this->oL->m('bytes') . ')' : $this->oL->m('error')) . '</li>';
+        }
+        $this->str .= '</ul>';
     } else {
         /* General theme settings (author, version etc.) */
         $q1 = [];
