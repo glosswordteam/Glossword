@@ -5,7 +5,7 @@
  theme_author="Dmitry N. Shilnikov"
  theme_email="team@glossword.biz"
  theme_url="http://sourceforge.net/projects/glossword/"
- version="1.8.12">
+ version="1.8.13">
 	<group id="settings">
 		<setting key="color_1"><![CDATA[#F6FCFD]]></setting>
 		<setting key="color_2"><![CDATA[#E7F1F8]]></setting>
