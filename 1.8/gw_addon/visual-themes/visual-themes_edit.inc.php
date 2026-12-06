@@ -204,7 +204,7 @@ if ($this->gw_this['vars']['post'] == '') {
     /* Tips: where page templates are read from */
     foreach ($arSql as $arV) {
         if (preg_match('/^tpl_/', $arV['settings_key'])) {
-            $str_path = htmlspecialchars($this->sys['path_tpl_files'] . '/' . $this->gw_this['vars']['tid'], ENT_QUOTES) . '/&lt;key&gt;.html';
+            $str_path = htmlspecialchars($this->sys['path_tpl_files'] . '/' . $this->gw_this['vars']['tid'] . '/tpl_header.html', ENT_QUOTES);
             $str_help = '<dl>' .
                 '<dt><b>[' . $this->oL->m('tpl_source_db') . ']</b></dt>' .
                 '<dd>' . $this->oL->m('tpl_tip_db') . '</dd>' .

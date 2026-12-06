@@ -31,7 +31,7 @@ $lang['tpl_export_zip'] = 'Archivos de plantillas (ZIP)';
 $lang['tpl_export_zip_note'] = 'Contiene las plantillas de las páginas seleccionadas. Descomprima el archivo en el directorio de archivos de plantillas:';
 $lang['tpl_path_error'] = 'PHP no puede leer el directorio de archivos de plantillas, por lo que las plantillas de página se cargan desde la base de datos. Compruebe el ajuste path_tpl_files, los permisos del directorio y open_basedir:';
 $lang['tpl_tip_db'] = 'La plantilla se lee de la base de datos y se edita en esta página.';
-$lang['tpl_tip_file'] = 'Una plantilla de página también se puede guardar en el disco como archivo: %s, por ejemplo tpl_header.html. Estas plantillas se marcan como [Archivo]. Aquí se muestran en modo de solo lectura y se editan en el archivo. Para obtener los archivos, use Exportar con el formato Archivos de plantillas (ZIP).';
+$lang['tpl_tip_file'] = 'Una plantilla de página también se puede guardar en el disco como archivo, por ejemplo: %s. Estas plantillas se marcan como [Archivo]. Aquí se muestran en modo de solo lectura y se editan en el archivo. Para obtener los archivos, use Exportar con el formato Archivos de plantillas (ZIP).';
 /**
  * The end of translation file.
  */
