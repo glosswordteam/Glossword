@@ -7,7 +7,7 @@
  *  Project  : Glossword installation
  *  Language : English
  *  Charset  : UTF-8
- *  Phrases  : 76
+ *  Phrases  : 84
  *  Location : locale/english-gwinstall-global.php
  *  Created  : 13 Jul 2008, 05:17
  *  ------------------------------------------------------

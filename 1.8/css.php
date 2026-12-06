@@ -1,9 +1,6 @@
 <?php
 /**
- *  $Id$
- */
-/**
- *  Glossword - glossary compiler (http://glossword.info/)
+ *  Glossword - glossary compiler (http://glossword.biz/)
  *  © 2002-2007 Dmitry N. Shilnikov <dev at glossword dot info>
  *
  *  This program is free software; you can redistribute it and/or modify
@@ -17,15 +14,14 @@ define('IN_GW', 1);
 include_once('db_config.php');
 $sys['id_prepend'] = 0;
 include_once($sys['path_include_local'] . '/config.inc.php');
+include_once( $sys['path_include'] . '/func.sql.inc.php' );
 
 define('GW_REQUEST_URI', isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI']
 					: ((getenv('REQUEST_URI') != '') ? getenv('REQUEST_URI')
 					: ((isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] != '') ? ($_SERVER['PHP_SELF'] . '?' . $_SERVER['QUERY_STRING'])
 					: $_ENV['PHP_SELF'])));
 
-if (function_exists('date_default_timezone_set')) {
-	date_default_timezone_set('UTC');
-}
+date_default_timezone_set('UTC');
 
 /* When Glossword is not installed */
 if (!isset($sys['server_dir'])) {
@@ -62,6 +58,7 @@ include_once($sys['path_gwlib'] . '/class.db.mysqli.php');
 include_once($sys['path_gwlib'] . '/class.db.q.php');
 include_once($sys['path_include'] . '/query_storage.php'); /* extends gw_query */
 include_once($sys['path_gwlib'] . '/class.globals.php');
+include_once($sys['path_include'] . '/functions.php');
 include_once($sys['path_gwlib'] . '/class.func.php');
 include_once($sys['path_gwlib'] . '/class.headers.php');
 
@@ -72,7 +69,7 @@ $oSqlQ->set_suffix('-'.$sys['db_type'].'410');
 $oTimer = new gw_timer;
 
 /* Append system settings */
-$sys = array_merge($sys, getSettings());
+$sys = array_merge($sys, gw_get_settings());
 /* Auto time for server  */
 $sys['time_now'] = time();
 $is_dst = intval(date('I', $sys['time_now']) - date('I'));
@@ -92,7 +89,7 @@ function gw_text_tpl_compile($t = '', $ar = [])
 	/* Search for template tags */
 	$preg = "/({)([ A-Za-z0-9:\/\-_]+)(})/i";
 	if (preg_match_all($preg, $t, $tmp['tpl_matches'])) {
-		while (list($k, $cmd_src) = each($tmp['tpl_matches'][2])) {
+		foreach ($tmp['tpl_matches'][2] as $k => $cmd_src) {
 			$arCmd[] = $tmp['tpl_matches'][1][$k] . $cmd_src . $tmp['tpl_matches'][3][$k];
 			$tmp['cmd'] = trim($cmd_src);
 			$tmp['cmd'] = isset($ar[$tmp['cmd']]) ? $ar[$tmp['cmd']] : '';
@@ -119,7 +116,7 @@ function gw_get_theme($theme_name)
 	} else {
 		$sys['path_theme'] = $theme_name;
 	}
-	for (; list($kV, $arV) = each($arSql);) {
+	foreach ($arSql as $kV => $arV) {
 		$ar_theme[$arV['settings_key']] = $arV['settings_value'];
 		unset($arSql[$kV]);
 	}
@@ -131,7 +128,7 @@ function getSettings()
 	global $oSqlQ, $oDb, $oFunc, $sys;
 	$strA = [];
 	$arSql = $oDb->sqlRun($oSqlQ->getQ('get-settings'), 'st');
-	for (; list($k, $v) = each($arSql);) {
+	foreach ($arSql as $k => $v) {
 		$strA[$v['settings_key']] = $v['settings_val'];
 	}
 	/* */ #	$strA['int_time_server'] = $oFunc->date_get_localtime($strA['gmt_offset'], intval(date('I')) );
@@ -202,4 +199,4 @@ if ($gv['vars']['is_gzip']) {
 $oHdr->output();
 #prn_r( $oTimer->end(), __LINE__ );
 print $gv['vars']['css_contents'];
-/* end of file */
+

@@ -9,6 +9,16 @@ $lang['1375'] = 'Send a new term for this dictionary.';
 $lang['1373'] = 'Checked';
 $lang['1372'] = 'Are you sure to select all terms in the dictionary?';
 $lang['1371'] = 'All terms';
+$lang['term_select_page'] = 'Select all on page';
+$lang['term_selected'] = 'selected';
+$lang['term_select_dictionary'] = 'Select all in dictionary';
+$lang['term_move_to_dictionary'] = 'Move to dictionary…';
+$lang['term_publish'] = 'Publish';
+$lang['term_unpublish'] = 'Unpublish';
+$lang['term_move_unavailable'] = 'No other dictionaries available';
+$lang['term_clear_selection'] = 'Clear selection';
+$lang['term_all_terms_in'] = 'All terms in';
+$lang['term_page_of'] = 'of';
 $lang['1368'] = 'seconds';
 $lang['1367'] = 'Execution time';
 $lang['1366'] = 'Amount of consumed memory';
@@ -124,11 +134,21 @@ $lang['total'] = 'Total';
 $lang['terms'] = 'Terms';
 $lang['see'] = 'See also';
 $lang['3_profile'] = 'Profile';
+$lang['role_editor'] = 'Editor';
+$lang['role_dict_editor'] = 'Dictionary editor';
+$lang['role_moderator'] = 'Moderator';
+$lang['role_administrator'] = 'Administrator';
+$lang['topic_created'] = 'Topic created';
+$lang['vkbd_created'] = 'Virtual keyboard created';
+$lang['custom_page_created'] = 'Custom page created';
+$lang['dict_in_progress'] = 'Dictionary is being filled';
+$lang['dict_main_page'] = 'Main page';
 $lang['y_email'] = 'Your e-mail';
 $lang['array_month_short'] = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec';
 $lang['array_month_decl'] = 'January February March April May June July August September October November December';
 $lang['array_month_long'] = 'January February March April May June July August September October November December';
 $lang['user'] = 'User';
+$lang['user_added'] = 'User added';
 $lang['src'] = 'Source';
 $lang['defn'] = 'Definition';
 $lang['syn'] = 'Synonym';
@@ -185,4 +205,3 @@ $lang['term'] = 'Term';
 /**
  * The end of translation file.
  */
-?>

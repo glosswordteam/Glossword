@@ -25,7 +25,7 @@ $lang['ed_copyright'] = 'знак Авторское право';
 $lang['ed_eurosign'] = 'знак Eвро';
 $lang['ed_trademark'] = 'торговая марка';
 $lang['ed_underline'] = 'подчеркнутый';
-$lang['prompt_url'] = 'Введите URL (например http://glossword.info/)';
+$lang['prompt_url'] = 'Введите URL (например http://glossword.biz/)';
 $lang['prompt_lnk'] = 'Укажите ссылку (слово для поиска в словаре)';
 $lang['prompt_txt'] = 'Введите текст ссылки (текст, на котором будет стоять ссылка)';
 $lang['ed_nbsp'] = 'неразрывный пробел';
@@ -38,4 +38,3 @@ $lang['ed_bold'] = 'полужирный';
 /**
  * The end of translation file.
  */
-?>

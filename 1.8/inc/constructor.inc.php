@@ -1,7 +1,8 @@
 <?php
+
 /**
  * Glossword - glossary compiler (http://glossword.biz/)
- * © 2008-2012 Glossword.biz team <team at glossword dot biz>
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
  * © 2002-2008 Dmitry N. Shilnikov
  *
  * This program is free software; you can redistribute it and/or modify
@@ -10,16 +11,16 @@
  * (at your option) any later version.
  * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if ( !defined( 'IN_GW' ) )
-{
-	die( '<!-- $Id: constructor.inc.php 551 2008-08-17 17:34:05Z glossword_team $ -->' );
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
 }
 /**
  *  General page constructor.
  */
-$tmp['str_defn'] = '';
-$gw_this['ar_breadcrumb'] = array ( );
-$oTpl->tmp['d'] = array ( );
+$tmp['str_defn']          = '';
+$gw_this['ar_breadcrumb'] = [];
+$oTpl->tmp['d']           = [];
 // --------------------------------------------------------
 // because this is a basic constructor for the whole site,
 // we need to separate templates between dictionary and website
@@ -48,37 +49,39 @@ if ( $gw_this['vars']['layout'] != '' ) // settings for all dictionary pages
 		if ( $sys['is_cache_http'] )
 		{
 			/* first header */
-			$oHdr->add( "Last-Modified: " . @date( "D, d M Y H:i:s", $mktCreated ) . ' GMT' );
+			$oHdr->add( "Last-Modified: " . date( "D, d M Y H:i:s", $mktCreated ) . ' GMT' );
 		}
 		/* Do we need to link main page from main page? No. */
 		if ( $gw_this['vars']['layout'] == 'index' )
 		{
 			$oTpl->addVal( 'url:dict_name', $arDictParam['title'] );
 			/* Authors */
-			if ( $arDictParam['is_show_authors'] )
-			{
-				$arSql = $oDb->sqlRun( $oSqlQ->getQ( 'get-users-by-dict_id', $arDictParam['id'] ), 'dict' );
-				$ar_authors = array ( );
-				for (; list($k, $arV) = each( $arSql ); )
-				{
-					$ar_authors[] = $oHtml->a( $sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_PROFILE . '&t=view&id=' . $arV['id_user'], $arV['user_name'] );
-				}
-				$oTpl->addVal( 'v:dict_editors', sprintf( '<span class="gray">%s:</span> %s', $oL->m( '1112' ), implode( ', ', $ar_authors ) ) );
-			}
+            if ($arDictParam['is_show_authors']) {
+                $oTpl->addVal(
+                    'v:dict_editors',
+                    sprintf(
+                        '<span class="gray">%s:</span> %s',
+                        $oL->m('1112'),
+                        gw_get_dict_authors($arDictParam['id'])
+                    )
+                );
+            }
 		}
 		else
 		{
 			$oTpl->addVal( 'url:dict_name', $oHtml->a( $sys['page_index'] . '?a=index&d=' . $arDictParam['uri'], $arDictParam['title'] ) );
 		}
-		$oTpl->addVal( 'v:dict_name', $arDictParam['title'] );
-		$oTpl->addVal( 'v:dict_descr', $arDictParam['description'] );
-		$oTpl->addVal( 'v:dict_terms', $oFunc->number_format( $arDictParam['int_terms'], 0, $oL->languagelist( '4' ) ) );
+        $oTpl->addVal('v:dict_name', $arDictParam['title']);
+        $oTpl->addVal('v:dict_descr', $arDictParam['description']);
+        $oTpl->addVal('v:dict_terms', $oFunc->number_format($arDictParam['int_terms'], 0, $oL->languagelist(LOCALE_LANG_RULES)));
 		/* The number of pages */
 		$intSumPages = @ceil( $arDictParam['int_terms'] / $arDictParam['page_limit'] );
 		/* ceil() could return 0, we need 1. */
 		$intSumPages = (!$intSumPages ? 1 : $intSumPages);
-		$oTpl->addVal( 'v:browse_pages', $oHtml->a( $sys['page_index'] . '?a=' . GW_A_LIST . '&' . GW_ID_DICT . '=' . $arDictParam['uri'] . '&p=1',
-						$oFunc->number_format( $intSumPages, 0, $oL->languagelist( '4' ) ) . ' (' . $oL->m( '3_browse' ) . ')' )
+        $oTpl->addVal('v:browse_pages', $oHtml->a(
+                $sys['page_index'] . '?a=' . GW_A_LIST . '&' . GW_ID_DICT . '=' . $arDictParam['uri'] . '&p=1',
+                $oFunc->number_format($intSumPages, 0, $oL->languagelist(LOCALE_LANG_RULES)) . ' (' . $oL->m('3_browse') . ')'
+            )
 		);
 		// letters 0-Z
 		/* show or hide letters toolbar */
@@ -115,21 +118,21 @@ if ( $gw_this['vars']['layout'] != '' ) // settings for all dictionary pages
 	
 		if ( $sys['is_cache_http'] )
 		{
-			$oHdr->add( "Last-Modified: " . @date( "D, d M Y H:i:s", $sys['time_now_gmt_unix'] ) . " GMT" );
+			$oHdr->add( "Last-Modified: " . date( "D, d M Y H:i:s", $sys['time_now_gmt_unix'] ) . " GMT" );
 		}
 	}
 } // end of dictionary pages
 
 // Language settings, from Translation Kit
-$oTpl->addVal( 'v:language', $oL->languagelist( "0" ) );
-$oTpl->addVal( 'v:text_direction', $oL->languagelist( "1" ) );
-$oTpl->addVal( 'v:charset', $oL->languagelist( "2" ) );
+$oTpl->addVal('v:language', $oL->languagelist(LOCALE_LANG_CODE));
+$oTpl->addVal('v:text_direction', $oL->languagelist(LOCALE_LANG_DIRECTION));
+$oTpl->addVal('v:charset', $oL->languagelist(LOCALE_LANG_ENCODING));
 
 // 11 december 2002, r-t-l with l-t-r
 $sys['css_align_right'] = 'right';
 $sys['css_align_left'] = 'left';
 $sys['css_dir_numbers'] = 'rtl';
-if ( $oL->languagelist( '1' ) == 'rtl' )
+if ( $oL->languagelist(LOCALE_LANG_DIRECTION) == 'rtl' )
 {
 	$sys['css_dir_numbers'] = 'ltr';
 	$sys['css_align_right'] = 'left';
@@ -142,11 +145,15 @@ $oTpl->addVal( 'url:site_name', $oHtml->a( $sys['page_index'], strip_tags( $sys[
 
 /* Append URL for integration */
 $tmp['input_url_append'] = '';
-for ( reset( $sys['ar_url_append'] ); list($k, $v) = each( $sys['ar_url_append'] ); )
-{
-	$tmp['input_url_append'] .= '<input type="hidden" name="' . $k . '" value="' . $v . '" />';
+foreach ($sys['ar_url_append'] as $key => $value) {
+    $tmp['input_url_append'] .= '<input type="hidden" name="'
+        . htmlspecialchars((string)$key, ENT_QUOTES, 'UTF-8')
+        . '" value="'
+        . htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
+        . '" />';
 }
-$oTpl->addVal( 'v:input_url_append', $tmp['input_url_append'] );
+
+$oTpl->addVal('v:input_url_append', $tmp['input_url_append']);
 
 /* Load addons */
 $gw_this['vars'][GW_TARGET] = preg_replace('/[^a-z0-9_\-]/', '', strtolower($gw_this['vars'][GW_TARGET]));
@@ -171,49 +178,80 @@ switch ( $gw_this['vars']['layout'] )
 		}
 		break;
 	case GW_A_CONTENTS: /* Dictionary contents, all terms A-Z */
-		{
-			$oTpl->addVal( 'v:az', '' );
-			$oTpl->addVal( 'l:pages', '&#160;' );
-			$oTpl->addVal( 'v:nav_pages', '' );
+        {
+            $oTpl->addVal('v:az', '');
+            $oTpl->addVal('l:pages', '&#160;');
+            $oTpl->addVal('v:nav_pages', '');
 
-			$oTpl->addVal( 'block:page_content', gw_get_dict_terms( $arDictParam['tablename'], $arDictParam['uri'] ) );
-			/* current section */
-			$gw_this['ar_breadcrumb'][0] = $oHtml->a( $sys['page_index'] .
-							'?' . GW_ACTION . '=index' .
-							'&' . GW_ID_DICT . '=' . $arDictParam['uri'],
-							strip_tags( $arDictParam['title'] )
-			);
-			$gw_this['ar_breadcrumb'][1] = $oL->m( '1058' );
-			$gw_this['arTitle'][] = $arDictParam['title'];
-			$gw_this['arTitle'][] = $oL->m( '1058' );
-			$gw_this['id_tpl_page'] = GW_TPL_CUSTOM_PAGE;
-		}
+            $oTpl->addVal('block:page_content', gw_get_dict_terms($arDictParam['tablename'], $arDictParam['uri']));
+            /* Current section */
+            $gw_this['ar_breadcrumb'][0] = $oHtml->a(
+                $oUrlBuilder->build_index_url(
+                    'index',
+                    null,
+                    [GW_ID_DICT => $arDictParam['uri']]
+                ),
+                strip_tags($arDictParam['title'])
+            );
+            $gw_this['ar_breadcrumb'][1] = $oL->m('1058');
+            $gw_this['arTitle'][] = $arDictParam['title'];
+            $gw_this['arTitle'][] = $oL->m('1058');
+            $gw_this['id_tpl_page'] = GW_TPL_CUSTOM_PAGE;
+        }
 		break;
 	case 'index': /* Dictionary title page */
 		{
-			$oTpl->addVal( 'v:terms_recent', getTop10( 'TERM_NEWEST', $arDictParam['recent_terms_number'], 0, $arDictParam['recent_terms_sorting'], $arDictParam['recent_terms_display'] ) );
+            $oTpl->addVal(
+                'v:terms_recent',
+                gw_get_top10(
+                    'TERM_NEWEST',
+                    $arDictParam['recent_terms_number'],
+                    0,
+                    $arDictParam['recent_terms_sorting'],
+                    $arDictParam['recent_terms_display']
+                )
+            );
 
-			$oTpl->addVal( 'v:dict_date_modified', sprintf( '<span class="gray">%s:</span> %s', $oL->m( 'date_modif' ), date_extract_int( $arDictParam['date_modified'], "%d %F %Y" ) ) );
-			$oTpl->addVal( 'l:pages', $oL->m( 'L_pages' ) );
-			$gw_this['vars']['p'] = 0;
-			$oTpl->addVal( 'v:nav_pages', getNavToolbar( $intSumPages, $gw_this['vars']['p'], $sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_LIST . '&d=' . $arDictParam['uri'] . '&p=' ) );
-			$gw_this['href_add_a_term'] = $oHtml->url_normalize( $sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_CUSTOMPAGE . '&id=1&d=' . $arDictParam['uri'] . '&uid=newterm' );
-			$oHtml->setTag( 'a', 'onclick', "self.location='" . $gw_this['href_add_a_term'] . "';return false" );
-			$gw_this['url_add_a_term'] = $oHtml->a( 'javascript:void(0)', $oL->m( '1095' ) );
-			$oHtml->setTag( 'a', 'onclick', '' );
-			$oTpl->addVal( 'url:add_term', $gw_this['url_add_a_term'] );
-			$gw_this['arTitle'][] = $arDictParam['title'];
-			$gw_this['id_tpl_page'] = GW_TPL_DICT;
+            $oTpl->addVal(
+                'v:dict_date_modified',
+                sprintf(
+                    '<span class="gray">%s:</span> %s',
+                    $oL->m('date_modif'),
+                    date_extract_int($arDictParam['date_modified'], "%d %F %Y")
+                )
+            );
+            $oTpl->addVal('l:pages', $oL->m('L_pages'));
+            $gw_this['vars']['p'] = 0;
+            $oTpl->addVal(
+                'v:nav_pages',
+                gw_get_pagination(
+                    $intSumPages,
+                    $gw_this['vars']['p'],
+                    $sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_LIST . '&d=' . $arDictParam['uri'] . '&p='
+                )
+            );
+            $gw_this['href_add_a_term'] = $oHtml->url_normalize(
+                $sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_CUSTOMPAGE . '&id=1&d=' . $arDictParam['uri'] . '&uid=newterm'
+            );
+            $oHtml->setTag('a', 'onclick', "self.location='" . $gw_this['href_add_a_term'] . "';return false");
+            $gw_this['url_add_a_term'] = $oHtml->a('javascript:void(0)', $oL->m('1095'));
+            $oHtml->setTag('a', 'onclick', '');
+            $oTpl->addVal('url:add_term', $gw_this['url_add_a_term']);
+            $gw_this['arTitle'][] = $arDictParam['title'];
+            $gw_this['id_tpl_page'] = GW_TPL_DICT;
 		}
 		break;
 	case GW_A_LIST:
 		{
-			/* Build the list of terms for preview */
-			$gw_this['ar_breadcrumb'][0] = $oHtml->a( $sys['page_index'] .
-							'?' . GW_ACTION . '=index' .
-							'&' . GW_ID_DICT . '=' . $arDictParam['uri'],
-							strip_tags( $arDictParam['title'] )
-			);
+            /* Build the list of terms for preview */
+            $gw_this['ar_breadcrumb'][0] = $oHtml->a(
+                $oUrlBuilder->build_index_url(
+                    'index',
+                    null,
+                    [GW_ID_DICT => $arDictParam['uri']]
+                ),
+                strip_tags($arDictParam['title'])
+            );
 
 			if ( ($gw_this['vars']['w1'] != '') && ($gw_this['vars']['w2'] == '') )
 			{
@@ -255,16 +293,49 @@ switch ( $gw_this['vars']['layout'] )
 			{
 				$gw_this['arTitle'][] = sprintf( $oL->m( '1282' ), $arDictParam['title'] );
 				/* By page */
-				$listA = getDictWordList( $gw_this['vars']['w1'], $gw_this['vars']['w1'], $gw_this['vars']['w3'], $gw_this['vars'][GW_ID_DICT], $gw_this['vars']['p'], 1, $arDictParam['is_show_full'] );
-				if ( $p > 1 )
-				{
-					$gw_this['arTitle'][] = sprintf( $oL->m( 'str_page_of_page' ), $oFunc->number_format( $gw_this['vars']['p'], 0, $oL->languagelist( '4' ) ), $oFunc->number_format( $listA[3], 0, $oL->languagelist( '4' ) ) );
-					$gw_this['ar_breadcrumb'][] = $oHtml->a( $sys['page_index'] .
-									'?' . GW_ACTION . '=' . GW_A_LIST .
-									'&' . GW_ID_DICT . '=' . $arDictParam['uri'] .
-									'&' . GW_TARGET . '=' . GW_T_DICT .
-									'&p=' . $gw_this['vars']['p'],
-									$gw_this['vars']['p'] );
+                $listA = getDictWordList(
+                    $gw_this['vars']['w1'],
+                    $gw_this['vars']['w1'],
+                    $gw_this['vars']['w3'],
+                    $gw_this['vars'][GW_ID_DICT],
+                    $gw_this['vars']['p'],
+                    1,
+                    $arDictParam['is_show_full']
+                );
+                /* An empty dictionary returns no list */
+                if (!is_array($listA)) {
+                    $listA = [0 => '', 1 => 0, 2 => '', 3 => 0];
+                    if (empty($arDictParam['int_terms'])) {
+                        $oTpl->addVal('v:emptydict', $oL->m('dict_in_progress'));
+                        $oTpl->tmp['d']['if:emptydict'] = '';
+                    }
+                }
+                if ($gw_this['vars']['p'] > 1) {
+                    $gw_this['arTitle'][] = sprintf(
+                        $oL->m('str_page_of_page'),
+                        $oFunc->number_format(
+                            $gw_this['vars']['p'],
+                            0,
+                            $oL->languagelist(LOCALE_LANG_RULES)
+                        ),
+                        $oFunc->number_format($listA[3], 0, $oL->languagelist(LOCALE_LANG_RULES))
+                    );
+                    $gw_this['ar_breadcrumb'][] = $oHtml->a(
+                        $oUrlBuilder->build_index_url(
+                            GW_A_LIST,
+                            GW_T_DICT,
+                            [GW_ID_DICT => $arDictParam['uri'], 'p' => (int)$gw_this['vars']['p'],]
+                        ),
+                        $gw_this['vars']['p']
+                    );
+                }
+			}
+			/* An empty dictionary returns no list; avoid reading a missing array */
+			if (!is_array($listA)) {
+				$listA = [0 => '', 1 => 0, 2 => '', 3 => 0];
+				if (empty($arDictParam['int_terms'])) {
+					$oTpl->addVal('v:emptydict', $oL->m('dict_in_progress'));
+					$oTpl->tmp['d']['if:emptydict'] = '';
 				}
 			}
 			$sys['total'] = $listA[1];
@@ -287,7 +358,7 @@ switch ( $gw_this['vars']['layout'] )
 			}
 			if ( $intSumPages > 1 )
 			{
-				$oTpl->addVal( 'v:nav_pages', getNavToolbar( $intSumPages, $gw_this['vars']['p'], $sys['page_index'] . '?' . GW_ACTION . '=' . $gw_this['vars']['layout'] . '&strict=' . $strict . '&d=' . $gw_this['vars'][GW_ID_DICT] . '&w1=' . urlencode( $w1 ) . '&w2=' . urlencode( $w2 ) . '&w3=' . urlencode( $w3 ) . '&p=' ) );
+				$oTpl->addVal('v:nav_pages', gw_get_pagination($intSumPages, $gw_this['vars']['p'], $sys['page_index'] . '?' . GW_ACTION . '=' . $gw_this['vars']['layout'] . '&strict=' . $strict . '&d=' . $gw_this['vars'][GW_ID_DICT] . '&w1=' . urlencode($w1 ) . '&w2=' . urlencode($w2 ) . '&w3=' . urlencode($w3 ) . '&p=' ) );
 			}
 			$gw_this['id_tpl_page'] = GW_TPL_TERM_LIST;
 		}
@@ -300,7 +371,7 @@ switch ( $gw_this['vars']['layout'] )
 
 			if ( $arDictParam['recent_terms_sorting'] )
 			{
-				$oTpl->addVal( 'v:terms_recent', getTop10( 'TERM_NEWEST', $arDictParam['recent_terms_number'], 0, $arDictParam['recent_terms_sorting'] ) );
+				$oTpl->addVal( 'v:terms_recent', gw_get_top10( 'TERM_NEWEST', $arDictParam['recent_terms_number'], 0, $arDictParam['recent_terms_sorting'] ) );
 			}
 
 			$oTpl->addVal( 'v:path_img_dict', $sys['path_img'] . '/' . sprintf( '%05d', $gw_this['vars'][GW_ID_DICT] ) );
@@ -343,17 +414,14 @@ switch ( $gw_this['vars']['layout'] )
 					)
 			);
 			// -------------------------------------------------
-			// Process automatic functions
-			if ( !empty( $gw_this['vars']['funcnames'][GW_T_TERM] ) )
-			{
-				for (; list($k, $v) = each( $gw_this['vars']['funcnames'][GW_T_TERM] ); )
-				{
-					if ( function_exists( $v ) )
-					{
-						$v();
-					}
-				}
-			}
+            // Process automatic functions.
+            if (!empty($gw_this['vars']['funcnames'][GW_T_TERM])) {
+                foreach ($gw_this['vars']['funcnames'][GW_T_TERM] as $func_name) {
+                    if (function_exists($func_name)) {
+                        $func_name();
+                    }
+                }
+            }
 			// -------------------------------------------------
 			$tmp['cssTrClass'] = 'xt';
 			$tmp['xref'] = $sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&amp;srch[adv]=phrase&amp;d=' . $arDictParam['id'] . '&amp;srch[by]=d&amp;srch[in]=1&amp;q=';
@@ -383,13 +451,17 @@ switch ( $gw_this['vars']['layout'] )
 			$oRender->Set( 'ar_theme', $ar_theme );
 			//
 			$tmp['str_defn'] = $oRender->array_to_html( $arPre );
-			/* Process text filters */
-			while ( !$sys['is_debug_output']
-			&& is_array( $sys['filters_defn'] )
-			&& list($k, $v) = each( $sys['filters_defn'] ) )
-			{
-				$tmp['str_defn'] = $v( $tmp['str_defn'] );
-			}
+            /* Process text filters */
+            if (
+                !$sys['is_debug_output']
+                && is_array($sys['filters_defn'])
+            ) {
+                foreach ($sys['filters_defn'] as $filter_func) {
+                    if (is_callable($filter_func)) {
+                        $tmp['str_defn'] = $filter_func($tmp['str_defn']);
+                    }
+                }
+            }
 			// -------------------------------------------------
 			/* $tag_stress_rule */
 			$ar_pairs_src = explode( "|", $oRender->tag_stress_rule );
@@ -605,7 +677,7 @@ switch ( $gw_this['vars']['layout'] )
 			}
 
 			$str_dict_name = $oL->m( '2_page__srch' );
-			$gw_this['vars']['q'] = trim( $oFunc->mb_substr( $gw_this['vars']['q'], 0, 255 ) );
+			$gw_this['vars']['q'] = trim(mb_substr( $gw_this['vars']['q'], 0, 255 ) );
 			/* */
 			$gw_this['arSrchResults'] = array ( );
 			$gw_this['arSrchResults']['id_d'] = 0;
@@ -686,8 +758,8 @@ switch ( $gw_this['vars']['layout'] )
 			if ( $intSumPages > 1 ) // enable page navigation
 			{
 				$oTpl->addVal( 'l:pages', $oL->m( 'L_pages' ) . ':' );
-				$oTpl->addVal( 'v:nav_pages',
-						getNavToolbar( $intSumPages, $gw_this['vars']['p'], $sys['page_index'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&id_srch=' . $id_srch . '&d=' . $arDictParam['id'] . '&visualtheme=' . $gw_this['vars']['visualtheme'] . '&p=' )
+				$oTpl->addVal('v:nav_pages',
+                              gw_get_pagination($intSumPages, $gw_this['vars']['p'], $sys['page_index'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&id_srch=' . $id_srch . '&d=' . $arDictParam['id'] . '&visualtheme=' . $gw_this['vars']['visualtheme'] . '&p=' )
 				);
 			}
 			/* */
@@ -743,6 +815,21 @@ switch ( $gw_this['vars']['layout'] )
 		}
 		$ar_user = $oSess->user_load_values( $gw_this['vars']['id'], 'return' );
 
+		/* User not found: render the profile template with a message instead of empty fields */
+		if ( empty( $ar_user ) )
+		{
+			$oTpl->addVal( 'v:avatar_img', '' );
+			$oTpl->addVal( 'v:user_name', '' );
+			$oTpl->addVal( 'block:user_contact', '<span class="xr">' . $oL->m( '1233' ) . '</span>' );
+			$gw_this['id_tpl_page'] = GW_TPL_PROFILE;
+			break;
+		}
+		/* Settings are stored serialized; unserialize() returns false for empty or broken data */
+		if ( !is_array( $ar_user['user_settings'] ) )
+		{
+			$ar_user['user_settings'] = [];
+		}
+
 		$tmp['str_user_contact'] = '';
 #		$tmp['str_user_contact'] .= '<h3>'.$oL->m('user_profile').'</h3>';
 		$tmp['str_user_contact'] .= '<dl class="profile">';
@@ -750,9 +837,10 @@ switch ( $gw_this['vars']['layout'] )
 		if ( $ar_user['is_show_contact'] )
 		{
 			$tmp['str_user_contact'] .= '<dd>' . $oFunc->text_mailto( '<a href="mailto:' . $ar_user['user_email'] . '">' . $oL->m( '1105' ) . '</a>' ) . '</dd>';
-			if ( $ar_user['user_settings']['location'] != '' )
+			if ( !empty( $ar_user['user_settings']['location'] ) )
 			{
-				$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'user_location' ) . ':</dt><dd>' . $ar_user['location'] . '</dd>';
+				/* Location is stored as raw user input, escape it for HTML output */
+				$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'user_location' ) . ':</dt><dd>' . htmlspecialchars( $ar_user['user_settings']['location'] ) . '</dd>';
 			}
 		}
 		$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'date_register' ) . ':</dt><dd>' . date_extract_int( $ar_user['date_reg'], "%d %F %Y" ) . '</dd>';
@@ -761,7 +849,7 @@ switch ( $gw_this['vars']['layout'] )
 		$tmp['str_user_contact'] .= '</dl>';
 #prn_r( $ar_user );
 		$ar_v['avatar_img'] = '';
-		if ( $ar_user['user_settings']['is_use_avatar'] )
+		if ( !empty( $ar_user['user_settings']['is_use_avatar'] ) )
 		{
 			$ar_v['avatar_img'] = '<img src="' . $sys['server_dir'] . '/' . $sys['path_temporary'] . '/a/' . $ar_user['user_settings']['avatar_img'] . '" width="' . $ar_user['user_settings']['avatar_img_x'] . '" height="' . $ar_user['user_settings']['avatar_img_y'] . '" alt="" />';
 		}
@@ -784,16 +872,16 @@ switch ( $gw_this['vars']['layout'] )
 			$oTpl->addVal( 'block:catalog', getDictList( '', 99, 1, 99 ) );
 			## ------------------------------------------------
 			## Statistics
-			$arStatCommon = getStat();
+			$arStatCommon = gw_get_dict_stats();
 			$oTpl->addVal( 'block:stats', gw_html_block_small( $oL->m( 'web_stat' ),
 							'<span class="gray">' . (date_extract_int( $arStatCommon['date'], "%d" ) / 1) . date_extract_int( $arStatCommon['date'], (" %FL %Y" ) ) . '</span>'
-							. '<br />' . $oL->m( 'stat_dict' ) . ': ' . $oFunc->number_format( $arStatCommon['num'], 0, $oL->languagelist( '4' ) )
-							. '<br />' . $oL->m( 'stat_defn' ) . ': ' . $oFunc->number_format( $arStatCommon['sum'], 0, $oL->languagelist( '4' ) ), 'xt' )
+							. '<br />' . $oL->m( 'stat_dict' ) . ': ' . $oFunc->number_format($arStatCommon['num'], 0, $oL->languagelist(LOCALE_LANG_RULES))
+							. '<br />' . $oL->m( 'stat_defn' ) . ': ' . $oFunc->number_format($arStatCommon['sum'], 0, $oL->languagelist(LOCALE_LANG_RULES)), 'xt' )
 			);
 			## ------------------------------------------------
 			## Last updated dictionaries
-			$oTpl->addVal( 'block:dict_updated', gw_html_block_small( $oL->m( 'r_dict_updated' ), getTop10( 'DICT_UPDATED', $sys['max_dict_updated'], 1 ), 0, 0, $sys['css_align_left'] ) );
-			$oTpl->addVal( 'block:term_updated', gw_html_block_small( $oL->m( 'r_term_updated' ), getTop10( 'TERM_UPDATED', $sys['max_dict_top'], 1 ), 0, 0, $sys['css_align_left'] ) );
+			$oTpl->addVal( 'block:dict_updated', gw_html_block_small( $oL->m( 'r_dict_updated' ), gw_get_top10( 'DICT_UPDATED', $sys['max_dict_updated'], 1 ), 0, 0, $sys['css_align_left'] ) );
+			$oTpl->addVal( 'block:term_updated', gw_html_block_small( $oL->m( 'r_term_updated' ), gw_get_top10( 'TERM_UPDATED', $sys['max_dict_top'], 1 ), 0, 0, $sys['css_align_left'] ) );
 			$gw_this['id_tpl_page'] = GW_TPL_TITLE;
 		}
 		break;
@@ -822,7 +910,7 @@ switch ( $gw_this['vars']['layout'] )
   $oRender->load_abbr_trns();
   $oTpl->addVal( 'block:randomterm', gw_html_block_small('Randomly choosed term',
   '<span class="xr">'.$gw_this['vars']['arTermRandom']['term'].'</span>'.$oRender->array_to_html($arPre) ) );
-  $gw_this['vars']['arTermRandom'] = $gw_this['vars']['arDictParam'] = array();
+  $gw_this['vars']['arTermRandom'] = $gw_this['vars']['arDictParam'] = [];
   }
  */
 /* Menu with custom pages */
@@ -840,20 +928,17 @@ if ( !isset( $ar_theme['str_nav_class'] ) )
 }
 
 $arNavBarBottom = $arNavBarTop = array ( );
-
 /* Get the list of custom pages */
 $arSql = $oDb->sqlRun( $oSqlQ->getQ( 'get-pages-list' ), 'page' );
 
 $arSql2 = array ( );
 /* re-arrange the list of pages */
-for (; list($k, $arV) = each( $arSql ); )
-{
-	$arSql2[sprintf( "%05d", $arV['int_sort'] ) . sprintf( "%03d", $arV['id_page'] )][$arV['id_lang']] = $arV;
+foreach ($arSql as $arV) {
+    $arSql2[sprintf("%05d", $arV['int_sort']) . sprintf("%03d", $arV['id_page'])][$arV['id_lang']] = $arV;
 }
 $arSql = array ( );
 /* Foreach custom page */
-for (; list($k, $arV) = each( $arSql2 ); )
-{
+foreach ($arSql2 as $arV) {
 	$oHtml->unsetTag( 'a' );
 	$cur_id_lang = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
 	if ( isset( $arV[$cur_id_lang] ) )
@@ -985,7 +1070,7 @@ var gw_path_temp = "' . $sys['path_temporary'] . '";
 gwVT.init();
 ';
 /* */
-if ( $arDictParam['id']
+if ( !empty( $arDictParam['id'] )
 		&& (($gw_this['vars'][GW_ACTION] == 'index')
 		|| ($gw_this['vars'][GW_ACTION] == GW_A_SEARCH)
 		|| ($gw_this['vars'][GW_ACTION] == 'term')
@@ -996,9 +1081,9 @@ if ( $arDictParam['id']
 	/* Create highlighted link to a dictionary */
 	$s_dict_title = $s_dict_title_cut = strip_tags( $arDictParam['title'] );
 	/* 29 Oct 2010: Cut a dictionary title */
-	if ( $oFunc->mb_strlen($s_dict_title_cut) > 30 )
+	if ( mb_strlen($s_dict_title_cut) > 30 )
 	{
-		$s_dict_title_cut = $oFunc->mb_substr( $s_dict_title, 0, 30 ).'…';
+		$s_dict_title_cut = mb_substr( $s_dict_title, 0, 30 ).'…';
 	}
 	$oHtml->setTag( 'a', 'class', 'on' );
 	$oHtml->setTag( 'a', 'title', $s_dict_title );
@@ -1081,7 +1166,7 @@ if ( sizeof( $gw_this['vars']['ar_languages'] ) >= 1 )
 	$gw_this['select_lang'] = '<div class="box-themes">';
 	$gw_this['select_lang'] .= '<form action="' . GW_REQUEST_URI . '" method="post">';
 	$gw_this['select_lang'] .= '<table cellpadding="0" cellspacing="0" width="100%"><tbody><tr><td style="width:99%">';
-	$gw_this['select_lang'] .= htmlFormsSelect( $gw_this['vars']['ar_languages'], $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'], GW_LANG_I, 'xt', 'width:100%', $oL->languagelist( '1' ) );
+	$gw_this['select_lang'] .= gw_html_forms_select($gw_this['vars']['ar_languages'], $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'], GW_LANG_I, 'xt', 'width:100%', $oL->languagelist(LOCALE_LANG_DIRECTION));
 	$gw_this['select_lang'] .= '</td><td style="width:1%"><input id="ok-il" style="width:3em" name="is[save_il]" type="submit" class="submitok" value="' . $oL->m( '1212' ) . '" />';
 	$gw_this['select_lang'] .= '</td></tr></tbody></table></form>';
 	$gw_this['select_lang'] .= '</div>';
@@ -1112,48 +1197,41 @@ if ( sizeof( $gw_this['ar_themes_select'] ) > 1 )
 	$gw_this['select_themes'] = '<div class="box-themes">';
 	$gw_this['select_themes'] .= '<form action="' . GW_REQUEST_URI . '" method="post">';
 	$gw_this['select_themes'] .= '<table cellpadding="0" cellspacing="0" width="100%"><tbody><tr><td style="width:99%">';
-	$gw_this['select_themes'] .= htmlFormsSelect( $gw_this['ar_themes_select'], $gw_this['vars']['visualtheme'], 'visualtheme', 'xt', 'width:100%', $oL->languagelist( '1' ) );
+	$gw_this['select_themes'] .= gw_html_forms_select($gw_this['ar_themes_select'], $gw_this['vars']['visualtheme'], 'visualtheme', 'xt', 'width:100%', $oL->languagelist(LOCALE_LANG_DIRECTION));
 	$gw_this['select_themes'] .= '</td><td style="width:1%"><input id="ok-visualtheme" style="width:3em" type="submit" name="is[save_visualtheme]" class="submitok" value="' . $oL->m( '1212' ) . '" />';
 	$gw_this['select_themes'] .= '</td></tr></tbody></table></form>';
 	$gw_this['select_themes'] .= '</div>';
 	$oTpl->addVal( 'v:select_visualtheme', $gw_this['select_themes'] );
 }
 $oTpl->addVal( 'l:visual_theme', $oL->m( 'visual_theme' ) );
-
-$oTpl->addVal( 'v:select_dict', getDictSrch( '', 1, 99, '', 1, $arDictParam['id'] ) );
-$oTpl->addVal( 'v:breadcrumb', implode( $sys['txt_sep_breadcrump'], $gw_this['ar_breadcrumb'] ) );
-$oTpl->addVal( 'v:html_title', strip_tags( implode( $sys['txt_sep_htmltitle'], $gw_this['arTitle'] ) ) );
-$oTpl->addVal( 'v:meta_keywords', strip_tags( searchkeys( array_merge( $k, $kw ) ) ) );
-$oTpl->addVal( 'v:meta_description', trim( strip_tags( $metaDescr ) ) );
+$oTpl->addVal('v:select_dict', getDictSrch('', 1, 99, '', 1, isset($arDictParam['id']) ? $arDictParam['id'] : 0));
+$oTpl->addVal('v:breadcrumb', implode($sys['txt_sep_breadcrump'], $gw_this['ar_breadcrumb']));
+$oTpl->addVal('v:html_title', strip_tags(implode($sys['txt_sep_htmltitle'], $gw_this['arTitle'])));
+$oTpl->addVal('v:meta_keywords', strip_tags(gw_searchkeys(array_merge($k, $kw))));
+$oTpl->addVal('v:meta_description', trim(strip_tags($metaDescr)));
 ## Keywords section
 ## --------------------------------------------------------
 
 /* Add previously defined template variables */
-for ( reset( $arTplVars['srch'] ); list($k, $v) = each( $arTplVars['srch'] ); )
-{
-	$oTpl->AddVal( $k, $v );
+foreach ($arTplVars['srch'] as $key => $value) {
+    $oTpl->AddVal($key, $value);
 }
 
-$oTpl->set_tpl( $gw_this['id_tpl_page'] );
+$oTpl->set_tpl($gw_this['id_tpl_page']);
+
 /* Parse dynamic blocks */
-for ( reset( $oTpl->tmp['d'] ); list($id_dynamic, $arV) = each( $oTpl->tmp['d'] ); )
-{
-	if ( is_array( $arV ) )
-	{
-		for ( reset( $arV ); list($k2, $v2) = each( $arV ); )
-		{
-			for ( reset( $v2 ); list($k, $v) = each( $v2 ); )
-			{
-				$oTpl->assign( array ( $k => $v ) );
-			}
-			$oTpl->parseDynamic( $id_dynamic );
-		}
-	}
-	else
-	{
-		$oTpl->parseDynamic( $id_dynamic );
-	}
-	unset( $oTpl->tmp['d'][$id_dynamic] );
+foreach ($oTpl->tmp['d'] as $id_dynamic => $dynamic_data) {
+    if (is_array($dynamic_data)) {
+        foreach ($dynamic_data as $row_data) {
+            if (is_array($row_data)) {
+                $oTpl->assign($row_data);
+            }
+
+            $oTpl->parseDynamic($id_dynamic);
+        }
+    } else {
+        $oTpl->parseDynamic($id_dynamic);
+    }
+
+    unset($oTpl->tmp['d'][$id_dynamic]);
 }
-/* end of file */
-?>

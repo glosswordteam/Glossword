@@ -1,22 +1,37 @@
 <?php
-if (!defined('IN_GW'))
-{
-	die('<!-- $Id$ -->');
-}
+
 /**
- *  Glossword - glossary compiler (http://glossword.info/)
- *  � 2002-2007 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
+
+if (!defined('IN_GW')) {
+	die('<!-- Not in App -->');
+}
 /**
  *  Logging data, file functions, replacement functions.
  */
 
+/**
+ * Legacy convenience wrapper around gw_setcookie().
+ *
+ * Sets a cookie named "<n><token>" with a standardized expiry: 7 days when
+ * $is_always is 0/false, 1 year otherwise. Always uses path "/".
+ *
+ * Cookie value is encoded once by PHP's setcookie() and decoded once by PHP
+ * when populated into $_COOKIE — callers must not pre-encode/decode the value.
+ *
+ * @param string $n         Base cookie name (the global $sys['token'] is appended)
+ * @param string $value     Raw cookie value
+ * @param int    $is_always 0 = 7 days; 1 = 1 year (default)
+ */
 function gw_set_cookie($n, $value = '', $is_always = 1)
 {
 	global $sys;
@@ -25,7 +40,7 @@ function gw_set_cookie($n, $value = '', $is_always = 1)
 	{
 		$expires = time() + (60*60*24*365);
 	}
-	@setcookie($n.$sys['token'], urlencode($value), $expires, '/', '' );
+	@gw_setcookie($n . $sys['token'], $value, $expires, '/');
 }
 
 
@@ -38,7 +53,7 @@ function gw_set_cookie($n, $value = '', $is_always = 1)
  * @return  array   The list of directories
  */
 function file_readDirD($strDir, $ex = "(.*)"){
-	$ar = array();
+	$ar = [];
 	if (is_dir($strDir))
 	{
 		$h_dir = opendir($strDir);
@@ -66,7 +81,7 @@ function file_readDirD($strDir, $ex = "(.*)"){
  */
 function file_readDirF($strDir, $ex = "(.*)")
 {
-	$ar = array();
+	$ar = [];
 	if (is_dir($strDir))
 	{
 		$h_dir = opendir($strDir);
@@ -89,14 +104,14 @@ function file_readDirF($strDir, $ex = "(.*)")
 /* Glossword 1.9: Mail messages */
 class tkit_mail
 {
-	var $oTpl;
-	var $oFunc;
-	var $oL;
-	var $sys;
-	var $tpl_name;
-	var $h_mailer = 'Glossword';
+	public $oTpl;
+	public $oFunc;
+	public $oL;
+	public $sys;
+	public $tpl_name;
+	public $h_mailer = 'Glossword';
 	/* Autoexec */
-	function tkit_mail($tpl_name)
+	public function __construct($tpl_name)
 	{
 		global $oFunc, $oL, $sys;
 		$this->oFunc =& $oFunc;
@@ -107,7 +122,7 @@ class tkit_mail
 		$this->oTpl->init('gw_admin');
 	}
 	/* Compose message */
-	function create_message($subject, $body)
+	public function create_message($subject, $body)
 	{
 		$body = $this->oFunc->mb_wordwrap($body, 70, CRLF);
 		/* Set internal Template class */
@@ -130,12 +145,12 @@ class tkit_mail
 	 *
 	 * @return  boolean True if success.
 	 */
-	function send($from_name, $from_email, $to_name, $to_email, $subject, $body, $is_debug = 0)
+	public function send($from_name, $from_email, $to_name, $to_email, $subject, $body, $is_debug = 0)
 	{
 		$from = '=?utf-8?B?'.base64_encode($from_name). '?= <'.$from_email.'>';
 		$to = '=?utf-8?B?'.base64_encode($to_name). '?= <'.$to_email.'>';
 		$subject = '=?utf-8?B?'.base64_encode($subject). '?=';
-		$ar_h = array();
+		$ar_h = [];
 		$ar_h[] = 'From: '.$from;
 		$ar_h[] = 'Return-Path: ' .$from. ' ';
 		$ar_h[] = 'X-Mailer: ' .$this->h_mailer;
@@ -171,5 +186,3 @@ class tkit_mail
 	}
 }
 
-
-?>

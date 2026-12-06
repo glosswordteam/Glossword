@@ -6,15 +6,13 @@
 	<author>Glossword.biz team</author>
 	<copyright>© 2008 Glossword.biz team. All rights reserved.</copyright>
 	<license>http://www.gnu.org/licenses/gpl-2.0.html GNU/GPL</license>
-	<max_points>10</max_points>
+	<max_points>8</max_points>
 	<sequence>
-		<constant name="PHP_VERSION" compare="&gt;" value="5.6.1" return="true"></constant>
-		<constant name="PHP_VERSION" hidden="1" compare="==" value="5.3.0-dev" point="2"></constant>
+		<constant name="PHP_VERSION" compare="&gt;=" value="8.5.0" return="true"></constant>
 		<ini name="allow_url_fopen" hidden="1" compare="-1"></ini>
 		<function name="getimagesize" compare="1" return="true" point="1"></function>
 		<set name="PCRE_UTF8" return="true" point="1"></set>
 		<extension name="mbstring" compare="1" return="true" point="2">
-			<ini name="mbstring.func_overload" compare="&amp;" value="MB_OVERLOAD_MAIL|MB_OVERLOAD_STRING" return="false"></ini>
 			<ini name="mbstring.encoding_translation" compare="!=" value="0" return="false"></ini>
 		</extension>
 		<extension name="mysqli" compare="1" return="true" point="1"></extension>

@@ -25,7 +25,7 @@ $lang['ed_copyright'] = 'copyright';
 $lang['ed_eurosign'] = 'símbolo del euro';
 $lang['ed_trademark'] = 'marca comercial';
 $lang['ed_underline'] = 'subrayado';
-$lang['prompt_url'] = 'Introducir URL (Ejemplo: http://glossword.info/)';
+$lang['prompt_url'] = 'Introducir URL (Ejemplo: http://glossword.biz/)';
 $lang['prompt_lnk'] = 'Introducir enlace (término para la búsqueda)';
 $lang['prompt_txt'] = 'Introducir texto (Este texto será enlazado)';
 $lang['ed_nbsp'] = 'espacio inseparable';
@@ -38,4 +38,3 @@ $lang['ed_bold'] = 'negrita';
 /**
  * The end of translation file.
  */
-?>

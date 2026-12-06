@@ -35,6 +35,7 @@ class CI_DB_forge
     public $keys         = [];
     public $primary_keys = [];
     public $db_char_set  = '';
+    public $db;
 
     /**
      * Constructor
@@ -321,6 +322,3 @@ class CI_DB_forge
     }
 
 }
-
-/* End of file DB_forge.php */
-/* Location: ./system/database/DB_forge.php */

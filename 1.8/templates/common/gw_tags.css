@@ -72,6 +72,448 @@ table.gw2TableFieldset {
 	border-spacing: 2px;
 	border-collapse: separate;
 }
+/* Responsive term definition editor */
+.term-definitions {
+	width: 100%;
+	color: #000;
+	font: 80% "Segoe UI", Arial, sans-serif;
+}
+table.term-root-fields > tbody > tr > td > fieldset.admform {
+	margin-left: -3px;
+	margin-right: -3px;
+	padding: 12px 24px 16px;
+}
+.term-definitions-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 24px;
+	padding: 0;
+	color: #222;
+	background: transparent;
+	font-size: 140%;
+	font-weight: bold;
+}
+.term-add-definition {
+	box-sizing: border-box;
+	height: 22px;
+	border: 1px solid #ECE9D8;
+	border-radius: 0;
+	padding: 0 4px;
+	background: #ECE9D8;
+	color: #000;
+	cursor: pointer;
+	font: 9pt "arial unicode ms", Arial, sans-serif;
+}
+.term-definition-card {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	margin: 0 0 12px;
+	border: 1px solid #CCC;
+	border-radius: 0;
+	background: #FFF;
+	overflow: visible;
+}
+.term-definition-card-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 20px 30px;
+	border-bottom: 1px solid #CCC;
+	background: #B9E3DE;
+	font-size: 100%;
+}
+table.term-definition-fields {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	border-spacing: 0;
+	padding: 22px 24px 24px;
+}
+table.term-definition-fields > tbody {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 16px;
+}
+table.term-definition-fields > tbody > tr {
+	display: block;
+	grid-column: 1 / -1;
+	min-width: 0;
+}
+table.term-definition-fields > tbody > tr > td {
+	display: block;
+	width: auto !important;
+	padding: 6px;
+	text-align: left !important;
+}
+table.term-definition-fields .term-language-heading,
+table.term-definition-fields .term-definition-label,
+table.term-definition-fields .term-see-heading,
+table.term-definition-fields .term-source-heading {
+	margin: 0 0 6px;
+}
+table.term-definition-fields .term-language-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+table.term-definition-fields .term-language-controls {
+	display: grid;
+	grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 28px;
+	gap: 8px;
+	align-items: center;
+}
+table.term-definition-fields .term-language-controls select,
+table.term-definition-fields .term-language-value,
+table.term-definition-fields .term-language-value input,
+table.term-definition-fields textarea {
+	box-sizing: border-box;
+	width: 100% !important;
+	max-width: 100%;
+	min-width: 0;
+}
+table.term-definition-fields .term-language-controls select,
+table.term-definition-fields .term-language-value input {
+	box-sizing: border-box;
+	height: 1.8em;
+	padding: 2px 5px;
+	font: 120% "Segoe UI", Arial, sans-serif;
+}
+table.term-definition-fields .term-see-controls textarea,
+table.term-definition-fields .term-source-row textarea {
+	box-sizing: border-box;
+	height: 3em;
+	min-height: 3em;
+	padding: 3px 5px;
+	font: 120% "Segoe UI", Arial, sans-serif;
+}
+table.term-definition-fields .term-language-remove {
+	text-align: center;
+}
+table.term-definition-fields .term-definition-content {
+	min-width: 0;
+}
+table.term-definition-fields .term-editor-toolbar {
+	width: auto;
+	max-width: 100%;
+	float: none !important;
+}
+table.term-definition-fields .term-editor-toolbar-container {
+	margin: 0 0 8px;
+	overflow: hidden;
+}
+table.term-definition-fields .term-definition-preview {
+	position: relative;
+	box-sizing: border-box;
+	width: 100% !important;
+	min-height: 7em;
+	margin: 8px 0 0 !important;
+	padding: 6px 8px;
+	border-radius: 0;
+	white-space: normal;
+}
+table.term-definition-fields .term-definition-preview input.btn {
+	position: absolute;
+	top: -40px;
+	right: 0;
+	float: none !important;
+}
+table.term-definition-fields > tbody > tr.term-see-syn,
+table.term-definition-fields > tbody > tr.term-see-see {
+	grid-column: span 1;
+	min-width: 0;
+}
+table.term-definition-fields > tbody > tr.term-language-abbr {
+	grid-column: 1 / -1;
+}
+table.term-definition-fields > tbody > tr.term-language-trns {
+	grid-column: 1 / -1;
+}
+table.term-definition-fields .term-see-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+table.term-definition-fields .term-see-controls textarea {
+	width: 100%;
+}
+table.term-definition-fields .term-link-option {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+}
+table.term-definition-fields .term-link-option label {
+	cursor: pointer;
+}
+table.term-definition-fields .term-source-row textarea {
+	width: 100%;
+}
+@media (max-width: 640px) {
+	.term-definition-card-heading,
+	.term-definitions-heading {
+		padding-left: 12px;
+		padding-right: 12px;
+	}
+	table.term-definition-fields > tbody {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	table.term-definition-fields .term-language-controls {
+		grid-template-columns: minmax(0, 1fr) 28px;
+	}
+	table.term-definition-fields .term-language-controls select,
+	table.term-definition-fields .term-language-value {
+		grid-column: 1;
+	}
+	table.term-definition-fields .term-language-remove {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+	}
+}
+.term-definitions {
+	width: 100%;
+}
+.term-definitions fieldset.admform {
+	padding: 0;
+}
+
+.term-definition-actions {
+	overflow: hidden;
+	padding: 4px 24px 0;
+	text-align: right;
+}
+.term-definition-actions .term-definition-remove {
+	width: auto;
+	height: auto;
+	padding-left: 4px;
+	padding-right: 4px;
+}
+.term-definitions input.submitdel,
+.term-definitions input.submitok,
+.term-definitions input.submitcancel {
+	font-size: 0.8rem;
+}
+.term-definitions .term-add-definition,
+.term-definitions .term-add-language-row {
+	box-sizing: border-box;
+	height: 21px;
+	padding: 0 6px;
+	font-size: 0.8rem;
+}
+.term-definitions-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 24px;
+	padding: 0;
+}
+.term-add-definition {
+	border: 1px solid #CCC;
+	border-radius: 0;
+	padding: 0 4px;
+	background: #ECE9D8;
+	color: #000;
+	cursor: pointer;
+	font: 9pt "arial unicode ms", Arial, sans-serif;
+}
+.term-definition-card {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	margin: 0 0 12px;
+	border: 1px solid #CCC;
+	border-radius: 0;
+	background: #FFF;
+	overflow: visible;
+}
+.term-definition-card-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 20px 30px;
+	border-bottom: 1px solid #CCC;
+	background: #EAF8F8;
+}
+table.term-definition-fields {
+	padding: 12px 24px 16px;
+}
+table.term-definition-fields > tbody > tr.term-definition-row > td {
+	padding-top: 8px;
+	padding-bottom: 4px;
+}
+table.term-definition-fields .term-language-row > td {
+	padding-top: 3px;
+	padding-bottom: 3px;
+}
+table.term-definition-fields .term-language-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 4px;
+}
+table.term-definition-fields .term-definition-label,
+table.term-definition-fields .term-see-heading,
+table.term-definition-fields .term-source-heading {
+	margin-bottom: 4px;
+}
+.term-editor-toolbar-container {
+	margin: 0;
+	overflow: visible;
+}
+.term-editor-shell {
+	box-sizing: border-box;
+	width: 100%;
+	border: 1px solid #92CDDC;
+	border-radius: 0;
+	background: #FFF;
+	overflow: hidden;
+}
+.term-editor-shell .term-editor-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	float: none !important;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	padding: 4px 6px !important;
+	border-bottom: 1px solid #DCE3EE;
+	background: #ECE9D8 !important;
+	white-space: nowrap;
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+.term-editor-shell .term-editor-toolbar input.btn {
+	box-sizing: border-box;
+	float: none !important;
+	flex: 0 0 auto;
+	min-width: 24px;
+	height: 22px;
+	margin: 0 !important;
+	padding: 0 4px;
+	border: 1px solid #ECE9D8;
+	border-radius: 0;
+	background: #ECE9D8;
+	color: #000;
+	font: 9pt "arial unicode ms", Arial, sans-serif;
+}
+.term-editor-shell .term-editor-toolbar input.btn:hover,
+.term-editor-shell .term-editor-toolbar input.btn:focus {
+	border-color: #92CDDC;
+	background: #FFF;
+}
+.term-editor-shell .term-editor-toolbar img {
+	float: none !important;
+	flex: 0 0 1px;
+	width: 1px;
+	height: 24px;
+	margin: 0 2px;
+	border-left: 1px solid #DCE3EE;
+}
+.term-editor-shell textarea {
+	display: block;
+	box-sizing: border-box;
+	width: 100% !important;
+	min-width: 0;
+	min-height: 180px;
+	margin: 0 !important;
+	padding: 6px 8px;
+	border: 0 !important;
+	border-radius: 0;
+	background: #FFF;
+	font: 120% consolas, "courier new", courier, monospace;
+}
+.term-definition-label {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+.term-preview-button {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	min-height: 22px;
+	border: 1px solid #B6B6B6;
+	border-radius: 0;
+	padding: 2px 6px;
+	background: #D9D9D9;
+	color: #000;
+	cursor: pointer;
+	font: 80% "Segoe UI", Arial, sans-serif;
+}
+.term-preview-button:hover,
+.term-preview-button:focus {
+	border-color: #A5DEF6;
+	color: #077CAE;
+	background: #D1EEFB;
+}
+table.term-definition-fields .term-definition-preview {
+	box-sizing: border-box;
+	width: 100% !important;
+	min-height: 160px;
+	margin-top: 8px;
+	padding: 16px 18px;
+	border: 1px solid #DCE3EE;
+	border-radius: 0;
+	background: #F7F8FA;
+	white-space: normal;
+}
+table.term-definition-fields .term-definition-preview > :first-child {
+	margin-top: 0;
+}
+.term-action-main {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+.term-action-buttons {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+.term-action-buttons .term-save-add-another {
+	box-sizing: border-box;
+	width: auto;
+	margin: 0 1px;
+	padding: 2px 4px;
+	border-top: 1px solid #FFF2A6;
+	border-left: 1px solid #FFF2A6;
+	border-right: 1px solid #FFA452;
+	border-bottom: 1px solid #FFA452;
+	background: #FFD976 url("{v:path_css}/bg_button_ok.png");
+	color: #000;
+	cursor: pointer;
+	font: 80% "Segoe UI", Arial, sans-serif;
+	white-space: nowrap;
+}
+.term-action-buttons .term-save-add-another:hover,
+.term-action-buttons .term-save-add-another:focus {
+	border-color: #A5DEF6;
+	color: #077CAE;
+	background: #D1EEFB url("{v:path_css}/bg_button_hover.png");
+}
+@media (max-width: 640px) {
+	.term-definition-card-heading,
+	.term-definitions-heading {
+		padding-left: 12px;
+		padding-right: 12px;
+	}
+	.term-action-main {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+	.term-action-buttons {
+		justify-content: flex-end;
+		flex-wrap: wrap;
+	}
+}
 table.gw2TableFieldset tr {
 	vertical-align: top;
 }
@@ -114,7 +556,14 @@ fieldset.admform .gw2TableFieldset td.td1 .input50,
 fieldset.admform .gw2TableFieldset td.td1 .input75
 { font-size: 150%; }
 
-fieldset.admform legend { text-align: {v:css_align_left}; }
+fieldset.admform legend {
+	padding-left: 4px;
+	padding-right: 4px;
+	text-align: {v:css_align_left};
+}
+fieldset.admform legend.xt {
+	font-size: 0.8rem;
+}
 
 /* */
 .debugwindow { text-align:left; color:#000; background:#FFF; font-size:0.9em; margin:0 }
@@ -126,4 +575,28 @@ fieldset.admform legend { text-align: {v:css_align_left}; }
 	color: #444; background:#FFE;
 }
 
+.badge {
+	display: inline-block;
+	padding: 0.25em 0.4em;
+	font-size: 75%;
+	font-weight: 700;
+	line-height: 1;
+	color: #fff;
+	text-align: center;
+	white-space: nowrap;
+	vertical-align: baseline;
+	border-radius: 0.25rem;
+}
+
+.badge-primary {
+	background-color: #47c0c7;
+}
+.badge-secondary {
+	background-color: #738b8c;
+}
+
+
+
 @media print { .non-print { display:none; } }
+
+

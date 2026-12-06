@@ -1,7 +1,18 @@
 <?php
+
+/**
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ */
 /**
  * Generic HTML-template class
- * © 2002-2026 Dmitry N. Shilnikov <team at glossword dot biz>
  * Requires:
  *  - class.ua.php
  *
@@ -56,6 +67,8 @@ if (!defined('IS_CLASS_TPL')) {
         public $varsRun      = [];
         /* */
         public $ua_number = false;
+        public $oCmd;
+        public $var_last_parsed = '';
 
 // --------------------------------------------------------
 // Autostart
@@ -218,7 +231,7 @@ if (!defined('IS_CLASS_TPL')) {
 #					$tmp['cmd'] = trim(preg_replace("# +|\t+#", " ", $cmd_src));
                         if (strstr($tmp['cmd'], ' ')) /* not a variable */ {
                             $arCmdParts = explode(' ', $tmp['cmd']);
-                            $arRpl[] = $this->oCmd->$arCmdParts[0]($arCmdParts[1]);
+                            $arRpl[] = $this->oCmd->{$arCmdParts[0]}($arCmdParts[1]);
                         } elseif (substr($tmp['cmd'], 0, 1) == "/") /* block */ {
                             /* search for functions */
                             $func = '_' . substr($tmp['cmd'], 1) . 'End';
@@ -376,7 +389,7 @@ if (!defined('IS_CLASS_TPL')) {
             $this->arBlockPos[$dynName]++;
 
             if ($this->varsRun[$dynName] == 'end') {
-                unset($this->arBlockPos[$dynName]);
+                /* Keep the position so nested blocks resume on the next parent iteration */
                 array_pop($this->arBlockC);
                 return false;
             }
@@ -477,7 +490,13 @@ if (!defined('IS_CLASS_TPL')) {
             $this->curLevel = 0;
         }
 
-        /* */
+        /**
+         * Export collected block information as PHP code for the compiled template.
+         *
+         * @param int $is_delete Clear collected block data after export
+         *
+         * @return string
+         */
         public function get_contents_c($is_delete = 1)
         {
             $str = '';
@@ -494,7 +513,7 @@ if (!defined('IS_CLASS_TPL')) {
                 }
             }
             if ($is_delete) {
-                $this->arBlocksC = $this->arBlocksI = [];
+                $this->arBlockC = $this->arBlockI = [];
             }
             return $str;
         }

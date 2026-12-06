@@ -60,7 +60,12 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function db_connect()
 	{
-        return @mysqli_connect( $this->hostname, $this->username, $this->password, $this->database, $this->port );
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        try {
+            return mysqli_connect($this->hostname, $this->username, $this->password, $this->database, $this->port);
+        } catch (\Throwable $e) {
+            return false;
+        }
 	}
 	
 	// --------------------------------------------------------------------
@@ -86,7 +91,14 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function db_select()
 	{
-        return @mysqli_select_db( $this->conn_id, $this->database );
+        if (!($this->conn_id instanceof \mysqli)) {
+            return false;
+        }
+        try {
+            return mysqli_select_db($this->conn_id, $this->database);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
 	// --------------------------------------------------------------------
@@ -101,7 +113,14 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function db_set_charset($charset, $collation)
 	{
-        return @mysqli_query($this->conn_id, "SET NAMES '" . $this->escape_str( $charset ) . "' COLLATE '" . $this->escape_str( $collation ) . "'");
+        if (!($this->conn_id instanceof \mysqli)) {
+            return false;
+        }
+        try {
+            return mysqli_query($this->conn_id, "SET NAMES '" . $this->escape_str($charset) . "' COLLATE '" . $this->escape_str($collation) . "'");
+        } catch (\Throwable $e) {
+            return false;
+        }
 	}
 
 	// --------------------------------------------------------------------
@@ -128,8 +147,15 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function _execute($sql)
 	{
-		$sql = $this->_prep_query($sql);
-        return @mysqli_query( $this->conn_id, $sql );
+        if (!($this->conn_id instanceof \mysqli)) {
+            return false;
+        }
+        $sql = $this->_prep_query($sql);
+        try {
+            return mysqli_query($this->conn_id, $sql);
+        } catch (\Throwable $e) {
+            return false;
+        }
 	}
 	
 	// --------------------------------------------------------------------
@@ -250,27 +276,22 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 * @param	string
 	 * @return	string
 	 */
-    public function escape_str ( $str )
+    public function escape_str($str)
     {
-        if ( is_array( $str ) )
-        {
-            foreach ( $str as $k => $v )
-            {
-                $str[$k] = $this->escape_str( $v );
+        if (is_array($str)) {
+            foreach ($str as $k => $v) {
+                $str[$k] = $this->escape_str($v);
             }
             return $str;
         }
-        if ( function_exists( 'mysqli_real_escape_string' ) && is_resource( $this->conn_id ) )
-        {
-            return mysqli_real_escape_string( $this->conn_id, $str );
+        $str = (string) $str;
+        if (!($this->conn_id instanceof \mysqli)) {
+            return addslashes($str);
         }
-        elseif ( function_exists( 'mysqli_escape_string' ) )
-        {
-            return mysqli_escape_string( $this->conn_id, $str );
-        }
-        else
-        {
-            return addslashes( $str );
+        try {
+            return mysqli_real_escape_string($this->conn_id, $str);
+        } catch (\Throwable $e) {
+            return addslashes($str);
         }
     }
 		
@@ -284,7 +305,10 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function affected_rows()
 	{
-        return @mysqli_affected_rows( $this->conn_id );
+        if (!($this->conn_id instanceof \mysqli)) {
+            return 0;
+        }
+        return mysqli_affected_rows($this->conn_id);
 	}
 	
 	// --------------------------------------------------------------------
@@ -297,7 +321,10 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function insert_id()
 	{
-		return @mysqli_insert_id($this->conn_id);
+        if (!($this->conn_id instanceof \mysqli)) {
+            return 0;
+        }
+        return mysqli_insert_id($this->conn_id);
 	}
 
 	// --------------------------------------------------------------------
@@ -388,7 +415,10 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function _error_message()
 	{
-        return mysqli_error( $this->conn_id );
+        if (!$this->conn_id) {
+            return (string) mysqli_connect_error();
+        }
+        return mysqli_error($this->conn_id);
 	}
 	
 	// --------------------------------------------------------------------
@@ -401,7 +431,10 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function _error_number()
 	{
-        return mysqli_errno( $this->conn_id );
+        if (!($this->conn_id instanceof \mysqli)) {
+            return 0;
+        }
+        return mysqli_errno($this->conn_id);
 	}
 	
 	// --------------------------------------------------------------------
@@ -442,7 +475,7 @@ class CI_DB_mysqli_driver extends CI_DB {
 	{
 		if (is_array($item))
 		{
-			$escaped_array = array();
+			$escaped_array = [];
 
 			foreach($item as $k=>$v)
 			{
@@ -454,6 +487,10 @@ class CI_DB_mysqli_driver extends CI_DB {
 
 		// This function may get "item1 item2" as a string, and so
 		// we may need "`item1` `item2`" and not "`item1 item2`"
+		if (!is_string($item))
+		{
+			$item = (string) $item;
+		}
 		if (ctype_alnum($item) === FALSE)
 		{
 			if (strpos($item, '.') !== FALSE)
@@ -527,7 +564,7 @@ class CI_DB_mysqli_driver extends CI_DB {
 		if (is_array($values[0]))
 		{
 			$keys = array_keys($values[0]);
-			$ar_sql = array();
+			$ar_sql = [];
 			foreach ($values as $key => $arV)
 			{
 				foreach ($arV as $k => $v)
@@ -560,7 +597,7 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 * @param	array	the limit clause
 	 * @return	string
 	 */
-    public function _update($table, $values, $where, $orderby = array(), $limit = FALSE)
+    public function _update($table, $values, $where, $orderby = [], $limit = FALSE)
 	{
 		foreach ($values as $key => $val)
 		{
@@ -616,7 +653,7 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 * @param	string	the limit clause
 	 * @return	string
 	 */
-    public function _delete($table, $where = array(), $like = array(), $limit = FALSE)
+    public function _delete($table, $where = [], $like = [], $limit = FALSE)
 	{
 		$conditions = '';
 
@@ -675,7 +712,14 @@ class CI_DB_mysqli_driver extends CI_DB {
 	 */
     public function _close($conn_id)
 	{
-		@mysqli_close($conn_id);
+        if (!($conn_id instanceof \mysqli)) {
+            return;
+        }
+        try {
+            mysqli_close($conn_id);
+        } catch (\Throwable $e) {
+            // connection already closed or invalid — nothing to do
+        }
 	}
 	
 }

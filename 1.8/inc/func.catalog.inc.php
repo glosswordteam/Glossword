@@ -1,18 +1,19 @@
 <?php
+
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008 Glossword.biz team
- *  © 2002-2008 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if (!defined('IN_GW'))
-{
-	die('<!-- $Id: func.catalog.inc.php 496 2008-06-14 06:42:53Z glossword_team $ -->');
+
+if (!defined('IN_GW')) {
+	die('<!-- Not in App -->');
 }
 /**
  *  Catalog functions.
@@ -38,7 +39,7 @@ function gw_get_dict_terms($dict_tablename, $id_dict)
 	$ar0z = getLettersArray($arDictParam['id']);
 
 	/* For each letter */
-	for (; list($letter, $azv) = each($ar0z);)
+	foreach ($ar0z as $letter => $azv)
 	{
 		$str .= '<h5>'. $oHtml->a($sys['page_index'].
 					'?'.GW_ACTION.'='.GW_A_LIST.
@@ -47,8 +48,8 @@ function gw_get_dict_terms($dict_tablename, $id_dict)
 		/* */
 		$sql = $oSqlQ->getQ('get-az-terms', $dict_tablename, $letter, $sys['time_now_db'], $arDictParam['az_sql'], $sys['max_terms_in_index']);
 		$arSql = $oDb->sqlExec($sql);
-		$ar_terms = array();
-		for (; list($arK, $arV) = each($arSql);)
+		$ar_terms = [];
+		foreach ($arSql as $arK => $arV)
 		{
 			switch ($sys['pages_link_mode'])
 			{
@@ -138,7 +139,7 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 	}
 
 	$arSql = $oDb->sqlExec($sql);
-	$arA = array();
+	$arA = [];
 	$cnt = 0;
 	$delmtr = ' ';
 	if ($is_full)
@@ -158,7 +159,7 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 		$oRender->Set('arFields', $arFields );
 		$oRender->load_abbr_trns();
 
-		for (; list($arK, $arV) = each($arSql);)
+		foreach ($arSql as $arK => $arV)
 		{
 			$arA[$arK]['defn'] = $arA[$arK]['term'] = '';
 			// Render HTML page, 25 apr 2003
@@ -179,12 +180,13 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 			//
 			$tmp['str_defn'] = $oRender->array_to_html($arPre);
 			/* Process text filters */
-			while (!$sys['is_debug_output']
-					&& is_array($sys['filters_defn'])
-					&& list($k, $v) = each($sys['filters_defn']) )
-			{
-				$tmp['str_defn'] = $v($tmp['str_defn']);
-			}
+				if (!$sys['is_debug_output'] && is_array($sys['filters_defn']))
+				{
+					foreach ($sys['filters_defn'] as $k => $v)
+					{
+						$tmp['str_defn'] = $v($tmp['str_defn']);
+					}
+				}
 			//
 			$arA[$arK]['term'] =& $arV['term'];
 			$arA[$arK]['defn'] = $tmp['str_defn'];
@@ -221,12 +223,12 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 #	$intRowStep = $sys['dplayout'] ? ceil($intAr / $sys['dplayout']) : 0;
 	$intRowStep = 2;
 	$intColStep = 1;
-	$tmp['href_term'] = array();
+	$tmp['href_term'] = [];
 	if (empty($arA[0]))
 	{
 		return;
 	}
-	for (reset($arA); list($k1, $v1) = each($arA);)
+	foreach ($arA as $k1 => $v1)
 	{
 		/* Collect data for template */
 		if (GW_IS_BROWSE_WEB)
@@ -267,9 +269,12 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 		$oTpl->tmp['d']['list_item'][$k1]['v:css_align_right'] = $sys['css_align_right'];
 		$oTpl->tmp['d']['list_item'][$k1]['v:css_align_left'] = $sys['css_align_left'];
 	}
-	$oTpl->addVal( 'v:terms_on_page', $oFunc->number_format($strA[1], 0, $oL->languagelist('4')) );
+	$oTpl->addVal( 'v:terms_on_page', $oFunc->number_format($strA[1], 0, $oL->languagelist(LOCALE_LANG_RULES)) );
 	$oTpl->addVal( 'l:terms_on_page', $oL->m('str_on_page') );
-	$oTpl->addVal( 'v:page_of_page',  sprintf($oL->m('str_page_of_page'), $oFunc->number_format($p, 0, $oL->languagelist('4')), $oFunc->number_format($strA[3], 0, $oL->languagelist('4'))) );
+	$oTpl->addVal( 'v:page_of_page',  sprintf(
+        $oL->m('str_page_of_page'),
+        $oFunc->number_format($p, 0, $oL->languagelist(LOCALE_LANG_RULES)), $oFunc->number_format($strA[3], 0, $oL->languagelist(LOCALE_LANG_RULES)))
+    );
 
 	global $gw_this;
 	if (GW_IS_BROWSE_WEB && $ar_theme['columns'] > 1)
@@ -288,7 +293,7 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 		$oCells->tPadding = 0;
 		$oCells->tAttrClass = 'tbl-browse';
 		$oTpl->addVal( 'block:columns', $oCells->output());
-		$oTpl->tmp['d']['list_item'] = array();
+		$oTpl->tmp['d']['list_item'] = [];
 	}
 	else if (GW_IS_BROWSE_WEB)
 	{
@@ -307,7 +312,7 @@ function getDictArray()
 {
 	global $oSqlQ, $oDb, $oSess;
 	global $sys;
-	$arSql = array();
+	$arSql = [];
 	if (GW_IS_BROWSE_ADMIN)
 	{
 		// not guest, get all dictionaries.
@@ -321,8 +326,8 @@ function getDictArray()
 		$arSql = $oDb->sqlExec( $oSqlQ->getQ('get-dicts-web', $sys['time_now_db']) );
 	}
 	/* Resort using Dictionary ID */
-	$arSqlNew = array();
-	for (reset($arSql); list($k, $v) = each($arSql);)
+	$arSqlNew = [];
+	foreach ($arSql as $k => $v)
 	{
 		unset($arSql[$k]);
 		$arSqlNew[$v['id']] = $v;
@@ -339,14 +344,14 @@ function getDictSrch($language = '', $x = 1, $y = 99, $qStrOrder = '', $is_form_
 	global $gw_this, $oL, $sys;
 	$str = '';
 	$arSql = $gw_this['ar_dict_list'];
-	$arDictMap = array();
+	$arDictMap = [];
 	if (sizeof($arSql) > 0)
 	{
 		if (GW_IS_BROWSE_WEB)
 		{
 			#$arDictMap[0] = '-'.$oL->m('1115').'-';
 		}
-		for (reset($arSql); list($arK, $arV) = each($arSql);)
+		foreach ($arSql as $arK => $arV)
 		{
 			$arDictMap[$arV['id']] = strip_tags($arV['title']);
 		}
@@ -354,7 +359,7 @@ function getDictSrch($language = '', $x = 1, $y = 99, $qStrOrder = '', $is_form_
 		asort($arDictMap);
 		if ($is_form_only && GW_IS_BROWSE_WEB)
 		{
-			$arDictMap = array_merge_clobber(array(0 => $oL->m('srch_all')), $arDictMap);
+			$arDictMap = gw_array_merge_clobber(array(0 => $oL->m('srch_all')), $arDictMap);
 		}
 	}
 	else
@@ -375,7 +380,7 @@ function getDictSrch($language = '', $x = 1, $y = 99, $qStrOrder = '', $is_form_
 	$oTpl->AddVal( 'v:q_rnd', $strRandValue );
 	if ($is_form_only)
 	{
-		return htmlFormsSelect($arDictMap, $id_dict, 'd', 'input',  'width:100%', 'ltr');
+		return gw_html_forms_select($arDictMap, $id_dict, 'd', 'input', 'width:100%', 'ltr');
 	}
 }
 
@@ -395,44 +400,43 @@ function getDictSrch($language = '', $x = 1, $y = 99, $qStrOrder = '', $is_form_
  */
 function getDictList($language = '', $dict_nmax = 5, $x = 1, $y = 99, $qStrOrder = '')
 {
-	global $sys, $gw_this, $ar_theme;
-	global $oHtml, $oFunc, $oSess, $oL;
+    global $sys, $gw_this, $ar_theme;
+    global $oHtml, $oFunc, $oSess, $oL;
 
-	$str = '';
-	$arSql =& $gw_this['ar_dict_list'];
-	$languagelist =& $gw_this['vars']['ar_languages'];
-	if (sizeof($arSql) == 0) // no dictionaries
-	{
-		return '<strong>' . $oL->m('reason_4') . '</strong>';
-	}
-	$cnt = 0;
-	$strGroupBy = 'tpname';
-	for (reset($arSql); list($arK, $arV) = each($arSql);)
-	{
-		switch ($sys['pages_link_mode'])
-		{
-			case GW_PAGE_LINK_NAME:
-				$arV['uri'] = urlencode($arV['title']);
-			break;
-			case GW_PAGE_LINK_URI:
-				$arV['uri'] = urlencode($arV['dict_uri']);
-			break;
-			default:
-				$arV['uri'] = $arV['id'];
-			break;
-		}
-		$arDictMap[$arV['id_topic']][$arK] = $arV;
-	}
-	// get topics map
-	$ar =& $gw_this['ar_topics_list'];
-	if (empty($ar)){ return; }
-	// display catalog in web mode
-	if (GW_IS_BROWSE_WEB)
-	{
-		$page_index =& $sys['page_index'];
-		$str = getCatalogTitle($ar, $arDictMap, 0, 1, $dict_nmax);
-	}
-	return $str;
+    $str = '';
+    $arSql =& $gw_this['ar_dict_list'];
+    $languagelist =& $gw_this['vars']['ar_languages'];
+    if (sizeof($arSql) == 0) // no dictionaries
+    {
+        return '<strong>' . $oL->m('reason_4') . '</strong>';
+    }
+    $cnt = 0;
+    $strGroupBy = 'tpname';
+    foreach ($arSql as $arK => $arV) {
+        switch ($sys['pages_link_mode']) {
+            case GW_PAGE_LINK_NAME:
+                $arV['uri'] = urlencode($arV['title']);
+                break;
+            case GW_PAGE_LINK_URI:
+                $arV['uri'] = urlencode($arV['dict_uri']);
+                break;
+            default:
+                $arV['uri'] = $arV['id'];
+                break;
+        }
+        $arDictMap[$arV['id_topic']][$arK] = $arV;
+    }
+    // get topics map
+    $ar =& $gw_this['ar_topics_list'];
+    if (empty($ar)) {
+        return;
+    }
+    // display catalog in web mode
+    if (GW_IS_BROWSE_WEB) {
+        $page_index =& $sys['page_index'];
+        $str = getCatalogTitle($ar, $arDictMap, 0, 1, $dict_nmax);
+    }
+    return $str;
 }
 
 
@@ -442,7 +446,7 @@ function getDictList($language = '', $dict_nmax = 5, $x = 1, $y = 99, $qStrOrder
  *
  * @return  array
  */
-function getCatalogTitle($ar, $arDictMap, $p = 0, $depth = 1, $dict_nmax, $runtime = 0)
+function getCatalogTitle($ar, $arDictMap, $p, $depth, $dict_nmax, $runtime = 0)
 {
 	global $curDateMk, $curDate, $oL, $sys, $oFunc, $oHtml, $gw_this, $ar_theme;
 
@@ -460,7 +464,7 @@ function getCatalogTitle($ar, $arDictMap, $p = 0, $depth = 1, $dict_nmax, $runti
 		$tpcs_nmax = $dict_nmax;
 		//
 		$str .= CRLF . '<dl class="catalog">';
-		while (is_array($ar[$p]['ch']) && list($k, $v) = each($ar[$p]['ch'])) // (Root or Topic) -> Topic
+		foreach ((is_array($ar[$p]['ch']) ? $ar[$p]['ch'] : []) as $k => $v) // (Root or Topic) -> Topic
 		{
 			/* Reserved for dictionary parameters */
 #			prn_r( $k );
@@ -495,7 +499,7 @@ function getCatalogTitle($ar, $arDictMap, $p = 0, $depth = 1, $dict_nmax, $runti
 				{
 					$cntDict = 0;
 					$str .= CRLF . '<dl>';
-					while (is_array($arDictMap[$k]) && list($k2, $v2) = each($arDictMap[$k]))
+					foreach ((is_array($arDictMap[$k]) ? $arDictMap[$k] : []) as $k2 => $v2)
 					{
 						$strMark = '';
 						$idcolor = '#999';
@@ -527,7 +531,7 @@ function getCatalogTitle($ar, $arDictMap, $p = 0, $depth = 1, $dict_nmax, $runti
 									$v2['title']);
 							if ($sys['is_list_numbers'])
 							{
-								$str .= '&#32;(' . $oFunc->number_format($v2['int_terms'], 0, $oL->languagelist('4')) . ')';
+								$str .= '&#32;(' . $oFunc->number_format($v2['int_terms'], 0, $oL->languagelist(LOCALE_LANG_RULES)) . ')';
 							}
 							/* mark as foreign language */
 							if ($v2['lang'] != $gw_this['vars'][GW_LANG_I].'-'.$gw_this['vars']['lang_enc'])
@@ -629,97 +633,219 @@ function gw_create_tree_topics($id = 0)
 	$arSqlc = gw_rearrange_to_locale($arSqlc, 'id_topic');
 	return gw_rearrange_to_tree($arSqlc, $id, 'id_topic');
 }
+
 /* */
-function gw_create_tree_custom_pages($id = 0)
+function gw_create_flat_custom_pages($id = 0)
 {
-	global $oSqlQ, $oDb;
-	/* Disable caching for admin mode */
-	if (GW_IS_BROWSE_ADMIN)
-	{
-		$arSqlc = $oDb->sqlExec($oSqlQ->getQ('get-custompages-list'));
-	}
-	elseif (GW_IS_BROWSE_WEB)
-	{
-		$arSqlc = $oDb->sqlRun($oSqlQ->getQ('get-custompages-list', 'AND cp.is_active = "1"'), 'st');
-	}
-	/* Create the list of topics */
-	$arSqlc = gw_rearrange_to_locale($arSqlc, 'id_page');
-	return gw_rearrange_to_tree($arSqlc, $id, 'id_page');
+    global $oSqlQ, $oDb;
+    /* Disable caching for admin mode */
+    if (GW_IS_BROWSE_ADMIN) {
+        $arSqlc = $oDb->sqlExec($oSqlQ->getQ('get-custompages-list'));
+    } elseif (GW_IS_BROWSE_WEB) {
+        $arSqlc = $oDb->sqlRun($oSqlQ->getQ('get-custompages-list', 'AND cp.is_active = "1"'), 'st');
+    }
+    /* Create the list of topics */
+    $arSqlc = gw_rearrange_to_locale($arSqlc, 'id_page');
+
+    return $arSqlc;
+
+    #return gw_rearrange_to_tree($arSqlc, $id, 'id_page');
 }
 
 
-/* */
-function gw_rearrange_to_tree($arSql, $id = 0, $id_name = 'id_page')
+/**
+ * Rearrange flat rows into a tree structure.
+ *
+ * The second argument is kept for backward compatibility and is not used.
+ *
+ * @param array $ar_sql
+ * @param int $unused_id
+ * @param string $id_name
+ *
+ * @return array
+ */
+function gw_rearrange_to_tree2(array $ar_sql, $root_id = 0, $id_name = 'id_page')
 {
-	$arStr = array(array());
-	$arStr2 = array();
-	for (reset($arSql); list($arK, $arV) = each($arSql);)
-	{
-		list($int_sort, $id) = sscanf($arV[$id_name], "%05d%03d");
-		$arV['id'] = $arV[$id_name] = $id;
-		$i = $arV['id'];
-		$p = $arV['p'];
-		$arStr2[$i] = $arV;
-		$arStr[$p]['ch'][$i] = $i;
-		$arStr[$p]['max'] = $i;
-		if (!isset($arStr[$p]['max'])) $arStr[$p]['max'] = $i;
-		if (!isset($arStr[$p]['min'])) $arStr[$p]['min'] = $i;
-	}
-	/* Merge */
-	while (is_array($arStr2) && list($key, $val) = each($arStr2) )
-	{
-		if (isset($arStr[$key]))
-		{
-			while (is_array($val) && list($k2, $v2) = each($val) )
-			{
-				$arStr[$key][$k2] = $v2;
-			}
-		}
-		else
-		{
-			$arStr[$key] = $arStr2[$key];
-		}
-	}
-	return $arStr;
-}
-/* */
-function gw_rearrange_to_locale($arSql, $id_name = 'id_page')
-{
-	global $oSess, $gw_this, $sys;
-	$arSql2 = array();
-	$arSql3 = array();
-	/* re-arrange */
-	for (; list($k, $arV) = each($arSql);)
-	{
-		$arV[$id_name] = sprintf("%05d", $arV['int_sort']).sprintf("%03d", $arV[$id_name]);
-		$arSql2[$arV[$id_name]][$arV['id_lang']] = $arV;
-	}
-	$arSql = array();
-	$cnt = 0;
-	$int_size = sizeof($arSql2);
-	for (; list($k, $arV) = each($arSql2);)
-	{
-		$cur_id_lang = $gw_this['vars'][GW_LANG_I].'-'.$gw_this['vars']['lang_enc'];
-		if (isset($arV[$cur_id_lang]))
-		{
-			$arV = $arV[$cur_id_lang];
-		}
-		elseif (isset($arV[$gw_this['vars'][GW_LANG_I].'-'.$gw_this['vars']['lang_enc']]))
-		{
-			$arV = $arV[$gw_this['vars'][GW_LANG_I].'-'.$gw_this['vars']['lang_enc']];
-		}
-		else
-		{
-			$ar_keys = array_keys($arV);
-			$arV = $arV[$ar_keys[0]];
-		}
-		$arSql3[$arV[$id_name]] = $arV;
-	}
-	$arSql2 = array();
-	return $arSql3;
+    $tree = [
+        $root_id => [],
+    ];
+    $rows_by_id = [];
+
+    foreach ($ar_sql as $row) {
+        $parsed = sscanf($row[$id_name], '%05d%03d');
+
+        $int_sort = (int) $parsed[0];
+        $row_id = (int) $parsed[1];
+
+        $row['id'] = $row_id;
+        $row[$id_name] = $row_id;
+        $row['int_sort'] = $int_sort;
+
+        $parent_id = (int) $row['p'];
+
+        $rows_by_id[$row_id] = $row;
+
+        if (!isset($tree[$parent_id])) {
+            $tree[$parent_id] = [];
+        }
+
+        $tree[$parent_id]['ch'][$row_id] = $row_id;
+        $tree[$parent_id]['max'] = $row_id;
+
+        if (!isset($tree[$parent_id]['min'])) {
+            $tree[$parent_id]['min'] = $row_id;
+        }
+    }
+
+    /* Merge row data into tree nodes. */
+    foreach ($rows_by_id as $row_id => $row) {
+        if (!isset($tree[$row_id])) {
+            $tree[$row_id] = $row;
+            continue;
+        }
+
+        foreach ($row as $field_name => $field_value) {
+            $tree[$row_id][$field_name] = $field_value;
+        }
+    }
+
+    return $tree;
 }
 
 
+/**
+ * Rearrange flat localized rows to parent-child tree.
+ *
+ * Topics keep nested structure.
+ *
+ * @param array $ar_sql
+ * @param int $root_id
+ * @param string $id_name
+ *
+ * @return array
+ */
+function gw_rearrange_to_tree(array $ar_sql, $root_id = 0, $id_name = 'id_page')
+{
+    $root_id = (int) $root_id;
+
+    $tree = [
+        $root_id => [],
+    ];
+
+    $rows_by_id = [];
+
+    foreach ($ar_sql as $row) {
+        $parsed = gw_parse_composite_entity_id($row[$id_name]);
+
+        $row_id = (int) $parsed['id'];
+        $parent_id = (int) $row['p'];
+
+        $row['id'] = $row_id;
+        $row[$id_name] = $row_id;
+        $row['int_sort'] = (int) $parsed['int_sort'];
+
+        $rows_by_id[$row_id] = $row;
+
+        if (!isset($tree[$parent_id])) {
+            $tree[$parent_id] = [];
+        }
+
+        $tree[$parent_id]['ch'][$row_id] = $row_id;
+        $tree[$parent_id]['max'] = $row_id;
+
+        if (!isset($tree[$parent_id]['min'])) {
+            $tree[$parent_id]['min'] = $row_id;
+        }
+    }
+
+    /* Merge row data into tree nodes. */
+    foreach ($rows_by_id as $row_id => $row) {
+        if (!isset($tree[$row_id])) {
+            $tree[$row_id] = $row;
+        } else {
+            foreach ($row as $field_name => $field_value) {
+                $tree[$row_id][$field_name] = $field_value;
+            }
+        }
+    }
+
+    return $tree;
+}
+
+
+/**
+ * Create localized rows using composite sort+id keys.
+ *
+ * @param array $ar_sql
+ * @param string $id_name
+ *
+ * @return array
+ */
+function gw_rearrange_to_locale($ar_sql, $id_name = 'id_page')
+{
+    global $gw_this;
+
+    $ar_grouped = [];
+    $ar_result = [];
+    $current_lang = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
+
+    foreach ($ar_sql as $ar_v) {
+        $entity_id = (int) $ar_v[$id_name];
+        $composite_id = sprintf('%05d', (int) $ar_v['int_sort']) . sprintf('%05d', $entity_id);
+
+        $ar_v[$id_name] = $composite_id;
+        $ar_grouped[$composite_id][$ar_v['id_lang']] = $ar_v;
+    }
+
+    ksort($ar_grouped, SORT_STRING);
+
+    foreach ($ar_grouped as $ar_locales) {
+        if (isset($ar_locales[$current_lang])) {
+            $ar_selected = $ar_locales[$current_lang];
+        } else {
+            $ar_keys = array_keys($ar_locales);
+            $first_key = reset($ar_keys);
+            $ar_selected = $ar_locales[$first_key];
+        }
+
+        $ar_result[$ar_selected[$id_name]] = $ar_selected;
+    }
+
+    return $ar_result;
+}
+
+/**
+ * Parse composite sort+id value.
+ *
+ * Example: 0001000001 => sort 10, id 1.
+ *
+ * @param mixed $value
+ *
+ * @return array
+ */
+function gw_parse_composite_entity_id($value)
+{
+    $value = (string) $value;
+
+    if ($value !== '' && ctype_digit($value) && strlen($value) >= 10) {
+        return [
+            'int_sort' => (int) substr($value, 0, 5),
+            'id' => (int) substr($value, 5, 5),
+        ];
+    }
+
+    if ($value !== '' && ctype_digit($value) && strlen($value) >= 8) {
+        return [
+            'int_sort' => (int) substr($value, 0, 5),
+            'id' => (int) substr($value, 5, 3),
+        ];
+    }
+
+    return [
+        'int_sort' => 0,
+        'id' => (int) $value,
+    ];
+}
 
 /**
  * Build tree, recursive:
@@ -736,10 +862,13 @@ function gw_rearrange_to_locale($arSql, $id_name = 'id_page')
  * @globals int     $t
  * @globals object  $auth
  */
-function ctlgGetTopicsRow($ar = array(), $startId = 0, $cntRow = 1)
+function ctlgGetTopicsRow($ar = [], $startId = 0, $cntRow = 1)
 {
 	global $arImgTread, $arTxtTread, $cntRow, $tid, $arParents, $a, $t, $sys, $ar_theme, $gw_this;
 	global $oSess, $oHtml, $oL, $oFunc, $topic_mode;
+
+    #prn_r($ar, 'ctlgGetTopicsRow');
+    #return '';
 
 	/* Using $sys variable instead of global variable */
 	if (isset($sys['topic_mode']))
@@ -750,7 +879,6 @@ function ctlgGetTopicsRow($ar = array(), $startId = 0, $cntRow = 1)
 	{
 		$tid = $gw_this['vars']['id_topic'];
 	}
-
 
 	if (empty($arTxtTread))
 	{
@@ -775,7 +903,7 @@ function ctlgGetTopicsRow($ar = array(), $startId = 0, $cntRow = 1)
 	/* parents with selected tid (same for delete) */
 	if ($cntRow == 1)
 	{
-		$arParents = ctlgGetTree($ar, $tid);
+		$arParents = gw_ctlg_get_tree($ar, $tid);
 	}
 
 	if (sizeof($ar) > 0)
@@ -865,10 +993,10 @@ function ctlgGetTopicsRow($ar = array(), $startId = 0, $cntRow = 1)
 				if ($isBuild)
 				{
 					/* Strip long topic names */
-					$topic_len = $oFunc->mb_strlen($ar[$startId]['title']);
+					$topic_len = mb_strlen($ar[$startId]['title']);
 					if ($topic_len > 45)
 					{
-						$ar[$startId]['title'] = $oFunc->mb_substr($ar[$startId]['title'], 0, 45).'&#8230;';
+						$ar[$startId]['title'] = mb_substr($ar[$startId]['title'], 0, 45).'&#8230;';
 					}
 					$str .= '<option ' . $selected . 'style="background:'.$bgcolor.'" value="'.$ar[$startId]["id"].'">';
 					$str .= '&#160;' . $image . '&#160;' . $ar[$startId]['title'];
@@ -893,11 +1021,11 @@ function ctlgGetTopicsRow($ar = array(), $startId = 0, $cntRow = 1)
 				$str .= '</tbody></table>';
 				$str .= '</td>';
 				$str .= '<td class="xt" style="text-align:center">[';
-				$str .= ($isUp && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=up&tid=' . $ar[$startId]['id'], $oL->m('3_up')) : $oL->m('3_up');
+				$str .= ($isUp && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=up&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_up')) : $oL->m('3_up');
 				$str .= '] [';
-				$str .= ($isDn && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=dn&tid=' . $ar[$startId]['id'], $oL->m('3_down')) : $oL->m('3_down');
+				$str .= ($isDn && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=dn&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_down')) : $oL->m('3_down');
 				$str .= '] [';
-				$str .= ($isReset && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=reset&tid=' . $ar[$startId]["id"], $oL->m('3_reset')) : $oL->m('3_reset');
+				$str .= ($isReset && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=reset&tid=' . $ar[$startId]["id"] . '&' . gw_csrf_url_param(), $oL->m('3_reset')) : $oL->m('3_reset');
 				$str .= ']</td>';
 				$str .= '<td class="xt" style="text-align:center">[';
 				$str .= ($oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_ADD.'&t='.GW_T_TOPIC.'&tid=' . $ar[$startId]['id'], $oL->m('3_add_subtopic')) : $oL->m('3_add_subtopic');
@@ -928,253 +1056,234 @@ function ctlgGetTopicsRow($ar = array(), $startId = 0, $cntRow = 1)
 
 
 /**
- * Get branch from any tree. Recursive.
- * 
- * @users   global $arId;
- * @param   array with a tree structure
- * @param   chunk id
- * @return  array
+ * Get a branch from the tree recursively.
+ *
+ * Returns the specified node and all its child node IDs.
+ *
+ * @param array $tree Tree structure indexed by node ID.
+ * @param int $node_id Start node ID.
+ * @param array $result Internal accumulator.
+ * @param array $visited Internal list of processed node IDs.
+ * @return array
  */
-function ctlgGetTree($ar, $id)
+function gw_ctlg_get_tree(array $tree, $node_id, array $result = [], array &$visited = [])
 {
-	global $arId;
-	if (isset($ar[$id]['ch']))
-	{
-		while(is_array($ar[$id]['ch']) && list($k, $v) = each($ar[$id]['ch']) )
-		{
-			if (isset($ar[$k]['ch']))
-			{
-				ctlgGetTree($ar, $k);
-			}
-			$arId[$k] = $k;
-		}
-	}
-	$arId[$id] = $id;
-	return $arId;
+    $node_id = (int)$node_id;
+
+    if (isset($visited[$node_id])) {
+        return $result;
+    }
+
+    $visited[$node_id] = 1;
+    $result[$node_id] = $node_id;
+
+    if (!isset($tree[$node_id]['ch']) || !is_array($tree[$node_id]['ch'])) {
+        return $result;
+    }
+
+    foreach ($tree[$node_id]['ch'] as $child_id => $child_value) {
+        $child_id = (int)$child_id;
+        $result = gw_ctlg_get_tree($tree, $child_id, $result, $visited);
+    }
+
+    return $result;
+}
+
+/* */
+function gw_get_thread_pages2($ar = [], $startId = 0, $cntRow = 1)
+{
+    global $arImgTread, $arTxtTread, $cntRow, $arParents, $sys, $ar_theme, $gw_this;
+    global $oSess, $oHtml, $oL, $oFunc;
+    global $topic_mode;
+
+    /* Using $sys variable instead of global variable */
+    if (isset($sys['topic_mode'])) {
+        $topic_mode = $sys['topic_mode'];
+    }
+
+    $str = $strT = $image = '';
+    $isDn = $isUp = 1;
+    $isReset = 0;
+    $page_index = $sys['page_index'];
+    if (GW_IS_BROWSE_ADMIN) {
+        $page_index = $sys['page_admin'];
+    }
+    /* Parents with selected tid (same for delete) */
+    if ($cntRow == 1) {
+       $arParents = gw_ctlg_get_tree($ar, $gw_this['vars']['tid']);
+    }
+
+    if (sizeof($ar) > 0) {
+        if ($startId != 0) {
+            $ar[$startId]['title'] = isset($ar[$startId]['title']) ? $ar[$startId]['title'] : 0;
+            $ar[$startId]['id'] = isset($ar[$startId]['id']) ? $ar[$startId]['id'] : 0;
+            $p = isset($ar[$startId]['p']) ? $ar[$startId]['p'] : 0;
+            if ($p != 0) {
+                if (!isset($ar[$p]['img'])) {
+                    $ar[$p]['img'] = '';
+                }
+                $image = $ar[$p]['img'];
+                if ($ar[$p]['max'] == $ar[$startId]['id']) {
+                    $image .= ($topic_mode == 'html') ? $arImgTread['l'] : $arTxtTread['l'];
+                } else {
+                    $image .= ($topic_mode == 'html') ? $arImgTread['t'] : $arTxtTread['t'];
+                }
+            } // if $p != 0;
+            if (isset($ar[$startId]['ch']) && is_array($ar[$startId]['ch'])) {
+                $IsDn = $IsUp = 1;
+                if (isset($ar[$p]['img'])) {
+                    $ar[$startId]['img'] = $ar[$p]['img'];
+                    if ($startId == $ar[$p]['max']) {
+                        $ar[$startId]['img'] .= ($topic_mode == 'html') ? $arImgTread['trans'] : $arTxtTread['trans'];
+                    } else {
+                        $ar[$startId]['img'] .= ($topic_mode == 'html') ? $arImgTread['i'] : $arTxtTread['i'];
+                    }
+                }
+                $image .= ($topic_mode == 'html') ? $arImgTread['m'] : $arTxtTread['m'];
+            } else {
+                if ($p != 0) {
+                    $image .= ($topic_mode == 'html') ? $arImgTread['c'] : $arTxtTread['c'];
+                } else {
+                    $image .= ($topic_mode == 'html') ? $arImgTread['space'] : $arTxtTread['space'];
+                }
+            }
+            if (isset($ar[$p]['max']) && ($ar[$p]['max'] == $startId)) {
+                $isDn = 0;
+            }
+            if (isset($ar[$p]['min']) && ($ar[$p]['min'] == $startId)) {
+                $isUp = 0;
+                $isReset = 1;
+            }
+            if (!$isUp && !$isDn) {
+                $isReset = 0;
+            }
+            $cntRow % 2 ? ($bgcolor = $ar_theme['color_1']) : ($bgcolor = $ar_theme['color_2']);
+            if ($topic_mode == 'form') {
+                $selected = '';
+                if (isset($ar[$gw_this['vars']['tid']]['p'])) {
+                    $selected = ($ar[$gw_this['vars']['tid']]['p'] == $ar[$startId]['id']) ? 'selected="selected" ' : '';
+                }
+                $isBuild = 0;
+                // do not allow to place topic under the same topic and parent under the same parent
+                // Edit mode
+                if (!isset($arParents[$startId]) && ($ar[$startId]['id'] != $gw_this['vars']['tid'])) {
+                    $isBuild = 1;
+                }
+                // exclusion for Add mode
+                if ($gw_this['vars'][GW_ACTION] == GW_A_ADD || ($gw_this['vars'][GW_TARGET] == GW_T_DICTS)) {
+                    $isBuild = 1;
+                    // rule for auto-selection in Add mode
+                    if (isset($ar[$gw_this['vars']['tid']]['p'])) {
+                        $selected = ($ar[$gw_this['vars']['tid']]['id'] == $ar[$startId]['id']) ? 'selected="selected" ' : '';
+                    }
+                }
+                if ($isBuild) {
+                    $int_title_len = mb_strlen($ar[$startId]['title']);
+                    if ($int_title_len > 45) {
+                        $ar[$startId]['title'] = mb_substr($ar[$startId]['title'], 0, 45) . '&#8230;';
+                    }
+                    $str .= '<option ' . $selected . 'style="background:' . $bgcolor . '" value="' . $ar[$startId]['id'] . '">';
+                    $str .= '&#160;' . $image . '&#160;' . $ar[$startId]['title'];
+                    $str .= '</option>';
+                }
+            } // form
+            elseif ($topic_mode == 'html') {
+                $int_title_len = mb_strlen($ar[$startId]['title']);
+
+                if ($gw_this['vars'][GW_TARGET] == 'topics') {
+                    /* Check permission to edit the topic */
+                    $is_allow_edit = ($oSess->is('is-topics') ? 1 : (($oSess->is('is-topics-own') && ($ar[$startId]['id_user'] == $oSess->id_user)) ? 1 : 0));
+                } else {
+                    if ($gw_this['vars'][GW_TARGET] == 'custom-pages') {
+                        /* Check permission to edit the page */
+                        $is_allow_edit = ($oSess->is('is-cpages') ? 1 : (($oSess->is('is-cpages-own') && ($ar[$startId]['id_user'] == $oSess->id_user)) ? 1 : 0));
+                    }
+                }
+
+                if ($int_title_len > 45) {
+                    $ar[$startId]['title'] = mb_substr($ar[$startId]['title'], 0, 45) . '&#8230;';
+                }
+                $str .= '<tr style="background:' . $bgcolor . '">';
+                $str .= '<td class="xt n" style="text-align:' . $sys['css_align_right'] . '">' . $cntRow . '</td>';
+                $str .= '<td>';
+                $str .= '<table cellspacing="0" cellpadding="0" border="0"><tbody><tr class="xu">';
+                $str .= '<td class="nobr">' . $arImgTread['space'] . $image . '</td>';
+                $str .= '<td>&#160;';
+
+                $oHtml->setTag('a', 'title', $ar[$startId]['title']);
+                $str .= ($is_allow_edit ? $oHtml->a(
+                    $page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&tid=' . $ar[$startId]['id'],
+                    $ar[$startId]['title'], $oL->m('3_edit'))
+                    : $ar[$startId]['title']);
+                $oHtml->setTag('a', 'title', '');
+
+                $str .= '</td>';
+                $str .= '</tr>';
+                $str .= '</tbody></table>';
+                $str .= '</td>';
+
+                if (isset($ar[$startId]['int_items'])) {
+                    $str .= '<td class="n actions-third" style="text-align:right">';
+                    if ($ar[$startId]['int_items'] > 0) {
+                        $str .= $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . GW_T_DICTS . '&w1=' . $ar[$startId]['id'],
+                            $oFunc->number_format($ar[$startId]['int_items'], 0, $oL->languagelist(LOCALE_LANG_RULES))
+                        );
+                    } else {
+                        $str .= '<del>0</del>';
+                    }
+                    $str .= '</td>';
+                }
+
+                $str .= '<td class="actions-third" style="text-align:center">';
+                $str .= ($isUp && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=up&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_up')) : '<del>' . $oL->m('3_up') . '</del>';
+                $str .= ' ';
+                $str .= ($isDn && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=dn&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_down')) : '<del>' . $oL->m('3_down') . '</del>';
+                $str .= ' ';
+                $str .= ($isReset && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=reset&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_reset')) : '<del>' . $oL->m('3_reset') . '</del>';
+                $str .= '</td>';
+                $str .= '<td class="actions-third" style="text-align:center">';
+                $str .= ($is_allow_edit ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_ADD . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&tid=' . $ar[$startId]['id'], $oL->m('3_add')) : '<del>' . $oL->m('3_add') . '</del>');
+                $str .= ' ';
+                $str .= ($is_allow_edit ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&tid=' . $ar[$startId]['id'], $oL->m('3_edit')) : '<del>' . $oL->m('3_edit') . '</del>');
+                $str .= ' ';
+
+                $oHtml->setTag('a', 'onclick', 'return confirm(\'' . $oL->m('3_remove') . ': &quot;' . htmlspecialchars($ar[$startId]['title']) . '&quot;. ' . $oL->m('9_remove') . '\' )');
+                $str .= ($is_allow_edit ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_REMOVE . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=1&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_remove')) : '<del>' . $oL->m('3_remove') . '</del>');
+                $oHtml->setTag('a', 'onclick', '');
+
+                $str .= '</td>';
+                /* 1.8.7: Turn on/off */
+                $href_onoff = $page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param();
+                $str .= '<td class="actions-third" style="text-align:center">';
+                $str .= ($is_allow_edit
+                    ? ($ar[$startId]['is_active']
+                        ? $oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $oL->m('is_1') . '</span>')
+                        : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('1057'))
+                    )
+                    : ($ar[$startId]['is_active']
+                        ? '<del><span class="green">' . $oL->m('is_1') . '</span></del>'
+                        : '<del><span class="red">' . $oL->m('is_0') . '</span></del>'
+                    ));
+                $str .= '</td>';
+                $str .= '</tr>';
+            }
+        }
+        if (isset($ar[$startId]['ch']) && is_array($ar[$startId]['ch'])) {
+            $cnt = sizeof($ar[$startId]['ch']);
+            for ($i = 1; $i <= $cnt; $i++) {
+                $k = key($ar[$startId]['ch']);
+                $cntRow++;
+                #$strT .= gw_get_thread_pages($ar, $k);
+                next($ar[$startId]['ch']);
+            }
+        }
+    } // count > 1
+    return $str . $strT;
 }
 
 
 /* */
-function gw_get_thread_pages($ar = array(), $startId = 0, $cntRow = 1)
-{
-	global $arImgTread, $arTxtTread, $cntRow, $arParents, $sys, $ar_theme, $gw_this;
-	global $oSess, $oHtml, $oL, $oFunc;
-	global $topic_mode;
-	
-	/* Using $sys variable instead of global variable */
-	if (isset($sys['topic_mode']))
-	{
-		$topic_mode = $sys['topic_mode'];
-	}
-
-	$str = $strT = $image = '';
-	$isDn = $isUp = 1;
-	$isReset = 0;
-	$page_index = $sys['page_index'];
-	if (GW_IS_BROWSE_ADMIN)
-	{
-		$page_index = $sys['page_admin'];
-	}
-	/* Parents with selected tid (same for delete) */
-	if ($cntRow == 1)
-	{
-		$arParents = ctlgGetTree($ar, $gw_this['vars']['tid']);
-	}
-	if (sizeof($ar) > 0)
-	{
-		if ($startId != 0)
-		{
-			$ar[$startId]['title'] = isset($ar[$startId]['title']) ? $ar[$startId]['title'] : 0;
-			$ar[$startId]['id'] = isset($ar[$startId]['id']) ? $ar[$startId]['id'] : 0;
-			$p = isset($ar[$startId]['p']) ? $ar[$startId]['p'] : 0;
-			if ($p != 0)
-			{
-				if (!isset($ar[$p]['img']))
-				{
-					$ar[$p]['img'] = '';
-				}
-				$image = $ar[$p]['img'];
-				if ($ar[$p]['max'] == $ar[$startId]['id'])
-				{
-					$image .= ($topic_mode == 'html') ? $arImgTread['l'] : $arTxtTread['l'];
-				}
-				else
-				{
-					$image .= ($topic_mode == 'html') ? $arImgTread['t'] : $arTxtTread['t'];
-				}
-			} // if $p != 0;
-			if (isset($ar[$startId]['ch']) && is_array($ar[$startId]['ch']))
-			{
-				$IsDn = $IsUp = 1;
-				if (isset($ar[$p]['img']))
-				{
-					$ar[$startId]['img'] = $ar[$p]['img'];
-					if($startId == $ar[$p]['max'])
-					{
-						$ar[$startId]['img'] .= ($topic_mode == 'html') ? $arImgTread['trans'] : $arTxtTread['trans'];
-					}
-					else
-					{
-						$ar[$startId]['img'] .= ($topic_mode == 'html') ? $arImgTread['i'] : $arTxtTread['i'];
-					}
-				}
-				$image .= ($topic_mode == 'html') ? $arImgTread['m'] : $arTxtTread['m'];
-			}
-			else
-			{
-				if ($p != 0)
-				{
-					$image .= ($topic_mode == 'html') ? $arImgTread['c'] : $arTxtTread['c'];
-				}
-				else
-				{
-					$image .= ($topic_mode == 'html') ? $arImgTread['space'] : $arTxtTread['space'];
-				}
-			}
-			if ( isset($ar[$p]['max']) && ($ar[$p]['max'] == $startId)){ $isDn = 0; }
-			if ( isset($ar[$p]['min']) && ($ar[$p]['min'] == $startId)){ $isUp = 0; $isReset = 1; }
-			if (!$isUp && !$isDn) { $isReset = 0; }
-			$cntRow % 2 ? ($bgcolor = $ar_theme['color_1']) : ($bgcolor = $ar_theme['color_2']);
-			if ($topic_mode == 'form')
-			{
-				$selected = '';
-				if (isset($ar[$gw_this['vars']['tid']]['p']))
-				{
-					$selected = ($ar[$gw_this['vars']['tid']]['p'] == $ar[$startId]['id']) ? 'selected="selected" ' : '';
-				}
-				$isBuild = 0;
-				// do not allow to place topic under the same topic and parent under the same parent
-				// Edit mode
-				if (!isset($arParents[$startId]) && ($ar[$startId]['id'] != $gw_this['vars']['tid']))
-				{
-					$isBuild = 1;
-				}
-				// exclusion for Add mode
-				if ($gw_this['vars'][GW_ACTION] == GW_A_ADD || ($gw_this['vars'][GW_TARGET] == GW_T_DICTS))
-				{
-					$isBuild = 1;
-					// rule for auto-selection in Add mode
-					if (isset($ar[$gw_this['vars']['tid']]['p']))
-					{
-						$selected = ($ar[$gw_this['vars']['tid']]['id'] == $ar[$startId]['id']) ? 'selected="selected" ' : '';
-					}
-				}
-				if ($isBuild)
-				{
-					$int_title_len = $oFunc->mb_strlen($ar[$startId]['title']);
-					if ($int_title_len > 45)
-					{
-						$ar[$startId]['title'] = $oFunc->mb_substr($ar[$startId]['title'], 0, 45). '&#8230;';
-					}
-					$str .= '<option ' . $selected . 'style="background:'.$bgcolor.'" value="'.$ar[$startId]['id'].'">';
-					$str .= '&#160;' . $image . '&#160;' . $ar[$startId]['title'];
-					$str .= '</option>';
-				}
-			} // form
-			elseif ($topic_mode == 'html')
-			{
-				$int_title_len = $oFunc->mb_strlen($ar[$startId]['title']);
-				
-				if ($gw_this['vars'][GW_TARGET] == 'topics')
-				{
-					/* Check permission to edit the topic */
-					$is_allow_edit = ($oSess->is('is-topics') ? 1 : ($oSess->is('is-topics-own') && ($ar[$startId]['id_user'] == $oSess->id_user)) ? 1 : 0);
-				}
-				else if ($gw_this['vars'][GW_TARGET] == 'custom-pages')
-				{
-					/* Check permission to edit the page */
-					$is_allow_edit = ($oSess->is('is-cpages') ? 1 : ($oSess->is('is-cpages-own') && ($ar[$startId]['id_user'] == $oSess->id_user)) ? 1 : 0);
-				}
-				
-				if ($int_title_len > 45)
-				{
-					$ar[$startId]['title'] = $oFunc->mb_substr($ar[$startId]['title'], 0, 45). '&#8230;';
-				}
-				$str .= '<tr style="background:'.$bgcolor.'">';
-				$str .= '<td class="xt n" style="text-align:'.$sys['css_align_right'].'">' .  $cntRow . '</td>';
-				$str .= '<td>';
-				$str .= '<table cellspacing="0" cellpadding="0" border="0"><tbody><tr class="xu">';
-				$str .= '<td class="nobr">' . $arImgTread['space'] . $image . '</td>';
-				$str .= '<td>&#160;';
-
-				$oHtml->setTag('a', 'title', $ar[$startId]['title']);
-				$str .= ($is_allow_edit ? $oHtml->a(
-							$page_index . '?'.GW_ACTION.'='.GW_A_EDIT.'&'.GW_TARGET.'='.$gw_this['vars'][GW_TARGET].'&tid=' . $ar[$startId]['id'],
-							$ar[$startId]['title'], $oL->m('3_edit') )
-						: $ar[$startId]['title']);
-				$oHtml->setTag('a', 'title', '');
-				
-				$str .= '</td>';
-				$str .= '</tr>';
-				$str .= '</tbody></table>';
-				$str .= '</td>';
-
-				if (isset($ar[$startId]['int_items']))
-				{
-					$str .= '<td class="n actions-third" style="text-align:right">';
-					if ($ar[$startId]['int_items'] > 0)
-					{
-						$str .= $oHtml->a( $page_index . '?'.GW_ACTION.'='.GW_A_BROWSE.'&'.GW_TARGET.'='.GW_T_DICTS.'&w1='.$ar[$startId]['id'], 
-								$oFunc->number_format($ar[$startId]['int_items'], 0, $oL->languagelist('4')) 
-								);
-					}
-					else
-					{
-						$str .= '<del>0</del>';
-					}
-					$str .= '</td>';
-				}
-				
-				$str .= '<td class="actions-third" style="text-align:center">';
-				$str .= ($isUp && $is_allow_edit) ? $oHtml->a( $page_index . '?'.GW_ACTION.'='.GW_A_EDIT.'&'.GW_TARGET.'='.$gw_this['vars'][GW_TARGET].'&mode=up&tid=' . $ar[$startId]['id'], $oL->m('3_up')) : '<del>'.$oL->m('3_up').'</del>';
-				$str .= ' ';
-				$str .= ($isDn && $is_allow_edit) ? $oHtml->a( $page_index . '?'.GW_ACTION.'='.GW_A_EDIT.'&'.GW_TARGET.'='.$gw_this['vars'][GW_TARGET].'&mode=dn&tid=' . $ar[$startId]['id'], $oL->m('3_down')) : '<del>'.$oL->m('3_down').'</del>';
-				$str .= ' ';
-				$str .= ($isReset && $is_allow_edit) ? $oHtml->a( $page_index . '?'.GW_ACTION.'='.GW_A_EDIT.'&'.GW_TARGET.'='.$gw_this['vars'][GW_TARGET].'&mode=reset&tid=' . $ar[$startId]['id'], $oL->m('3_reset')) : '<del>'.$oL->m('3_reset').'</del>';
-				$str .= '</td>';
-				$str .= '<td class="actions-third" style="text-align:center">';
-				$str .= ($is_allow_edit ? $oHtml->a( $page_index . '?'.GW_ACTION.'='.GW_A_ADD.'&'.GW_TARGET.'='.$gw_this['vars'][GW_TARGET].'&tid='.$ar[$startId]['id'], $oL->m('3_add') ) : '<del>'.$oL->m('3_add').'</del>' );
-				$str .= ' ';
-				$str .= ($is_allow_edit ? $oHtml->a( $page_index . '?'.GW_ACTION.'='.GW_A_EDIT.'&'.GW_TARGET.'='.$gw_this['vars'][GW_TARGET].'&tid='.$ar[$startId]['id'], $oL->m('3_edit') ) : '<del>'.$oL->m('3_edit').'</del>' );
-				$str .= ' ';
-
-				$oHtml->setTag('a', 'onclick', 'return confirm(\''.$oL->m('3_remove').': &quot;'.htmlspecialchars($ar[$startId]['title']).'&quot;. '.$oL->m('9_remove').'\' )');
-				$str .= ($is_allow_edit ? $oHtml->a( $page_index . '?'.GW_ACTION.'='.GW_A_REMOVE.'&'.GW_TARGET.'='.$gw_this['vars'][GW_TARGET].'&isConfirm=1&tid='.$ar[$startId]['id'], $oL->m('3_remove') ) :'<del>'.$oL->m('3_remove').'</del>' );
-				$oHtml->setTag('a', 'onclick', '');
-				
-				$str .= '</td>';
-				/* 1.8.7: Turn on/off */
-				$href_onoff = $page_index . '?'.GW_ACTION.'='.GW_A_EDIT.'&'.GW_TARGET.'='.$gw_this['vars'][GW_TARGET].'&tid=' . $ar[$startId]['id'];
-				$str .= '<td class="actions-third" style="text-align:center">';
-				$str .= ($is_allow_edit ? ($ar[$startId]['is_active'] 
-							? $oHtml->a($href_onoff.'&mode=off', '<span class="green">'.$oL->m('is_1').'</span>')
-							: $oHtml->a($href_onoff.'&mode=on', '<span class="red">'.$oL->m('is_0').'</span>', $oL->m('1057') )
-						) : ($ar[$startId]['is_active'] 
-							? '<del><span class="green">'.$oL->m('is_1').'</span></del>'
-							: '<del><span class="red">'.$oL->m('is_0').'</span></del>'
-						));
-				$str .= '</td>';
-				$str .= '</tr>';
-			}
-		}
-		if (isset($ar[$startId]['ch']) && is_array($ar[$startId]['ch']))
-		{
-			$cnt = sizeof($ar[$startId]['ch']);
-			for ($i = 1; $i <= $cnt; $i++)
-			{
-				$k = key($ar[$startId]['ch']);
-				$cntRow++;
-				$strT .= gw_get_thread_pages($ar, $k);
-				next($ar[$startId]['ch']);
-			}
-		}
-	} // count > 1
-	return $str . $strT;
-}
-
-
-/* */
-function gw_breadcrumbs_pages_ar($ar, $tid = 0, $ar_bc = array())
+function gw_breadcrumbs_pages_ar($ar, $tid = 0, $ar_bc = [])
 {
 	$id_parent = $ar[$tid]['p'];
 	/* There is some Parent ID... */
@@ -1190,7 +1299,7 @@ function gw_breadcrumbs_pages_ar($ar, $tid = 0, $ar_bc = array())
 	return $ar_bc;
 }
 /* */
-function gw_breadcrumbs_is_in_root($ar, $tid = 0, $id_root)
+function gw_breadcrumbs_is_in_root($ar, $tid, $id_root)
 {
 	$id_parent = isset($ar[$tid]['p']) ? $ar[$tid]['p'] : 0;
 	if ($id_parent == $id_root)
@@ -1206,6 +1315,342 @@ function gw_breadcrumbs_is_in_root($ar, $tid = 0, $id_root)
 }
 
 
+/**
+ * Extract real page/topic id from a legacy ordered id value.
+ *
+ * Legacy value example: 0001000006 = sort 10 + id 6.
+ *
+ * @param mixed $value
+ *
+ * @return int
+ */
+function gw_thread_page_get_real_id($value)
+{
+    $value = (string) $value;
 
-/* end of file */
-?>
+    if ($value !== '' && ctype_digit($value) && strlen($value) >= 8) {
+        return (int) substr($value, 5);
+    }
+
+    return (int) $value;
+}
+
+/**
+ * Extract sort position from a legacy ordered id value.
+ *
+ * @param mixed $value
+ *
+ * @return int
+ */
+function gw_thread_page_get_sort_from_legacy_id($value)
+{
+    $value = (string) $value;
+
+    if ($value !== '' && ctype_digit($value) && strlen($value) >= 8) {
+        return (int) substr($value, 0, 5);
+    }
+
+    return 0;
+}
+
+/**
+ * Return flat page/topic id.
+ *
+ * @param array $item
+ * @param mixed $item_key
+ *
+ * @return int
+ */
+function gw_thread_page_get_id(array $item, $item_key)
+{
+    if (isset($item['id'])) {
+        return (int) $item['id'];
+    }
+
+    if (isset($item['id_page'])) {
+        return gw_thread_page_get_real_id($item['id_page']);
+    }
+
+    if (isset($item['id_topic'])) {
+        return gw_thread_page_get_real_id($item['id_topic']);
+    }
+
+    return gw_thread_page_get_real_id($item_key);
+}
+
+/**
+ * Return flat page/topic sort value.
+ *
+ * @param array $item
+ * @param mixed $item_key
+ *
+ * @return int
+ */
+function gw_thread_page_get_sort(array $item, $item_key)
+{
+    if (isset($item['int_sort'])) {
+        return (int) $item['int_sort'];
+    }
+
+    if (isset($item['id_page'])) {
+        return gw_thread_page_get_sort_from_legacy_id($item['id_page']);
+    }
+
+    if (isset($item['id_topic'])) {
+        return gw_thread_page_get_sort_from_legacy_id($item['id_topic']);
+    }
+
+    return gw_thread_page_get_sort_from_legacy_id($item_key);
+}
+
+/**
+ * Build flat list of topics/pages for admin table or select field.
+ *
+ * The function does not depend on parent-child tree fields.
+ *
+ * @param array $items
+ * @param int $start_id
+ * @param int $cnt_row
+ *
+ * @return string
+ */
+function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
+{
+    global $arImgTread, $sys, $ar_theme, $gw_this;
+    global $oSess, $oHtml, $oL, $oFunc;
+    global $topic_mode;
+
+    if (isset($sys['topic_mode'])) {
+        $topic_mode = $sys['topic_mode'];
+    }
+
+    if (count($items) === 0) {
+        return '';
+    }
+
+    $target = $gw_this['vars'][GW_TARGET];
+    $current_action = $gw_this['vars'][GW_ACTION];
+    $current_id = (int) $gw_this['vars'][GW_TARGET_ID];
+
+    $page_index = $sys['page_index'];
+
+    if (defined('GW_IS_BROWSE_ADMIN') && GW_IS_BROWSE_ADMIN) {
+        $page_index = $sys['page_admin'];
+    }
+
+    $build_url = function ($action, array $params = []) use ($page_index, $target) {
+        $query_params = [
+                GW_ACTION => $action,
+                GW_TARGET => $target,
+            ] + $params;
+
+        return $page_index . '?' . http_build_query($query_params, '', '&');
+    };
+
+    $rows = [];
+
+    foreach ($items as $item_key => $item) {
+        /*
+         * Skip service tree nodes such as root node with only `ch`, `min`, `max`.
+         * Real rows have `id`, `id_topic` or `id_page`.
+         */
+        if (
+            !is_array($item)
+            || (
+                !isset($item['id'])
+                && !isset($item['id_topic'])
+                && !isset($item['id_page'])
+            )
+        ) {
+            continue;
+        }
+
+        $item_id = gw_thread_page_get_id($item, $item_key);
+
+        if ($item_id < 1) {
+            continue;
+        }
+
+        $item['id'] = $item_id;
+        $item['_gw_id'] = $item_id;
+        $item['_gw_sort'] = gw_thread_page_get_sort($item, $item_key);
+
+        $rows[] = $item;
+    }
+
+    usort($rows, function ($item_a, $item_b) {
+        if ($item_a['_gw_sort'] == $item_b['_gw_sort']) {
+            if ($item_a['_gw_id'] == $item_b['_gw_id']) {
+                return 0;
+            }
+
+            return ($item_a['_gw_id'] < $item_b['_gw_id']) ? -1 : 1;
+        }
+
+        return ($item_a['_gw_sort'] < $item_b['_gw_sort']) ? -1 : 1;
+    });
+
+    $total_rows = count($rows);
+    $str = '';
+
+    foreach ($rows as $row_index => $item) {
+        if ($start_id != 0 && $item['_gw_id'] != (int) $start_id) {
+            continue;
+        }
+
+        $row_id = (int) $item['_gw_id'];
+        $is_up = ($row_index > 0) ? 1 : 0;
+        $is_dn = ($row_index < ($total_rows - 1)) ? 1 : 0;
+
+        $bgcolor = ($cnt_row % 2) ? $ar_theme['color_1'] : $ar_theme['color_2'];
+
+        $title = (string) $item['title'];
+        $title_short = $title;
+
+        if (mb_strlen($title_short) > 45) {
+            $title_short = mb_substr($title_short, 0, 45) . '…';
+        }
+
+        $title_html = htmlspecialchars($title_short, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        if ($topic_mode == 'form') {
+            $is_build = 1;
+            $selected = '';
+
+            // Do not allow selecting the same item as its own parent in edit mode.
+            if ($current_action != GW_A_ADD && $target != GW_T_DICTS && $row_id == $current_id) {
+                $is_build = 0;
+            }
+
+            // In add mode the current item is the selected parent.
+            if ($current_action == GW_A_ADD || $target == GW_T_DICTS) {
+                $selected = ($row_id == $current_id) ? 'selected="selected" ' : '';
+            }
+
+            if ($is_build) {
+                $str .= '<option ' . $selected . 'style="background:' . $bgcolor . '" value="' . $row_id . '">';
+                $str .= '&#160;' . $title_html;
+                $str .= '</option>';
+            }
+        } elseif ($topic_mode == 'html') {
+            $is_allow_edit = 0;
+
+            if ($target == GW_T_TOPICS) {
+                // Check permission to edit the topic.
+                $is_allow_edit = ($oSess->is('is-topics') || ($oSess->is('is-topics-own') && $item['id_user'] == $oSess->id_user)) ? 1 : 0;
+            } elseif ($target == GW_T_CUSTOMPAGE) {
+                // Check permission to edit the page.
+                $is_allow_edit = ($oSess->is('is-cpages') || ($oSess->is('is-cpages-own') && $item['id_user'] == $oSess->id_user)) ? 1 : 0;
+            }
+
+            $str .= '<tr style="background:' . $bgcolor . '">';
+            $str .= '<td class="xt n" style="text-align:' . $sys['css_align_right'] . '">' . $cnt_row . '</td>';
+            $str .= '<td>';
+            $str .= '<table cellspacing="0" cellpadding="0" border="0"><tbody><tr class="xu">';
+            $str .= '<td class="nobr">' . $arImgTread['space'] . '</td>';
+            $str .= '<td>&#160;';
+
+            $edit_url = $build_url(GW_A_EDIT, [
+                GW_TARGET_ID => $row_id,
+            ]);
+
+            $oHtml->setTag('a', 'title', $title_html);
+
+            $str .= $is_allow_edit
+                ? $oHtml->a($edit_url, $title_html, $oL->m('3_edit'))
+                : $title_html;
+
+            $oHtml->setTag('a', 'title', '');
+
+            $str .= '</td>';
+            $str .= '</tr>';
+            $str .= '</tbody></table>';
+            $str .= '</td>';
+
+            if (isset($item['int_items'])) {
+                $str .= '<td class="n actions-third" style="text-align:right">';
+
+                if ($item['int_items'] > 0) {
+                    $str .= $oHtml->a(
+                        $build_url(GW_A_BROWSE, [
+                            GW_TARGET => GW_T_DICTS,
+                            'w1' => $row_id,
+                        ]),
+                        $oFunc->number_format($item['int_items'], 0, $oL->languagelist(LOCALE_LANG_RULES))
+                    );
+                } else {
+                    $str .= '<del>0</del>';
+                }
+
+                $str .= '</td>';
+            }
+
+            $str .= '<td class="actions-third" style="text-align:center">';
+            $str .= ($is_up && $is_allow_edit)
+                ? $oHtml->a($build_url(GW_A_EDIT, ['mode' => 'up', GW_TARGET_ID => $row_id, GW_CSRF => $oSess->get_csrf_token()]), $oL->m('3_up'))
+                : '<del>' . $oL->m('3_up') . '</del>';
+
+            $str .= ' ';
+
+            $str .= ($is_dn && $is_allow_edit)
+                ? $oHtml->a($build_url(GW_A_EDIT, ['mode' => 'dn', GW_TARGET_ID => $row_id, GW_CSRF => $oSess->get_csrf_token()]), $oL->m('3_down'))
+                : '<del>' . $oL->m('3_down') . '</del>';
+
+            $str .= '</td>';
+
+            // Actions
+            $str .= '<td class="actions-third" style="text-align:center">';
+
+            $str .= $is_allow_edit
+                ? $oHtml->a($edit_url, $oL->m('3_edit'))
+                : '<del>' . $oL->m('3_edit') . '</del>';
+
+            $str .= ' ';
+
+            $oHtml->setTag('a', 'class', 'submitdel');
+            $oHtml->setTag('a', 'onclick', 'return confirm(\'' . $oL->m('3_remove') . ': &quot;' . htmlspecialchars($title) . '&quot;. ' . $oL->m('9_remove') . '\')');
+
+            $str .= $is_allow_edit
+                ? $oHtml->a(
+                    $build_url(GW_A_REMOVE, [
+                        'isConfirm' => 1,
+                        GW_TARGET_ID => $row_id,
+                        GW_CSRF => $oSess->get_csrf_token(),
+                    ]),
+                    $oL->m('3_remove')
+                )
+                : '<del>' . $oL->m('3_remove') . '</del>';
+
+            $oHtml->setTag('a', 'onclick', '');
+            $oHtml->setTag('a', 'class', '');
+
+            $str .= '</td>';
+
+            $href_onoff = $build_url(GW_A_EDIT, [
+                GW_TARGET_ID => $row_id,
+                GW_CSRF => $oSess->get_csrf_token(),
+            ]);
+
+            $str .= '<td class="actions-third" style="text-align:center">';
+
+            $str .= $is_allow_edit
+                ? (
+                $item['is_active']
+                    ? $oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $oL->m('is_1') . '</span>')
+                    : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('1057'))
+                )
+                : (
+                $item['is_active']
+                    ? '<del><span class="green">' . $oL->m('is_1') . '</span></del>'
+                    : '<del><span class="red">' . $oL->m('is_0') . '</span></del>'
+                );
+
+            $str .= '</td>';
+            $str .= '</tr>';
+        }
+
+        $cnt_row++;
+    }
+
+    return $str;
+}

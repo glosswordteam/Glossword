@@ -1,20 +1,31 @@
 <?php
 
 /**
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ */
+
+/**
  * Template engine
- * © 2002-2008 Dmitry N. Shilnikov <team at glossword dot biz>
  * File-based version. Added support for the group of templates.
  *
  * Requires:
  * - class $o
- *
- * @version $Id: class.template.ext.php 3 2008-06-21 07:22:47Z glossword_team $
  */
 class tkit_template extends gwv_template
 {
 
     public $path_source;
     public $path_cache;
+    public $id_style = '';
+    public $tmp = [];
 
     /* File-based */
     public function init($id_style)
@@ -113,7 +124,7 @@ class tkit_template extends gwv_template
         $o->oFunc->file_put_contents($this->path_cache . '/' . $mode . '-' . $filename . '.php', $str, 'w');
     }
 
-    function _compile($tplName)
+    public function _compile($tplName)
     {
         $this->oCmd->_reset();
         $tmp = [];
@@ -135,7 +146,7 @@ class tkit_template extends gwv_template
                     $tmp['cmd'] = trim($cmd_src);
                     if (strstr($tmp['cmd'], ' ')) {
                         $arCmdParts = explode(' ', $tmp['cmd']);
-                        $arRpl[] = $this->oCmd->$arCmdParts[0]($arCmdParts[1]);
+                        $arRpl[] = $this->oCmd->{$arCmdParts[0]}($arCmdParts[1]);
                     } elseif (substr($tmp['cmd'], 0, 1) == "/") {
                         $func = '_' . substr($tmp['cmd'], 1) . 'End';
                         $arRpl[] = $this->oCmd->$func();

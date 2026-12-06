@@ -1,18 +1,19 @@
 <?php
 
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008-2012 Glossword.biz team <team at glossword dot biz>
- *  © 2002-2008 Dmitry N. Shilnikov
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * Â© 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * Â© 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
+
 if (!defined('IN_GW')) {
-    die('<!-- $Id: config.inc.php 515 2008-07-07 00:28:18Z glossword_team $ -->');
+    die('<!-- Not in App -->');
 }
 /* ------------------------------------------------------- */
 /**
@@ -55,7 +56,6 @@ define('GW_A_CUSTOMPAGE', 'viewpage');
 ## path_img             Path to directory where images are stored.
 ## path_tpl             Path to directory where templates are stored.
 ## path_admin           Path to login directory.
-## leech_factor         [ 1..99 ] Increases amount of pages in `n' times when anti-leecher is turned on.
 ## filters_output       [ array ] Additional function names to use for HTML-output
 ## filters_output_defn  [ array ] Additional function names to use for HTML-code of a definition
 ## gzip_level           [ 1..9 ] 9 is the best compression mode. Requires more CPU than mode 1.
@@ -94,7 +94,6 @@ $sys['path_cache_sql'] = $sys['path_temporary'] . '/gw_cache_sql';
 $sys['path_export'] = $sys['path_temporary'] . '/gw_export';
 $sys['path_logs'] = $sys['path_temporary'] . '/gw_logs';
 $sys['refreshtime'] = 2;
-$sys['leech_factor'] = 2;
 $sys['is_tpl_show_names'] = 0;
 $sys['is_delay_redirect'] = 0;
 $sys['filters_output'] = ['gw_text_smooth'];
@@ -116,12 +115,10 @@ $sys['int_jpeg_compression'] = 51;
 $sys['is_ext_fields'] = 1;
 $sys['id_custom_page_on'] = 5;
 
-/* PHP variables */
-$sys['internal_encoding'] = 'UTF-8';
-
 /* I request you to retain the copyright notice! Ask for copyright removal. */
 $sys['str_branding'] = 'Powered&#160;by <a href="http://glossword.biz/" onclick="window.open(this);return false" title="Freeware dictionary/glossary PHP-script">Glossword</a>&#160;';
 
+include_once($sys['path_include'] . '/functions.php');
 include_once($sys['path_gwlib'] . '/class.func.php');
 /* ------------------------------------------------------- */
 /* Autoexec */
@@ -130,4 +127,3 @@ if (isset($sys['is_prepend']) && $sys['is_prepend']) {
 }
 $sys['file_lock'] = 'gw_temp/gw_install.lock';
 
-/* end of file */

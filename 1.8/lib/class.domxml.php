@@ -1,15 +1,20 @@
 <?php
+
 /**
  * Glossword - glossary compiler (http://glossword.biz/)
- * © 2008-2021 Glossword.biz team <team at glossword dot biz>
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
  * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
+}
 /* --------------------------------------------------------
  * Easy DOM XML class, helps to parse XML files
  * Obsoleted by XPath.
@@ -27,7 +32,7 @@ if ( ! class_exists('gw_domxml')) {
          *
          */
         public $strData = '<xml><line type="123">abc<level>qwerty</level></line><line type="456">def</line></xml>';
-        public $arData = array();
+        public $arData = [];
         public $vals = '';
         public $index = '';
         public $is_skip_white = 1;
@@ -44,7 +49,7 @@ if ( ! class_exists('gw_domxml')) {
             /* preg_match! */
             preg_match_all("/<" . $tagname . "( (.*?))*>(.*?)<\/" . $tagname . ">/si", $this->strData, $arFound);
 
-            return isset($arFound[$key]) ? $arFound[$key] : array();
+            return isset($arFound[$key]) ? $arFound[$key] : [];
         }
 
         /**
@@ -54,7 +59,7 @@ if ( ! class_exists('gw_domxml')) {
         {
             /* current $arElement only */
             if ($tagname == '') {
-                $arReturn = array();
+                $arReturn = [];
                 if ( ! is_array($arElement)) {
                     $arReturn[] = $arElement;
                 }
@@ -83,7 +88,7 @@ if ( ! class_exists('gw_domxml')) {
                         }
                     }
 
-                    return array();
+                    return [];
                 }
             }
         }
@@ -91,7 +96,7 @@ if ( ! class_exists('gw_domxml')) {
         /**
          *
          */
-        public function get_attribute($attrname, $tagname, $a = array())
+        public function get_attribute($attrname, $tagname, $a = [])
         {
             $attrname = strtolower($attrname);
             $tagname  = strtolower($tagname);
@@ -124,10 +129,10 @@ if ( ! class_exists('gw_domxml')) {
         }
 
         /* */
-        public function get_elements_by_tagname($tagname, $a = array())
+        public function get_elements_by_tagname($tagname, $a = [])
         {
             $tagname  = strtolower($tagname);
-            $arReturn = array();
+            $arReturn = [];
             if (empty($a)) {
                 $a = $this->arData;
             }
@@ -150,7 +155,7 @@ if ( ! class_exists('gw_domxml')) {
          */
         public function get_children($vals, &$i)
         {
-            $children = array();
+            $children = [];
             $cntVals  = sizeof($vals);
             /* TODO: limit nesting levels */
             if ($vals[$i]['level'] > 4) {
@@ -209,7 +214,9 @@ if ( ! class_exists('gw_domxml')) {
             @xml_parser_set_option($p, XML_OPTION_SKIP_WHITE, $this->is_skip_white);
             @xml_parser_set_option($p, XML_OPTION_CASE_FOLDING, $this->is_case_folding);
             xml_parse_into_struct($p, $this->strData, $vals);
-            xml_parser_free($p);
+            if (PHP_VERSION_ID < 80000) {
+                xml_parser_free($p);
+            }
             /* */
             $ar_last = end($vals);
             if (isset($ar_last['level'])) {
@@ -218,7 +225,7 @@ if ( ! class_exists('gw_domxml')) {
             if (isset($ar_last['value'])) {
                 $this->msg_error .= ', value: ' . htmlspecialchars(substr($ar_last['value'], 0, 128));
             }
-            $tree = array();
+            $tree = [];
             $i    = 0;
             if ( ! empty($vals)) {
                 $tree[] = array(

@@ -1,18 +1,19 @@
 <?php
+
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008 Glossword.biz team
- *  © 2002-2008 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * Â© 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * Â© 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if (!defined('IN_GW'))
-{
-	die('<!-- $Id: class.render.php 550 2008-08-17 16:16:26Z glossword_team $ -->');
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
 }
 /**
  *  Coverts array structure into XML or HTML code.
@@ -24,54 +25,78 @@ if (!defined('IN_GW'))
 
 class gw_render extends gw_htmlforms
 {
-	var $is_html_preview = 0;
-	var $tag_abbr   = 'acronym'; // 'abbr' for XHTML 2.0
-	var $tag_trns   = 'acronym'; // 'abbr' for XHTML 2.0
+    /** @var array */
+    public $sys = [];
+
+    /** @var array */
+    public $ar_theme = [];
+
+    /** @var gw_database */
+    public $oDb;
+
+    /** @var gw_functions */
+    public $oFunc;
+
+    /** @var gw_html */
+    public $oHtml;
+
+    /** @var gw_session */
+    public $oSess;
+
+    /** @var gw_sql_query */
+    public $oSqlQ;
+
+    /** @var gw_template */
+    public $oTpl;
+
+    public $is_html_preview = 0;
+	public $tag_abbr   = 'acronym'; // 'abbr' for XHTML 2.0
+	public $tag_trns   = 'acronym'; // 'abbr' for XHTML 2.0
 	// <trsp> tag
-	var $prepend_trsp  = '<span class="trsp">[';
-	var $split_trsp    = '; ';
-	var $append_trsp  = ']</span>';
+	public $prepend_trsp  = '<span class="trsp">[';
+	public $split_trsp    = '; ';
+	public $append_trsp  = ']</span>';
 	// <abbr> tag
-	var $prepend_abbr  = '';
-	var $postlang_abbr = '&#32;';
-	var $split_abbr    = '; <br />';
-	var $append_abbr   = '<br />';
+	public $prepend_abbr  = '';
+	public $postlang_abbr = '&#32;';
+	public $split_abbr    = '; <br />';
+	public $append_abbr   = '<br />';
 	// <trns> tag
-	var $prepend_trns  = '';
-	var $postlang_trns = '&#32;';
-	var $split_trns    = '; <br />';
-	var $append_trns   = '';
+	public $prepend_trns  = '';
+	public $postlang_trns = '&#32;';
+	public $split_trns    = '; <br />';
+	public $append_trns   = '';
 	// <usg> tag
-	var $prepend_usg   = '<dl><dt>';
-	var $split_usg     = '</dt><dt>';
-	var $append_usg    = '</dt></dl>';
+	public $prepend_usg   = '<dl><dt>';
+	public $split_usg     = '</dt><dt>';
+	public $append_usg    = '</dt></dl>';
 	// <see> and <syn> tags
-	var $prepend_see   = '';
-	var $split_see     = ', ';
-	var $append_see    = '';
+	public $prepend_see   = '';
+	public $split_see     = ', ';
+	public $append_see    = '';
 	// other tags
-	var $split_src     = ', ';
-	var $split_address = ', ';
-	var $split_phone   = ', ';
-	var $tag_stress_rule  = '<span class="stress">|</span>';
+	public $split_src     = ', ';
+	public $split_address = ', ';
+	public $split_phone   = ', ';
+	public $tag_stress_rule  = '<span class="stress">|</span>';
 	// internal switches, do not change
-	var $is_br_begin   = 0;
-	var $is_plural     = 0;
+	public $is_br_begin   = 0;
+	public $is_plural     = 0;
 	// available functions
-	var $arFuncList = array(
+	public $arFuncList = array(
 					   'make_xml_term' => 1, 'make_xml_trsp' => 1, 'make_xml_defn' => 1,
 					   'make_xml_abbr' => 1, 'make_xml_trns' => 1, 'make_xml_audio' => 1,
 					   'make_xml_syn'  => 1, 'make_xml_antonym' => 1, 'make_xml_see'  => 1,
 					   'make_xml_usg'  => 1, 'make_xml_src'  => 1, 'make_xml_address' => 1, 'make_xml_phone'  => 1
 					  );
-	var $arFuncList_html = array(
+	public $arFuncList_html = array(
 					   'make_html_term' => 1, 'make_html_trsp' => 1, 'make_html_defn' => 1,
 					   'make_html_abbr' => 1, 'make_html_trns' => 1, 'make_html_audio' => 1,
 					   'make_html_syn'  => 1, 'make_html_antonym' => 1, 'make_html_see'  => 1,
 					   'make_html_usg'  => 1, 'make_html_src'  => 1, 'make_html_address' => 1, 'make_html_phone'  => 1
 					  );
 	/* Autoexec */
-	function gw_render()
+	public function __construct()
 	{
 		global $oSess, $oDb, $oSqlQ, $oL, $oHtml, $oFunc, $oTpl;
 		global $sys, $gw_this, $ar_theme;
@@ -85,7 +110,7 @@ class gw_render extends gw_htmlforms
 		$this->sys =& $sys;
 		$this->ar_theme =& $ar_theme;
 	}
-	function tag2field_xml($fieldname, $ar = array())
+	public function tag2field_xml($fieldname, $ar = [])
 	{
 		$fieldname = strtolower($fieldname);
 		$funcname = 'make_xml_' . $fieldname;
@@ -98,7 +123,7 @@ class gw_render extends gw_htmlforms
 			return $this->$funcname($fieldname, $ar);
 		}
 	}
-	function tag2field_html($fieldname, $ar = array())
+	public function tag2field_html($fieldname, $ar = [])
 	{
 		$fieldname = strtolower($fieldname);
 		$funcname = 'make_html_' . $fieldname;
@@ -109,64 +134,60 @@ class gw_render extends gw_htmlforms
 	}
 
 	//
-	function make_xml_term($fieldname, $ar = array())
+	public function make_xml_term($fieldname, $ar = [])
 	{
 #		$s = $this->objDom->get_content($this->arEl[$fieldname][0]);
 #		return $s;
 	}
-	function make_html_term($fieldname, $ar = array())
+	public function make_html_term($fieldname, $ar = [])
 	{
 		return '';
 	}
 	//
-	function make_xml_trsp($fieldname, $ar = array(), $tag = 'trsp')
+	public function make_xml_trsp($fieldname, $ar = [], $tag = 'trsp')
 	{
 		return $this->make_xml_set_array2textarea($fieldname, $ar, 'trsp');
 	}
 	//
-	function make_html_trsp($fieldname, $ar = array(), $tag = 'trsp')
-	{
-		$tmp['strxml'] = $tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
-		$split_trsp = $this->ar_theme['split_trsp'];
-		$prepend_trsp = $this->ar_theme['prepend_trsp'];
-		$append_trsp = $this->ar_theme['append_trsp'];
-		// do auto fill
-		if (empty($tmp['arEl']))
-		{
-			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('link' => ''));
-		}
-		$tmp['ar_compiled'] = array();
-		$i = 0;
-		//
-		while (list($elK, $elV) = each($tmp['arEl']))
-		{
-			if ($elV['value'] != '')
-			{
-				$i++;
-				$delimeter = ($i == 1) ? '' : $split_trsp;
-				$tmp['strxml'] .= $delimeter . $elV['value'];
-			}
-		}
-		if ($tmp['strxml'] != '')
-		{
-			$tmp['strxml'] = '<div title="'.$this->oL->m($tag).'" class="gw'.$fieldname.'">' . $prepend_trsp . $tmp['strxml'] . $append_trsp.'</div>';
-		}
-		return $tmp['strxml'];
-		
-	}
-	/* 26 feb 2008: attached files */
-	function make_html_audio($fieldname, $ar = array(), $tag = 'audio')
+    public function make_html_trsp($fieldname, $ar = [], $tag = 'trsp')
+    {
+        $tmp['strxml'] = $tmp['str'] = '';
+        $tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
+        $split_trsp = $this->ar_theme['split_trsp'];
+        $prepend_trsp = $this->ar_theme['prepend_trsp'];
+        $append_trsp = $this->ar_theme['append_trsp'];
+        // do auto fill
+        if (empty($tmp['arEl'])) {
+            $tmp['arEl'][0] = ['value' => '', 'attributes' => ['link' => '']];
+        }
+        $tmp['ar_compiled'] = [];
+        $i = 0;
+        //
+        foreach ($tmp['arEl'] as $elK => $elV) {
+            if ($elV['value'] != '') {
+                $i++;
+                $delimeter = ($i == 1) ? '' : $split_trsp;
+                $tmp['strxml'] .= $delimeter . $elV['value'];
+            }
+        }
+        if ($tmp['strxml'] != '') {
+            $tmp['strxml'] = '<div title="' . $this->oL->m($tag) . '" class="gw' . $fieldname . '">' . $prepend_trsp . $tmp['strxml'] . $append_trsp . '</div>';
+        }
+        return $tmp['strxml'];
+    }
+
+    /* 26 feb 2008: attached files */
+	public function make_html_audio($fieldname, $ar = [], $tag = 'audio')
 	{
 		$tmp['strhtml'] = $tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		// do auto fill
 		if (empty($tmp['arEl']))
 		{
 			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('size' => 0));
 		}
 		//
-		while (list($chK, $chV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $chK => $chV)
 		{
 			//
 			$tmp['size'] = isset($chV['attributes']['size']) ? $chV['attributes']['size'] : 0;
@@ -175,24 +196,24 @@ class gw_render extends gw_htmlforms
 			if ($tmp['size'])
 			{
 				$tmp['strhtml'] .= '<span class="gw-attach"><a href="'.$this->sys['server_dir'].'/'.$this->sys['path_temporary'].'/a/'.$tmp['str'];
-				$tmp['strhtml'] .= '" title="'.$this->oFunc->number_format($tmp['size'], 0, $this->oL->languagelist('4')).' '.$this->oL->m('bytes').'">'.$this->oL->m('audio').'</a> ';
+				$tmp['strhtml'] .= '" title="'.$this->oFunc->number_format($tmp['size'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)).' '.$this->oL->m('bytes').'">'.$this->oL->m('audio').'</a> ';
 				$tmp['strhtml'] .= '</span>';
 			}
 			$tmp['str'] = '';
 		}
 		return $tmp['strhtml'];
 	}
-	function make_xml_audio($fieldname, $ar = array(), $tag = 'audio')
+	public function make_xml_audio($fieldname, $ar = [], $tag = 'audio')
 	{
 		$tmp['strxml'] = $tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		// do auto fill
 		if (empty($tmp['arEl']))
 		{
 			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('size' => 0));
 		}
 		/* */
-		while (list($chK, $chV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $chK => $chV)
 		{
 			//
 			$tmp['size'] = isset($chV['attributes']['size']) ? $chV['attributes']['size'] : 0;
@@ -211,12 +232,12 @@ class gw_render extends gw_htmlforms
 		return $tmp['strxml'];
 	}
 	/* */
-	function make_xml_defn($fieldname, $ar = array())
+	public function make_xml_defn($fieldname, $ar = [])
 	{
 		$tmp['strxml'] = '';
 
 		// for each definition
-		while (list($elK, $elV) = each($this->arEl[$fieldname]))
+		foreach ($this->arEl[$fieldname] as $elK => $elV)
 		{
 			// get definition content
 			$tmp['strxml'] .= '<defn>';
@@ -245,7 +266,7 @@ class gw_render extends gw_htmlforms
 			$tmp['strxml'] .= '<![CDATA['.$elV['value'].']]>';
 			//
 			// Parse subtags
-			for (reset($this->arFields); list($fK, $fV) = each($this->arFields);)
+			foreach ($this->arFields as $fK => $fV)
 			{
 				// not root elements only
 				if ((!isset($fV[4]) || !$fV[4]) && 
@@ -262,7 +283,7 @@ class gw_render extends gw_htmlforms
 		}
 		return $tmp['strxml'];
 	}
-	function make_html_defn($fieldname, $ar = array())
+	public function make_html_defn($fieldname, $ar = [])
 	{
 		$tmp['strhtml'] = $tmp['br'] = '';
 		//
@@ -278,7 +299,7 @@ class gw_render extends gw_htmlforms
 			$this->arEl[$fieldname][0] = array('value' => '');
 		}
 		//
-		while (list($elK, $elV) = each($this->arEl[$fieldname]))
+		foreach ($this->arEl[$fieldname] as $elK => $elV)
 		{
 			// get definition contents
 			$arTmp['elK'] = $elK;
@@ -313,7 +334,7 @@ class gw_render extends gw_htmlforms
 			//
 			$tmp['strhtml'] .= ($elV['value'] != '') ? $tmp['br'] . '<div class="defn">'.$elV['value'].'</div>' : '';
 			/* Parse subtags */
-			for (reset($this->arFields); list($fK, $fV) = each($this->arFields);)
+			foreach ($this->arFields as $fK => $fV)
 			{
 				/* Not root elements only */
 				if ((!isset($fV[4]) || !$fV[4]) && 
@@ -340,8 +361,8 @@ class gw_render extends gw_htmlforms
 			global $gw_this;
 			$id_term = ($this->arDictParam['is_show_full']) ? $this->Gtmp['tid'] : $gw_this['vars']['id_term'];
 			$arSql = $this->oDb->sqlExec($this->oSqlQ->getQ('get-users-by-term_id', $id_term));
-			$ar_authors = array();
-			for (; list($k, $arV) = each($arSql);)
+			$ar_authors = [];
+			foreach ($arSql as $k => $arV)
 			{
 				$ar_authors[] = $this->oHtml->a($this->sys['page_index'].'?'.GW_ACTION.'='.GW_A_PROFILE.'&t=view&id='.$arV['id_user'], $arV['user_name']);
 			}
@@ -353,10 +374,10 @@ class gw_render extends gw_htmlforms
 		return $tmp['strhtml'];
 	}
 	/* */
-	function make_xml_abbr($fieldname, $ar = array(), $tag = 'abbr')
+	public function make_xml_abbr($fieldname, $ar = [], $tag = 'abbr')
 	{
 		$tmp['strxml'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		//
 		// do auto fill
 		if (empty($tmp['arEl']))
@@ -364,7 +385,7 @@ class gw_render extends gw_htmlforms
 			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('lang' => '--'));
 		}
 		//
-		while (list($chK, $chV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $chK => $chV)
 		{
 			//
 			$tmp['attributes'] = $this->objDom->get_attribute('lang', '', $chV);
@@ -383,10 +404,10 @@ class gw_render extends gw_htmlforms
 		}
 		return $tmp['strxml'];
 	}
-	function make_xml_trns($fieldname, $ar = array(), $tag = 'trns')
+	public function make_xml_trns($fieldname, $ar = [], $tag = 'trns')
 	{
 		$tmp['strxml'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		//
 		// do auto fill
 		//
@@ -395,7 +416,7 @@ class gw_render extends gw_htmlforms
 			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('lang' => '--'));
 		}
 		//
-		while (list($chK, $chV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $chK => $chV)
 		{
 			//
 			$tmp['attributes'] = $this->objDom->get_attribute('lang', '', $chV);
@@ -415,25 +436,25 @@ class gw_render extends gw_htmlforms
 		return $tmp['strxml'];
 	}
 	/* HTML-code for abbreviations */
-	function make_html_abbr ($fieldname, $ar = array(), $tag = 'abbr')
+	public function make_html_abbr ($fieldname, $ar = [], $tag = 'abbr')
 	{
 		global $oDb, $oSqlQ;
 		global $gw_this, $arDictParam;
 		$tmp['strhtml'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 
 		$prepend_name = $this->ar_theme['prepend_'.$tag];
 		$split_name = $this->ar_theme['split_'.$tag];
 		$append_name = $this->ar_theme['append_'.$tag];
 		$postlang_name = $this->ar_theme['postlang_'.$tag];
 
-		$tmp['attributes'] = array();
+		$tmp['attributes'] = [];
 		/* Collect lang codes */
-		while (list($chK, $chV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $chK => $chV)
 		{
 			$tmp['attributes'][$chK] = $this->objDom->get_attribute('lang', '', $chV);
 		}
-		$arSql = array();
+		$arSql = [];
 		$sql_in = implode("', '", $tmp['attributes']);
 		if ($sql_in != '')
 		{
@@ -444,8 +465,7 @@ class gw_render extends gw_htmlforms
 		}
 		/* Color by default */
 		$ar_abbr_groups = array('' => 1);
-		while (list($k, $arV) = each($arSql))
-		{
+        foreach ($arSql as $arV) {
 			$id_abbr = sprintf('%03d', $arV['id_abbr']);
 			if ($arDictParam['is_abbr_long'])
 			{
@@ -459,18 +479,16 @@ class gw_render extends gw_htmlforms
 			}
 			$ar_abbr_groups[$id_abbr] = $arV['id_group'];
 		}
-		$arSql = array();
+		$arSql = [];
 		// do auto fill
 		if (empty($tmp['arEl']))
 		{
 			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('lang' => '--'));
 		}
 		/* */
-		$tmp['ar_compiled'] = array();
+		$tmp['ar_compiled'] = [];
 		$i = 0;
-		reset($tmp['arEl']);
-		while (list($chK, $chV) = each($tmp['arEl']))
-		{
+        foreach ($tmp['arEl'] as $chK => $chV) {
 			$i++;
 			$tmp['str_title'] = $tmp['str_acronym'] = '';
 			$tmp['str'] = $this->objDom->get_content( $chV );
@@ -512,58 +530,58 @@ class gw_render extends gw_htmlforms
 		return $tmp['strhtml'];
 	}
 	/* */
-	function make_html_trns($fieldname, $ar = array(), $tag = 'trns')
+	public function make_html_trns($fieldname, $ar = [], $tag = 'trns')
 	{
 		return $this->make_html_abbr($fieldname, $ar, $tag);
 	}
 	//
-	function make_xml_usg($fieldname, $ar = array())
+	public function make_xml_usg($fieldname, $ar = [])
 	{
 		return $this->make_xml_set_array2textarea($fieldname, $ar, 'usg');
 	}
-	function make_html_usg($fieldname, $ar = array())
+	public function make_html_usg($fieldname, $ar = [])
 	{
 		return $this->make_html_set_array2textarea($fieldname, $ar, 'usg');
 	}
 	//
-	function make_xml_src($fieldname, $ar = array())
+	public function make_xml_src($fieldname, $ar = [])
 	{
 		return $this->make_xml_set_textarea($fieldname, $ar, 'src');
 	}
-	function make_html_src($fieldname, $ar = array())
+	public function make_html_src($fieldname, $ar = [])
 	{
 		return $this->make_html_set_textarea($fieldname, $ar, 'src');
 	}
 	//
-	function make_xml_address($fieldname, $ar = array())
+	public function make_xml_address($fieldname, $ar = [])
 	{
 		return $this->make_xml_set_textarea($fieldname, $ar, 'address');
 	}
-	function make_html_address($fieldname, $ar = array())
+	public function make_html_address($fieldname, $ar = [])
 	{
 		return $this->make_html_set_textarea($fieldname, $ar, 'address');
 	}
 	//
-	function make_xml_phone($fieldname, $ar = array())
+	public function make_xml_phone($fieldname, $ar = [])
 	{
 		return $this->make_xml_set_textarea($fieldname, $ar, 'phone');
 	}
-	function make_html_phone($fieldname, $ar = array())
+	public function make_html_phone($fieldname, $ar = [])
 	{
 		return $this->make_html_set_textarea($fieldname, $ar, 'phone');
 	}
 	//
-	function make_xml_see($fieldname, $ar = array(), $tag = 'see')
+	public function make_xml_see($fieldname, $ar = [], $tag = 'see')
 	{
 		$tmp['strxml'] = $tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		// do auto fill
 		if (empty($tmp['arEl']))
 		{
 			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('link' => ''));
 		}
 		//
-		while (list($elK, $elV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $elK => $elV)
 		{
 			/* */
 			$elV['value'] = gw_fix_input_to_db($elV['value']);
@@ -573,7 +591,7 @@ class gw_render extends gw_htmlforms
 				$tmp['isLink'] = 1;
 			}
 			$elV = explode(CRLF, $elV['value']);
-			while (list($k, $v) = each($elV))
+			foreach ($elV as $k => $v)
 			{
 				$tmp['str_text'] = '';
 				/* */
@@ -601,21 +619,21 @@ class gw_render extends gw_htmlforms
 		return $tmp['strxml'];
 	}
 	/* */
-	function make_xml_syn($fieldname, $ar = array())
+	public function make_xml_syn($fieldname, $ar = [])
 	{
 		return $this->make_xml_see($fieldname, $ar, 'syn');
 	}
 	/* */
-	function make_xml_antonym($fieldname, $ar = array())
+	public function make_xml_antonym($fieldname, $ar = [])
 	{
 		return $this->make_xml_see($fieldname, $ar, 'antonym');
 	}
 	/* */
-	function make_html_see($fieldname, $ar = array(), $tag = 'see')
+	public function make_html_see($fieldname, $ar = [], $tag = 'see')
 	{
 		global $oHtml;
 		$tmp['strxml'] = $tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 
 		$prepend_name = $this->ar_theme['prepend_see_syn'];
 		$split_name = $this->ar_theme['split_see_syn'];
@@ -626,10 +644,10 @@ class gw_render extends gw_htmlforms
 		{
 			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('link' => ''));
 		}
-		$tmp['ar_compiled'] = array();
+		$tmp['ar_compiled'] = [];
 		$i = 0;
 		//
-		while (list($elK, $elV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $elK => $elV)
 		{
 			$tmp['is_link'] = isset($elV['attributes']['is_link']) ? 1 : 0;
 			$tmp['str_text'] = isset($elV['attributes']['text']) ? $elV['attributes']['text'] : '';
@@ -650,27 +668,27 @@ class gw_render extends gw_htmlforms
 		}
 		return $tmp['strxml'];
 	}
-	function make_html_syn($fieldname, $ar = array(), $tag = 'syn')
+	public function make_html_syn($fieldname, $ar = [], $tag = 'syn')
 	{
 		return $this->make_html_see($fieldname, $ar, $tag);
 	}
-	function make_html_antonym($fieldname, $ar = array(), $tag = 'antonym')
+	public function make_html_antonym($fieldname, $ar = [], $tag = 'antonym')
 	{
 		return $this->make_html_see($fieldname, $ar, $tag);
 	}
 	//
-	function make_xml_set_textarea($fieldname, $ar = array(), $tag)
+	public function make_xml_set_textarea($fieldname, $ar, $tag)
 	{
 		$tmp['strxml'] = $tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		//
 		$this->unsetTag('textarea'); // reset settings for <textarea>
 		//
-		while (list($elK, $elV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $elK => $elV)
 		{
 			$elV['value'] = gw_fix_input_to_db($elV['value']);
 			$elV = explode(CRLF, $elV['value']);
-			while (list($k, $v) = each($elV))
+			foreach ($elV as $k => $v)
 			{
 				if ($v != '')
 				{
@@ -682,22 +700,22 @@ class gw_render extends gw_htmlforms
 		return $tmp['strxml'];
 	}
 	//
-	function make_html_set_textarea($fieldname, $ar = array(), $tag)
+	public function make_html_set_textarea($fieldname, $ar, $tag)
 	{
 		$tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		//
-		$tmp['ar_compiled'] = array();
+		$tmp['ar_compiled'] = [];
 		$i = 0;
 		$split_name = 'split_'.$tag;
 		//
 		if (!empty($tmp['arEl']))
 		{
 			$tmp['str'] .= '<div class="gw'.$fieldname.'"><span class="gray">' . $this->oL->m($tag) . ':</span>&#032; ';
-			while (list($elK, $elV) = each($tmp['arEl']))
+			foreach ($tmp['arEl'] as $elK => $elV)
 			{
 				$elV = explode(CRLF, $elV['value']);
-				while (list($k, $v) = each($elV))
+				foreach ($elV as $k => $v)
 				{
 					if ($v != '')
 					{
@@ -712,17 +730,17 @@ class gw_render extends gw_htmlforms
 		return $tmp['str'];
 	}
 	//
-	function make_xml_set_array2textarea($fieldname, $ar = array(), $tag)
+	public function make_xml_set_array2textarea($fieldname, $ar, $tag)
 	{
 		/* */
 		$tmp['strform'] = $tmp['str'] = '';
 		/* */
-		for (reset($this->arEl[$fieldname]); list($elK, $elV) = each($this->arEl[$fieldname]);)
+		foreach ($this->arEl[$fieldname] as $elK => $elV)
 		{
 			if (isset($elV['value']) && (intval($ar['elK']) == intval($elK)))
 			{
 				$elV = explode(CRLF, $elV['value']);
-				while (list($k, $v) = each($elV))
+				foreach ($elV as $k => $v)
 				{
 					if ($v != '')
 					{
@@ -732,7 +750,7 @@ class gw_render extends gw_htmlforms
 			}
 			elseif (intval($ar['elK']) == intval($elK)) /* multiarray */
 			{
-				while (list($k, $v) = each($elV))
+				foreach ($elV as $k => $v)
 				{
 					$tmp['str'] .= '<'.$tag.'><![CDATA[';
 					$tmp['str'] .= $v['value'];
@@ -744,12 +762,12 @@ class gw_render extends gw_htmlforms
 		return $tmp['str'];
 	}
 
-	function make_html_set_array2textarea($fieldname, $ar = array(), $tag)
+	public function make_html_set_array2textarea($fieldname, $ar, $tag)
 	{
 		/* */
 		$tmp['str'] = '';
 		/* */
-		$tmp['ar_compiled'] = array();
+		$tmp['ar_compiled'] = [];
 		$i = 0;
 		$split_name = 'split_'.$tag;
 		$append_name = 'append_'.$tag;
@@ -761,12 +779,12 @@ class gw_render extends gw_htmlforms
 		
 		if (!empty($this->arEl) && isset($this->arEl[$fieldname]))
 		{
-			for (reset($this->arEl[$fieldname]); list($elK, $elV) = each($this->arEl[$fieldname]);)
+			foreach ($this->arEl[$fieldname] as $elK => $elV)
 			{
 				if (isset($elV['value']) && (intval($ar['elK']) == intval($elK)))
 				{
 					$elV = explode(CRLF, $elV['value']);
-					while (list($k, $v) = each($elV))
+					foreach ($elV as $k => $v)
 					{
 						if ($v != '')
 						{
@@ -778,7 +796,7 @@ class gw_render extends gw_htmlforms
 				{
 					$tmp['str'] .= '&#160;'; // IE: required for correct rendering <li>
 					$tmp['str'] .= '<div class="gw'.$fieldname.'" title="'.$this->oL->m($tag).'">';
-					while (list($k, $v) = each($elV))
+					foreach ($elV as $k => $v)
 					{
 						$tmp['ar_compiled'][$i] = $v['value'];
 						$i++;
@@ -797,12 +815,12 @@ class gw_render extends gw_htmlforms
 	 * @param   array  $arPre Fields content structure
 	 * @return  string   XML-code (for database)
 	 */
-	function array_to_xml($arPre)
+	public function array_to_xml($arPre)
 	{
 		$strXml = '';
 		$t = new gw_timer;
 		// Go for each configured root field.
-		for (reset($this->arFields); list($fK, $fV) = each($this->arFields);)
+		foreach ($this->arFields as $fK => $fV)
 		{
 			if (isset($fV[4]) && $fV[4]) // select root elements only here
 			{
@@ -829,13 +847,13 @@ class gw_render extends gw_htmlforms
 	 * @param   array  $arPre Fields content structure
 	 * @return  string   HTML-code (for website)
 	 */
-	function array_to_html($arPre)
+	public function array_to_html($arPre)
 	{
 		global $oHtml;
 		$strHtml = '';
 		#$t = new gw_timer;
 		// Go for each configured root field.
-		for (reset($this->arFields); list($fK, $fV) = each($this->arFields);)
+		foreach ($this->arFields as $fK => $fV)
 		{
 			if (isset($fV[4]) && $fV[4]) // select root elements only here
 			{
@@ -872,14 +890,14 @@ class gw_render extends gw_htmlforms
 		/* Additional tags in whole definition */
 		$tagsA = array('xref');
 		$tagsAttrA = array('link');
-		for (;list($kt, $vt) = each($tagsA);)
+		foreach ($tagsA as $kt => $vt)
 		{
-			for (;list($ka, $va) = each($tagsAttrA);)
+			foreach ($tagsAttrA as $ka => $va)
 			{
 				preg_match_all("/<$vt( $va=\"(.*?)\")*\>([^<]*?)\<\/$vt\>/", $strHtml, $strTmpA);
 				if ( isset($strTmpA[0]) )
 				{
-					for (;list($kd, $vd) = each($strTmpA[0]);)
+					foreach ($strTmpA[0] as $kd => $vd)
 					{
 						$urlXref = GW_IS_BROWSE_WEB ? $oHtml->url_normalize($this->Gtmp['xref'] .  urlencode(gw_text_parse_href($strTmpA[2][$kd]))) : chmGetFilename(strip_tags($strTmpA[2][$kd]));
 						$tagXref = '<a class="href-see" href="' . $urlXref . '">' . $this->ar_theme['txt_linkmarker'] . $strTmpA[3][$kd] . '</a>';
@@ -892,4 +910,3 @@ class gw_render extends gw_htmlforms
 		return $strHtml;
 	}
 } // end of class
-?>

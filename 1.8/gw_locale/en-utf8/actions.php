@@ -64,7 +64,7 @@ $lang['3_export'] = 'Export';
 $lang['3_create'] = 'Create';
 $lang['3_edit'] = 'Edit';
 $lang['3_remove_term'] = 'Remove this term';
-$lang['3_remove_defn'] = 'Remove this definition';
+$lang['3_remove_defn'] = 'Remove block';
 $lang['3_remove_trns'] = 'Remove this translation';
 $lang['3_remove_abbr'] = 'Remove this abbreviation';
 $lang['3_remove'] = 'Remove';
@@ -77,4 +77,3 @@ $lang['3_update'] = 'Update';
 /**
  * The end of translation file.
  */
-?>

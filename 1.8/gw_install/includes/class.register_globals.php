@@ -1,4 +1,16 @@
 <?php
+
+/**
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ */
 /**
 * Class to parse incoming variables.
 *  - Have a custom number of maximum nesting level.
@@ -15,10 +27,10 @@ if (!defined('CRLF')) { define('CRLF', "\n"); }
 if (!defined('IS_CLASS_GW2_GLOBALS')) { define('IS_CLASS_GW2_GLOBALS', 1);
 class tkit_register_globals {
 	private $max_nesting_level = 5;
-    public function register($ar = array())
+    public function register($ar = [])
 	{
-		$tmp['_files'] = $tmp['_cookie'] = array();
-		for (reset($ar); list($k, $v) = each($ar);)
+		$tmp['_files'] = $tmp['_cookie'] = [];
+		foreach ($ar as $k => $v)
 		{
 			if (isset($_POST[$v]) && ($_POST[$v] != ''))
 			{
@@ -99,7 +111,7 @@ class tkit_register_globals {
 		}
 		else
 		{
-			$v = preg_replace('/\0+/', '', $v);
+			$v = preg_replace('/\0+/', '', (string) $v);
 			$v = preg_replace('/(\\\\0)+/', '', $v);
 			$arb = array(
 						'document.cookie' => '[removed]',
@@ -107,7 +119,7 @@ class tkit_register_globals {
 						'window.location' => '[removed]',
 						"Redirect\s+302"  => '[removed]'
 					);
-			for (reset($arb); list($k, $v2) = each($arb);)
+			foreach ($arb as $k => $v2)
 			{
 				$v = preg_replace("#".$k."#i", $v2, $v);
 			}
@@ -120,25 +132,7 @@ class tkit_register_globals {
 	 */
     public function fix_slash($v, $level = 0)
 	{
-		if (function_exists('get_magic_quotes_gpc') && @get_magic_quotes_gpc())
-		{
-			if (is_array($v))
-			{
-				++$level;
-				if ($level <= $this->max_nesting_level)
-				{
-					foreach ($v as $k1 => $v1)
-					{
-						$v[$k1] = $this->fix_slash($v[$k1], $level);
-					}
-				}
-			}
-			else
-			{
-				$v = stripslashes($v);
-			}
-		}
-		return $v;
+        return $v;
 	}
 	/* */
 	public function do_default(&$n, $v = '')
@@ -155,11 +149,11 @@ class tkit_register_globals {
 	/* */
     public function do_alphanum(&$v)
 	{
-		$v = preg_replace('#[^a-zA-Z0-9_.,%\-]#', '', $v);
+		$v = preg_replace('#[^a-zA-Z0-9_.,%\-]#', '', (string) $v);
 	}
     public function do_numeric_one(&$v)
 	{
-		$v = preg_replace('#[^0-9]#', '', $v);
+		$v = preg_replace('#[^0-9]#', '', (string) $v);
 		$v = !$v ? 1 : $v;
 	}
     public function do_numeric_zero(&$v)
@@ -188,4 +182,3 @@ class tkit_register_globals {
 		}
 	}
 }}
-?>

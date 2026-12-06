@@ -1,13 +1,24 @@
 <?php
 
 $lang['1400'] = 'Un usuario administrador tiene acceso a todos los diccionarios.';
-$lang['1378'] = 'Mostar una versión simplificada de esta página para imprimirla.';
+$lang['1379'] = 'Imprimir';
+$lang['1378'] = 'Mostrar una versión simplificada de esta página para imprimirla.';
 $lang['1377'] = 'Incluya este diccionario entre los motores de búsqueda de su navegador.';
 $lang['1376'] = 'Avísenos de algún error que haya encontrado.';
 $lang['1375'] = 'Envíe un término nuevo para este diccionario.';
 $lang['1373'] = 'Marcados';
 $lang['1372'] = '¿Realmente quiere seleccionar todos los términos del diccionario?';
 $lang['1371'] = 'Todos los términos';
+$lang['term_select_page'] = 'Seleccionar todos en la página';
+$lang['term_selected'] = 'seleccionados';
+$lang['term_select_dictionary'] = 'Seleccionar todos en el diccionario';
+$lang['term_move_to_dictionary'] = 'Mover al diccionario…';
+$lang['term_publish'] = 'Publicar';
+$lang['term_unpublish'] = 'Despublicar';
+$lang['term_move_unavailable'] = 'No hay otros diccionarios disponibles';
+$lang['term_clear_selection'] = 'Quitar selección';
+$lang['term_all_terms_in'] = 'Todos los términos de';
+$lang['term_page_of'] = 'de';
 $lang['1368'] = 'segundos';
 $lang['1367'] = 'Tiempo de ejecución';
 $lang['1366'] = 'Cantidad de memoria consumida';
@@ -123,11 +134,21 @@ $lang['total'] = 'Total';
 $lang['terms'] = 'Términos';
 $lang['see'] = 'Ver también';
 $lang['3_profile'] = 'Perfil';
+$lang['role_editor'] = 'Editor';
+$lang['role_dict_editor'] = 'Editor de diccionarios';
+$lang['role_moderator'] = 'Moderador';
+$lang['role_administrator'] = 'Administrador';
+$lang['topic_created'] = 'Tema creada';
+$lang['vkbd_created'] = 'Teclado virtual creado';
+$lang['custom_page_created'] = 'Página personalizada creada';
+$lang['dict_in_progress'] = 'El diccionario se está completando';
+$lang['dict_main_page'] = 'Página principal';
 $lang['y_email'] = 'Su email';
 $lang['array_month_short'] = 'Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic';
 $lang['array_month_decl'] = 'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre';
 $lang['array_month_long'] = 'Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre';
 $lang['user'] = 'Usuario';
+$lang['user_added'] = 'Usuario agregado';
 $lang['src'] = 'Fuente';
 $lang['defn'] = 'Definición';
 $lang['syn'] = 'Sinónimo(s)';
@@ -184,4 +205,3 @@ $lang['term'] = 'Término';
 /**
  * The end of translation file.
  */
-?>

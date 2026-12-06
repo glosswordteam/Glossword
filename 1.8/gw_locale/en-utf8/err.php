@@ -29,6 +29,7 @@ $lang['1255'] = 'No data';
 $lang['1254'] = 'Too many records. The maximum number: %s. You have inserted: %s.';
 $lang['1090'] = 'Incorrect e-mail address. Try again.';
 $lang['1079'] = 'Errors';
+$lang['reason_27'] = 'The action was not performed: the page is out of date. Reload the page and try again.';
 $lang['reason_26'] = 'Term does not exist.';
 $lang['reason_25'] = 'Term already exists';
 $lang['reason_24'] = 'Your account has been activated. Login and password were send to e-mail, chosen on registration page.';
@@ -48,14 +49,13 @@ $lang['reason_11'] = 'Can\'t remove';
 $lang['reason_10'] = 'File `%s` not found.';
 $lang['reason_9'] = 'Incorrect';
 $lang['reason_8'] = 'Function %s not installed.';
-$lang['reason_6'] = 'Unable to load `iconv\' or `recode\' PHP-extension.';
 $lang['reason_5'] = 'No matches.';
 $lang['reason_4'] = 'No dictionaries found.';
 $lang['reason_3'] = 'Dictionaries found in this topic.';
 $lang['reason_2'] = 'There are more topics inside this topic.';
 $lang['reason_1'] = 'Last topic. At least one topic should exist.';
 $lang['reason_7'] = 'No dictionaries found.';
+$lang['user_notice_no_email'] = 'Enter an e-mail address to send the registration notice.';
 /**
  * The end of translation file.
  */
-?>

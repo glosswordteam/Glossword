@@ -2,17 +2,18 @@
 
 /**
  * Glossword - glossary compiler (http://glossword.biz/)
- * © 2008-2021 Glossword.biz team <team at glossword dot biz>
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
  * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
+
 if (!defined('IN_GW')) {
-    die('<!-- Not in App  -->');
+    die('<!-- Not in App -->');
 }
 // --------------------------------------------------------
 /**
@@ -80,7 +81,7 @@ if (!class_exists('gwtkDataBase')) {
                 global $oCh;
                 $oCh = new gwtkCache;
                 $oCh->setPath($dir);
-                $this->is_cache = 1;
+                $this->is_cache      = 1;
                 $oCh->cache_lifetime = $this->cache_lifetime;
             }
         }
@@ -108,20 +109,26 @@ if (!class_exists('gwtkDataBase')) {
             }
             /* */
             if (!$this->conn_id) {
-                $b_debug_time = (defined("GW_DEBUG_SQL_TIME") && class_exists('gw_timer') && GW_DEBUG_SQL_TIME == 1);
+                $b_debug_time   = (defined("GW_DEBUG_SQL_TIME") && class_exists('gw_timer') && GW_DEBUG_SQL_TIME == 1);
                 $this->database = trim(str_replace('`', '', $this->database));
                 if ($b_debug_time) {
                     $t = new gw_timer('q');
                 }
                 if (!$this->conn_id = mysqli_connect($this->host, $this->user, $this->password)) {
-                    $halt_result = $this->halt('Could not connect to the database ' . $this->user . '@' . $this->host, $this->on_error_default);
+                    $halt_result = $this->halt(
+                        'Could not connect to the database `' . $this->database. '` ' . $this->user . '@' . $this->host,
+                        $this->on_error_default
+                    );
                     if (!$halt_result) {
                         return false;
                     }
                 }
                 if (!mysqli_select_db($this->conn_id, $this->database)) {
                     mysqli_close($this->conn_id);
-                    $halt_result = $this->halt('Could not select database (' . $this->database . ').', $this->on_error_default);
+                    $halt_result = $this->halt(
+                        'Could not select database (' . $this->database . ').',
+                        $this->on_error_default
+                    );
                     if (!$halt_result) {
                         return false;
                     }
@@ -142,7 +149,7 @@ if (!class_exists('gwtkDataBase')) {
         {
             if ($query != '') {
                 $b_debug_time = (defined("GW_DEBUG_SQL_TIME") && class_exists('gw_timer') && GW_DEBUG_SQL_TIME == 1);
-                $time_end = 0;
+                $time_end     = 0;
                 if (!$this->connect()) {
                     return false;
                 }
@@ -157,12 +164,18 @@ if (!class_exists('gwtkDataBase')) {
                     die;
                 }
                 if ($b_debug_time) {
-                    $time_end = $t->end();
+                    $time_end         = $t->end();
                     $this->query_time += $time_end;
                 }
-                if (count($this->query_array) < $this->max_queries_debug && defined("GW_DEBUG_SQL_QUERY") && class_exists('gw_timer') && GW_DEBUG_SQL_QUERY == 1) {
+                if (count($this->query_array) < $this->max_queries_debug && defined(
+                        "GW_DEBUG_SQL_QUERY"
+                    ) && class_exists('gw_timer') && GW_DEBUG_SQL_QUERY == 1) {
                     // faster than htmlspecialchars()
-                    $this->query_array[] = sprintf('<strong>%1.5f</strong> %s', $time_end, htmlspecialchars_ltgt($query));
+                    $this->query_array[] = sprintf(
+                        '<strong>%1.5f</strong> %s',
+                        $time_end,
+                        gw_htmlspecialchars_ltgt($query)
+                    );
                 }
                 $this->cnt_queries_debug++;
 
@@ -196,14 +209,20 @@ if (!class_exists('gwtkDataBase')) {
 
                 return 0;
             }
+
             $this->record = mysqli_fetch_assoc($this->result_id);
-            $this->row += 1;
-            $stat = is_array($this->record);
-            if (!$stat && self::IS_FREE_RESULT) {
+            $this->row    += 1;
+
+            if (is_array($this->record)) {
+                $this->record = gw_db_legacy_decode($this->record);
+                return 1;
+            }
+
+            if (self::IS_FREE_RESULT) {
                 $this->free_result();
             }
 
-            return $stat;
+            return 0;
         }
 
         /**
@@ -211,7 +230,7 @@ if (!class_exists('gwtkDataBase')) {
          */
         public function free_result()
         {
-            if (is_resource($this->result_id)) {
+            if ($this->result_id instanceof \mysqli_result) {
                 mysqli_free_result($this->result_id);
                 $this->result_id = false;
             }
@@ -257,7 +276,13 @@ if (!class_exists('gwtkDataBase')) {
 
         public function haltmsg($msg)
         {
-            echo '<div style="margin:3px 0;border:3px solid #EEE;font:10pt sans-serif;width:98%;overflow:hidden">' . '<dl>' . '<dt style="padding:0 1em;color:#C80"><strong>Database error</strong></dt>' . '<dd>' . substr($msg, 0, 1024) . '</dd>' . '</dl>' . ($this->errno ? '<dl><dt style="padding:0 1em;color:#C08"><strong>MySQL Error</strong></dt> <dd>' . $this->errno . ' (' . $this->error . ')</dd></dl>' : '') . '</div>';
+            echo '<div style="margin:3px 0;border:3px solid #EEE;font:10pt sans-serif;width:98%;overflow:hidden">' . '<dl>' . '<dt style="padding:0 1em;color:#C80"><strong>Database error</strong></dt>' . '<dd>' . substr(
+                    gw_htmlspecialchars_ltgt($msg),
+                    0,
+                    1024
+                ) . '</dd>' . '</dl>' . ($this->errno ? '<dl><dt style="padding:0 1em;color:#C08"><strong>MySQL Error</strong></dt> <dd>' . $this->errno . ' (' . gw_htmlspecialchars_ltgt(
+                        $this->error
+                    ) . ')</dd></dl>' : '') . '</div>';
         }
         ##
         ## ------------------------------------------
@@ -333,7 +358,7 @@ if (!class_exists('gwtkDataBase')) {
             $this->database = trim(str_replace('`', '', $this->database));
             if ($this->conn_id) {
                 $db_list = mysqli_query($this->conn_id, 'SHOW DATABASES');
-                $ar = [];
+                $ar      = [];
                 while ($row = mysqli_fetch_array($db_list)) {
                     $ar[$row['Database']] = $row['Database'];
                 }
@@ -355,8 +380,8 @@ if (!class_exists('gwtkDataBase')) {
         public function table_names($table_name = '')
         {
             $this->database = trim(str_replace('`', '', $this->database));
-            $sql = 'SHOW TABLES FROM `' . $this->database . '`';
-            $ar = [];
+            $sql            = 'SHOW TABLES FROM `' . $this->database . '`';
+            $ar             = [];
             if ($table_name != '') {
                 $sql = 'SHOW TABLES FROM `' . $this->database . '` LIKE "' . $table_name . '"';
             }
@@ -385,17 +410,29 @@ if (!class_exists('gwtkDataBase')) {
             return [];
         }
 
-        /* get last known maximum value */
-        public function MaxId($table_name, $field = 'id')
+        /**
+         * Returns next ID value based on MAX(field) + 1.
+         *
+         * Intended for administrative / batch operations where queries
+         * are prepared in advance and executed sequentially.
+         *
+         * WARNING:
+         * Not safe for concurrent writes.
+         *
+         * @param string $table_name Table name
+         * @param string $field Field name (default: 'id')
+         * @return int Next ID value (MAX(field) + 1), or 1 if table is empty
+         */
+        public function NextId($table_name, $field = 'id')
         {
-            if ($table_name != '') {
-                $this->query('SELECT MAX(' . $field . ') AS n FROM `' . $table_name . '`;');
-                $arID = mysqli_fetch_assoc($this->result_id);
-
-                return ($arID['n'] + 1);
+            if ($table_name === '') {
+                return 1;
             }
 
-            return 1;
+            $this->query('SELECT MAX(' . $field . ') AS n FROM `' . $table_name . '`');
+            $arID = mysqli_fetch_assoc($this->result_id);
+
+            return (int)$arID['n'] > 0 ? ((int)$arID['n'] + 1) : 1;
         }
         // New from Glossword 2.0
 
@@ -406,77 +443,47 @@ if (!class_exists('gwtkDataBase')) {
          */
         public function sqlRun($q, $cache_prefix = '')
         {
-            return ($this->_sql_is_cached($q, $cache_prefix) ? $this->_sql_return($q, $cache_prefix) : $this->sqlExec($q, $cache_prefix, 1));
-            /* 02 feb 2006: Memory cache
-            global $gw_ar_cache_sql;
-            $qkey = sprintf("%u", crc32($q));
-            if (!isset($gw_ar_cache_sql['cnt']))
-            {
-                $gw_ar_cache_sql['cnt'] = 0;
+            if ($this->_sql_is_cached($q, $cache_prefix)) {
+                return $this->_sql_return($q, $cache_prefix);
             }
-            if (isset($gw_ar_cache_sql[$qkey]))
-            {
-                $gw_ar_cache_sql['cnt']++;
-                return unserialize($gw_ar_cache_sql[$qkey]);
-            }
-            else
-            {
-                $o = $this->_sql_is_cached($q, $cache_prefix)
-                    ? ($this->_sql_return($q, $cache_prefix))
-                    : ($this->sqlExec($q, $cache_prefix, 1));
-                $gw_ar_cache_sql[$qkey] = serialize($o);
-                return $o;
-            }
-            */
+
+            return $this->sqlExec($q, $cache_prefix, 1);
         }
 
         /**
          * Executes query without cache
          *
          * @access  public
-         * @see     gw_fixslash();
          */
         public function sqlExec($q, $cache_prefix = '', $is_cache_def = 0)
         {
-            $ar = [];
-            // on error: Only `SELECT' query returns empty array, other returns FALSE
-            $empty_value = preg_match("/^SELECT/", $q) ? [] : false;
-            //
-            // Connect and post query
+            $is_select = $this->_isSelectQuery($q);
+
             $this->result_id = $this->query($q);
-            //
-            // on error: returned status for UPDATE, DELETE etc. (not SELECT)
-            if ($this->result_id) {
-                if (($this->affected_rows() > 0) && !$empty_value) {
-                    $empty_value = true;
-                } // on error: DELETE returns true when no affected rows
-                elseif (($this->affected_rows() == 0) && preg_match("/^(DELETE|UPDATE|DROP|CREATE|ALTER)/", $q)) {
-                    $empty_value = true;
-                }
-                // Is here any returned data row?
-                if ($this->num_rows() > 0) {
-                    while ($this->next_record()) {
-                        $ar[] = $this->record;
-                    }
-                }
-                // Fix quotes in array
-                gw_fixslash($ar, 'runtime');
-                //
-                // Put query into cache
-                if ($this->is_cache && $is_cache_def && preg_match("/^SELECT/", $q)) {
-                    global $oCh;
-                    $oCh->setKey($q, $cache_prefix);
-                    $oCh->save($ar, 'array');
-                }
-                //
-                if (empty($ar)) {
-                    $ar = $empty_value;
-                }
+
+            if (!$this->result_id) {
+                return $is_select ? [] : false;
             }
 
+            if (!$is_select) {
+                return true;
+            }
 
+            $rows = [];
 
-            return $ar;
+            while ($this->next_record()) {
+                $rows[] = $this->record;
+            }
+
+            #prn_r($rows);
+
+            if ($this->is_cache && $is_cache_def) {
+                global $oCh;
+                $oCh->setKey($q, $cache_prefix);
+                $oCh->save($rows);
+            }
+
+            return $rows;
         }
 
         /**
@@ -484,15 +491,18 @@ if (!class_exists('gwtkDataBase')) {
          */
         private function _sql_is_cached($q, $cache_prefix = '')
         {
-            // only SELECT can be cached
-            $is_cache = preg_match("/^SELECT/", $q) ? $this->is_cache : 0;
-            if ($is_cache) {
-                global $oCh;
-                $oCh->setKey($q, $cache_prefix);
-                $is_cache = $oCh->checkout();
+            if (!$this->is_cache) {
+                return false;
             }
 
-            return $is_cache;
+            if (!$this->_isSelectQuery($q)) {
+                return false;
+            }
+
+            global $oCh;
+            $oCh->setKey($q, $cache_prefix);
+
+            return $oCh->isValid();
         }
 
         /**
@@ -503,7 +513,7 @@ if (!class_exists('gwtkDataBase')) {
             global $oCh;
             $oCh->setKey($q, $cache_prefix);
 
-            return $oCh->load('array');
+            return $oCh->load();
         }
 
         /**
@@ -526,6 +536,17 @@ if (!class_exists('gwtkDataBase')) {
             }
 
             return ' LIMIT 0, ' . $perpage;
+        }
+
+        private function _isSelectQuery($q)
+        {
+            /* Statements that return a result set, not just plain SELECT. */
+            return (bool)preg_match('/^\s*(SELECT|SHOW|DESCRIBE|DESC|EXPLAIN|WITH)\b/i', $q);
+        }
+
+        private function _isExecQuery($q)
+        {
+            return (bool)preg_match('/^\s*(DELETE|UPDATE|DROP|CREATE|ALTER|INSERT|REPLACE)\b/i', $q);
         }
 
     } // end of class

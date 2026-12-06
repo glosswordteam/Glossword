@@ -1,25 +1,82 @@
 <?php
-/**
- *  Glossword - Glossary Compiler
- *  © 2008 Glossword.biz team (http://glossword.biz/)
- *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
- */
 
 /**
- * $Id: install_.php 552 2008-08-17 17:40:40Z glossword_team $
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if (!defined('IS_IN_GW2')) {
+if (!defined('IN_GW')) {
     die();
 }
 
 $this->oHtml->append_html_title($this->oTkit->_(20002));
 
 $this->set_steps(7);
+
+/* Configuration file written by the setup wizard */
+$file_config = '../db_config.php';
+/* Maximum password length in bytes: password_hash() with bcrypt uses only the first 72 bytes */
+$int_password_max_length = 72;
+
+/**
+ * Get the full path of a file for messages.
+ *
+ * @param string $filename
+ *
+ * @return string
+ */
+$fn_real_filename = static function (string $filename): string {
+    $dir = realpath(dirname($filename));
+
+    return str_replace('\\', '/', $dir ? $dir . '/' . basename($filename) : $filename);
+};
+
+/**
+ * Check whether the configuration file can be created or overwritten.
+ *
+ * @param string $filename
+ *
+ * @return bool
+ */
+$fn_is_config_writable = static function (string $filename): bool {
+    return is_file($filename) ? is_writable($filename) : is_writable(dirname($filename));
+};
+
+/**
+ * Check whether the configuration file contains database settings.
+ *
+ * @param string $filename
+ *
+ * @return bool
+ */
+$fn_is_config_written = static function (string $filename): bool {
+    clearstatcache(true, $filename);
+
+    return is_file($filename) && str_contains((string)file_get_contents($filename), 'GW_DB_HOST');
+};
+
+/**
+ * Build the "You cannot continue" note with the Back button and, optionally, the Reload button.
+ *
+ * @param bool $is_reload
+ *
+ * @return string
+ */
+$fn_html_cannot_continue = function (bool $is_reload): string {
+    return $this->oHtml->get_note_afterpost($this->oTkit->_(10048), false)
+        . '<br /><br /><div class="center">'
+        . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>'
+        . ($is_reload
+            ? ' <a href="#" class="submitcancel" onclick="window.location.reload();return false">' . $this->oTkit->_(10049) . '</a>'
+            : '')
+        . '</div>';
+};
 
 switch ($this->gv['step']) {
     case 1:
@@ -38,12 +95,24 @@ switch ($this->gv['step']) {
             $this->oTpl->addVal('v:text_inside', '<div class="iframe">' . $license_text . '</div>');
             $this->oTpl->addVal(
                 'v:text_before',
-                '<form accept-charset="utf-8" action="' . $this->g('file_index') . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">' . '<p>' . $this->oTkit->_(20023) . '</p><p>' . $this->oTkit->_(20024) . '</p>'
+                '<form accept-charset="utf-8" action="' . $this->g(
+                    'file_index'
+                ) . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">' . '<p>' . $this->oTkit->_(
+                    20023
+                ) . '</p><p>' . $this->oTkit->_(20024) . '</p>'
             );
 
             $this->oTpl->addVal(
                 'v:text_after',
-                '<div class="center">' . '<p>' . $this->oTkit->_(20025) . '</p>' . '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step($this->gv['step']) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20026) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(20027) . '</a>' . '</div></form>'
+                '<div class="center">' . '<p>' . $this->oTkit->_(
+                    20025
+                ) . '</p>' . '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+                    $this->gv['step']
+                ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
+                    20026
+                ) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(
+                    20027
+                ) . '</a>' . '</div></form>'
             );
         }
         break;
@@ -57,15 +126,19 @@ switch ($this->gv['step']) {
 
         $this->oTpl->addVal(
             'v:text_before',
-            '<form accept-charset="utf-8" action="' . $this->g('file_index') . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">' . '<p>' . $this->oTkit->_(20029) . '</p>'
+            '<form accept-charset="utf-8" action="' . $this->g(
+                'file_index'
+            ) . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">' . '<p>' . $this->oTkit->_(
+                20029
+            ) . '</p>'
         );
 
         if (empty($this->gv['arp'])) {
             $this->gv['arp']['db_host'] = 'localhost';
-            $this->gv['arp']['db_user'] = 'root';
-            $this->gv['arp']['db_pass'] = '';
+            $this->gv['arp']['db_user'] = 'glossword';
+            $this->gv['arp']['db_pass'] = 'glossword';
             $this->gv['arp']['db_prefix'] = 'gw_';
-            $this->gv['arp']['db_name_new'] = $this->gv['arp']['db_name_existent'] = 'glossword';
+            $this->gv['arp']['db_name_new'] = $this->gv['arp']['db_name_existent'] = 'glossword18';
             $is_str_checked_new = '';
             $is_str_checked_existent = ' checked="checked"';
             $is_str_checked_preinstall = ' checked="checked"';
@@ -92,7 +165,13 @@ switch ($this->gv['step']) {
 
         $this->oTpl->addVal(
             'v:text_after',
-            '<div class="center">' . '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step($this->gv['step']) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(10002) . '</a>' . '</div></form>'
+            '<div class="center">' . '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+                $this->gv['step']
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
+                20007
+            ) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(
+                10002
+            ) . '</a>' . '</div></form>'
         );
 
         /* */
@@ -107,7 +186,7 @@ switch ($this->gv['step']) {
 
 <label for="arp-db-host-"' . $ar_class_incorrect['db_host'] . '><em>' . $this->oTkit->_(20031) . '&#160;<strong class="state-warning">*</strong></em>
 	<input id="arp-db-host-" type="text" class="inp w50" name="arp[db_host]" value="' . $this->gv['arp']['db_host'] . '"/>
-	<em class="tip">' . $this->oTkit->_(20032) . '</em>
+	<em class="tip">' . $this->oTkit->_(20032) . ' ' . $this->oTkit->_(20078) . '</em>
 </label>
 
 <label for="arp-db-user-"' . $ar_class_incorrect['db_user'] . '><em>' . $this->oTkit->_(20033) . '&#160;<strong class="state-warning">*</strong></em>
@@ -116,7 +195,10 @@ switch ($this->gv['step']) {
 </label>
 
 <label for="arp-db-pass-"' . $ar_class_incorrect['db_pass'] . '><em>' . $this->oTkit->_(20035) . '&#160;<strong class="state-warning">*</strong></em>
-	<input id="arp-db-pass-" type="password" class="inp w25" name="arp[db_pass]" value="' . $this->gv['arp']['db_pass'] . '"/>
+	<span class="password-field">
+		<input id="arp-db-pass-" type="password" class="inp" name="arp[db_pass]" value="' . $this->gv['arp']['db_pass'] . '"/>
+		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-db-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">&#128065;</button>
+	</span>
 	<em class="tip">' . $this->oTkit->_(20036) . '</em>
 </label>
 
@@ -154,6 +236,7 @@ function INSTALL_select_db_name(id)
 {
 	document.forms[0][id].checked = true;
 }
+
 </script>
 				'
         );
@@ -198,7 +281,7 @@ function INSTALL_select_db_name(id)
         }
         /* Check database connection */
         $db_name = $this->gv['arp']['db_name_existent'] ? $this->gv['arp']['db_name_existent'] : $this->gv['arp']['db_name_new'];
-        $db_conn = @mysqli_connect(
+        $db_conn = $this->_db_connect(
             $this->gv['arp']['db_host'],
             $this->gv['arp']['db_user'],
             $this->gv['arp']['db_pass'],
@@ -208,12 +291,15 @@ function INSTALL_select_db_name(id)
         if ($db_conn) {
             if ($this->gv['arp']['use_db'] == 'new') {
                 /* Create new database */
-                if (@mysqli_select_db($db_conn, $this->gv['arp']['db_name_new'])) {
+                if ($this->_db_select_db($db_conn, $this->gv['arp']['db_name_new'])) {
                     /* Database already exists */
                     $this->oTpl->addVal(
                         'v:note_afterpost',
                         $this->oHtml->get_note_afterpost(
-                            $this->oTkit->_(20052, '<strong>' . $this->gv['arp']['db_name_new'] . '</strong>') . '<br />' . $this->oTkit->_(20053),
+                            $this->oTkit->_(
+                                20052,
+                                '<strong>' . $this->gv['arp']['db_name_new'] . '</strong>'
+                            ) . '<br />' . $this->oTkit->_(20053),
                             false
                         )
                     );
@@ -223,14 +309,17 @@ function INSTALL_select_db_name(id)
                     return;
                 }
 
-                $sql = "CREATE DATABASE `" . mysqli_real_escape_string($db_conn, $this->gv['arp']['db_name_new']) . "`";
+                $sql = "CREATE DATABASE `" . $this->_db_escape($db_conn, $this->gv['arp']['db_name_new']) . "`";
 
-                if (!mysqli_query($db_conn, $sql)) {
+                if (!$this->_db_query($db_conn, $sql)) {
                     /* Unable to create new database */
                     $this->oTpl->addVal(
                         'v:note_afterpost',
                         $this->oHtml->get_note_afterpost(
-                            $this->oTkit->_(20050, '<strong>' . $this->gv['arp']['db_name_new'] . '</strong>') . '<br />' . $this->oTkit->_(20051),
+                            $this->oTkit->_(
+                                20050,
+                                '<strong>' . $this->gv['arp']['db_name_new'] . '</strong>'
+                            ) . '<br />' . $this->oTkit->_(20051),
                             false
                         )
                     );
@@ -241,15 +330,24 @@ function INSTALL_select_db_name(id)
                 }
             } elseif ($this->gv['arp']['use_db'] == 'existent') {
                 /* Use an existent database */
-                if (@mysqli_select_db($db_conn, $this->gv['arp']['db_name_existent'])) {
+                if ($this->_db_select_db($db_conn, $this->gv['arp']['db_name_existent'])) {
                     /* New database selected */
-                    $this->oTpl->addVal('v:note_afterpost', $this->oHtml->get_note_afterpost($this->oTkit->_(20054, $this->gv['arp']['db_name_existent']), true));
+                    $this->oTpl->addVal(
+                        'v:note_afterpost',
+                        $this->oHtml->get_note_afterpost(
+                            $this->oTkit->_(20054, $this->gv['arp']['db_name_existent']),
+                            true
+                        )
+                    );
                 } else {
                     /* No such database, could not select */
                     $this->oTpl->addVal(
                         'v:note_afterpost',
                         $this->oHtml->get_note_afterpost(
-                            $this->oTkit->_(20049, '<strong>' . $this->gv['arp']['db_name_existent'] . '</strong>') . '<br />' . $this->oTkit->_(20048),
+                            $this->oTkit->_(
+                                20049,
+                                '<strong>' . $this->gv['arp']['db_name_existent'] . '</strong>'
+                            ) . '<br />' . $this->oTkit->_(20048),
                             false
                         )
                     );
@@ -264,7 +362,11 @@ function INSTALL_select_db_name(id)
             $this->oTpl->addVal(
                 'v:note_afterpost',
                 $this->oHtml->get_note_afterpost(
-                    $this->oTkit->_(20047, '<strong>' . $this->gv['arp']['db_host'] . '</strong>', '<strong>' . $this->gv['arp']['db_user'] . '</strong>') . '<br />' . $this->oTkit->_(20048) . '<br />' . mysqli_connect_errno() . ' - ' . mysqli_connect_error(),
+                    $this->oTkit->_(
+                        20047,
+                        '<strong>' . $this->gv['arp']['db_host'] . '</strong>',
+                        '<strong>' . $this->gv['arp']['db_user'] . '</strong>'
+                    ) . '<br />' . $this->oTkit->_(20048) . '<br />' . $this->_db_connect_error(),
                     false
                 )
             );
@@ -291,7 +393,7 @@ function INSTALL_select_db_name(id)
         $points = $this->oChecker->GetPoints();
 
         /* Select version */
-        $result = mysqli_query($db_conn, 'SELECT VERSION() AS version');
+        $result = $this->_db_query($db_conn, 'SELECT VERSION() AS version');
         $db_version = '';
         if ($result) {
             while ($arV = mysqli_fetch_assoc($result)) {
@@ -309,7 +411,7 @@ function INSTALL_select_db_name(id)
             'status'  => (version_compare($db_version, '5.7.0') > 0),
         ];
         /* Select max_packed size */
-        $result = mysqli_query($db_conn, 'SHOW VARIABLES LIKE "max_allowed_packet"');
+        $result = $this->_db_query($db_conn, 'SHOW VARIABLES LIKE "max_allowed_packet"');
         $db_max_allowed_packet = 0;
         if ($result) {
             while ($arV = mysqli_fetch_assoc($result)) {
@@ -353,16 +455,18 @@ function INSTALL_select_db_name(id)
                 'status'  => $is_return,
             ];
         }
-        /* Checking permissions for folders */
+        /* Checking permissions for files */
         $ar_files = [
             '../db_config.php',
         ];
         foreach ($ar_files as $filename) {
-            $is_return = false;
-            if (file_exists($filename) && is_file($filename) && is_writeable($filename)) {
-                $is_return = true;
-            }
-            $real_filename = realpath(dirname($filename)) ? realpath(dirname($filename)) . '/' . basename($filename) : $filename;
+            /* A missing file is created later, so its directory must be writable then */
+            $is_return = file_exists($filename)
+                ? (is_file($filename) && is_writeable($filename))
+                : is_writeable(dirname($filename));
+            $real_filename = realpath(dirname($filename)) ? realpath(dirname($filename)) . '/' . basename(
+                    $filename
+                ) : $filename;
             $real_filename = str_replace('\\', '/', $real_filename);
             $ar_results[] = [
                 'tag'     => 'file',
@@ -376,7 +480,12 @@ function INSTALL_select_db_name(id)
         }
 
         /* Heading */
-        $this->oTpl->addVal('v:current_status', $this->oTkit->_(10012) . ': <strong>' . $ar_info['product'] . '</strong> ' . $ar_info['version']);
+        $this->oTpl->addVal(
+            'v:current_status',
+            $this->oTkit->_(
+                10012
+            ) . ': <strong>' . $ar_info['product'] . '</strong> ' . $ar_info['version']
+        );
         $this->oHtml->append_html_title($this->oTkit->_(10012));
         $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
 
@@ -409,7 +518,7 @@ function INSTALL_select_db_name(id)
                 case 'REQUEST_URI':
                     $v['descr'] = $this->oTkit->_(10031);
                     break;
-                case 'mysql':
+                case 'mysqli':
                     $v['descr'] = $this->oTkit->_(10032);
                     break;
                 case 'xml':
@@ -477,26 +586,48 @@ function INSTALL_select_db_name(id)
         /* Total */
         $this->oTpl->assign([
             'v:total_points'        => '',
-            'v:total_passed_failed' => $this->oChecker->GetChecked() ? $this->oTkit->_(10007) : $this->oTkit->_(10006),
+            'v:total_passed_failed' => $this->oChecker->GetChecked() ? $this->oTkit->_(
+                10007
+            ) : $this->oTkit->_(10006),
         ]);
         $this->oTpl->tmp['d']['if:sequence'] = true;
 
         /* Next step */
-        $this->oTpl->addVal('v:text_before', '<form accept-charset="utf-8" action="' . $this->g('file_index') . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">');
+        $this->oTpl->addVal(
+            'v:text_before',
+            '<form accept-charset="utf-8" action="' . $this->g(
+                'file_index'
+            ) . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">'
+        );
         $this->oTpl->addVal(
             'v:text_inside',
-            '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step($this->gv['step']) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[db_settings]" value="' . base64_encode(serialize($this->gv['arp'])) . '" />
+            '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+                $this->gv['step']
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[db_settings]" value="' . base64_encode(
+                serialize($this->gv['arp'])
+            ) . '" />
 		'
         );
         if ($this->oChecker->GetChecked()) {
             $this->oTpl->addVal(
                 'v:text_after',
-                '<div class="center">' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(10002) . '</a>' . '</div></form>'
+                '<div class="center">' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
+                    20007
+                ) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(
+                    10002
+                ) . '</a>' . '</div></form>'
             );
         } else {
             $this->oTpl->addVal(
                 'v:text_after',
-                $this->oHtml->get_note_afterpost($this->oTkit->_(10048), false) . '<br /><br /><div class="center">' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>' . ' <a href="#" class="submitcancel" onclick="window.location.reload();return false">' . $this->oTkit->_(10049) . '</a>' . '</div></form>'
+                $this->oHtml->get_note_afterpost(
+                    $this->oTkit->_(10048),
+                    false
+                ) . '<br /><br /><div class="center">' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
+                    20007
+                ) . '</a>' . ' <a href="#" class="submitcancel" onclick="window.location.reload();return false">' . $this->oTkit->_(
+                    10049
+                ) . '</a>' . '</div></form>'
             );
         }
         break;
@@ -508,11 +639,14 @@ function INSTALL_select_db_name(id)
 
         /* Admin account and installation path */
         if (!isset($this->gv['arp']['post'])) {
+            $server_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : (isset($_SERVER['SERVER_NAME']) ? $_SERVER['SERVER_NAME'] : '');
+            /* E-mail addresses cannot contain a port, so use the host name only. */
+            $email_host = preg_replace('/:[0-9]+$/', '', $server_host);
             $this->gv['arp']['admin_name'] = 'Admin User';
             $this->gv['arp']['admin_login'] = 'admin';
             $this->gv['arp']['admin_pass'] = '';
-            $this->gv['arp']['server_host'] = (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '');
-            $this->gv['arp']['admin_email'] = 'admin@' . $this->gv['arp']['server_host'];
+            $this->gv['arp']['server_host'] = $server_host;
+            $this->gv['arp']['admin_email'] = 'admin@' . ($email_host !== '' ? $email_host : 'localhost');
             $this->gv['arp']['server_dir'] = dirname(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '');
             $ar_path = explode("/", $this->gv['arp']['server_dir']);
             unset($ar_path[sizeof($ar_path) - 1]);
@@ -527,10 +661,21 @@ function INSTALL_select_db_name(id)
             $ar_class_incorrect[$field_name] = ' class="state-warning"';
         }
 
-        $this->oTpl->addVal('v:text_before', '<form accept-charset="utf-8" action="' . $this->g('file_index') . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">');
+        $this->oTpl->addVal(
+            'v:text_before',
+            '<form accept-charset="utf-8" action="' . $this->g(
+                'file_index'
+            ) . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">'
+        );
         $this->oTpl->addVal(
             'v:text_after',
-            '<div class="center">' . '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step($this->gv['step']) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . '<input type="hidden" name="arp[db_settings]" value="' . ($this->gv['arp']['db_settings']) . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(10002) . '</a>' . '</div></form>'
+            '<div class="center">' . '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+                $this->gv['step']
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . '<input type="hidden" name="arp[db_settings]" value="' . ($this->gv['arp']['db_settings'] ?? '') . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
+                20007
+            ) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(
+                10002
+            ) . '</a>' . '</div></form>'
         );
 
         $this->oTpl->addVal(
@@ -550,7 +695,10 @@ function INSTALL_select_db_name(id)
 </label>
 
 <label for="arp-admin-pass-"' . $ar_class_incorrect['admin_pass'] . '><em>' . $this->oTkit->_(20058) . '&#160;<strong class="state-warning">*</strong></em>
-	<input id="arp-admin-pass-" type="password" class="inp w50" name="arp[admin_pass]" value="' . $this->gv['arp']['admin_pass'] . '" />
+	<span class="password-field w50">
+		<input id="arp-admin-pass-" type="password" class="inp" name="arp[admin_pass]" maxlength="' . $int_password_max_length . '" value="' . htmlspecialchars((string)$this->gv['arp']['admin_pass'], ENT_QUOTES, 'UTF-8') . '" />
+		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-admin-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">&#128065;</button>
+	</span>
 </label>
 </fieldset>
 
@@ -570,7 +718,7 @@ function INSTALL_select_db_name(id)
 
 <label>
 <em>' . $this->oTkit->_(20063) . '</em>
-<textarea rows="2" cols="40" id="full-path" type="text" class="inp w75 disabled" disabled="disabled"></textarea>
+<textarea rows="2" cols="40" id="full-path" class="inp w75 disabled" disabled="disabled"></textarea>
 </label>
 
 </fieldset>
@@ -608,6 +756,9 @@ start_timer_full_path();
         if (isset($this->ar_broken['server_dir'])) {
             unset($this->ar_broken['server_dir']);
         }
+        if (strlen((string)$this->gv['arp']['admin_pass']) > $int_password_max_length) {
+            $this->ar_broken['admin_pass'] = true;
+        }
         /* Fields are incorrect */
         if (!empty($this->ar_broken)) {
             $this->oTpl->addVal('v:note_afterpost', $this->oHtml->get_note_afterpost($this->oTkit->_(20046), false));
@@ -619,6 +770,29 @@ start_timer_full_path();
         $this->oTpl->addVal('v:current_status', $this->oTkit->_(20065));
         $this->oHtml->append_html_title($this->oTkit->_(20065));
         $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
+
+        /* Stop before any database changes when the configuration file cannot be written */
+        if (!$fn_is_config_writable($file_config)) {
+            $this->oTpl->set_tpl(GW2_TPL_WEB_INDEX);
+            $this->oTpl->assign([
+                'v:id'            => hash('md5', $this->oTkit->_(20070)),
+                'v:li_class'      => 'status-error',
+                'v:subject'       => $this->oTkit->_(10047, $file_config),
+                'v:val_ini'       => $this->oTkit->_(10016),
+                'v:val_req'       => $this->oTkit->_(10017),
+                'v:pts'           => '',
+                'v:description'   => $this->oTkit->_(10046, $fn_real_filename($file_config)),
+                'v:passed_failed' => $this->oTkit->_(10006),
+            ]);
+            $this->oTpl->parseDynamic('foreach:sequence');
+            $this->oTpl->assign([
+                'v:total_points'        => '',
+                'v:total_passed_failed' => $this->oTkit->_(10006),
+            ]);
+            $this->oTpl->tmp['d']['if:sequence'] = true;
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
+            break;
+        }
 
         $ar_results = [];
 
@@ -715,23 +889,42 @@ start_timer_full_path();
         $this->oDb->update(
             'users',
             [
-                'password'      => hash('md5', $this->gv['arp']['admin_pass']),
+                'password'      => password_hash(
+                    (string)$this->gv['arp']['admin_pass'],
+                    PASSWORD_DEFAULT
+                ),
                 'login'         => $this->gv['arp']['admin_login'],
                 'is_active'     => 1,
-                'date_reg'      => $this->g('time_gmt'),
+                'date_reg'      => $this->g(
+                    'time_gmt'
+                ),
                 'user_fname'    => $this->gv['arp']['admin_name'],
                 'user_sname'    => ' ',
                 'user_email'    => $this->gv['arp']['admin_email'],
                 'user_perm'     => 'a:16:{s:8:"IS-EMAIL";i:1;s:8:"IS-LOGIN";i:1;s:11:"IS-PASSWORD";i:1;s:8:"IS-USERS";i:1;s:13:"IS-TOPICS-OWN";i:1;s:9:"IS-TOPICS";i:1;s:12:"IS-DICTS-OWN";i:1;s:8:"IS-DICTS";i:1;s:12:"IS-TERMS-OWN";i:1;s:8:"IS-TERMS";i:1;s:15:"IS-TERMS-IMPORT";i:1;s:15:"IS-TERMS-EXPORT";i:1;s:13:"IS-CPAGES-OWN";i:1;s:9:"IS-CPAGES";i:1;s:15:"IS-SYS-SETTINGS";i:1;s:10:"IS-SYS-MNT";i:1;}',
                 'user_settings' => 'a:10:{s:10:"avatar_img";s:0:"";s:12:"avatar_img_y";s:0:"";s:12:"avatar_img_x";s:0:"";s:10:"gmt_offset";s:1:"3";s:9:"is_htmled";s:1:"1";s:13:"is_use_avatar";i:0;s:11:"locale_name";s:7:"en-utf8";s:8:"location";s:0:"";s:11:"visualtheme";s:9:"gw_silver";s:12:"dictionaries";a:0:{}}',
-            ], ['id_user' => '2']
+            ],
+            ['id_user' => '2']
         );
         /* Change system settings */
         $this->oDb->update('settings', ['settings_val' => $this->g('version')], ['settings_key' => 'version']);
-        $this->oDb->update('settings', ['settings_val' => $this->gv['arp']['admin_name']], ['settings_key' => 'y\_name']);
-        $this->oDb->update('settings', ['settings_val' => $this->gv['arp']['admin_email']], ['settings_key' => 'y\_email']);
-        $this->oDb->update('settings', ['settings_val' => $this->gv['arp']['admin_email']], ['settings_key' => 'site\_email']);
-        $this->oDb->update('settings', ['settings_val' => $this->gv['arp']['admin_email']], ['settings_key' => 'site\_email\_from']);
+        $this->oDb->update('settings', ['settings_val' => $this->gv['arp']['admin_name']], ['settings_key' => 'y\_name']
+        );
+        $this->oDb->update(
+            'settings',
+            ['settings_val' => $this->gv['arp']['admin_email']],
+            ['settings_key' => 'y\_email']
+        );
+        $this->oDb->update(
+            'settings',
+            ['settings_val' => $this->gv['arp']['admin_email']],
+            ['settings_key' => 'site\_email']
+        );
+        $this->oDb->update(
+            'settings',
+            ['settings_val' => $this->gv['arp']['admin_email']],
+            ['settings_key' => 'site\_email\_from']
+        );
         $this->oDb->update('settings', ['settings_val' => 'gw\_brand'], ['settings_key' => 'visualtheme']);
         $this->oDb->update('settings', ['settings_val' => $this->g('site_name')], ['settings_key' => 'site\_name']);
         $this->oDb->update('settings', ['settings_val' => $this->g('site_desc')], ['settings_key' => 'site\_desc']);
@@ -758,10 +951,13 @@ start_timer_full_path();
 
         /* Writing configuration file */
         $filename = '../db_config.php';
-        $real_filename = realpath(dirname($filename)) ? realpath(dirname($filename)) . '/' . basename($filename) : $filename;
+        $real_filename = realpath(dirname($filename)) ? realpath(dirname($filename)) . '/' . basename(
+                $filename
+            ) : $filename;
         $real_filename = str_replace('\\', '/', $real_filename);
 
         $is_return = $this->oFunc->file_put_contents('../db_config.php', $str_file, 'w');
+        $is_config_written = $is_return && $fn_is_config_written($file_config);
         $ar_results[] = [
             'tag'     => 'file',
             'name'    => $this->oTkit->_(20070),
@@ -776,7 +972,13 @@ start_timer_full_path();
         $str_oo = $this->oFunc->file_get_contents('../templates/common/opensearch.xml');
         $str_oo = str_replace('{v:site_name}', $this->g('site_name'), $str_oo);
         $str_oo = str_replace('{v:site_desc}', $this->g('site_desc'), $str_oo);
-        $str_oo = str_replace('{v:server_url}', strip_tags($this->gv['arp']['server_proto'] . $this->gv['arp']['server_host'] . $this->gv['arp']['server_dir']), $str_oo);
+        $str_oo = str_replace(
+            '{v:server_url}',
+            strip_tags(
+                $this->gv['arp']['server_proto'] . $this->gv['arp']['server_host'] . $this->gv['arp']['server_dir']
+            ),
+            $str_oo
+        );
         $this->oFunc->file_put_contents($this->g('path_temp_app') . '/opensearch.xml', $str_oo, 'w');
 
         /* */
@@ -801,23 +1003,40 @@ start_timer_full_path();
             ]);
             $this->oTpl->parseDynamic('foreach:sequence');
         }
-        /* Always "Passed" */
+        /* The installation can continue only with the configuration file written */
         $this->oTpl->assign([
             'v:total_points'        => '',
-            'v:total_passed_failed' => $this->oTkit->_(10007),
+            'v:total_passed_failed' => $is_config_written ? $this->oTkit->_(10007) : $this->oTkit->_(10006),
         ]);
         $this->oTpl->tmp['d']['if:sequence'] = true;
+        if (!$is_config_written) {
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+            break;
+        }
         /* */
-        $this->oTpl->addVal('v:text_before', '<form accept-charset="utf-8" action="' . $this->g('file_index') . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">');
+        $this->oTpl->addVal(
+            'v:text_before',
+            '<form accept-charset="utf-8" action="' . $this->g(
+                'file_index'
+            ) . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">'
+        );
         $this->oTpl->addVal(
             'v:text_inside',
-            '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step($this->gv['step']) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp" value="' . base64_encode(serialize($this->gv['arp'])) . '" />'
+            '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+                $this->gv['step']
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp" value="' . base64_encode(
+                serialize($this->gv['arp'])
+            ) . '" />'
         );
 
 
         $this->oTpl->addVal(
             'v:text_after',
-            '<div class="center">' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(10002) . '</a>' . '</div></form>'
+            '<div class="center">' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
+                20007
+            ) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(
+                10002
+            ) . '</a>' . '</div></form>'
         );
         break;
     case 6:
@@ -857,8 +1076,16 @@ start_timer_full_path();
                 }
             }
             /* Update dictionary dates */
-            $this->oDb->update('dict', ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')], ['id' => '1']);
-            $this->oDb->update('history_terms', ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')], ['id_dict' => '1']);
+            $this->oDb->update(
+                'dict',
+                ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')],
+                ['id' => '1']
+            );
+            $this->oDb->update(
+                'history_terms',
+                ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')],
+                ['id_dict' => '1']
+            );
             $ar_results[] = [
                 'tag'     => 'db',
                 'name'    => $this->oTkit->_(20039),
@@ -900,7 +1127,10 @@ start_timer_full_path();
         /* Import alphabetic orders */
         $this->oDb->truncate('custom_az');
         $this->oDb->truncate('custom_az_profiles');
-        $this->oDb->insert('custom_az_profiles', ['id_profile' => '1', 'is_active' => '1', 'profile_name' => '! UTF-8 Order']);
+        $this->oDb->insert(
+            'custom_az_profiles',
+            ['id_profile' => '1', 'is_active' => '1', 'profile_name' => '! UTF-8 Order']
+        );
         $ar_items = [];
         foreach (glob('xml/custom-az_*.xml') as $filename) {
             $is_return = $this->import_custom_az_file($filename);
@@ -947,19 +1177,43 @@ start_timer_full_path();
         $this->oTpl->tmp['d']['if:sequence'] = true;
 
         /* */
-        $this->oTpl->addVal('v:text_before', '<form accept-charset="utf-8" action="' . $this->g('file_index') . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">');
+        $this->oTpl->addVal(
+            'v:text_before',
+            '<form accept-charset="utf-8" action="' . $this->g(
+                'file_index'
+            ) . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">'
+        );
         $this->oTpl->addVal(
             'v:text_inside',
-            '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step($this->gv['step']) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp" value="' . base64_encode(serialize($this->gv['arp'])) . '" />'
+            '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+                $this->gv['step']
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp" value="' . base64_encode(
+                serialize($this->gv['arp'])
+            ) . '" />'
         );
         $this->oTpl->addVal(
             'v:text_after',
-            '<div class="center">' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(10002) . '</a>' . '</div></form>'
+            '<div class="center">' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
+                20007
+            ) . '</a>' . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $this->oTkit->_(
+                10002
+            ) . '</a>' . '</div></form>'
         );
 
 
         break;
     case 7:
+        /* Do not lock the setup wizard until the configuration file is written */
+        if (!$fn_is_config_written($file_config)) {
+            $this->oTpl->addVal('v:current_status', $this->oTkit->_(20070));
+            $this->oHtml->append_html_title($this->oTkit->_(20070));
+            $this->oTpl->addVal(
+                'v:text_inside',
+                '<p class="state-warning">' . $this->oTkit->_(10047, $fn_real_filename($file_config)) . ': ' . $this->oTkit->_(10006) . '</p>'
+                . $fn_html_cannot_continue(true)
+            );
+            break;
+        }
         /* Heading */
         $this->oTpl->addVal('v:current_status', $this->oTkit->_(20074));
         $this->oHtml->append_html_title($this->oTkit->_(20074));
@@ -968,17 +1222,28 @@ start_timer_full_path();
         $this->gv['arp'] = unserialize(base64_decode($this->gv['arp']));
 
         /* Link to administrative interface */
-        $this->gv['arp']['server_url'] = $this->gv['arp']['server_proto'] . $this->gv['arp']['server_host'] . rtrim($this->gv['arp']['server_dir'], '/');
+        $this->gv['arp']['server_url'] = $this->gv['arp']['server_proto'] . $this->gv['arp']['server_host'] . rtrim(
+                $this->gv['arp']['server_dir'],
+                '/'
+            );
+
+        /* Resolve the lock file path for the notice below. */
+        $lock_dir = realpath(dirname($this->g('file_lock')));
+        $lock_path = $lock_dir
+            ? $lock_dir . '/' . basename($this->g('file_lock'))
+            : $this->g('file_lock');
+        $lock_path = str_replace('\\', '/', $lock_path);
+
         $this->oTpl->addVal(
             'v:text_inside',
             '
 <label>
 <em>' . $this->oTkit->_(20057) . '</em>
-<strong>' . $this->gv['arp']['admin_login'] . '</strong>
+<strong>' . htmlspecialchars((string)$this->gv['arp']['admin_login'], ENT_QUOTES, 'UTF-8') . '</strong>
 </label>
 <label>
 <em>' . $this->oTkit->_(20058) . '</em>
-<strong>' . $this->gv['arp']['admin_pass'] . '</strong>
+<strong>' . htmlspecialchars((string)$this->gv['arp']['admin_pass'], ENT_QUOTES, 'UTF-8') . '</strong>
 </label>
 <label>
 <em>' . $this->oTkit->_(20068) . '</em>
@@ -988,11 +1253,16 @@ start_timer_full_path();
 <em>' . $this->oTkit->_(20073) . '</em>
 <a href="#" onclick="window.open(\'' . $this->gv['arp']['server_url'] . '/\');return false;">' . $this->gv['arp']['server_url'] . '/</a>
 </label>
+<p class="note-afterpost" style="text-align: left;">' . $this->oTkit->_(20079, '<samp>' . $lock_path . '</samp>') . '</p>
 '
         );
 
         /* Lock installator */
-        $this->oFunc->file_put_contents($this->g('file_lock'), 'When this file is here, installation script is disabled.', 'w');
+        $this->oFunc->file_put_contents(
+            $this->g('file_lock'),
+            'When this file is here, installation script is disabled.',
+            'w'
+        );
 
         break;
 }
@@ -1000,5 +1270,3 @@ start_timer_full_path();
 /* */
 $this->oTpl->tmp['d']['if:install'] = true;
 
-
-?>

@@ -46,7 +46,7 @@ class CI_DB_driver
     public $password;
     public $hostname;
     public $database;
-    public $dbdriver      = 'mysql';
+    public $dbdriver      = 'mysqli';
     public $dbprefix      = '';
     public $char_set      = 'utf8';
     public $dbcollat      = 'utf8_general_ci';
@@ -73,6 +73,8 @@ class CI_DB_driver
     public $cachedir      = '';
     public $cache_autodel = false;
     public $CACHE; // The cache class object
+    public $active_r = true;
+    public $forge;
 
 
     // These are use with Oracle
@@ -111,7 +113,7 @@ class CI_DB_driver
     {
         // If an existing DB connection resource is supplied
         // there is no need to connect and select the database
-        if (is_resource($this->conn_id) or is_object($this->conn_id)) {
+        if (is_object($this->conn_id)) {
             return true;
         }
 
@@ -582,7 +584,7 @@ class CI_DB_driver
      */
     public function is_write_type($sql)
     {
-        if (!preg_match('/^\s*"?(SET|INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|LOAD DATA|COPY|ALTER|GRANT|REVOKE|LOCK|UNLOCK)\s+/i', $sql)) {
+        if (!preg_match('/^\s*"?(SET|INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|LOAD DATA|COPY|ALTER|GRANT|REVOKE|LOCK|UNLOCK|TRUNCATE|RENAME)\s+/i', $sql)) {
             return false;
         }
         return true;
@@ -722,6 +724,10 @@ class CI_DB_driver
         $retval = [];
         $query = $this->query($sql);
 
+        if (!$query) {
+            return false;
+        }
+
         if ($query->num_rows() > 0) {
             foreach ($query->result_array() as $row) {
                 if (isset($row['TABLE_NAME'])) {
@@ -745,7 +751,8 @@ class CI_DB_driver
      */
     public function table_exists($table_name)
     {
-        return (!in_array($this->prep_tablename($table_name), $this->list_tables())) ? false : true;
+        $tables = $this->list_tables();
+        return is_array($tables) && in_array($this->prep_tablename($table_name), $tables);
     }
 
     // --------------------------------------------------------------------
@@ -780,6 +787,10 @@ class CI_DB_driver
 
         $query = $this->query($sql);
 
+        if (!$query) {
+            return false;
+        }
+
         $retval = [];
         foreach ($query->result_array() as $row) {
             if (isset($row['COLUMN_NAME'])) {
@@ -804,7 +815,8 @@ class CI_DB_driver
      */
     public function field_exists($field_name, $table_name)
     {
-        return (!in_array($field_name, $this->list_fields($table_name))) ? false : true;
+        $fields = $this->list_fields($table_name);
+        return is_array($fields) && in_array($field_name, $fields);
     }
 
     // --------------------------------------------------------------------
@@ -836,6 +848,9 @@ class CI_DB_driver
         }
 
         $query = $this->query($this->_field_data($this->prep_tablename($table)));
+        if (!$query) {
+            return false;
+        }
         return $query->field_data();
     }
 
@@ -1085,7 +1100,7 @@ class CI_DB_driver
      */
     public function close()
     {
-        if (is_resource($this->conn_id) or is_object($this->conn_id)) {
+        if (is_object($this->conn_id)) {
             $this->_close($this->conn_id);
         }
         $this->conn_id = false;
@@ -1109,26 +1124,24 @@ class CI_DB_driver
         exit;
     }
 
+    /**
+     * Legacy CodeIgniter error display, kept for backward compatibility.
+     *
+     * The original implementation relied on the CodeIgniter global $LANG and
+     * load_class(), neither of which exists in Glossword, so it would end with
+     * a fatal error. It now delegates to display_error().
+     *
+     * @deprecated Use display_error() instead.
+     *
+     * @param string  $error  The error message
+     * @param string  $swap   Any "swap" values (unused)
+     * @param boolean $native Whether to localize the message (unused)
+     *
+     * @return void
+     */
     public function old_display_error($error = '', $swap = '', $native = false)
     {
-        global $LANG;
-        $LANG->load('db');
-
-        $heading = $LANG->line('db_error_heading');
-
-        if ($native == true) {
-            $message = $error;
-        } else {
-            $message = (!is_array($error)) ? [str_replace('%s', $swap, $LANG->line($error))] : $error;
-        }
-
-        $error =& load_class('Exceptions');
-        echo $error->show_error($heading, $message, 'error_db');
-        exit;
+        $this->display_error($error, $swap, $native);
     }
 
 }
-
-
-/* End of file DB_driver.php */
-/* Location: ./system/database/DB_driver.php */

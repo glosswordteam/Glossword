@@ -15,7 +15,6 @@ services:
         condition: service_healthy
     networks:
       - default
-      - web
 
   mysql:
     image: mysql:5.7
@@ -28,19 +27,16 @@ services:
       MYSQL_PASSWORD: glossword
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./docker/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       timeout: 5s
       interval: 10s
       retries: 5
-    ports:
-      - "3306:3306"
     networks:
       - default
 
   phpmyadmin:
-    image: phpmyadmin:latest
+    image: phpmyadmin:5
     container_name: glossword-phpmyadmin
     restart: unless-stopped
     environment:
@@ -50,17 +46,14 @@ services:
       PMA_USER: glossword
       PMA_PASSWORD: glossword
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
     ports:
       - "8182:80"
+    volumes:
+      - ./docker/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php:ro
     networks:
       - default
-      - web
-
-networks:
-  web:
-    external: true
-    name: web
 
 volumes:
   mysql_data:

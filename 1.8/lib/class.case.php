@@ -1,17 +1,19 @@
 <?php
+
 /**
  * Glossword - glossary compiler (http://glossword.biz/)
- * © 2008-2021 Glossword.biz team <team at glossword dot biz>
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
  * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if ( ! defined('IN_GW')) {
-    die('<!-- Not in App  -->');
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
 }
 /* --------------------------------------------------------
  * Helps to uppercase and lowercase characters
@@ -26,50 +28,55 @@ if ( ! class_exists('gwv_casemap')) {
     class gwv_casemap
     {
         /* Case mapping */
-        var $ar = array();
-        /* Special characters mapping */
-        var $arsp = array();
+        public $ar = [];
+
+        /** @var array Special-characters profile */
+        public $ar_sp = [];
+
         /* Array with profiles, Latin (1) */
-        var $arp = array(1);
-        var $arp_sp = array(1);
-        /* Enable usage of PHP-extension `mbstring' */
-        var $is_use_mbstring = 0;
+        public $arp    = [1];
+        public $arp_sp = [1];
+
         /* No any of case mappings is in memory */
-        var $is_loaded = 0;
-        var $is_loaded_sp = 0;
+        public $is_loaded    = 0;
+        public $is_loaded_sp = 0;
+
         /* Character encoding */
-        var $encoding = 'UTF-8';
+        public $encoding = 'UTF-8';
 
         /* Autostart */
-        function __construct($arp = array(1), $arp_sp = array(1))
+        public function __construct($arp = [1], $arp_sp = [1])
         {
-            $this->arp    = $arp;
+            $this->arp = $arp;
             $this->arp_sp = $arp_sp;
         }
 
         /* Reload settings */
-        function reload($arp = array(1), $arp_sp = array(1))
+        public function reload($arp = [1], $arp_sp = [1])
         {
-            $this->arp          = $arp;
-            $this->arp_sp       = $arp_sp;
-            $this->is_loaded    = 0;
+            $this->arp = $arp;
+            $this->arp_sp = $arp_sp;
+            $this->is_loaded = 0;
             $this->is_loaded_sp = 0;
         }
 
         /**
-         * @access private
+         * Load normalization and transliteration maps for the given profiles.
+         *
+         * Letter case itself is changed by mb_strtoupper()/mb_strtolower();
+         * the `uc' and `lc' maps are only used as source keys for nc() and translit().
+         *
+         * @param array $ar Profile IDs
+         *
+         * @return void
          */
-        function _load_profile($ar = array(1))
+        public function _load_profile($ar = [1])
         {
-            /* Exit when `mbstring' is enabled or the casemap has been loaded before */
-            if ((function_exists('mb_strtoupper')
-                    && function_exists('mb_strtolower')
-                    && $this->is_use_mbstring)
-                || $this->is_loaded
-            ) {
+            /* Exit when the casemap has been loaded before */
+            if ($this->is_loaded) {
                 return;
             }
-            $this->ar['lc'] = $this->ar['uc'] = $this->ar['nn'] = $this->ar['tr'] = array();
+            $this->ar['lc'] = $this->ar['uc'] = $this->ar['nn'] = $this->ar['tr'] = [];
             switch ($this->encoding) {
                 case 'windows-1251':
                     $func_enc = '_get_windows1251_casemap';
@@ -88,12 +95,12 @@ if ( ! class_exists('gwv_casemap')) {
         }
 
         /* */
-        function _load_profile_sp($ar = array(1))
+        public function _load_profile_sp($ar = [1])
         {
             if ($this->is_loaded_sp) {
                 return;
             }
-            $this->ar_sp = array();
+            $this->ar_sp = [];
             foreach ($ar as $k => $v) {
                 $this->ar_sp = array_merge($this->ar_sp, unserialize($this->_get_specials($v)));
             }
@@ -101,19 +108,17 @@ if ( ! class_exists('gwv_casemap')) {
         }
 
         /**
-         * Change a letter case
+         * Replace characters from one profile map with characters from another.
          *
-         * @access private
+         * @param string $t Text
+         * @param string $src Source map: lc, uc
+         * @param string $trg Target map: nn, tr
+         *
+         * @return string
          */
-        function _c($t, $src = 'lc', $trg = 'uc')
+        public function _c($t, $src = 'lc', $trg = 'uc')
         {
-            /* Read settings */
-            $is_use_mbstring = $this->is_use_mbstring;
-            /* Disable usage of `mbstring' to allow custom case mapping */
-            $this->is_use_mbstring = 0;
             $this->_load_profile($this->arp);
-            /* Restore settings */
-            $this->is_use_mbstring = $is_use_mbstring;
             if (isset($this->ar[$src]) && isset($this->ar[$trg])) {
                 foreach ($this->ar[$trg] as $k => $v) {
                     if (isset($this->ar[$src][$k])) {
@@ -128,31 +133,27 @@ if ( ! class_exists('gwv_casemap')) {
         }
 
         /**
-         * Extended Uppercase function
+         * Uppercase a string.
          *
-         * @access public
+         * @param string $t Text
+         *
+         * @return string
          */
-        function uc($t)
+        public function uc($t)
         {
-            if (function_exists('mb_strtoupper') && $this->is_use_mbstring) {
-                return mb_strtoupper($t, $this->encoding);
-            }
-
-            return $this->_c($t, 'lc', 'uc');
+            return mb_strtoupper($t, $this->encoding);
         }
 
         /**
-         * Extended Lowercase function
+         * Lowercase a string.
          *
-         * @access public
+         * @param string $t Text
+         *
+         * @return string
          */
-        function lc($t)
+        public function lc($t)
         {
-            if (function_exists('mb_strtolower') && $this->is_use_mbstring) {
-                return mb_strtolower($t, $this->encoding);
-            }
-
-            return $this->_c($t, 'uc', 'lc');
+            return mb_strtolower($t, $this->encoding);
         }
 
         /**
@@ -161,7 +162,7 @@ if ( ! class_exists('gwv_casemap')) {
          *
          * @access public
          */
-        function nc($t)
+        public function nc($t)
         {
             return $this->_c($this->uc($t), 'uc', 'nn');
         }
@@ -171,7 +172,7 @@ if ( ! class_exists('gwv_casemap')) {
          *
          * @access public
          */
-        function translit($t)
+        public function translit($t)
         {
             return $this->_c($t, 'lc', 'tr');
         }
@@ -181,7 +182,7 @@ if ( ! class_exists('gwv_casemap')) {
          *
          * @access private
          */
-        function _get_windows1251_casemap($map = 'lc', $id_profile = 1)
+        public function _get_windows1251_casemap($map = 'lc', $id_profile = 1)
         {
             /* 1: Latin */
             $nn['1'] = 'a:26:{i:0;s:1:"A";i:1;s:1:"B";i:2;s:1:"C";i:3;s:1:"D";i:4;s:1:"E";i:5;s:1:"F";i:6;s:1:"G";i:7;s:1:"H";i:8;s:1:"I";i:9;s:1:"J";i:10;s:1:"K";i:11;s:1:"L";i:12;s:1:"M";i:13;s:1:"N";i:14;s:1:"O";i:15;s:1:"P";i:16;s:1:"Q";i:17;s:1:"R";i:18;s:1:"S";i:19;s:1:"T";i:20;s:1:"U";i:21;s:1:"V";i:22;s:1:"W";i:23;s:1:"X";i:24;s:1:"Y";i:25;s:1:"Z";}';
@@ -199,7 +200,7 @@ if ( ! class_exists('gwv_casemap')) {
             return 'a:0:{}';
         }
 
-        function _get_utf8_casemap($map = 'lc', $id_profile = 1)
+        public function _get_utf8_casemap($map = 'lc', $id_profile = 1)
         {
             /* 1: Latin */
             $nn[1] = 'a:26:{i:0;s:1:"A";i:1;s:1:"B";i:2;s:1:"C";i:3;s:1:"D";i:4;s:1:"E";i:5;s:1:"F";i:6;s:1:"G";i:7;s:1:"H";i:8;s:1:"I";i:9;s:1:"J";i:10;s:1:"K";i:11;s:1:"L";i:12;s:1:"M";i:13;s:1:"N";i:14;s:1:"O";i:15;s:1:"P";i:16;s:1:"Q";i:17;s:1:"R";i:18;s:1:"S";i:19;s:1:"T";i:20;s:1:"U";i:21;s:1:"V";i:22;s:1:"W";i:23;s:1:"X";i:24;s:1:"Y";i:25;s:1:"Z";}';
@@ -254,13 +255,13 @@ if ( ! class_exists('gwv_casemap')) {
          *
          * @access private
          */
-        function _get_utf8_casemap_db($map = 'lc', $id_profile = 1)
+        public function _get_utf8_casemap_db($map = 'lc', $id_profile = 1)
         {
-            return array();
+            return [];
         }
 
         /* Remove everything */
-        function rm_($t)
+        public function rm_($t)
         {
             $t = ' ' . $this->rm_crlf($t) . ' ';
             /* add space to HTML-tags */
@@ -278,13 +279,13 @@ if ( ! class_exists('gwv_casemap')) {
         }
 
         /* Remove new lines and tabs */
-        function rm_crlf($t)
+        public function rm_crlf($t)
         {
             return preg_replace("/(\t|\r\n|\n|\r)/", ' ', $t);
         }
 
         /* Remove HTML-entities */
-        function rm_entity($t)
+        public function rm_entity($t)
         {
             /* remove hex values first */
             /* then remove others */
@@ -302,7 +303,7 @@ if ( ! class_exists('gwv_casemap')) {
          * @param $int_min integer  Must be > 1
          * @param $int_max integer  Must be > $int_min
          */
-        function rm_number($t, $int_min = 2, $int_max = 7)
+        public function rm_number($t, $int_min = 2, $int_max = 7)
         {
             if ($int_max == "0") {
                 return $t;
@@ -326,7 +327,7 @@ if ( ! class_exists('gwv_casemap')) {
          *
          * @access public
          */
-        function rm_specials($t)
+        public function rm_specials($t)
         {
             $this->_load_profile_sp($this->arp_sp);
             $t = str_replace(array_keys($this->ar_sp), array_values($this->ar_sp), $t);
@@ -340,7 +341,7 @@ if ( ! class_exists('gwv_casemap')) {
          *
          * @access public
          */
-        function set_replace_sp($ar)
+        public function set_replace_sp($ar)
         {
             if ( ! is_array($ar)) {
                 return;
@@ -356,7 +357,7 @@ if ( ! class_exists('gwv_casemap')) {
          *
          * @access private
          */
-        function _get_specials($id_profile = 1)
+        public function _get_specials($id_profile = 1)
         {
             /* Custom */
             $sp[1] = 'a:3:{s:1:".";s:1:" ";s:1:"*";s:1:" ";s:1:"?";s:1:" ";}';
@@ -372,7 +373,7 @@ if ( ! class_exists('gwv_casemap')) {
                 return $sp[$id_profile];
             }
 
-            return array();
+            return [];
         }
 
         /**
@@ -380,9 +381,9 @@ if ( ! class_exists('gwv_casemap')) {
          *
          * @access private
          */
-        function _get_specials_db($id_profile = 1)
+        public function _get_specials_db($id_profile = 1)
         {
-            return array();
+            return [];
         }
     }
 
@@ -391,4 +392,5 @@ if ( ! class_exists('gwv_casemap')) {
     $tmp['endtime']        = (float)$tmp['mtime'][1] + (float)$tmp['mtime'][0];
     $tmp['time'][__FILE__] = ($tmp['endtime'] - $tmp['start_time']);
 }
-/* end of file */
+
+

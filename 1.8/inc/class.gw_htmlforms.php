@@ -1,15 +1,20 @@
 <?php
+
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008 Glossword.biz team
- *  © 2002-2008 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
+
+if (!defined('IN_GW')) {
+	die('<!-- Not in App -->');
+}
 /**
  * Glossword HTML-form class extension
  * 
@@ -17,30 +22,36 @@
  */
 class gw_htmlforms extends gwForms
 {
-	var $Gsys     = array();
-	var $Gtmp     = array('strform' => '', 'str' => '');
-	var $oL       = array();
-	var $objDom   = '';
-	var $objDict  = '';
-	var $oFieldExt  = array();
-	var $arFields = array();
-	var $arEl     = array();
-	var $is_abbr_short = 0; // [ 0 - abbreviation | 1 - abbr.   ]
+	/** @var array */
+    public $arDictParam   = [];
+    public $Gsys          = [];
+    public $Gtmp          = ['strform' => '', 'str' => ''];
+    public $oL            = [];
+    public $objDom        = '';
+    public $objDict       = '';
+    public $oFieldExt     = [];
+    public $arFields      = [];
+    public $arEl          = [];
+    /** @var array Abbreviations loaded from the database */
+    public $arAbbr        = [];
+    /** @var array Translations loaded from the database */
+    public $arTrns        = [];
+    public $is_abbr_short = 0; // [ 0 - abbreviation | 1 - abbr.   ]
 
-	// available functions
-	var $arFuncList = array(
+    // available functions
+    public $arFuncList = array(
 					   'make_term' => 1, 'make_trsp' => 1, 'make_defn' => 1,
 					   'make_abbr' => 1, 'make_trns' => 1, 'make_audio' => 1,
 					   'make_syn'  => 1, 'make_antonym'  => 1, 'make_see'  => 1,
 					   'make_usg'  => 1, 'make_src'  => 1, 'make_address' => 1, 'make_phone'  => 1
 					  );
 	// autostart
-	function gw_htmlforms()
+	public function __construct()
 	{
 		// load trns
 		// load abbr
 	}
-	function tag2field($fieldname, $ar = array())
+	public function tag2field($fieldname, $ar = [])
 	{
 		$fieldname = strtolower($fieldname);
 		$funcname = 'make_' . $fieldname;
@@ -50,7 +61,7 @@ class gw_htmlforms extends gwForms
 		}
 	}
 	//
-	function html_editor_make_toolbar($id = 0, $html_add = '', $html_remove = '')
+	public function html_editor_make_toolbar($id = 0, $html_add = '', $html_remove = '')
 	{
 		global $oFunc;
 		$this->unsetTag('input');
@@ -63,7 +74,7 @@ class gw_htmlforms extends gwForms
 #		$this->setTag('input', 'onmouseup',   'this.className=\'btnO\'');
 
 #		$tmp['str'] = CRLF . '<div style="overflow:auto; width:500px; float:'.$this->Gsys['css_align_right'].';"><table class="toolbar" cellspacing="0" cellpadding="1" border="0" width="100%"><tbody><tr>';
-		$tmp['str'] = CRLF . '<div style="padding:3px;background:#ECE9D8;overflow:auto;width:500px;float:'.$this->Gsys['css_align_right'].';">';
+		$tmp['str'] = CRLF . '<div class="term-editor-toolbar" style="padding:3px;background:#ECE9D8;overflow:auto;max-width:100%;box-sizing:border-box;float:'.$this->Gsys['css_align_right'].';">';
 		/* TODO: replace with Wiki syntax*/
 		// [0]type, [1]jsName, [2]caption, [3]text, [4]hint
 		$arButtons = array(
@@ -93,15 +104,13 @@ class gw_htmlforms extends gwForms
 		//
 		$jsToolbarOff = $jsToolbarSymbOff = $jsToolbarOn = '';
 		//
-		for (reset($arButtons); list($k, $v) = each($arButtons);)
+		foreach ($arButtons as $k => $v)
 		{
 			$arParam = explode("||", $v);
 			$this->setTag('input', 'title', $this->oL->m($arParam[4]));
 			if ($oFunc->is_num($arParam[0]))
 			{
 				$vJs = "'" .  $arParam[1] . "_'+id";
-				$this->setTag('input', 'onmouseover', "this.className='btnO'");
-				$this->setTag('input', 'onmouseout', "this.className='btn'");
 				if ($arParam[0] == 1)
 				{
 					$this->setTag('input', 'onclick', 'sTextTag('.$id.', \''. $arParam[3].'\')');
@@ -152,7 +161,7 @@ class gw_htmlforms extends gwForms
 		return $tmp['str'];
 	}
 	//
-	function make_term($fieldname, $ar = array())
+	public function make_term($fieldname, $ar = [])
 	{
 		global $oFunc;
 		if (!isset($this->arEl[$fieldname]))
@@ -247,7 +256,7 @@ class gw_htmlforms extends gwForms
 		return $tmp['strform'];
 	}
 	/* */
-	function make_audio($fieldname, $ar = array())
+	public function make_audio($fieldname, $ar = [])
 	{
 		$tmp['strform'] = '';
 		$tmp['strform'] .= '<tr class="'.$this->Gtmp['cssTrClass'].'">';
@@ -288,12 +297,12 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		return $tmp['strform'];
 	}
 	/* */
-	function make_trsp($fieldname, $ar = array())
+	public function make_trsp($fieldname, $ar = [])
 	{
 		return $this->make_set_array2textarea($fieldname, $ar);
 	}
 	//
-	function make_trsp_ext($fieldname, $ar)
+	public function make_trsp_ext($fieldname, $ar)
 	{
 		$str = '';
 		if (isset($this->Gsys['is_field_extensions']) && $this->Gsys['is_field_extensions'])
@@ -311,9 +320,9 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		return $str;
 	}
 	//
-	function make_defn($fieldname, $ar = array())
+	public function make_defn($fieldname, $ar = [])
 	{
-		global $oFunc, $oHtml, $gw_this, $oSess;
+		global $oFunc, $gw_this, $oSess;
 		$tmp['strform'] = $tmp['strBtnRemove'] = $tmp['strHtmlTB'] = $tmp['strBtnAdd'] = '';
 		//
 		$this->unsetTag('textarea'); // reset settings for <textarea>
@@ -321,32 +330,48 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		// default value
 		if (!isset($this->arEl[$fieldname]) || !is_array($this->arEl[$fieldname][0]))
 		{
-			$this->arEl[$fieldname] = array(0 => array('value' => ''));
-		}
-		if (!isset($this->arEl[$fieldname]))
+            $this->arEl[$fieldname] = [0 => ['value' => '']];
+        }
+        if (!isset($this->arEl[$fieldname]))
 		{
 			$this->arEl[$fieldname][0]['value'] = '';
 		}
-		while (list($elK, $elV) = each($this->arEl[$fieldname]))
+		$tmp['hasDefinitionsHeading'] = false;
+		$tmp['definition_keys'] = array_keys($this->arEl[$fieldname]);
+		$tmp['last_definition_key'] = end($tmp['definition_keys']);
+		foreach ($this->arEl[$fieldname] as $elK => $elV)
 		{
 			// break table for each definition
 			$tmp['strform'] .= '</tbody></table>';
+			if ($tmp['hasDefinitionsHeading'])
+			{
+				$tmp['strform'] .= '</fieldset>';
+			}
+			else
+			{
+				$tmp['strform'] .= gw_get_form_title_nav(
+					$this->oL->m('definitions') . ' (' . count($this->arEl[$fieldname]) . ')',
+					'<span class="actions-third"><button type="submit" class="term-add-definition" name="arControl[' .
+					$fieldname . '][' . GW_A_ADD . '][' . $tmp['last_definition_key'] . '][0]" value="1">+ ' .
+					$this->oL->m('term_add_definition') . '</button></span>'
+				);
+				$tmp['strform'] .= '<div class="term-definitions">';
+				$tmp['hasDefinitionsHeading'] = true;
+			}
 			//
-			$tmp['strBtnAdd'] = '<input tabindex="7" type="submit" style="width:24px;height:24px" class="submitcancel" name="'.
-								'arControl['.$fieldname.']['.GW_A_ADD.']['.$elK.'][0]" title="'.
-								$this->oL->m('3_add_defn').'" value="+" />';
+			$tmp['strBtnAdd'] = '';
 			if ( $elK > 0 )
 			{
-				$tmp['strBtnRemove'] = '<input tabindex="8" type="submit" style="width:24px;height:24px" class="submitdel" name="'.
+				$tmp['strBtnRemove'] = '<input tabindex="8" type="submit" class="submitdel term-definition-remove" name="'.
 									   'arControl['.$fieldname.']['.GW_A_REMOVE.']['.$elK.'][0]" title="'.
-									   $this->oL->m('3_remove_defn').'" value="&#215;" />';
+									   $this->oL->m('3_remove_defn').'" value="' . $this->oL->m('3_remove_defn') . '" />';
 			}
-			$tmp['strHtmlTB'] = $tmp['strBtnRemove'] . $tmp['strBtnAdd'];
+			$tmp['strHtmlTB'] = $tmp['strBtnRemove'];
 			/* enable HTML-editor events */
 			if ($this->arDictParam['is_htmled'] == 1)
 			{
-				$this->oL->getCustom('html_editor', $gw_this['vars']['locale_name'], 'join');
-				$tmp['strHtmlTB'] = $this->html_editor_make_toolbar($elK, $tmp['strBtnRemove'], $tmp['strBtnAdd']);
+				$this->oL->applyCustomPhrases('html_editor', $gw_this['vars']['locale_name']);
+				$tmp['strHtmlTB'] = $this->html_editor_make_toolbar($elK);
 				include($this->Gsys['path_include'].'/edcode.js.php');
 #				$this->setTag('textarea', 'onfocus', 'toolbar_on(\''.$elK.'\')');
 #				$this->setTag('textarea', 'onblur', 'toolbar_off(\''.$elK.'\')');
@@ -354,10 +379,17 @@ $tmp['strform'] .= '/*]]>*/</script>';
 #				$this->setTag('textarea', 'onselect', 'storeCaret(this)');
 #				$this->setTag('textarea', 'onkeyup', 'storeCaret(this)');
 			}
-			$tmp['strform'] .= CRLF . getFormTitleNav($this->oL->m($fieldname).'&#160;'.($elK+1), $tmp['strHtmlTB']);
+			$tmp['strform'] .= '<fieldset class="admform">';
+			$tmp['strform'] .= '<legend class="xt gray">' .
+				$this->oL->m($fieldname) . ' ' . ($elK + 1) . '</legend>';
+			if ($tmp['strBtnRemove'] != '')
+			{
+				$tmp['strform'] .= '<div class="term-definition-actions">' .
+					'<span class="actions-third">' . $tmp['strBtnRemove'] . '</span></div>';
+			}
 			//
 			//
-			$tmp['strform'] .= '<table cellspacing="1" cellpadding="2" border="0" width="100%"><tbody>';
+			$tmp['strform'] .= '<table class="gw2TableFieldset term-definition-fields" cellspacing="1" cellpadding="2" border="0" width="100%"><tbody>';
 			// get definition contents
 			$tmp['str'] =& $elV['value'];
 			//
@@ -382,10 +414,23 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			//
 			$tmp['intFormHeight'] = $oFunc->getFormHeight( $tmp['str'] );
 			if ($tmp['intFormHeight'] <= 3) { $tmp['intFormHeight'] = 4; }
-			$tmp['strform'] .= sprintf('<tr style="vertical-align:top"><td style="text-align:%s" class="%s">%s:%s</td>',
-								$this->Gsys['css_align_right'], $this->Gtmp['cssTrClass'], $this->oL->m($fieldname), ''
-								);
-			$tmp['strform'] .= '<td class="gray" style="text-align:'.$this->Gsys['css_align_left'].';width:29%" colspan="2">';
+			$tmp['strform'] .= '<tr class="term-definition-row"><td colspan="4">';
+			$tmp['strform'] .= '<div class="term-definition-content"><div class="term-definition-label">' .
+				'<span id="term-definition-label-' . $elK . '">' . $this->oL->m($fieldname) . ' (' .
+				$this->oL->m('term_html_source') . ')</span>';
+			if ($this->arDictParam['is_htmled'] == 1)
+			{
+				$tmp['strform'] .= '<button type="button" id="term-preview-button-' . $elK . '" class="submitcancel term-preview-button" style="display:none" onclick="switch2preview(\'' .
+					$fieldname . '_' . $elK . '\')">&#9673; ' . $this->oL->m('term_preview_html') . '</button>';
+				$tmp['strform'] .= '<button type="button" id="term-edit-button-' . $elK . '" class="submitcancel term-preview-button" onclick="switch2edit(\'' .
+					$fieldname . '_' . $elK . '\')">&lt;/&gt; ' . $this->oL->m('term_edit_html') . '</button>';
+			}
+			$tmp['strform'] .= '</div><div class="term-editor-shell" id="term-editor-shell-' . $elK . '">';
+			if ($this->arDictParam['is_htmled'] == 1)
+			{
+				$tmp['strform'] .= '<div id="toolbar_' . $fieldname . '_' . $elK . '" class="term-editor-toolbar-container" style="display:none">' .
+					$tmp['strHtmlTB'] . '</div>';
+			}
 			if ($this->arDictParam['is_htmled'] == 1)
 			{
 				$this->setTag('textarea', 'onfocus', 'toolbar_on(\''.$elK.'\')');
@@ -394,35 +439,20 @@ $tmp['strform'] .= '/*]]>*/</script>';
 				$this->setTag('textarea', 'onselect', 'storeCaret(this)');
 				$this->setTag('textarea', 'onkeyup', 'storeCaret(this)');
 			}
-			if ($tmp['str'] != '')
-			{
-				$oHtml->unsetTag('input');
-				$oHtml->setTag('input', 'type', 'button');
-				$oHtml->setTag('input', 'class', 'btn');
-				$oHtml->setTag('input', 'style', 'float:right;width:8em');
-				$oHtml->setTag('input', 'onmouseover', 'this.className=\'btnO\'');
-				$oHtml->setTag('input', 'onmouseout',  'this.className=\'btn\'');
-				$oHtml->setTag('input', 'onmousedown', 'this.className=\'btnD\'');
-				$oHtml->setTag('input', 'onmouseup',   'this.className=\'btn\'');
-				$oHtml->setTag('input', 'onclick', 'switch2edit(\''.$fieldname.'_'.$elK.'\')');
-				$url_edit = $oHtml->input('#', $this->oL->m('3_edit'));
-				$bg_tag = ' dir="ltr" style="font:90% monospace;border:1px solid #CCC; height:'.$tmp['intFormHeight'].'em;background:#FFF;width:auto;overflow:auto;margin:0"';
-				/* definition preview, convert: `&amp; >` => `& >` => `&amp; &gt;` => `<span>&amp; &gt;</span>` */
-				$tmp['strform'] .= '<div id="d_'.$fieldname.'_'.$elK.'"'.$bg_tag.'>'. $url_edit .
-									(gw_bbcode_html( gw_fix_db_to_field($tmp['str']))) . '</div>';
-				$this->setTag('textarea', 'style', 'text-align:'.$this->Gsys['css_align_left'].';width:100%;overflow:auto;display:none');
-			}
-
 			$tmp['strform'] .= $this->field('textarea',
 									'arPre['.$fieldname.']['.$elK.'][value]',
 									gw_fix_db_to_field($tmp['str']),
 									$tmp['intFormHeight']-1
 								);
-			$tmp['strform'] .= '</td><td></td>';
-			$tmp['strform'] .= '</tr>';
+			$tmp['strform'] .= '</div>';
+			if ($this->arDictParam['is_htmled'] == 1)
+			{
+				$tmp['strform'] .= '<div id="d_' . $fieldname . '_' . $elK . '" class="term-definition-preview" style="display:none"></div>';
+			}
+			$tmp['strform'] .= '</div></td></tr>';
 			//
 			// Parse subtags
-			for (reset($this->arFields); list($fK, $fV) = each($this->arFields);)
+			foreach ($this->arFields as $fK => $fV)
 			{
 				// not root elements only
 				if ((!isset($fV[4]) || !$fV[4]) && 
@@ -433,92 +463,109 @@ $tmp['strform'] .= '/*]]>*/</script>';
 					$tmp['strform'] .= $this->tag2field($fV[0], $arTmp);
 				}
 			}
-			// set width for colums to help browser to render the page,
-			// this code also adds a nice visual bottom margin
-			$tmp['strform'] .= '<tr><td style="width:14%;height:1px"></td>'.
-							   '<td style="width:15%;height:1px"></td>'.
-							   '<td style="width:65%;height:1px"></td>'.
-							   '<td style="width:1%;height:1px"></td></tr>';
 		}
 		return $tmp['strform'];
 	}
 	//
-	function load_abbr_trns()
+	public function load_abbr_trns()
 	{
 		global $gw_this;
 		$this->load_abbr($gw_this['vars']['id']);
 		$this->load_trns($gw_this['vars']['id']);
 	}
 	/* */
-	function load_trns($id_dict = 0)
-	{
-		global $gw_this, $oDb, $oSqlQ, $arDictParam;
-		$tmp['strform'] = '';
-		// do auto-fill
-		$tmp['arTmp'] = array();
-		$tmp['arTmp']['--'] = $this->oL->m('000');
-		/* */
-		$field_name = 'abbr_short';
-		if (GW_IS_BROWSE_ADMIN || $arDictParam['is_abbr_long'])
-		{
-			$field_name = 'abbr_long';
-		}
-		global $oSess;
-		/* The list of translations for the dictionary */
-		$arSql = $oDb->sqlRun($oSqlQ->getQ('get-abbr-list', $gw_this['vars']['locale_name'], 'AND a.id_group = "4" and a.id_dict = "'.$id_dict.'"'), 'st');
-		while (list($abrK, $abrV) = each($arSql))
-		{
-			$tmp['arTmp'][sprintf("%03d", $abrV['id_abbr'])] = $abrV[$field_name];
-		}
-		$tmp['arTmp']['-- '] = '------------';
-		/* The list of common translations  */
-		$arSql = $oDb->sqlRun($oSqlQ->getQ('get-abbr-list', $gw_this['vars']['locale_name'], 'AND a.id_group = "4" and a.id_dict = "0"'), 'st');
-		while (list($abrK, $abrV) = each($arSql))
-		{
-			$tmp['arTmp'][sprintf("%03d", $abrV['id_abbr'])] = $abrV[$field_name];
-		}
-		/* */
-		$this->Set('arTrns', $tmp['arTmp']);
-	}
-	/* */
-	function load_abbr($id_dict = 0)
-	{
-		global $gw_this, $oDb, $oSqlQ, $arDictParam;
-		$tmp['strform'] = '';
-		// do auto-fill
-		$tmp['arTmp']['--'] = $this->oL->m('000');
-		/* */
-		$field_name = 'abbr_short';
-		if (GW_IS_BROWSE_ADMIN || $arDictParam['is_abbr_long'])
-		{
-			$field_name = 'abbr_long';
-		}
-		/* The list of custom abbreviations for the dictionary */
-		/* The list of custom and common abbreviations */
+    public function load_trns($id_dict = 0)
+    {
+        global $gw_this, $oDb, $oSqlQ, $arDictParam;
+        $tmp['strform'] = '';
+        // do auto-fill
+        $tmp['arTmp'] = [];
+        $tmp['arTmp']['--'] = $this->oL->m('000');
+        /* */
+        $field_name = 'abbr_short';
+        if (GW_IS_BROWSE_ADMIN || $arDictParam['is_abbr_long']) {
+            $field_name = 'abbr_long';
+        }
+        global $oSess;
+        /* The list of translations for the dictionary */
+        $arSql = $oDb->sqlRun(
+            $oSqlQ->getQ(
+                'get-abbr-list',
+                $gw_this['vars']['locale_name'],
+                'AND a.id_group = "4" and a.id_dict = "' . $id_dict . '"'
+            ),
+            'st'
+        );
+        foreach ($arSql as $abrV) {
+            $tmp['arTmp'][sprintf("%03d", $abrV['id_abbr'])] = $abrV[$field_name];
+        }
+        $tmp['arTmp']['-- '] = '------------';
+        /* The list of common translations  */
+        $arSql = $oDb->sqlRun(
+            $oSqlQ->getQ(
+                'get-abbr-list',
+                $gw_this['vars']['locale_name'],
+                'AND a.id_group = "4" and a.id_dict = "0"'
+            ),
+            'st'
+        );
+        foreach ($arSql as $abrV) {
+            $tmp['arTmp'][sprintf("%03d", $abrV['id_abbr'])] = $abrV[$field_name];
+        }
+        /* */
+        $this->Set('arTrns', $tmp['arTmp']);
+    }
+
+    /* */
+    public function load_abbr($id_dict = 0)
+    {
+        global $gw_this, $oDb, $oSqlQ, $arDictParam;
+        $tmp['strform'] = '';
+        // do auto-fill
+        $tmp['arTmp']['--'] = $this->oL->m('000');
+        /* */
+        $field_name = 'abbr_short';
+        if (GW_IS_BROWSE_ADMIN || $arDictParam['is_abbr_long']) {
+            $field_name = 'abbr_long';
+        }
+        /* The list of custom abbreviations for the dictionary */
+        /* The list of custom and common abbreviations */
 #		$tmp['arTmp']['--  '] = '------------';
-		/* The list of abbreviations for the dictionary */
-		$arSql = $oDb->sqlRun($oSqlQ->getQ('get-abbr-list', $gw_this['vars']['locale_name'], 'AND a.id_group IN (1,2,3,5) and a.id_dict = "'.$id_dict.'"'), 'st');
-		while (list($abrK, $abrV) = each($arSql))
-		{
-			$tmp['arTmp'][sprintf("%03d", $abrV['id_abbr'])] = $abrV[$field_name];
-		}
-		$tmp['arTmp']['--   '] = '------------';
-		/* The list of abbreviations */
-		$arSql = $oDb->sqlRun($oSqlQ->getQ('get-abbr-list', $gw_this['vars']['locale_name'], 'AND a.id_group IN (1,2,3,5) and a.id_dict = "0"'), 'st');
-		while (list($abrK, $abrV) = each($arSql))
-		{
-			$tmp['arTmp'][sprintf("%03d", $abrV['id_abbr'])] = $abrV[$field_name];
-		}
-		/* */
-		$this->Set('arAbbr', $tmp['arTmp']);
-	}
+        /* The list of abbreviations for the dictionary */
+        $arSql = $oDb->sqlRun(
+            $oSqlQ->getQ(
+                'get-abbr-list',
+                $gw_this['vars']['locale_name'],
+                'AND a.id_group IN (1,2,3,5) and a.id_dict = "' . $id_dict . '"'
+            ),
+            'st'
+        );
+        foreach ($arSql as $abrV) {
+            $tmp['arTmp'][sprintf("%03d", $abrV['id_abbr'])] = $abrV[$field_name];
+        }
+        $tmp['arTmp']['--   '] = '------------';
+        /* The list of abbreviations */
+        $arSql = $oDb->sqlRun(
+            $oSqlQ->getQ(
+                'get-abbr-list',
+                $gw_this['vars']['locale_name'],
+                'AND a.id_group IN (1,2,3,5) and a.id_dict = "0"'
+            ),
+            'st'
+        );
+        foreach ($arSql as $abrV) {
+            $tmp['arTmp'][sprintf("%03d", $abrV['id_abbr'])] = $abrV[$field_name];
+        }
+        /* */
+        $this->Set('arAbbr', $tmp['arTmp']);
+    }
 	/* */
-	function make_trns($fieldname, $ar = array())
+	public function make_trns($fieldname, $ar = [])
 	{
 		return $this->make_abbr($fieldname, $ar, 'trns');
 	}
 	/* */
-	function make_abbr($fieldname, $ar = array(), $tag = 'abbr')
+	public function make_abbr($fieldname, $ar = [], $tag = 'abbr')
 	{
 		$tmp['strform'] = '';
 
@@ -530,9 +577,9 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		{
 			$tmp['cur_element'] = 'arTrns';
 		}
-		$tmp['cur_array'] = $this->$tmp['cur_element'];
+		$tmp['cur_array'] = $this->{$tmp['cur_element']};
 
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		//
 		$this->unsetTag('input'); // reset settings for <input>
 		$this->setTag('input', 'size', '25');
@@ -544,7 +591,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			$tmp['arEl'][0] = array('value' => '', 'attributes' => array('lang' => '--'));
 		}
 		//
-		while (list($chK, $chV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $chK => $chV)
 		{
 			//
 			$tmp['attributes'] = $this->objDom->get_attribute('lang', '', $chV);
@@ -563,11 +610,17 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			}
 			/* Abbreviations, translations */
 			$this->setTag('select', 'class', 'input0');
-			$tmp['strform'] .= sprintf('<tr style="vertical-align:top"><td style="text-align:%s" class="%s">%s:%s</td>',
-											$this->Gsys['css_align_right'], $this->Gtmp['cssTrClass'], $this->oL->m($fieldname), ''
-									  );
+			$tmp['strform'] .= '<tr class="term-language-row term-language-' . $tag . '"><td colspan="4">';
+			if ($chK == 0)
+			{
+				$tmp['strform'] .= '<div class="term-language-heading"><span>' . $this->oL->m($fieldname) . '</span>';
+				$tmp['strform'] .= '<span class="actions-third"><button type="submit" class="term-add-language-row" name="arControl[' .
+					$fieldname . '][' . GW_A_ADD . '][' . $ar['elK'] . '][' . $chK . ']" value="1">+ ' .
+					$this->oL->m('term_add_row') . '</button></span></div>';
+			}
+			$tmp['strform'] .= '<div class="term-language-controls">';
 #			prn_r( $tmp['cur_array'] );
-			$tmp['strform'] .= '<td>' . $this->field('select', 'arPre['.$fieldname.']['.$ar['elK'].']['.$chK.'][attributes][lang]', $tmp['attributes'], '160', $tmp['cur_array']) . '</td>';
+			$tmp['strform'] .= $this->field('select', 'arPre['.$fieldname.']['.$ar['elK'].']['.$chK.'][attributes][lang]', $tmp['attributes'], '', $tmp['cur_array']);
 			$this->setTag('select', 'class', '');
 			
 			// enable HTML-editor events
@@ -579,53 +632,42 @@ $tmp['strform'] .= '/*]]>*/</script>';
 				$this->setTag('input', 'onselect', 'storeCaret(this)');
 				$this->setTag('input', 'onkeyup', 'storeCaret(this)');
 			}
-			$tmp['strform'] .= '<td style="text-align:'.$this->Gsys['css_align_left'].'">' . $this->field('input', 'arPre['.$fieldname.']['.$ar['elK'].']['.$chK.'][value]', gw_fix_db_to_field($tmp['str']) ) . '</td>';
+			$tmp['strform'] .= '<div class="term-language-value">' . $this->field('input', 'arPre['.$fieldname.']['.$ar['elK'].']['.$chK.'][value]', gw_fix_db_to_field($tmp['str']) ) . '</div>';
+			$this->setTag('input', 'placeholder', '');
 
-			$tmp['strform'] .= '<td>';
-			// allow to add new element, default
-			if ($chK == 0)
+			$tmp['strform'] .= '<div class="term-language-remove">';
+			// Remove controls are shown for additional rows.
+			if ($chK != 0)
 			{
-				$tmp['strform'] .= '<input type="submit" style="width:24px;height:24px" class="submitok" name="'.
-								   'arControl['.$fieldname.']['.GW_A_ADD.']['.$ar['elK'].']['.$chK.']" title="'.
-								   $this->oL->m('3_add_'.$tag).'" value="+" />';
-			}
-			else // remove abbreviation
-			{
-				// use javascript to clean values; much faster that submit reload; submit also works
-				$js['CurFieldVal'] = $this->text_field2id('arPre['.$fieldname.']['.$ar['elK'].']['.$chK.'][value]');
-				$js['CurFieldAtt'] = $this->text_field2id('arPre['.$fieldname.']['.$ar['elK'].']['.$chK.'][attributes][lang]');
-				$js['Onclick'] = 'document.forms[\'vbform\'].elements[\''.$js['CurFieldVal'].'\'].value=\'\'';
-				$js['Onclick'] .= ';document.forms[\'vbform\'].elements[\''.$js['CurFieldAtt'].'\'].value=\'--\'';
-				$tmp['strform'] .= '<input onclick="'.$js['Onclick'].'" type="button" style="width:24px;height:24px" class="submitdel" name="'.
+				$tmp['strform'] .= '<input type="submit" style="width:24px;height:24px" class="submitdel" name="'.
 								   'arControl['.$fieldname.']['.GW_A_REMOVE.']['.$ar['elK'].']['.$chK.']" title="'.
 								   $this->oL->m('3_remove_'.$tag).'" value="&#215;" />';
 			}
-			$tmp['strform'] .= '</td>';
-			$tmp['strform'] .= '</tr>';
+			$tmp['strform'] .= '</div></div></td></tr>';
 		}
 		return $tmp['strform'];
 	}
 	//
-	function make_usg($fieldname, $ar = array())
+	public function make_usg($fieldname, $ar = [])
 	{
 		return $this->make_set_array2textarea($fieldname, $ar);
 	}
 	//
-	function make_src($fieldname, $ar = array())
+	public function make_src($fieldname, $ar = [])
 	{
 		return $this->make_set_textarea($fieldname, $ar);
 	}
 	//
-	function make_syn($fieldname, $ar = array())
+	public function make_syn($fieldname, $ar = [])
 	{
 		return $this->make_see($fieldname, $ar);
 	}
 	//
-	function make_see($fieldname, $ar = array())
+	public function make_see($fieldname, $ar = [])
 	{
 		global $oFunc;
 		$tmp['strform'] = $tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		//
 		// do auto fill
 		if (empty($tmp['arEl']))
@@ -637,9 +679,15 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		$this->unsetTag('checkbox'); // reset settings for <input>
 		$this->setTag('checkbox', 'title', $this->oL->m('1256'));
 		$this->setTag('textarea', 'title', $this->oL->m('tip002'));
+		$this->setTag(
+			'textarea',
+			'placeholder',
+			($fieldname == 'syn') ? $this->oL->m('term_synonyms_placeholder') :
+				(($fieldname == 'see') ? $this->oL->m('term_see_also_placeholder') : '')
+		);
 		/* */
 		$tmp['isLink'] = 0;
-		while (list($elK, $elV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $elK => $elV)
 		{
 			$tmp['str'] .= $elV['value'];
 			if (isset($elV['attributes']['text']))
@@ -653,42 +701,44 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			$tmp['str'] .= CRLF;
 		}
 		$tmp['intFormHeight'] = $oFunc->getFormHeight( $tmp['str'] );
-		$tmp['strform'] .= '<tr style="vertical-align:top">';
-		$tmp['strform'] .= sprintf('<td style="text-align:%s" class="%s">%s:%s</td>',
-								$this->Gsys['css_align_right'], $this->Gtmp['cssTrClass'], $this->oL->m($fieldname), ''
-							);
-		$tmp['strform'] .= '<td colspan="2">';
+		$link_field_name = 'arPre['.$fieldname.']['.$ar['elK'].'][0][attributes][is_link]';
+		$tmp['strform'] .= '<tr class="term-see-row term-see-' . $fieldname . '"><td colspan="4">';
+		$tmp['strform'] .= '<div class="term-see-heading"><span class="term-see-title">' .
+			$this->oL->m($fieldname) . '</span>' .
+			'<span class="term-link-option">' .
+			$this->field('checkbox', $link_field_name, $tmp['isLink']) .
+			'<label for="' . $this->text_field2id($link_field_name) . '">' .
+			$this->oL->m('term_link_reciprocally') . '</label></span></div>';
+		$tmp['strform'] .= '<div class="term-see-controls">';
 		$tmp['strform'] .= $this->field('textarea',
 								'arPre['.$fieldname.']['.$ar['elK'].'][0][value]',
 								gw_fix_db_to_field($tmp['str']),
 								(intval($tmp['intFormHeight'] - 1))
 							);
-		$tmp['strform'] .= '</td>';
-		$tmp['strform'] .= '<td>' . $this->field('checkbox', 'arPre['.$fieldname.']['.$ar['elK'].'][0][attributes][is_link]', $tmp['isLink']) . '</td>';
-		$tmp['strform'] .= '</tr>';
+		$tmp['strform'] .= '</div></td></tr>';
 		return $tmp['strform'];
 	}
 	/* */
-	function make_antonym($fieldname, $ar = array())
+	public function make_antonym($fieldname, $ar = [])
 	{
 		return $this->make_see($fieldname, $ar);
 	}
 	//
-	function make_address($fieldname, $ar = array())
+	public function make_address($fieldname, $ar = [])
 	{
 		return $this->make_set_textarea($fieldname, $ar);
 	}
 	//
-	function make_phone($fieldname, $ar = array())
+	public function make_phone($fieldname, $ar = [])
 	{
 		return $this->make_set_textarea($fieldname, $ar);
 	}
 	//
-	function make_set_textarea($fieldname, $ar = array())
+	public function make_set_textarea($fieldname, $ar = [])
 	{
 		global $oFunc;
 		$tmp['strform'] = $tmp['str'] = '';
-		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : array();
+		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
 		//
 		// do auto fill
 		if (empty($tmp['arEl']))
@@ -697,30 +747,29 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		}
 		//
 		$this->unsetTag('textarea'); // reset settings for <textarea>
+		if ($fieldname == 'src') {
+			$this->setTag('textarea', 'placeholder', $this->oL->m('term_source_placeholder'));
+		}
 		//
-		while (list($elK, $elV) = each($tmp['arEl']))
+		foreach ($tmp['arEl'] as $elK => $elV)
 		{
 			$tmp['str'] .= $elV['value'];
 			$tmp['str'] .= CRLF;
 		}
 		$tmp['intFormHeight'] = $oFunc->getFormHeight( $tmp['str'] );
-		$tmp['strform'] .= CRLF . '<tr style="vertical-align:top">';
-		$tmp['strform'] .= sprintf('<td style="text-align:%s" class="%s">%s:%s</td>',
-								$this->Gsys['css_align_right'], $this->Gtmp['cssTrClass'], $this->oL->m($fieldname), ''
-							);
-		$tmp['strform'] .= '<td colspan="2">';
+		$tmp['strform'] .= CRLF . '<tr class="term-source-row term-source-' . $fieldname . '"><td colspan="4">';
+		$tmp['strform'] .= '<div class="term-source-heading">' . $this->oL->m($fieldname) . '</div>';
 		$tmp['strform'] .= $this->field('textarea',
 								'arPre['.$fieldname.']['.$ar['elK'].'][0][value]',
 								gw_fix_db_to_field($tmp['str']),
 								(intval($tmp['intFormHeight'] - 1))
 							);
-		$tmp['strform'] .= '</td>';
-		$tmp['strform'] .= '<td></td>';
-		$tmp['strform'] .= '</tr>';
+		$this->setTag('textarea', 'placeholder', '');
+		$tmp['strform'] .= '</td></tr>';
 		return $tmp['strform'];
 	}
 	//
-	function make_set_array2textarea($fieldname, $ar = array())
+	public function make_set_array2textarea($fieldname, $ar = [])
 	{
 		global $oFunc; /* getFormHeight */
 		$this->unsetTag('textarea');
@@ -729,13 +778,13 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		//
 		if (!isset($this->arEl[$fieldname]))
 		{
-			$this->arEl[$fieldname] = array();
+			$this->arEl[$fieldname] = [];
 		}
 		if (!isset($ar['elK']))
 		{
 			$ar['elK'] = 0;
 		}
-		for (reset($this->arEl[$fieldname]); list($elK, $elV) = each($this->arEl[$fieldname]);)
+		foreach ($this->arEl[$fieldname] as $elK => $elV)
 		{
 			if (isset($elV['value']) && ($ar['elK'] == $elK))
 			{
@@ -744,7 +793,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			}
 			elseif (intval($ar['elK']) == intval($elK)) // multiarray
 			{
-				while (list($k, $v) = each($elV))
+				foreach ($elV as $k => $v)
 				{
 					$tmp['str'] .= $v['value'];
 					$tmp['str'] .= CRLF;
@@ -777,7 +826,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 				$this->setTag('textarea', 'onselect', 'storeCaret(this)');
 				$this->setTag('textarea', 'onkeyup', 'storeCaret(this)');
 			}
-			$oFieldExt = new gw_fields_extension($fieldname);
+			$oFieldExt = new gw_fields_extension();
 			$tmp['strform'] .= $oFieldExt->get_js($fieldname, $ar['elK']);
 			$tmp['strform'] .= $oFieldExt->get_html($fieldname, $ar['elK']);
 		}
@@ -793,4 +842,4 @@ $tmp['strform'] .= '/*]]>*/</script>';
 
 } // end of class
 
-?>
+

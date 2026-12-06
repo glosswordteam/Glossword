@@ -16,7 +16,7 @@
  *  Translation created by:
  *      - Dmitry N. Shilnikov <team at glossword.biz>
  */
-$lang['1362'] = 'Мои установки';
+$lang['1362'] = 'Мой профиль';
 $lang['1305'] = 'Очистить историю изменений';
 $lang['1295'] = 'Откат';
 $lang['1284'] = 'Просмотреть ключевые слова';
@@ -64,7 +64,7 @@ $lang['3_export'] = 'Экспорт';
 $lang['3_create'] = 'Создать';
 $lang['3_edit'] = 'Правка';
 $lang['3_remove_term'] = 'Удалить термин';
-$lang['3_remove_defn'] = 'Удалить определение';
+$lang['3_remove_defn'] = 'Удалить блок';
 $lang['3_remove_trns'] = 'Удалить перевод';
 $lang['3_remove_abbr'] = 'Удалить аббревиатуру';
 $lang['3_remove'] = 'Удалить';
@@ -77,4 +77,3 @@ $lang['3_update'] = 'Обновить';
 /**
  * The end of translation file.
  */
-?>

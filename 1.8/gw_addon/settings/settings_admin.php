@@ -1,33 +1,36 @@
 <?php
+
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008 Glossword.biz team
- *  © 2002-2008 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * Â© 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * Â© 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if (!defined('IN_GW'))
-{
-	die('<!-- $Id: settings_admin.php 515 2008-07-07 00:28:18Z glossword_team $ -->');
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
 }
 /* */
 class gw_addon_settings_admin extends gw_addon
 {
-	var $str;
-	var $ar_component = array();
+	public $str;
+	public $ar_component = [];
 	/* Current component name */
-	var $component;
+	public $component;
+	/** @var array */
+	public $ar_msg_topics = [];
 	/* Autoexec */
-	function gw_addon_settings_admin()
+	public function __construct()
 	{
 		$this->init();
 	}
 	/* */
-	function _get_nav()
+	public function _get_nav()
 	{
 		return '<div class="actions-secondary">'.
 			implode(' ', $this->gw_this['ar_actions_list'][$this->component]).
@@ -41,7 +44,7 @@ class gw_addon_settings_admin extends gw_addon
 	 * @return   string  complete HTML-code
 	 * @see textcodetoform(), getFormHeight()
 	 */
-	function get_form($vars, $runtime = 0, $arBroken = array(), $arReq = array())
+	public function get_form($vars, $runtime = 0, $arBroken = [], $arReq = [])
 	{
 		$topic_mode = 'form';
 		$str_form = '';
@@ -59,7 +62,7 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->Set('formbordercolor', $this->ar_theme['color_4']);
 		$oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
 		$oForm->Set('align_buttons', $this->sys['css_align_right']);
-		$oForm->Set('charset', $this->sys['internal_encoding']);
+		$oForm->Set('charset', 'UTF-8');
 		$oForm->Set('method', 'post');
 		$oForm->arLtr = array('arPost[y_email]', 'arPost[locale_name]', 'arPost[visualtheme]','arPost[path_log]'
 		);
@@ -68,7 +71,7 @@ class gw_addon_settings_admin extends gw_addon
 		// reverse array keys <-- values;
 		$arReq = array_flip($arReq);
 		// mark fields as "REQUIRED" and make error messages
-		while (is_array($vars) && list($key, $val) = each($vars) )
+		foreach ((is_array($vars) ? $vars : []) as $key => $val)
 		{
 			$arReqMsg[$key] = $arBrokenMsg[$key] = '';
 			if (isset($arReq[$key])) { $arReqMsg[$key] = '&#160;<span class="red"><strong>*</strong></span>'; }
@@ -79,7 +82,7 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->setTag('select', 'class',  'input50');
 		unset($this->gw_this['ar_themes_select']['gw_admin']);
 
-		$str_form .= getFormTitleNav($this->oL->m('1137'), '<span style="float:right">'.$oForm->get_button('submit').'</span>');
+		$str_form .= gw_get_form_title_nav($this->oL->m('1137'), '<span style="float:right">'.$oForm->get_button('submit').'</span>');
 
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 		$str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -134,7 +137,7 @@ class gw_addon_settings_admin extends gw_addon
 		$str_form .= '</tbody></table>';
 		$str_form .= '</fieldset>'; 
 		  
-		$str_form .= getFormTitleNav($this->oL->m('1136'), '');
+		$str_form .= gw_get_form_title_nav($this->oL->m('1136'), '');
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 		$str_form .= '<table class="gw2TableFieldset" width="100%">';
 		$str_form .= '<thead><tr><td style="width:'.$v_td1_width.'"></td><td></td></tr></thead><tbody>';
@@ -167,10 +170,10 @@ class gw_addon_settings_admin extends gw_addon
 					'<td class="'.$v_class_2.'"><label for="arPost_is_list_announce_">' . $this->oL->m('1066') . '</label></td>'.
 					'</tr>';
 
-		$oForm->setTag('input', 'class', 'input');
-		$oForm->setTag('input', 'size', '11');
-		$oForm->setTag('input', 'maxlength', '22');
-		$oForm->setTag('input', 'dir', $this->oL->languagelist('1') );
+        $oForm->setTag('input', 'class', 'input');
+        $oForm->setTag('input', 'size', '11');
+        $oForm->setTag('input', 'maxlength', '22');
+        $oForm->setTag('input', 'dir', $this->oL->languagelist(LOCALE_LANG_DIRECTION));
 
 		$str_form .= '<tr>'.
 					'<td class="'.$v_class_1.'">' . $arBrokenMsg['txt_sep_breadcrump'] . $oForm->field('input', 'arPost[txt_sep_breadcrump]', textcodetoform($vars['txt_sep_breadcrump'])) . '</td>'.
@@ -228,7 +231,7 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->setTag('input', 'dir', '');
 		
 		/* E-mail settings */
-		$str_form .= getFormTitleNav($this->oL->m('1351'));
+		$str_form .= gw_get_form_title_nav($this->oL->m('1351'));
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 		$str_form .= '<table class="gw2TableFieldset" width="100%">';
 		$str_form .= '<thead><tr><td style="width:'.$v_td1_width.'"></td><td></td></tr></thead><tbody>';
@@ -255,7 +258,7 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->setTag('input', 'maxlength', '4');
 		$oForm->setTag('input', 'dir', $this->sys['css_dir_numbers'] );
 		
-		$str_form .= getFormTitleNav($this->oL->m('1116'));
+		$str_form .= gw_get_form_title_nav($this->oL->m('1116'));
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 		$str_form .= '<table class="gw2TableFieldset" width="100%">';
 		$str_form .= '<thead><tr><td style="width:'.$v_td1_width.'"></td><td></td></tr></thead><tbody>';
@@ -278,7 +281,7 @@ class gw_addon_settings_admin extends gw_addon
 #	$oForm->setTag('input', 'size', '20');
 #	$oForm->setTag('input', 'dir', '');
 
-		$str_form .= getFormTitleNav($this->oL->m('1056'));
+		$str_form .= gw_get_form_title_nav($this->oL->m('1056'));
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 		$str_form .= '<table class="gw2TableFieldset" width="100%">';
 		$str_form .= '<thead><tr><td style="width:'.$v_td1_width.'"></td><td></td></tr></thead><tbody>';
@@ -301,7 +304,7 @@ class gw_addon_settings_admin extends gw_addon
  		$str_form .= '</tbody></table>';
 		$str_form .= '</fieldset>';
 		
-		$str_form .= getFormTitleNav($this->oL->m('1135'));
+		$str_form .= gw_get_form_title_nav($this->oL->m('1135'));
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 		$str_form .= '<table class="gw2TableFieldset" width="100%">';
 		$str_form .= '<thead><tr><td style="width:'.$v_td1_width.'"></td><td></td></tr></thead><tbody>';
@@ -336,7 +339,7 @@ class gw_addon_settings_admin extends gw_addon
 		return $oForm->Output($str_form);
 	}
 	/* Contacting technical support */
-	function get_form_support($vars)
+	public function get_form_support($vars)
 	{
 		$arSql = $this->oDb->sqlExec('SELECT version() AS v');
 
@@ -348,12 +351,13 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->Set('formbordercolor', $this->ar_theme['color_4']);
 		$oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
 		$oForm->Set('align_buttons', $this->sys['css_align_right']);
-		$oForm->Set('charset', $this->sys['internal_encoding']);
+		$oForm->Set('charset', 'UTF-8');
+		$oForm->Set('text_align', $this->sys['css_align_left']);
 
 		$trClass = 'xt';
 		$str_form = '';
 
-		$str_form .= getFormTitleNav($this->oL->m('1001'), '<span style="float:right">'.$oForm->get_button('submit').'</span>');
+		$str_form .= gw_get_form_title_nav($this->oL->m('1001'), '<span style="float:right">'.$oForm->get_button('submit').'</span>');
 
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 
@@ -397,7 +401,7 @@ class gw_addon_settings_admin extends gw_addon
 		$str_form .= '<tr><td class="td1">'.$this->oL->m('message').'</td>';
 		$str_form .= '<td class="td2">';
 		$str_form .= '<textarea class="input" name="arPost[message]" style="height:10em">'.
-					htmlspecialchars_ltgt($vars['message']).
+					gw_htmlspecialchars_ltgt($vars['message']).
 					'</textarea>';
 		$str_form .= '</td></tr>';
 		$str_form .= '<tr><td colspan="2">';
@@ -420,8 +424,8 @@ class gw_addon_settings_admin extends gw_addon
 		$str_form .= '</td></tr>';
 		$str_form .= '<tr><td colspan="2">';
 		$str_form .= '<div style="height:10em;border:1px solid #BCC8E2;overflow:auto;width:100%;color:#777;background:#FFF;font:70% verdana,arial,sans-serif">'.
-					htmlspecialchars_ltgt($str_config).
-					$oForm->field('hidden', 'arPost[sys_info]', htmlspecialchars_ltgt($str_config)).
+					gw_htmlspecialchars_ltgt($str_config).
+					$oForm->field('hidden', 'arPost[sys_info]', gw_htmlspecialchars_ltgt($str_config)).
 					'</div>';
 		$str_form .= '</td></tr>';
 
@@ -430,7 +434,7 @@ class gw_addon_settings_admin extends gw_addon
 		return $oForm->Output($str_form);
 	}
 	/* Preview for contacting technical support */
-	function get_form_support_preview($vars)
+	public function get_form_support_preview($vars)
 	{
 		$str = '';
 		$vars['message'] = nl2br($vars['message']);
@@ -443,7 +447,8 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->Set('formbordercolor', $this->ar_theme['color_4']);
 		$oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
 		$oForm->Set('align_buttons', $this->sys['css_align_right']);
-		$oForm->Set('charset', $this->sys['internal_encoding']);
+		$oForm->Set('charset', 'UTF-8');
+		$oForm->Set('text_align', $this->sys['css_align_left']);
 
 		$trClass = 'xt';
 		$str_form = '';
@@ -452,7 +457,7 @@ class gw_addon_settings_admin extends gw_addon
 		$v_td1_width = '20%';
 	
 		/* preview */
-		$str_form .= getFormTitleNav($this->oL->m('1035'), '<span style="float:right">'.$oForm->get_button('submit').'</span>');
+		$str_form .= gw_get_form_title_nav($this->oL->m('1035'), '<span style="float:right">'.$oForm->get_button('submit').'</span>');
 		$str_form .= '<table style="text-align:'.$this->sys['css_align_left'].'" class="gw2TableFieldset" width="100%"><tbody>';
 		$str_form .= '<tr class="'.$trClass.'"><td>'.$this->oL->m('y_name').'</td><td>'.$vars['name'].'</td></tr>';
 		$str_form .= '<tr class="'.$trClass.'"><td>'.$this->oL->m('y_email').'</td><td>'.$vars['email'].'</td></tr>';
@@ -467,13 +472,13 @@ class gw_addon_settings_admin extends gw_addon
 			$str_form .= '<tr class="'.$trClass.'"><td>'.$this->oL->m('options').'</td><td>'.$this->oL->m(1024).'</td></tr>';
 		}
 		$str_form .= '<tr><td style="width:20%"></td><td>';
-		for (; list($k, $v) = each($vars);)
+		foreach ($vars as $k => $v)
 		{
 			if (!$vars['is_attach'] && ($k == 'sys_info'))
 			{
 				continue;
 			}
-			$str_form .= $oForm->field('hidden', 'arPost['. $k .']', htmlspecialchars_ltgt($v));
+			$str_form .= $oForm->field('hidden', 'arPost['. $k .']', gw_htmlspecialchars_ltgt($v));
 		}
 		$str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
 		$str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
@@ -487,12 +492,12 @@ class gw_addon_settings_admin extends gw_addon
 		return $oForm->Output($str_form);
 	}
 	/* */
-	function alpha()
+	public function alpha()
 	{
 		global $strR;
 
 		/* On remove */
-		if (is_array($this->gw_this['vars']['arControl']))
+		if (!empty($this->gw_this['vars']['arControl']))
 		{
 			$arControl = array_keys($this->gw_this['vars']['arControl']);
 			$this->gw_this['vars'][GW_ACTION] = $arControl[0];
@@ -515,7 +520,7 @@ class gw_addon_settings_admin extends gw_addon
 				$this->gw_this['vars'][GW_ACTION],
 				$this->gw_this['vars'][GW_TARGET])
 			);
-			$this->ar_component = isset($arSql[0]) ? $arSql[0] : array();
+			$this->ar_component = isset($arSql[0]) ? $arSql[0] : [];
 			/* Component settings found */
 			if (!empty($this->ar_component))
 			{
@@ -539,5 +544,3 @@ $oAddonAdm->alpha();
 $arPageNumbers['settings_'.GW_A_UPDATE] = '';
 /* Do not load old components */
 $pathAction = '';
-/* end of file */
-?>

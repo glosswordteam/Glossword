@@ -1,15 +1,20 @@
 <?php
+
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008 Glossword.biz team
- *  © 2002-2006 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
+
+if (!defined('IN_GW')) {
+	die('<!-- Not in App -->');
+}
 /* -------------------------------------------------------- */
 /**
  * Generic HTML-template class
@@ -39,37 +44,45 @@ if (!defined('IS_CLASS_TPL'))
 class gwv_template
 {
 	/* all variables are internal */
-	var $path_source = 'tpl';
-	var $path_cache = 'cache/tpl';
-	var $pairsC = array();
-	var $pairsV = array();
-	var $pairsN = array(); /* virtual namespaces */
-	var $namespace_default = 'GW';
-	var $tag_start = '';
-	var $tag_end = '';
-	var $tag_noncached = 'non';
-	var $is_tpl_show_names = 0;
-	var $o_encoding = 'utf-8';
-	var $ua_type = 'is_ua_client';
-	/* default caching rules */
-	var $is_cache_write = 0;
-	var $is_cache_parse = 0;
-	var $is_in_cache = 1;
-	var $is_cache_keypresent = 0;
-	/* default blocks */
-	var $arBlockV = array();
-	var $arBlockC = array();
-	var $arBlockI = array();
-	var $arChilds = array();
-	var $arNamespaces = array();
-	var $curLevel = 0;
-	/* */
-	var $ua_number = false;
+    public $path_source       = 'tpl';
+    public $path_cache        = 'cache/tpl';
+    public $pairsC            = [];
+    public $pairsV            = [];
+    public $pairsN            = []; /* virtual namespaces */
+    public $namespace_default = 'GW';
+    public $tag_start         = '';
+    public $tag_end           = '';
+    public $tag_noncached     = 'non';
+    public $is_tpl_show_names = 0;
+    public $o_encoding        = 'utf-8';
+    public $ua_type           = 'is_ua_client';
+    /* default caching rules */
+    public $is_cache_write      = 0;
+    public $is_cache_parse      = 0;
+    public $is_in_cache         = 1;
+    public $is_cache_keypresent = 0;
+    /* default blocks */
+    public $arBlockV     = [];
+    public $arBlockC     = [];
+    public $arBlockI     = [];
+    public $arChilds     = [];
+    public $arNamespaces = [];
+    public $curLevel     = 0;
+    public $arBlockPos   = [];
+    public $varsRun      = [];
+    /* */
+    public $ua_number = false;
+
+    /** @var gwv_template_cmd Command processor (set by constructor) */
+	public $oCmd;
+
+    /** @var string Name of the last parsed variable */
+	public $var_last_parsed = '';
 
 // --------------------------------------------------------
 // Autostart
 // --------------------------------------------------------
-	function gwv_template()
+	public function __construct()
 	{
 		$this->namespace_default = 'GW';
 		$this->oCmd = new gwv_template_cmd();
@@ -78,10 +91,10 @@ class gwv_template
 // Supply functions
 // --------------------------------------------------------
 	/* */
-	function get_info_files()
+	public function get_info_files()
 	{
-		$ar = array();
-		for (reset($this->pairsC); list($k, $v) = each($this->pairsC);)
+		$ar = [];
+		foreach ($this->pairsC as $k => $v)
 		{
 			$ar[crc32($v['filename'])] = $v['filename'];
 		}
@@ -90,14 +103,14 @@ class gwv_template
 	/**
 	 * @access  public
 	 */
-	function set_path_src($dir)
+	public function set_path_src($dir)
 	{
 		$this->path_source = $dir;
 	}
 	/**
 	 * @access  public
 	 */
-	function set_path_cache($dir)
+	public function set_path_cache($dir)
 	{
 		$this->path_cache = $dir;
 	}
@@ -105,7 +118,7 @@ class gwv_template
 	 * External load file function
 	 * @global $objFunc
 	 */
-	function _file_load($filename)
+	public function _file_load($filename)
 	{
 		global $oFunc;
 		return $oFunc->file_get_contents($filename);
@@ -114,7 +127,7 @@ class gwv_template
 	 * External save file function
 	 * @global $objFunc
 	 */
-	function _file_save($filename, $str, $mode = "w")
+	public function _file_save($filename, $str, $mode = "w")
 	{
 		global $oFunc;
 		return $oFunc->file_put_contents($filename, $str, $mode);
@@ -122,7 +135,7 @@ class gwv_template
 	/**
 	 *
 	 */
-	function _parse_var(&$n)
+	public function _parse_var(&$n)
 	{
 		/* normalize template names using current namespace */
 		$arParts = explode("::", $n);
@@ -147,9 +160,9 @@ class gwv_template
 	}
 // --------------------------------------------------------
 	/* $ar - the list of files */
-	function define($ar = array())
+	public function define($ar = [])
 	{
-		while (is_array($ar) && list($tplName, $filename) = each($ar))
+		foreach ((is_array($ar) ? $ar : []) as $tplName => $filename)
 		{
 			$tplName = sprintf("%u", crc32($filename));
 			if (isset($this->pairsC[$tplName]))
@@ -161,17 +174,17 @@ class gwv_template
 				'filename' => $filename,
 				'filedesc' => $this->_file_load('./' . $this->path_source . '/' . $filename)
 			);
-			$arBlockI = array();
+			$arBlockI = [];
 			eval($this->_compile($tplName));
-			if (!isset($arBlockI)) { $arBlockI = array(); }
+			if (!isset($arBlockI)) { $arBlockI = []; }
 			$this->arBlockI =& array_merge($this->arBlockI, $arBlockI);
 		}
 	}
 	/* */
-	function assign($ar = array())
+	public function assign($ar = [])
 	{
 		$str = '';
-		for (reset($ar); list($n, $v) = each($ar);)
+		foreach ($ar as $n => $v)
 		{
 			/* $v_parsed = {namespace::template_name} */
 			$this->_parse_var($n);
@@ -194,17 +207,17 @@ class gwv_template
 		return $str;
 	}
 	/* */
-	function _compile($tplName)
+	public function _compile($tplName)
 	{
 		/* call commands class file */
 		$this->oCmd->_reset();
-		$tmp = array();
+		$tmp = [];
 		$tmp['filename_c'] = '';
 		$tmp['str_i'] = '';
 		/* if current template exists in array (filename) */
 		if (isset($this->pairsC[$tplName]) && isset($this->pairsC[$tplName]['filedesc']))
 		{
-			$arRpl = array();
+			$arRpl = [];
 			/* Source template content which will be replaced */
 			$tmp['tpl_content'] = $this->pairsC[$tplName]['filedesc'];
 			/* Full path to cache files */
@@ -215,12 +228,12 @@ class gwv_template
 			if (preg_match_all($preg, $tmp['tpl_content'], $tmp['tpl_matches']))
 			{
 				/* array with template commands */
-				$arCmd = array();
+				$arCmd = [];
 				/* fix for `< ? x m l  ? >' */
 				$arCmd[] = '<?xml';
 				$arRpl[] = '<?php echo "<","?xml"; ?>'; // parameter works faster that concatenation
 				/* */
-				while (list($k, $cmd_src) = each($tmp['tpl_matches'][2]))
+				foreach ($tmp['tpl_matches'][2] as $k => $cmd_src)
 				{
 					/* put command name into array */
 					/* $tmp['tpl_matches'][1] and $tmp['tpl_matches'][3] are open/close tags */
@@ -231,7 +244,7 @@ class gwv_template
 					if (strstr($tmp['cmd'], ' ')) /* not a variable */
 					{
 						$arCmdParts = explode(' ', $tmp['cmd']);
-						$arRpl[] = $this->oCmd->$arCmdParts[0]($arCmdParts[1]);
+						$arRpl[] = $this->oCmd->{$arCmdParts[0]}($arCmdParts[1]);
 					}
 					elseif (substr($tmp['cmd'], 0, 1) == "/") /* block */
 					{
@@ -254,13 +267,13 @@ class gwv_template
 #			prn_r( $strInternal, __LINE__ );
 			$tmp['str_i'] = '<?php'.
 							CRLF . '$template_timestamp = ' . strval(time()-1) . ';'.
-							CRLF . $strInternal . '?>';
+							CRLF . $strInternal;
 			$this->_file_save($tmp['filename_i'], $tmp['str_i'], 'w');
 		} /* end */
 		return $strInternal;
 	}
 
-	function _e($v)
+	public function _e($v)
 	{
 		$tmp['var'] = '';
 		if ( $this->isNoCachedVar($v) && !$this->is_cache_parse && $this->is_cache_keypresent )
@@ -293,14 +306,14 @@ class gwv_template
 			echo $tmp['var'];
 		}
 	}
-	function parse($varName = '', $cacheKey = NULL)
+	public function parse($varName = '', $cacheKey = NULL)
 	{
 		// start
 		ob_start();
-		$tpl = array();
+		$tpl = [];
 		$this->var_last_parsed = '';
 		$tpl['value'] = '';
-		for (reset($this->pairsC); list($k, $arV) = each($this->pairsC);)
+		foreach ($this->pairsC as $k => $arV)
 		{
 			$tpl['value'] .= $arV['filedesc'];
 		}
@@ -309,7 +322,7 @@ class gwv_template
 		if (!$is_cached)
 		{
 			$this->is_cache_write = is_null($cacheKey) ? 0 : 1;
-			for (reset($this->pairsC); list($k, $arV) = each($this->pairsC);)
+			foreach ($this->pairsC as $k => $arV)
 			{
 				$tmp['filename_c'] = './'.$this->path_cache.'/'.$arV['filename']. '.php';
 				if (file_exists($tmp['filename_c']))
@@ -360,14 +373,14 @@ class gwv_template
 	 *
 	 * @access public
 	 */
-	function parseDynamic($dynName)
+	public function parseDynamic($dynName)
 	{
 		$this->_parse_var($dynName);
 		$vars =& $this->arBlockI[$dynName]['var'];
 		$bpv =& $this->arBlockV[$dynName][];
 		if (is_array($vars))
 		{
-			for (reset($vars); list($k, $v) = each($vars);)
+			foreach ($vars as $k => $v)
 			{
 				@$bpv[$v] = $this->pairsV[$v];
 			}
@@ -375,14 +388,14 @@ class gwv_template
 		$a1 =& $this->arBlockI[$dynName]['childs'];
 		if (is_array($a1))
 		{
-			for (reset($a1); list($k, $child) = each($a1);)
+			foreach ($a1 as $k => $child)
 			{
 				$this->arBlockV[$child][] = 'end';
 			}
 		}
 	}
 	/* */
-	function _dRun($dynName)
+	public function _dRun($dynName)
 	{
 		static $dyn;
 		# Writing cached file
@@ -395,16 +408,38 @@ class gwv_template
 		{
 			$this->arBlockC[] = $dynName;
 		}
-		if (!(list($k, $this->varsRun[$dynName]) = @each($this->arBlockV[$dynName])) ||
-			$this->varsRun[$dynName] == 'end')
+
+		if (!isset($this->arBlockV[$dynName]) || !is_array($this->arBlockV[$dynName]))
 		{
+			array_pop($this->arBlockC);
+			return false;
+		}
+
+		if (!isset($this->arBlockPos[$dynName]))
+		{
+			$this->arBlockPos[$dynName] = 0;
+		}
+
+		if (!array_key_exists($this->arBlockPos[$dynName], $this->arBlockV[$dynName]))
+		{
+			unset($this->arBlockPos[$dynName]);
+			array_pop($this->arBlockC);
+			return false;
+		}
+
+		$this->varsRun[$dynName] = $this->arBlockV[$dynName][$this->arBlockPos[$dynName]];
+		$this->arBlockPos[$dynName]++;
+
+		if ($this->varsRun[$dynName] == 'end')
+		{
+			/* Keep the position so nested blocks resume on the next parent iteration */
 			array_pop($this->arBlockC);
 			return false;
 		}
 		return true;
 	}
 	/* */
-	function _dEndHook()
+	public function _dEndHook()
 	{
 		# Writing cached file
 		if (!$this->is_in_cache && !$this->is_cache_parse && $this->is_cache_keypresent)
@@ -414,7 +449,7 @@ class gwv_template
 		}
 	}
 	/* */
-	function output($varName = NULL)
+	public function output($varName = NULL)
 	{
 		global $oFunc;
 		if (is_null($varName))
@@ -430,7 +465,7 @@ class gwv_template
 		$preg = "/({)([ A-Za-z0-9:\/\-_]+)(})/i";
 		if (preg_match_all($preg, $str, $tmp['tpl_matches']))
 		{
-			for (reset($tmp['tpl_matches'][0]); list($k2, $v2) = each($tmp['tpl_matches'][0]);)
+			foreach ($tmp['tpl_matches'][0] as $k2 => $v2)
 			{
 				$str_key = $tmp['tpl_matches'][2][$k2];
 				$this->_parse_var($str_key);
@@ -451,14 +486,15 @@ class gwv_template
 		return $str;
 	}
 	/* @access public */
-	function gw_text_replace_vars($t = '', $ar = array(), $is_keep = 0)
+	public function gw_text_replace_vars($t = '', $ar = [], $is_keep = 0)
 	{
-		$arCmd = array();
+		$arCmd = [];
+		$arRpl = [];
 		/* Search for template tags */
 		$preg = "/({)([ A-Za-z0-9:\/\-_]+)(})/i";
 		if (preg_match_all($preg, $t, $tmp['tpl_matches']))
 		{
-			while (list($k, $cmd_src) = each($tmp['tpl_matches'][2]))
+			foreach ($tmp['tpl_matches'][2] as $k => $cmd_src)
 			{
 				$arCmd[$k] = $tmp['tpl_matches'][1][$k].$cmd_src.$tmp['tpl_matches'][3][$k];
 				$tmp['cmd'] = trim($cmd_src);
@@ -471,11 +507,11 @@ class gwv_template
 		return $t;
 	}
 	/* */
-	function _halt($str)
+	public function _halt($str)
 	{
 		print '<br />[Template class: ' . $str . ']';
 	}
-	function isNoCachedVar($varName)
+	public function isNoCachedVar($varName)
 	{
 		return (substr($varName, 0, 3) == 'non');
 	}
@@ -485,37 +521,46 @@ class gwv_template
 class gwv_template_cmd extends gwv_template
 {
 	/* */
-	function gwv_template_cmd()
+	public function __construct()
 	{
 		$this->_reset();
 	}
 	/* */
-	function _reset()
+	public function _reset()
 	{
-		$this->namespace_default = 'GW';
-		$this->arBlockV = array();
-		$this->arBlockC = array();
-		$this->arBlockI = array();
-		$this->arChilds = array();
-		$this->arNamespaces = array();
-		$this->curLevel = 0;
-	}
-	/* */
-	function get_contents_c($is_delete = 1)
+        $this->namespace_default = 'GW';
+        $this->arBlockV = [];
+        $this->arBlockC = [];
+        $this->arBlockI = [];
+        $this->arChilds = [];
+        $this->arNamespaces = [];
+        $this->arBlockPos = [];
+        $this->varsRun = [];
+        $this->curLevel = 0;
+    }
+
+    /**
+     * Export collected block information as PHP code for the compiled template.
+     *
+     * @param int $is_delete Clear collected block data after export
+     *
+     * @return string
+     */
+    public function get_contents_c($is_delete = 1)
 	{
 		$str = '';
-		for (reset($this->arBlockI); list($block, $info) = each($this->arBlockI);)
+		foreach ($this->arBlockI as $block => $info)
 		{
 			if (isset($info['var']) && is_array($info['var']))
 			{
-				for (reset($info['var']); list($k, $v) = each($info['var']);)
+				foreach ($info['var'] as $k => $v)
 				{
 					$str .= "\$arBlockI[\"$block\"]['var'][] = \"$v\";\n";
 				}
 			}
 			if (isset($info['childs']) && is_array($info['childs']))
 			{
-				for (reset($info['childs']); list($k, $child) = each($info['childs']);)
+				foreach ($info['childs'] as $k => $child)
 				{
 					$str .= "\$arBlockI[\"$block\"]['childs'][] = \"$child\";\n";
 				}
@@ -523,12 +568,12 @@ class gwv_template_cmd extends gwv_template
 		}
 		if ($is_delete)
 		{
-			$this->arBlocksC = $this->arBlocksI = array();
+			$this->arBlockC = $this->arBlockI = [];
 		}
 		return $str;
 	}
 	/* */
-	function _var($v)
+	public function _var($v)
 	{
 		$this->_parse_var($v);
 		if ($currBlock = @end($this->arBlockC))
@@ -538,12 +583,12 @@ class gwv_template_cmd extends gwv_template
 		return '<'.'?php $this->_e("'.$v.'");?>';
 	}
 	/* shorthand for dynamic() */
-	function d($dynName)
+	public function d($dynName)
 	{
 		return $this->dynamic($dynName);
 	}
 	/* */
-	function dynamic($dynName)
+	public function dynamic($dynName)
 	{
 		$this->_parse_var($dynName);
 		if (@end($this->arBlockC))
@@ -552,18 +597,18 @@ class gwv_template_cmd extends gwv_template
 		}
 		else
 		{
-			$this->arBlockI[$dynName]['childs'] = array();
+			$this->arBlockI[$dynName]['childs'] = [];
 		}
 		$this->arBlockC[] = $dynName;
 		return '<'.'?php while ($this->_dRun("'.$dynName.'")) : ?>'.CRLF;
 	}
 	/* shorthand for dynamicEnd() */
-	function _dEnd()
+	public function _dEnd()
 	{
 		return $this->dynamicEnd();
 	}
 	/* */
-	function dynamicEnd()
+	public function dynamicEnd()
 	{
 		array_pop($this->arBlockC);
 		return '<'.'?php $this->_dEndHook(); endwhile; ?>'.CRLF;
@@ -571,4 +616,4 @@ class gwv_template_cmd extends gwv_template
 }
 $oTpl = new gwv_template();
 }
-?>
+

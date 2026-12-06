@@ -21,10 +21,12 @@ class gw_addon_vkbd_admin extends gw_addon
 {
 
     /* Current component name */
-    public $component = '';
-    public $ar_groups = [];
-    public $ar_profile = [];
+    public $component   = '';
+    public $ar_groups   = [];
+    public $ar_profile  = [];
     public $ar_profiles = [];
+    /** @var array */
+    public $ar_component = [];
 
     /* Autoexec */
     public function __construct()
@@ -44,7 +46,7 @@ class gw_addon_vkbd_admin extends gw_addon
 
         $sqlRows = $this->oDb->sqlRun($sql, $this->component);
 
-        $this->ar_profiles = array();
+        $this->ar_profiles = [];
 
         if (is_array($sqlRows)) {
             foreach ($sqlRows as $profile) {
@@ -63,7 +65,7 @@ class gw_addon_vkbd_admin extends gw_addon
     /**
      * HTML-form for a profile
      */
-    public function get_form_vkbd($vars, $runtime = 0, $ar_broken = array(), $ar_req = array())
+    public function get_form_vkbd($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         $vars = (array)$vars + [
                 'is_active'     => 0,
@@ -87,7 +89,7 @@ class gw_addon_vkbd_admin extends gw_addon
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('formwidth', '100%');
-        $oForm->Set('charset', $this->sys['internal_encoding']);
+        $oForm->Set('charset', 'UTF-8');
 
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
             $oForm->isButtonDel = 1;
@@ -96,8 +98,8 @@ class gw_addon_vkbd_admin extends gw_addon
         }
 
         $requiredFields = array_flip($ar_req);
-        $requiredMessages = array();
-        $brokenMessages = array();
+        $requiredMessages = [];
+        $brokenMessages = [];
         $brokenMessage = '<span class="red"><b>' . $this->oL->m('reason_9') . '</b></span><br />';
 
         /* mark fields as "Required" and display error message */
@@ -128,7 +130,7 @@ class gw_addon_vkbd_admin extends gw_addon
         }
 
         /* */
-        $strForm .= getFormTitleNav(
+        $strForm .= gw_get_form_title_nav(
             $this->oL->m('1137'),
             '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
         );
@@ -184,7 +186,7 @@ class gw_addon_vkbd_admin extends gw_addon
         $strForm .= '</fieldset>';
 
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
-            $strForm .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
+            $strForm .= $oForm->field('hidden', GW_TARGET_ID, $this->gw_this['vars'][GW_TARGET_ID]);
         }
 
         $strForm .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
@@ -208,7 +210,10 @@ class gw_addon_vkbd_admin extends gw_addon
                     unset($ar_perms[$permission]);
                 }
             }
-            $ar_sql_like2 = 'cmm.req_permission_map LIKE "%:' . implode(':%" OR cmm.req_permission_map LIKE "%:', array_keys($ar_perms)) . ':%"';
+            $ar_sql_like2 = 'cmm.req_permission_map LIKE "%:' . implode(
+                    ':%" OR cmm.req_permission_map LIKE "%:',
+                    array_keys($ar_perms)
+                ) . ':%"';
             $arSql = $this->oDb->sqlRun(
                 $this->oSqlQ->getQ(
                     'get-component-action-perm',
@@ -220,7 +225,9 @@ class gw_addon_vkbd_admin extends gw_addon
             $this->ar_component = isset($arSql[0]) ? $arSql[0] : [];
             /* Component settings found */
             if (!empty($this->ar_component)) {
-                $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) . ': ' . $this->oL->m($this->ar_component['aname']);
+                $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) . ': ' . $this->oL->m(
+                        $this->ar_component['aname']
+                    );
                 $this->component =& $this->ar_component['id_component_name'];
                 include_once($this->sys['path_component_action']);
                 $strR .= $this->str;
@@ -240,4 +247,4 @@ $oAddonAdm->alpha();
 $arPageNumbers['virtual-keyboards_' . GW_A_UPDATE] = '';
 /* Do not load old components */
 $pathAction = '';
-/* end of file */
+

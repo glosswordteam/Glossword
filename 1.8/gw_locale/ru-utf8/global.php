@@ -9,6 +9,16 @@ $lang['1375'] = 'Отправить новый термин к этому сло
 $lang['1373'] = 'Отмечено';
 $lang['1372'] = 'Вы уверены что хотите выбрать все термины в словаре?';
 $lang['1371'] = 'Все термины';
+$lang['term_select_page'] = 'Выбрать все на странице';
+$lang['term_selected'] = 'выбрано';
+$lang['term_select_dictionary'] = 'Выбрать все в словаре';
+$lang['term_move_to_dictionary'] = 'Переместить в словарь…';
+$lang['term_publish'] = 'Опубликовать';
+$lang['term_unpublish'] = 'Скрыть';
+$lang['term_move_unavailable'] = 'Других словарей нет';
+$lang['term_clear_selection'] = 'Снять выделение';
+$lang['term_all_terms_in'] = 'Все термины в';
+$lang['term_page_of'] = 'из';
 $lang['1368'] = 'секунды';
 $lang['1367'] = 'Время выполнения';
 $lang['1366'] = 'Объем занимаемой памяти';
@@ -124,11 +134,21 @@ $lang['total'] = 'Всего';
 $lang['terms'] = 'Термины';
 $lang['see'] = 'См.';
 $lang['3_profile'] = 'Профиль';
+$lang['role_editor'] = 'Редактор';
+$lang['role_dict_editor'] = 'Редактор словарей';
+$lang['role_moderator'] = 'Модератор';
+$lang['role_administrator'] = 'Администратор';
+$lang['topic_created'] = 'Тема создана';
+$lang['vkbd_created'] = 'Виртуальная клавиатура создана';
+$lang['custom_page_created'] = 'Страница создана';
+$lang['dict_in_progress'] = 'Словарь в процессе наполнения';
+$lang['dict_main_page'] = 'Главная страница';
 $lang['y_email'] = 'Ваш e-mail';
 $lang['array_month_short'] = 'Янв Фев Мар Апр Май Июн Июл Авг Сен Окт Ноя Дек';
 $lang['array_month_decl'] = 'Января Февраля Марта Апреля Мая Июня Июля Августа Сентября Октября Ноября Декабря';
 $lang['array_month_long'] = 'Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь';
 $lang['user'] = 'Пользователь';
+$lang['user_added'] = 'Пользователь добавлен';
 $lang['src'] = 'Источник';
 $lang['defn'] = 'Определение';
 $lang['syn'] = 'Син.';
@@ -185,4 +205,3 @@ $lang['term'] = 'Термин';
 /**
  * The end of translation file.
  */
-?>

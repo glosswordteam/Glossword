@@ -1,33 +1,41 @@
 <?php
+
 /**
  * Glossword - glossary compiler (http://glossword.biz/)
- * © 2008-2021 Glossword.biz team <team at glossword dot biz>
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
  * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
+
+/*
+ * The CAPTCHA image is served directly, outside the application bootstrap.
+ * The shared libraries below are guarded by IN_GW, so define it before
+ * including them; otherwise the script stops before storing the code.
+ */
+if (!defined('IN_GW')) {
+    define('IN_GW', true);
+}
+
 /* ------------------------------------------------------- */
 /**
- * @param string $alphabet
- * @param int $maxchar
+ * Pick a random sample of $maxchar characters from $alphabet, without repetition.
+ *
+ * If $maxchar exceeds strlen($alphabet), the result is truncated to the
+ * alphabet length. Intended for CAPTCHA generation with small $maxchar values.
+ *
+ * @param string $alphabet ASCII source characters; falls back to a built-in set when empty
+ * @param int    $maxchar  Desired result length
  * @return string
  */
 function gw_str_random($alphabet, $maxchar = 8)
 {
-    mt_srand((double)microtime() * 1000000);
-    $str = '';
-    $alphabet = ($alphabet ? $alphabet : '23456789bdghkmnqsuvxyz');
-    $alphabet = str_shuffle($alphabet);
-    $len = strlen($alphabet);
-    for ($i = 0; $i < $maxchar; $i++) {
-        $sed = mt_rand(0, $len - 1);
-        $str .= $alphabet[$sed];
-    }
-    return $str;
+    $alphabet = $alphabet ?: '23456789bdghkmnqsuvxyz';
+    return substr(str_shuffle($alphabet), 0, $maxchar);
 }
 
 /* */
@@ -36,11 +44,11 @@ function gw_make_captcha()
     /* font settings */
     $alphabet = 'QWRUSDFGZ23456789';
     $alphabet_length = strlen($alphabet);
-    /* characters for a new image */
-    $chars = gw_str_random('QWRUSDFGZ23456789', mt_rand(3, 6));
+    /* characters for a new image (max length must fit the `captcha` column, varchar(5)) */
+    $chars = gw_str_random('QWRUSDFGZ23456789', mt_rand(3, 5));
     $len = strlen($chars);
-    $foreground_color = array(mt_rand(0, 100), mt_rand(0, 100), mt_rand(0, 100));
-    $background_color = array(mt_rand(200, 255), mt_rand(200, 255), mt_rand(200, 255));
+    $foreground_color = [mt_rand(0, 100), mt_rand(0, 100), mt_rand(0, 100)];
+    $background_color = [mt_rand(200, 255), mt_rand(200, 255), mt_rand(200, 255)];
     $width = 175;
     $height = 60;
     /* final image */
@@ -52,10 +60,10 @@ function gw_make_captcha()
     imagefill($im1, 0, 0, $bgcol);
     imagefill($im2, 0, 0, $bgcol);
     /* */
-    $ar_fonts = array('font1.png', 'font2.png', 'font3.png', 'font4.png');
+    $ar_fonts = ['font1.png', 'font2.png', 'font3.png', 'font4.png'];
     shuffle($ar_fonts);
     /* Load fonts */
-    $font_metrics = array();
+    $font_metrics = [];
     foreach ($ar_fonts as $k => $font_file) {
         $font_resource[$k] = imagecreatefrompng('img/' . $font_file);
         imagealphablending($font_resource[$k], true);
@@ -66,12 +74,12 @@ function gw_make_captcha()
         for ($i = 0; $i < $fontfile_width[$k] && $symbol < $alphabet_length; $i++) {
             $transparent = (imagecolorat($font_resource[$k], $i, 0) >> 24) == 127;
             if (!$reading_symbol && !$transparent) {
-                $font_metrics[$k][$alphabet{$symbol}] = array('start' => $i);
+                $font_metrics[$k][$alphabet[$symbol]] = ['start' => $i];
                 $reading_symbol = true;
                 continue;
             }
             if ($reading_symbol && $transparent) {
-                $font_metrics[$k][$alphabet{$symbol}]['end'] = $i;
+                $font_metrics[$k][$alphabet[$symbol]]['end'] = $i;
                 $reading_symbol = false;
                 $symbol++;
                 continue;
@@ -84,8 +92,8 @@ function gw_make_captcha()
     /* Create text */
     for ($i = 0; $i < $len; $i++) {
         $font_file_id = mt_rand(0, sizeof($ar_fonts) - 1);
-        $m = $font_metrics[$font_file_id][$chars{$i}];
-        $y = mt_rand(-$fluctuation_amplitude, $fluctuation_amplitude) + ($height - $fontfile_height[$font_file_id]) / 2 + 2;
+        $m = $font_metrics[$font_file_id][$chars[$i]];
+        $y = (int) (mt_rand(-$fluctuation_amplitude, $fluctuation_amplitude) + ($height - $fontfile_height[$font_file_id]) / 2 + 2);
         /* Font size -6 big .. 6 small */
         $shift = $resize = mt_rand(-6, 6);
         imagecopyresampled($im1, $font_resource[$font_file_id],
@@ -99,9 +107,11 @@ function gw_make_captcha()
         $x += $m['end'] - $m['start'] - $shift;
     }
     /* Clean font images */
-    if ( !empty( $font_resource ) ) {
+    if (!empty($font_resource)) {
         foreach ($font_resource as $k => $v) {
-            imagedestroy($v);
+            if (PHP_VERSION_ID < 80000) {
+                imagedestroy($v);
+            }
         }
     }
     /* The distortion algorithm was taken from KCAPTCHA http://captcha.ru/ */
@@ -131,10 +141,10 @@ function gw_make_captcha()
                 $color_y = 255;
                 $color_xy = 255;
             } else {
-                $color = imagecolorat($im1, $sx, $sy) & 0xFF;
-                $color_x = imagecolorat($im1, $sx + 1, $sy) & 0xFF;
-                $color_y = imagecolorat($im1, $sx, $sy + 1) & 0xFF;
-                $color_xy = imagecolorat($im1, $sx + 1, $sy + 1) & 0xFF;
+                $color = imagecolorat($im1, (int) $sx, (int) $sy) & 0xFF;
+                $color_x = imagecolorat($im1, (int) $sx + 1, (int) $sy) & 0xFF;
+                $color_y = imagecolorat($im1, (int) $sx, (int) $sy + 1) & 0xFF;
+                $color_xy = imagecolorat($im1, (int) $sx + 1, (int) $sy + 1) & 0xFF;
             }
             if ($color == 0 && $color_x == 0 && $color_y == 0 && $color_xy == 0) {
                 $newred = $foreground_color[0];
@@ -161,7 +171,7 @@ function gw_make_captcha()
                     $newblue = $newcolor0 * $foreground_color[2] + $newcolor * $background_color[2];
                 }
             }
-            imagesetpixel($im2, $x, $y, imagecolorallocate($im2, $newred, $newgreen, $newblue));
+            imagesetpixel($im2, $x, $y, imagecolorallocate($im2, (int) $newred, (int) $newgreen, (int) $newblue));
         }
     }
     imagecopymerge($im2, imagecreatefrompng('img/bg.png'), 0, 0, mt_rand(0, 60), mt_rand(0, 10), 300, 60, mt_rand(5, 25));
@@ -173,26 +183,37 @@ function gw_make_captcha()
     header("Pragma: no-cache");
     header('Content-type: image/jpeg');
     imagejpeg($im2, $file = null, 25);
-    imagedestroy($im1);
-    imagedestroy($im2);
+    if (PHP_VERSION_ID < 80000) {
+        imagedestroy($im1);
+        imagedestroy($im2);
+    }
 
     /* Insert CAPTCHA number into database */
     global $sys;
     include('../../db_config.php');
+    include('../../' . $sys['path_include'] . '/functions.php');
     include('../../' . $sys['path_gwlib'] . '/class.func.php');
     include('../../' . $sys['path_gwlib'] . '/class.db.mysqli.php');
     $oDb = new gwtkDb;
-    /* Clean old entries */
-    $oDb->sqlExec('DELETE FROM `' . $sys['tbl_prefix'] . 'captcha` WHERE date_created < ' . ($sys['time_gmt'] - 3600));
-    /* Insert number */
-    $oDb->sqlExec('INSERT INTO `' . $sys['tbl_prefix'] . 'captcha` (`date_created`, `captcha`) VALUES (\'' . $sys['time_gmt'] . '\',\'' . $chars . '\')');
+    /*
+     * The image is already sent, so a database error must not leak into the
+     * response. Catch it here; a failed store simply means the code is not
+     * accepted (the user can request a new CAPTCHA).
+     */
+    try {
+        /* Clean old entries */
+        $oDb->sqlExec('DELETE FROM `' . $sys['tbl_prefix'] . 'captcha` WHERE date_created < ' . ($sys['time_gmt'] - 3600));
+        /* Insert number */
+        $oDb->sqlExec('INSERT INTO `' . $sys['tbl_prefix'] . 'captcha` (`date_created`, `captcha`) VALUES (\'' . $sys['time_gmt'] . '\',\'' . $chars . '\')');
+    } catch (\Throwable $e) {
+        error_log('CAPTCHA store failed: ' . $e->getMessage());
+    }
 }
 
 /* Auto time for server */
 $maketimes = time();
-$offset = @date('Z');
-$sys['time_gmt'] = $maketimes - (@date('I') ? ($offset - 3600) : $offset);
+$offset = date('Z');
+$sys['time_gmt'] = $maketimes - (date('I') ? ($offset - 3600) : $offset);
 /* */
 gw_make_captcha();
 
-/* end of file */

@@ -1,18 +1,19 @@
 <?php
+
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008 Glossword.biz team
- *  © 2004-2008 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if (!defined('IN_GW'))
-{
-	die('<!-- $Id: a.import.inc.php 491 2008-06-13 10:05:06Z glossword_team $ -->');
+
+if (!defined('IN_GW')) {
+	die('<!-- Not in App -->');
 }
 /**
 	Import. External utility for a dictionary.
@@ -77,7 +78,7 @@ function gw_import_xml()
 				LIMIT 1
 		';
 		$arSql = $oDb->sqlExec($sql);
-		$arSql = isset($arSql[0]) ? $arSql[0] : array();
+		$arSql = isset($arSql[0]) ? $arSql[0] : [];
 
 		$gw_this['vars']['arPost'] = array_merge($gw_this['vars']['arPost'], unserialize($arSql['settings']));
 		$gw_this['vars']['int_items_total'] = $arSql['int_items_total'];
@@ -110,32 +111,36 @@ function gw_import_xml()
 		/*
 		if (preg_match("/^([\s])*<line/", $gw_this['vars']['arPost']['xml']))
 		{
-			$gw_this['vars']['arPost']['xml'] = '<'.'?xml version="1.0" encoding="'.$sys['internal_encoding'].'"'.'?>' .
+			$gw_this['vars']['arPost']['xml'] = '<'.'?xml version="1.0" encoding="'.'UTF-8'.'"'.'?>' .
 						 '<glossword>' . CRLF . $gw_this['vars']['arPost']['xml'] . '</glossword>';
 		}
 		*/
 		$gw_this['vars']['int_bytes'] = strlen($gw_this['vars']['arPost']['xml']);
 
 		/* XML-syntax check */
-		$isPostError = 0;
-		/* PHP4 */
-		if ($gw_this['vars']['arPost']['is_validate'] && function_exists('xslt_create'))
-		{
-			include_once( $sys['path_include']. '/class.xmlparse.php' );
-			$xml_parser = new xmlTinyParser();
-			$is_return = $xml_parser->parse($gw_this['vars']['arPost']['xml']);
-			if (!$is_return)
-			{
-				// Uploaded file can be too big,
-				// so we do not need to put file contents into HTML-form,
-				// show filename instead
-				if (file_exists($xml_file) && is_uploaded_file($xml_file))
-				{
-					$gw_this['vars']['arPost']['xml'] = $file_location['name'];
-				}
-				$arBroken['xml'] = $isPostError = 1;
-			}
-		}
+        $isPostError = 0;
+
+        if ($gw_this['vars']['arPost']['is_validate']) {
+            include_once($sys['path_include'] . '/class.xml_validator.php');
+
+            $xml_validator = new gw_xml_validator();
+            $is_valid = $xml_validator->parse($gw_this['vars']['arPost']['xml']);
+
+            if (!$is_valid) {
+                // Uploaded file can be too big,
+                // so we do not need to put file contents into HTML form,
+                // show filename instead
+                if (file_exists($xml_file) && is_uploaded_file($xml_file)) {
+                    $gw_this['vars']['arPost']['xml'] = $file_location['name'];
+                }
+
+                $arBroken['xml'] = 1;
+                $isPostError = 1;
+
+                // Optional: show parser error near the field
+                $gw_this['vars']['xml_error'] = $xml_validator->get_last_error();
+            }
+        }
 		if ($isPostError)
 		{
 			/* Call HTML-form again */
@@ -168,11 +173,11 @@ function gw_import_xml()
 			$rule_attr_regex = '/(?:^|'.$rule_spaces.')('.$rule_attr.'+)'.'('.$rule_spaces.'*=)(.*?[\'"])(?='.$rule_spaces.'|$)/xs';
 			/* fix attributes */
 			preg_match_all('/<term(.*?)>/', $gw_this['vars']['arPost']['xml'], $arTermParam);
-			for (reset($arTermParam[1]); list($k1, $v1) = each($arTermParam[1]);)
+			foreach ($arTermParam[1] as $k1 => $v1)
 			{
 				if (!$v1){ continue; }
 				$str_param = '';
-				$ar_attr = $ar_newattr = array();
+				$ar_attr = $ar_newattr = [];
 				if (!preg_match_all($rule_attr_regex, $v1, $ar_pairs, PREG_SET_ORDER))
 				{
 					continue;
@@ -184,7 +189,7 @@ function gw_import_xml()
 					$val = preg_replace('/(^["\'])/', "", $val);
 					$val = preg_replace('/(["\']$)/', "", $val);
 					$val = trim($val);
-					$val = gw_htmlspecialamp(gw_unhtmlspecialamp($val));
+					$val = gw_htmlspecials_amp(gw_unhtmlspecials_amp($val));
 					/* fix repeated attributes */
 					if (isset($ar_attr[$attr]))
 					{
@@ -217,8 +222,8 @@ function gw_import_xml()
 			$gw_this['vars']['arPost']['xml'] = str_replace('<antonym>', ']]><antonym><![CDATA[', str_replace('</antonym>', ']]></antonym>', $gw_this['vars']['arPost']['xml']));
 			$gw_this['vars']['arPost']['xml'] = str_replace('<![CDATA[<![CDATA[', '<![CDATA[', $gw_this['vars']['arPost']['xml']);
 			$gw_this['vars']['arPost']['xml'] = str_replace(']]>]]>', ']]>', $gw_this['vars']['arPost']['xml']);
-			$arTagNames = array();
-			for (reset($arFields); list($fK, $fV) = each($arFields);)
+			$arTagNames = [];
+			foreach ($arFields as $fK => $fV)
 			{
 				$arTagNames[] = $fV[0];
 			}
@@ -234,7 +239,7 @@ function gw_import_xml()
 		}
 	}
 #	$cnt = 0;
-	$queryA = array();
+	$queryA = [];
 	
 	$gw_this['vars']['arPost']['xml'] = str_replace('</glossword>', '', $gw_this['vars']['arPost']['xml']);
 
@@ -251,14 +256,14 @@ function gw_import_xml()
 	}
 
 	/* Get stopwords */
-	$arStop = array();
+	$arStop = [];
 	if ($arDictParam['is_filter_stopwords'])
 	{
 		$arStop = gw_get_stopwords($arDictParam);
 	}
 
 	/* Select custom rules for uppercasing */
-	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.$arDictParam['id_custom_az'].'"';
+	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.(int)$arDictParam['id_custom_az'].'"';
 	$arCustomAZOrder = $oDb->sqlRun($sql, 'st');
 
 	/* Parsing time */
@@ -266,7 +271,7 @@ function gw_import_xml()
 	/* Memory usage */
 	$sys['memory_spend'] = memory_get_usage();
 	
-	$arStatus = array();
+	$arStatus = [];
 
 	/* Do import using DOM model */
 	$oDom = new gw_domxml;
@@ -288,7 +293,7 @@ function gw_import_xml()
 		return;
 	}
 	/* For each raw <line> */
-	for (reset($ar_lines_raw); list($k_raw, $v_raw) = each($ar_lines_raw);)
+	foreach ($ar_lines_raw as $k_raw => $v_raw)
 	{
 		/* Start timer per a term */
 		$time_start = list($sm, $ss) = explode(' ', microtime());
@@ -318,11 +323,11 @@ function gw_import_xml()
 			return;
 		}
 		$arXmlLine = $arXmlLine[0];
-		$qT = $arTermMap = $arQ = array();
+		$qT = $arTermMap = $arQ = [];
 		$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
-		$ar_keywords_raw = $ar_keywords = array();
+		$ar_keywords_raw = $ar_keywords = [];
 		if (!isset($arXmlLine['children'])) { continue; }
-		for (reset($arXmlLine['children']); list($k2, $v2) = each($arXmlLine['children']);)
+		foreach ($arXmlLine['children'] as $k2 => $v2)
 		{
 			if (!is_array($v2)){ continue; }
 			switch ($v2['tag'])
@@ -331,14 +336,14 @@ function gw_import_xml()
 					/* 22 jul 2003, 26 june 2005: Custom Term ID */
 					$qT['id'] = $oDom->get_attribute('id', $v2['tag'], $v2);
 					$qT['id'] = preg_replace("/[^0-9]/", '', trim($qT['id']));
-					$id_term_db = $oDb->MaxId($arDictParam['tablename'], 'id');
-					/* 21 jul 2003: Better protection by using random number for Next ID */
-					$qT['id'] = ($qT['id'] == '') ? mt_rand($id_term_db, ($sys['leech_factor']) + $id_term_db) : $qT['id'];
+					$id_term_db = $oDb->NextId($arDictParam['tablename'], 'id');
+					/* Use a custom term ID or the next available one */
+					$qT['id'] = ($qT['id'] == '') ? $id_term_db : $qT['id'];
 
 					/* Used for keywords */
-					$str_term_filtered = trim(gw_unhtmlspecialamp($oDom->get_content($v2)));
+					$str_term_filtered = trim(gw_unhtmlspecials_amp($oDom->get_content($v2)));
 					/* Used in database */
-					$str_term_src = gw_htmlspecialamp($str_term_filtered);
+					$str_term_src = gw_htmlspecials_amp($str_term_filtered);
 
 					$qT['date_modified'] = $oDom->get_attribute('date_modified', $v2['tag'], $v2);
 					$qT['date_modified'] = ($qT['date_modified'] == '') ? $sys['time_now_gmt_unix'] - 60 : $qT['date_modified'];
@@ -359,38 +364,46 @@ function gw_import_xml()
 						$qT['term_uri'] = $qT['id'].'-';
 					}
 					/* */
-					$qT['is_active'] = intval($oDom->get_attribute('is_active', $v2['tag'], $v2));
+					$is_active_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
+					$qT['is_active'] = ($is_active_attr === '') ? 1 : intval($is_active_attr);
 					$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? $qT['is_active'] : 0;
-					$qT['is_complete'] = intval($oDom->get_attribute('is_complete', $v2['tag'], $v2));
+					$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
+					$qT['is_complete'] = ($is_complete_attr === '') ? 1 : intval($is_complete_attr);
 #prn_r( $qT );
 					$str_term_filtered = $oCase->nc($str_term_filtered);
-					$str_term_filtered = gw_text_wildcars($str_term_filtered);
+					$str_term_filtered = gw_text_wildcards($str_term_filtered);
 					$ar_keywords[1] = text2keywords($oCase->rm_($str_term_filtered), $arDictParam['min_srch_length'], 25);
 
 					if ($gw_this['vars']['arPost']['is_check_exist'])
 					{
 						/* Strict search for an existent term including special chars */
-						if ($gw_this['vars']['arPost']['is_specialchars'])
+						$is_strict_search = ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[1]));
+						if ($is_strict_search)
 						{
-							$ar_chars_sql = array('\\' => '\\\\', '\\%' => '\\\\\\\%', '\\_' => '\\\\\\\_', '\\"' => '\\\\\\\"', "\\'" => "\\\\\\\'");
-							$sql = $oSqlQ->getQ('get-term-exists-spec',
-										$arDictParam['tablename'],
-										str_replace(array_keys($ar_chars_sql), array_values($ar_chars_sql), gw_addslashes($str_term_src)),
-										$qT['id']
-							);
+                            $sql = $oSqlQ->getQ(
+                                'get-term-exists-spec',
+                                $arDictParam['tablename'],
+                                gw_text_sql($str_term_src),
+                                $qT['id']
+                            );
 						}
 						else
 						{
-							/* Search for an existent term by matched keywords */
-							$sql_word_search = "k.word_text IN ('" . implode("', '", $ar_keywords[1]) . "')";
-							$sql = $oSqlQ->getQ('get-term-exists', TBL_WORDLIST,
-								$arDictParam['tablename'], $arDictParam['id'], 1, $sql_word_search
-							);
+                            /* Search for an existent term by matched keywords */
+                            $sql_word_search = "k.word_text IN ('" . implode("', '", $ar_keywords[1]) . "')";
+                            $sql = $oSqlQ->getQ(
+                                'get-term-exists',
+                                TBL_WORDLIST,
+                                $arDictParam['tablename'],
+                                $arDictParam['id'],
+                                1,
+                                $sql_word_search
+                            );
 						}
 						$arSql = $oDb->sqlExec($sql);
-#prn_r( $arSql );
+                        #prn_r( $arSql );
 						/* Compare founded values with imported values */
-						for (; list($arK, $arV) = each($arSql);)
+						foreach ($arSql as $arK => $arV)
 						{
 							/* Imported Term ID and an existent Term ID are the same */
 							if ($arV['id'] == $qT['id'])
@@ -403,8 +416,14 @@ function gw_import_xml()
 								$is_term_exists = 1;
 								break;
 							}
-							/* Compare using keywords */
-							$ar_kw_existent_term = text2keywords( text_normalize($arV['term']), 1, 25, $sys['internal_encoding'] );
+							/* Strict search returns only the same term */
+							if ($is_strict_search)
+							{
+								$is_term_exists = 1;
+								break;
+							}
+							/* Compare using keywords, with the same minimum length as for the imported term */
+							$ar_kw_existent_term = text2keywords( text_normalize($arV['term']), $arDictParam['min_srch_length'], 25, 'UTF-8' );
 							sort($ar_keywords[1]);
 							sort($ar_kw_existent_term);
 							/* Keywords from imported Term ID and from existent Term ID are the same */
@@ -429,7 +448,7 @@ function gw_import_xml()
 
 					/* -- Custom Alphabetic Toolbar -- */
 					/* Select custom rules for uppercasing */
-					for (reset($arCustomAZOrder); list($arK, $arV) = each($arCustomAZOrder);)
+					foreach ($arCustomAZOrder as $arK => $arV)
 					{
 						$str_term_src = str_replace($arV['az_value_lc'], $arV['az_value'], $str_term_src);
 					}
@@ -437,22 +456,19 @@ function gw_import_xml()
 					$str_term_src_uc = $oCase->uc( $str_term_src );
 					$qT['term_order'] = $str_term_src_uc;
 					$qT['term_a'] = $qT['term_b'] = $qT['term_c'] = $qT['term_d'] = $qT['term_e'] = $qT['term_f'] = 0;
-					$qT['term_3'] = ($qT['term_3'] == '') ? $oFunc->mb_substr($str_term_src_uc, 2, 1, $sys['internal_encoding']) : $qT['term_3'];
-					$qT['term_2'] = ($qT['term_2'] == '') ? $oFunc->mb_substr($str_term_src_uc, 1, 1, $sys['internal_encoding']) : $qT['term_2'];
-					$qT['term_1'] = ($qT['term_1'] == '') ? $oFunc->mb_substr($str_term_src_uc, 0, 1, $sys['internal_encoding']) : $qT['term_1'];
+					$qT['term_3'] = ($qT['term_3'] == '') ? mb_substr($str_term_src_uc, 2, 1) : $qT['term_3'];
+					$qT['term_2'] = ($qT['term_2'] == '') ? mb_substr($str_term_src_uc, 1, 1) : $qT['term_2'];
+					$qT['term_1'] = ($qT['term_1'] == '') ? mb_substr($str_term_src_uc, 0, 1) : $qT['term_1'];
 					/* 1.8.7 */
 					$ar_field_names = array('a','b','c','d','e','f');
 					preg_match_all("/./u", $str_term_src_uc, $ar_letters);
-					for (; list($cnt_letter, $letter) = each($ar_letters[0]);)
+					foreach ($ar_letters[0] as $cnt_letter => $letter)
 					{
 						if (isset($ar_field_names[$cnt_letter]))
 						{
 							$qT['term_'.$ar_field_names[$cnt_letter]] = text_str2ord($letter);
 						}
 					}
-					$qT['is_active'] = ($qT['is_active'] == '') ? 1 : $qT['is_active'];
-					$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? $qT['is_active'] : 0;
-					$qT['is_complete'] = ($qT['is_complete'] == '') ? 1 : $qT['is_complete'];
 
 					/* Store definition contents (raw XML-data) */
 					$qT['defn'] = $v_raw;
@@ -464,13 +480,13 @@ function gw_import_xml()
 					$qT['defn'] = trim($qT['defn']);
 
 					/* Fix htmlspecial characters */
-					$qT['term_1'] = gw_htmlspecialamp(gw_unhtmlspecialamp($qT['term_1']));
-					$qT['term_2'] = gw_htmlspecialamp(gw_unhtmlspecialamp($qT['term_2']));
-					$qT['term_3'] = gw_htmlspecialamp(gw_unhtmlspecialamp($qT['term_3']));
+					$qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
+					$qT['term_2'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_2']));
+					$qT['term_3'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_3']));
 
 					$qT['int_bytes'] = strlen($qT['defn']);
 					/* 1.8.10: Create checksum for terms only. Not unsigned. */
-					$qT['crc32u'] = crc32($str_term_src_uc);
+					$qT['crc32u'] = gw_crc32_signed($str_term_src_uc);
 
 					$qT['id_user'] = $oSess->id_user;
 
@@ -485,16 +501,16 @@ function gw_import_xml()
 				break;
 				case 'defn':
 					$ar_keywords_raw[$v2['tag']][] = $v2['value'];
-					if (!isset($v2['children']))
-					{
-						continue;
-					}
-					for (reset($v2['children']); list($k3, $v3) = each($v2['children']);)
+						if (!isset($v2['children']))
+						{
+							continue 2;
+						}
+					foreach ($v2['children'] as $k3 => $v3)
 					{
 						/* no contents for definition */
 						if (!is_array($v3) && trim($v3) == '')
 						{
-							continue;
+							continue 3;
 						}
 						elseif (!is_array($v3))
 						{
@@ -510,13 +526,13 @@ function gw_import_xml()
 		}
 #		prn_r( $ar_keywords_raw );
 		/* Collect keywords per fields */
-		for (reset($arFields); list($fK, $fV) = each($arFields);)
+		foreach ($arFields as $fK => $fV)
 		{
-			#$ar_keywords[$fK] = array();
+			#$ar_keywords[$fK] = [];
 			if (isset($ar_keywords_raw[$fV[0]]))
 			{
 				$str_keywords_raw = implode(' ', $ar_keywords_raw[$fV[0]]);
-				$ar_keywords[$fK] = text2keywords( text_normalize($str_keywords_raw), $arDictParam['min_srch_length'], 25, $sys['internal_encoding'] );
+				$ar_keywords[$fK] = text2keywords( text_normalize($str_keywords_raw), $arDictParam['min_srch_length'], 25, 'UTF-8' );
 				/* Remove stopwords from parsed strings only (others are empty) */
 				$ar_keywords[$fK] = gw_array_exclude($ar_keywords[$fK], $arStop);
 				unset($ar_keywords_raw[$fV[0]]);
@@ -534,7 +550,7 @@ function gw_import_xml()
 		if (!$is_term_exists)
 		{
 			++$gw_this['vars']['int_items_added'];
-			gwAddNewKeywords($arDictParam['id'], $qT['id'], $ar_keywords, $id_term_old, $is_clean_map, $qT['date_created']);
+            gw_add_keywords($arDictParam['id'], $qT['id'], $ar_keywords, $id_term_old, $is_clean_map, $qT['date_created']);
 			$arQ[] = gw_sql_replace($qT, $arDictParam['tablename'], 1);
 			$arQ[] = gw_sql_replace($arTermMap, TBL_MAP_USER_TERM, 1);
 
@@ -555,7 +571,7 @@ function gw_import_xml()
 		else
 		{
 			/* Post queries */
-			for (reset($arQ); list($qk, $qv) = each($arQ);)
+			foreach ($arQ as $qk => $qv)
 			{
 				$oDb->sqlExec($qv);
 			}
@@ -580,7 +596,7 @@ function gw_import_xml()
 		if (isset($gw_this['vars']['arPost']['id_session']))
 		{
 			/* Update session */
-			$oDb->sqlExec( gw_sql_update($q, $sys['tbl_prefix'].'import_sessions', 'id_session = "'. $gw_this['vars']['arPost']['id_session'].'"') );
+			$oDb->sqlExec( gw_sql_update($q, $sys['tbl_prefix'].'import_sessions', 'id_session = "'.gw_text_sql($gw_this['vars']['arPost']['id_session']).'"') );
 			$gw_this['vars']['id_session'] =& $gw_this['vars']['arPost']['id_session'];
 		}
 		else
@@ -630,7 +646,7 @@ function gw_import_csv()
 	$gw_this['vars']['arPost']['str_separator_defn'] = ' ;; ';
 	$gw_this['vars']['arPost']['str_enclosed'] = '';
 
-	$arXML = $arDuplicates = array();
+	$arXML = $arDuplicates = [];
 	
 	if (!isset($file_location['name']))
 	{
@@ -643,7 +659,7 @@ function gw_import_csv()
 	$oT = new gw_timer('parse');
 
 	/* Select custom rules for uppercasing */
-	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.$arDictParam['id_custom_az'].'"';
+	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.(int)$arDictParam['id_custom_az'].'"';
 	$arCustomAZOrder = $oDb->sqlRun($sql, 'st');
 
 	/* 1.8.4: Partial import */
@@ -656,7 +672,7 @@ function gw_import_csv()
 				LIMIT 1
 		';
 		$arSql = $oDb->sqlExec($sql);
-		$arSql = isset($arSql[0]) ? $arSql[0] : array();
+		$arSql = isset($arSql[0]) ? $arSql[0] : [];
 
 		$gw_this['vars']['arPost'] = array_merge($gw_this['vars']['arPost'], unserialize($arSql['settings']));
 		$gw_this['vars']['int_items_total'] = $arSql['int_items_total'];
@@ -693,7 +709,8 @@ function gw_import_csv()
 #		gw_fix_newline($gw_this['vars']['arPost']['csv']);
 
 		/* trim() can be used, since there is an additional support for incomplete records */
-		$ar_lines_csv = explode(CRLF, rtrim($gw_this['vars']['arPost']['csv']));
+		/* Request values have new lines converted to PHP_EOL, uploaded files keep their own */
+		$ar_lines_csv = preg_split('/\r\n|\n|\r/', rtrim($gw_this['vars']['arPost']['csv']));
 		$int_fields = sizeof($arFields);
 		$int_lines = sizeof($ar_lines_csv);
 		$gw_this['vars']['int_bytes'] = strlen($gw_this['vars']['arPost']['csv']);
@@ -702,14 +719,14 @@ function gw_import_csv()
 		/* no data */
 		if ($ar_lines_csv[0] == '')
 		{
-			$ar_lines_csv = array();
+			$ar_lines_csv = [];
 			$gw_this['vars']['arPost']['csv'] = $oL->m('1255');
 		}
 		/* too many lines */
 		if ($int_lines > $sys['max_lines_csv'])
 		{
 			$is_continue = 0;
-			$ar_lines_csv = array();
+			$ar_lines_csv = [];
 			$gw_this['vars']['arPost']['csv'] = sprintf($oL->m('1254'), $sys['max_lines_csv'], $int_lines);
 			$gw_this['vars']['arPost']['xml'] = '';
 			$arBroken['csv'] = 1;
@@ -728,9 +745,9 @@ function gw_import_csv()
 			1. convert inputed data into array with XML-code
 			2. import XML-code
 		*/
-		$arXML = array();
-		$arDuplicates = array();
-		for (reset($ar_lines_csv); list($k1, $v1) = each($ar_lines_csv);)
+		$arXML = [];
+		$arDuplicates = [];
+		foreach ($ar_lines_csv as $k1 => $v1)
 		{
 			/* id, term, ... */
 			$ar_line_csv = explode($gw_this['vars']['arPost']['str_separator'], $v1);
@@ -755,7 +772,7 @@ function gw_import_csv()
 			if (!isset($ar_line_csv[$arFields[-4][5]])){ $ar_line_csv[$arFields[-4][5]] = ''; }
 			if (!isset($ar_line_csv[$arFields[-5][5]])){ $ar_line_csv[$arFields[-5][5]] = ''; }
 			/* for each dictionary field */
-			for (reset($arFields); list($fK, $fV) = each($arFields);)
+			foreach ($arFields as $fK => $fV)
 			{
 				if (!isset($ar_line_csv[$fV[5]]))
 				{
@@ -796,7 +813,7 @@ function gw_import_csv()
 					case 'syn':
 					case 'antonym':
 						$ar_values = explode($gw_this['vars']['arPost']['str_separator_defn'], @$ar_line_csv[$fV[5]]);
-						for (reset($ar_values); list($kTag, $vTag) = each($ar_values);)
+						foreach ($ar_values as $kTag => $vTag)
 						{
 							/* Skip empty values */
 							if (trim($vTag) == ''){ continue; }
@@ -825,7 +842,7 @@ function gw_import_csv()
 					case 'trns':
 					case 'abbr':
 						$ar_trnsabbr = explode($gw_this['vars']['arPost']['str_separator_defn'], $ar_line_csv[$fV[5]]);
-						for (reset($ar_trnsabbr); list($kTag, $vTag) = each($ar_trnsabbr);)
+						foreach ($ar_trnsabbr as $kTag => $vTag)
 						{
 							/* Skip empty values */
 							if (trim($vTag) == ''){ continue; }
@@ -848,13 +865,13 @@ function gw_import_csv()
 							$arDuplicates[$uid][$k1][$fK] = implode('', $ar_trnsabbr);
 						}
 					break;
-					case 'trsp';
+					case 'trsp':
 					case 'usg':
 					case 'src':
 					case 'phone':
 					case 'address':
 						$ar_values = explode($gw_this['vars']['arPost']['str_separator_defn'], @$ar_line_csv[$fV[5]]);
-						for (reset($ar_values); list($kTag, $vTag) = each($ar_values);)
+						foreach ($ar_values as $kTag => $vTag)
 						{
 							/* Skip empty values */
 							if (trim($vTag) == ''){ continue; }
@@ -894,16 +911,16 @@ function gw_import_csv()
 		3. Create keywords.
 	*/
 	/* Exclude stopwords */
-	$arData = $arQ = $arStatus = array();
+	$arData = $arQ = $arStatus = [];
 	$arStop = gw_get_stopwords($arDictParam);
 #	prn_r( $arXML );
-	for (reset($arXML); list($uid, $v1) = each($arXML);)
+	foreach ($arXML as $uid => $v1)
 	{
 		/* Start timer per a term */
 		$time_start = list($sm, $ss) = explode(' ', microtime());
 
 		/* Prepare keywords per field */
-		for (reset($v1); list($id_field, $v2) = each($v1);)
+		foreach ($v1 as $id_field => $v2)
 		{
 			if (!isset($arFields[$id_field])) { continue; }
 			$fV =& $arFields[$id_field];
@@ -911,7 +928,7 @@ function gw_import_csv()
 			$v2 = str_replace(']]>', '', $v2);
 			/* Get maximum search length per field */
 			$int_min_length = (isset($fV[2]) && ($fV[2] != 'auto') && ($fV[2] != '')) ? $fV[2] : $arDictParam['min_srch_length'];
-			$ar_keywords[$uid][$id_field] = text2keywords( text_normalize($v2), $arDictParam['min_srch_length'], 25, $sys['internal_encoding'] );
+			$ar_keywords[$uid][$id_field] = text2keywords( text_normalize($v2), $arDictParam['min_srch_length'], 25, 'UTF-8' );
 			/* Remove stopwords from parsed strings only (others are empty) */
 			$ar_keywords[$uid][$id_field] = gw_array_exclude( $ar_keywords[$uid][$id_field], $arStop);
 			if (empty($ar_keywords[$uid][$id_field]))
@@ -934,7 +951,7 @@ function gw_import_csv()
 		$arData[$uid]['defn'] = '<defn>'.implode('', $v1).'</defn>';
 		if (isset($arDuplicates[$uid]))
 		{
-			for (reset($arDuplicates[$uid]); list($kD, $arVd) = each($arDuplicates[$uid]);)
+			foreach ($arDuplicates[$uid] as $kD => $arVd)
 			{
 				unset($arVd[1]);
 				$arData[$uid]['defn'] .= '<defn>'.implode('', $arVd).'</defn>';
@@ -954,15 +971,20 @@ function gw_import_csv()
 			$arData[$uid]['defn'] = preg_replace('/[^\\\](\\\r\\\n|\\\r|\\\n|\\\t)/', '\\\\' . "\\1", $arData[$uid]['defn']);
 		}
 		/* Automatically parse URLs */
-		$arData[$uid]['defn'] = preg_replace("/(^|\[|\s)((http|https|news|ftp|aim|callto|ed2k):\/\/\w+[^\s\[\\]]+)/ie"  , "gw_regex_url(array('html' => '\\2', 'show' => '\\2', 'st' => '\\1'))", $arData[$uid]['defn']);
+        $arData[$uid]['defn'] = preg_replace_callback(
+            '/(^|\[|\s)((http|https|news|ftp|aim|callto|ed2k):\/\/\w+[^\s\[\]\\\\]+)/i',
+            'gw_regex_url',
+            $arData[$uid]['defn']
+        );
 
-		$qT = $arTermMap = $arQ = array();
+		$qT = $arTermMap = $arQ = [];
 		$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
 		$qT['id'] = $arData[$uid]['id'];
-		if ($qT['id'] == '')
+		/* The ID is an integer, 0 when the CSV column is empty */
+		if (!$qT['id'])
 		{
-			$id_term_db = $oDb->MaxId($arDictParam['tablename'], 'id');
-			$qT['id'] = mt_rand($id_term_db, ($sys['leech_factor'] * 2) + $id_term_db);
+			$id_term_db = $oDb->NextId($arDictParam['tablename'], 'id');
+			$qT['id'] = $id_term_db;
 		}
 		/* Set time */
 		$qT['date_modified'] = $qT['date_created'] = $sys['time_now_gmt_unix'] - 60;
@@ -972,13 +994,13 @@ function gw_import_csv()
 		if ($gw_this['vars']['arPost']['is_check_exist'])
 		{
 			/* Strict search for an existent term including special chars */
-			if ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[$uid][1]) )
+			$is_strict_search = ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[$uid][1]));
+			if ($is_strict_search)
 			{
-				$ar_chars_sql = array('\\' => '\\\\', '\\%' => '\\\\\\\%', '\\_' => '\\\\\\\_', '\\"' => '\\\\\\\"', "\\'" => "\\\\\\\'");
 				$sql = $oSqlQ->getQ('get-term-exists-spec',
-								$arDictParam['tablename'],
-							str_replace(array_keys($ar_chars_sql), array_values($ar_chars_sql), gw_addslashes($str_term_src)),
-							$qT['id']
+					$arDictParam['tablename'],
+					gw_text_sql($str_term_src),
+					$qT['id']
 				);
 			}
 			else
@@ -991,7 +1013,7 @@ function gw_import_csv()
 			}
 			$arSql = $oDb->sqlExec($sql);
 			/* Compare founded values with imported values */
-			for (; list($arK, $arV) = each($arSql);)
+			foreach ($arSql as $arK => $arV)
 			{
 				/* Imported Term ID and an existent Term ID are the same */
 				if ($arV['id'] == $qT['id'])
@@ -1000,7 +1022,17 @@ function gw_import_csv()
 					$is_term_exists = 1;
 					break;
 				}
-				$ar_kw_existent_term = text2keywords( $oCase->nc($arV['term']), 1, 25, $sys['internal_encoding'] );
+				/* Strict search returns only the same term */
+				if ($is_strict_search)
+				{
+					$is_term_exists = 1;
+					break;
+				}
+				/* Compare using keywords, built the same way as for the imported term */
+				$ar_kw_existent_term = gw_array_exclude(
+					text2keywords(text_normalize($arV['term']), $arDictParam['min_srch_length'], 25, 'UTF-8'),
+					$arStop
+				);
 				sort($ar_keywords[$uid][1]);
 				sort($ar_kw_existent_term);
 				if (implode('', $ar_keywords[$uid][1]) == implode('', $ar_kw_existent_term))
@@ -1022,7 +1054,7 @@ function gw_import_csv()
 
 		/* -- Custom Alphabetic Toolbar -- */
 		/* Select custom rules for uppercasing */
-		for (reset($arCustomAZOrder); list($arK, $arV) = each($arCustomAZOrder);)
+		foreach ($arCustomAZOrder as $arK => $arV)
 		{
 			$str_term_src = str_replace($arV['az_value_lc'], $arV['az_value'], $str_term_src);
 		}
@@ -1030,9 +1062,9 @@ function gw_import_csv()
 		$str_term_src_uc = $oCase->uc( $str_term_src );
 		$qT['term_order'] = $str_term_src_uc;
 		$qT['term_a'] = $qT['term_b'] = $qT['term_c'] = $qT['term_d'] = $qT['term_e'] = $qT['term_f'] = 0;
-		$qT['term_3'] = ($arData[$uid]['term_3'] == '') ? $oFunc->mb_substr($str_term_src_uc, 2, 1, $sys['internal_encoding']) : $arData[$uid]['term_3'];
-		$qT['term_2'] = ($arData[$uid]['term_2'] == '') ? $oFunc->mb_substr($str_term_src_uc, 1, 1, $sys['internal_encoding']) : $arData[$uid]['term_2'];
-		$qT['term_1'] = ($arData[$uid]['term_1'] == '') ? $oFunc->mb_substr($str_term_src_uc, 0, 1, $sys['internal_encoding']) : $arData[$uid]['term_1'];
+		$qT['term_3'] = ($arData[$uid]['term_3'] == '') ? mb_substr($str_term_src_uc, 2, 1) : $arData[$uid]['term_3'];
+		$qT['term_2'] = ($arData[$uid]['term_2'] == '') ? mb_substr($str_term_src_uc, 1, 1) : $arData[$uid]['term_2'];
+		$qT['term_1'] = ($arData[$uid]['term_1'] == '') ? mb_substr($str_term_src_uc, 0, 1) : $arData[$uid]['term_1'];
 
 		/* 24 apr 2008: Even better URI. Added transliteration. */
 		$qT['term_uri'] = ($arData[$uid]['term_uri'] == '') ? $qT['id'].'-'.$oCase->translit( $oCase->lc($str_term_src)) : $arData[$uid]['term_uri'];
@@ -1047,7 +1079,7 @@ function gw_import_csv()
 		/* 0.000203 */
 		$ar_field_names = array('a','b','c','d','e','f');
 		preg_match_all("/./u", $str_term_src_uc, $ar_letters);
-		for (; list($cnt_letter, $letter) = each($ar_letters[0]);)
+		foreach ($ar_letters[0] as $cnt_letter => $letter)
 		{
 			if (isset($ar_field_names[$cnt_letter]))
 			{
@@ -1062,7 +1094,7 @@ function gw_import_csv()
 		$qT['int_bytes'] = strlen($qT['defn']);
 #prn_r( $qT );
 #$oTimer = new gw_timer('a');
-		$qT['crc32u'] = crc32($str_term_src_uc);
+		$qT['crc32u'] = gw_crc32_signed($str_term_src_uc);
 #print $oTimer->endp('a');
 
 		/* Add relation `user to term' */
@@ -1072,7 +1104,7 @@ function gw_import_csv()
 			$arTermMap['term_id'] = $qT['id'];
 			$arTermMap['dict_id'] = $arDictParam['id'];
 			++$gw_this['vars']['int_items_added'];
-			gwAddNewKeywords($arDictParam['id'], $qT['id'], $ar_keywords[$uid], $id_term_old, $is_clean_map, $qT['date_created']);
+            gw_add_keywords($arDictParam['id'], $qT['id'], $ar_keywords[$uid], $id_term_old, $is_clean_map, $qT['date_created']);
 			$arQ[] = gw_sql_replace($qT, $arDictParam['tablename'], 1);
 			$arQ[] = gw_sql_replace($arTermMap, TBL_MAP_USER_TERM, 1);
 
@@ -1098,7 +1130,7 @@ function gw_import_csv()
 		else
 		{
 			/* Post queries */
-			for (reset($arQ); list($qk, $qv) = each($arQ);)
+			foreach ($arQ as $qk => $qv)
 			{
 				$oDb->sqlExec($qv);
 			}
@@ -1129,7 +1161,7 @@ function gw_import_csv()
 		if (isset($gw_this['vars']['arPost']['id_session']))
 		{
 			/* Update session */
-			$oDb->sqlExec( gw_sql_update($q, $sys['tbl_prefix'].'import_sessions', 'id_session = "'. $gw_this['vars']['arPost']['id_session'].'"') );
+			$oDb->sqlExec( gw_sql_update($q, $sys['tbl_prefix'].'import_sessions', 'id_session = "'.gw_text_sql($gw_this['vars']['arPost']['id_session']).'"') );
 			$gw_this['vars']['id_session'] =& $gw_this['vars']['arPost']['id_session'];
 		}
 		else
@@ -1169,7 +1201,7 @@ function gw_import_csv()
 	$sys['memory_spend'] = memory_get_usage();
 }
 /* */
-function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array())
+function getFormImport($vars, $runtime = 0, $arBroken = [], $arReq = [])
 {
 	global $id, $oL, $oSess, $oFunc, $sys, $oCase;
 	global $ar_theme, $gw_this;
@@ -1189,7 +1221,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 	$oForm->Set('formbordercolor', $ar_theme['color_4']);
 	$oForm->Set('formbordercolorL',$ar_theme['color_1']);
 	$oForm->Set('align_buttons',   $sys['css_align_right']);
-	$oForm->Set('charset', $sys['internal_encoding']);
+	$oForm->Set('charset', 'UTF-8');
 	// Upload xml-file
 	if ($sys['is_upload']) { $oForm->Set('enctype', 'multipart/form-data'); }
 	## ----------------------------------------------------
@@ -1198,7 +1230,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 	// reverse array keys <-- values;
 	$arReq = array_flip($arReq);
 	// mark fields as "REQUIRED" and make error messages
-	while (is_array($vars) && list($key, $val) = each($vars) )
+	foreach ((is_array($vars) ? $vars : []) as $key => $val)
 	{
 		$arReqMsg[$key] = $arBrokenMsg[$key] = "";
 		if (isset($arReq[$key])) { $arReqMsg[$key] = '&#160;<span class="red"><strong>*</strong></span>'; }
@@ -1209,8 +1241,8 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 	//
 	##
 	## ----------------------------------------------------
-	$arBoxId = array();
-	$strForm .= getFormTitleNav($oL->m('1061'), '<span style="float:right">'.
+	$arBoxId = [];
+	$strForm .= gw_get_form_title_nav($oL->m('1061'), '<span style="float:right">'.
 				$oForm->get_button('submit').'</span>');
 	$strForm .= '<table class="gw2TableFieldset" width="100%"><tbody>';
 	$strForm .= '<tr><td style="width:1%"></td><td></td></tr>';
@@ -1234,7 +1266,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 					'<td class="td2">' . $arBrokenMsg['xml'] . '<textarea '.
 					' onfocus="if(typeof(document.layers)==\'undefined\'||typeof(ts)==\'undefined\'){ts=1;this.form.elements[\'arPost[\'+\'xml\'+\']\'].select();}"'.
 					' style="width:100%;font:85% \'verdana\',arial,sans-serif"'.
-					' name="arPost[xml]" id="arPost_xml_" dir="ltr" cols="45" rows="10">' . htmlspecialchars_ltgt($vars['xml']) . '</textarea>'.
+					' name="arPost[xml]" id="arPost_xml_" dir="ltr" cols="45" rows="10">' . gw_htmlspecialchars_ltgt($vars['xml']) . '</textarea>'.
 					'</td>'.
 					'</tr>';
 		/* 3 mar 2003 */
@@ -1245,7 +1277,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 			$oForm->setTag('file', 'dir', 'ltr');
 			$strForm .= '<tr>'.
 						'<td class="td1">'.'&#160;'.'</td>'.
-						'<td class="td2">' . $oL->m(1132) . ', '.$oL->m('mb').': <strong>'.$oFunc->number_format($sys['max_upload_size'], 0, $oL->languagelist('4')).'</strong><br />' . $oForm->field('file', 'file_location', '') . '</td>'.
+						'<td class="td2">' . $oL->m(1132) . ', '.$oL->m('mb').': <strong>'.$oFunc->number_format($sys['max_upload_size'], 0, $oL->languagelist(LOCALE_LANG_RULES)).'</strong><br />' . $oForm->field('file', 'file_location', '') . '</td>'.
 						'</tr>';
 		}
 		if (function_exists('xslt_create'))
@@ -1275,7 +1307,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 					'<td class="td2">' . $arBrokenMsg['csv'] . '<textarea '.
 					' onfocus="if(typeof(document.layers)==\'undefined\'||typeof(ts)==\'undefined\'){ts=1;this.form.elements[\'arPost[\'+\'csv\'+\']\'].select();}"'.
 					' style="width:100%;font:85% verdana,arial,sans-serif"'.
-					' name="arPost[csv]" id="arPost_csv_" dir="ltr" cols="45" rows="10">' . htmlspecialchars_ltgt($vars['csv']) . '</textarea>'.
+					' name="arPost[csv]" id="arPost_csv_" dir="ltr" cols="45" rows="10">' . gw_htmlspecialchars_ltgt($vars['csv']) . '</textarea>'.
 					'</td>'.
 					'</tr>';
 		/* 3 mar 2003 */
@@ -1286,7 +1318,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 			$oForm->setTag('file', 'dir', 'ltr');
 			$strForm .= '<tr>'.
 						'<td class="'.$v_class_1.'">&#160;</td>'.
-						'<td class="'.$v_class_2.'">' . $oL->m(1132) . ', '.$oL->m('mb').': <strong>'.$oFunc->number_format($sys['max_upload_size'], 0, $oL->languagelist('4')).'</strong><br />' . $oForm->field('file', 'file_location', '') . '</td>'.
+						'<td class="'.$v_class_2.'">' . $oL->m(1132) . ', '.$oL->m('mb').': <strong>'.$oFunc->number_format($sys['max_upload_size'], 0, $oL->languagelist(LOCALE_LANG_RULES)).'</strong><br />' . $oForm->field('file', 'file_location', '') . '</td>'.
 						'</tr>';
 		}
 		$oForm->setTag('input', 'class', '');
@@ -1315,7 +1347,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 	$strForm .= '</table>';
 
 	/* After posting... */
-	$strForm .= getFormTitleNav($oL->m('options'));
+	$strForm .= gw_get_form_title_nav($oL->m('options'));
 	$tmp['after_post'] = $oSess->user_get('after_post_import');
 	if (!$tmp['after_post'])
 	{
@@ -1381,7 +1413,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 	$ar_time_exec = array(5 => 5, 10 => 10, 20 => 20, 30 => 30, 40 => 40, 50 => 50, 60 => 60);
 	if ($max_execution_time < 60)
 	{
-		$ar_time_exec = array();
+		$ar_time_exec = [];
 		for ($i = 5; $i <= $max_execution_time; $i = $i + 5)
 		{
 			$ar_time_exec[$i] = $i;
@@ -1425,7 +1457,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = array(), $arReq = array(
 } // end of getFormImport()
 // --------------------------------------------------------
 // Prepare variables
-if ($gw_this['vars']['arPost'] == '') { $gw_this['vars']['arPost'] = array(); }
+if ($gw_this['vars']['arPost'] == '') { $gw_this['vars']['arPost'] = []; }
 if (!isset($gw_this['vars']['arPost'][GW_ACTION])) { $gw_this['vars']['arPost'][GW_ACTION] = GW_A_ADD; }
 
 switch ($gw_this['vars']['arPost'][GW_ACTION])
@@ -1451,8 +1483,8 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 
 		if ($vars['format'] == '') { $vars['format'] = 'csv'; }
 
-		$this->str .= getFormImport($vars, 0, 0, array());
-		$arHelpMap['XML'] = htmlspecialchars_ltgt('<line><term t1="T" t2="TE" is_active="1" id="1"><![CDATA[term]]></term><defn><trsp><![CDATA[trsp]]></trsp> <abbr><![CDATA[abbr]]></abbr> <trns><![CDATA[trns]]></trns><![CDATA[defn]]> <usg><![CDATA[usg]]></usg> <syn><![CDATA[syn]]></syn> <antonym><![CDATA[antonym]]></antonym> <see><![CDATA[see]]></see> <src><![CDATA[src]]></src> <address><![CDATA[address]]></address> <phone><![CDATA[phone]]></phone></defn></line>');
+		$this->str .= getFormImport($vars, 0, 0, []);
+		$arHelpMap['XML'] = gw_htmlspecialchars_ltgt('<line><term t1="T" t2="TE" is_active="1" id="1"><![CDATA[term]]></term><defn><trsp><![CDATA[trsp]]></trsp> <abbr><![CDATA[abbr]]></abbr> <trns><![CDATA[trns]]></trns><![CDATA[defn]]> <usg><![CDATA[usg]]></usg> <syn><![CDATA[syn]]></syn> <antonym><![CDATA[antonym]]></antonym> <see><![CDATA[see]]></see> <src><![CDATA[src]]></src> <address><![CDATA[address]]></address> <phone><![CDATA[phone]]></phone></defn></line>');
 		if (function_exists('xslt_create'))
 		{
 			$arHelpMap['validate'] = 'tip011';
@@ -1464,7 +1496,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 
 		$strHelp = '';
 		$strHelp .= '<dl>';
-		for (; list($k, $v) = each($arHelpMap);)
+		foreach ($arHelpMap as $k => $v)
 		{
 			$strHelp .= '<dt><b>' . $oL->m($k) . '</b></dt>';
 			$strHelp .= '<dd>' . $oL->m($v) . '</dd>';
@@ -1487,7 +1519,29 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 			return;
 		}
 
-		$arStatus = array();
+		/* Security: the import session ID is used in SQL and in temporary file paths.
+		   Accept only IDs created by the import (md5, 32 hex chars)
+		   and stored for the current dictionary. */
+		if (isset($this->gw_this['vars']['arPost']['id_session']))
+		{
+			$id_session = $this->gw_this['vars']['arPost']['id_session'];
+			$ar_session = [];
+			if (is_string($id_session) && preg_match('/^[a-f0-9]{32}$/D', $id_session))
+			{
+				$ar_session = $this->oDb->sqlExec('SELECT id_session FROM `'.gw_get_tbl_name('import_sessions').'`
+					WHERE id_session = "'.$id_session.'"
+					AND id_dict = "'.(int)$this->gw_this['vars']['id'].'"
+					LIMIT 1'
+				);
+			}
+			if (empty($ar_session))
+			{
+				$this->str .= '<p class="xu">'.$this->oL->m('reason_9').': id_session</p>';
+				return;
+			}
+		}
+
+		$arStatus = [];
 		$xml_file = '';
 		$cnt = 0;
 		$this->sys['import_filename'] = '';
@@ -1498,16 +1552,12 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		$this->gw_this['vars']['int_items_left'] = 0;
 
 		/* Start import */
-		/* Unpack keys, set delay for key write (See MySQL Manual 5.2.12)*/
-#		$oDb->sqlExec('ALTER TABLE `'. TBL_WORDLIST .'` PACK_KEYS=0 CHECKSUM=0 DELAY_KEY_WRITE=1');
-#		$oDb->sqlExec('ALTER TABLE `'. TBL_WORDMAP .'` PACK_KEYS=0 CHECKSUM=0 DELAY_KEY_WRITE=1');
-#		$oDb->sqlExec('ALTER TABLE `'. $arDictParam['tablename'] .'` PACK_KEYS=0 CHECKSUM=0 DELAY_KEY_WRITE=1');
 		/* Start timer */
 		$oTimer = new gw_timer('import');
 		/* Fix on/off options */
 		$arIsV = array('is_validate', 'is_overwrite', 'is_specialchars', 'is_whitespace',
 						'is_convert_esc', 'is_read_first', 'is_check_exist', 'is_active');
-		for (; list($k, $v) = each($arIsV);)
+		foreach ($arIsV as $k => $v)
 		{
 			$gw_this['vars']['arPost'][$v] = isset($gw_this['vars']['arPost'][$v]) ? $gw_this['vars']['arPost'][$v] : 0;
 		}
@@ -1557,7 +1607,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 			{
 				$q['date_end'] = $this->sys['time_now_gmt_unix'];
 				$q['int_items_passed'] = $this->gw_this['vars']['int_items_passed'];
-				$this->oDb->sqlExec( gw_sql_update($q, $this->sys['tbl_prefix'].'import_sessions', 'id_session = "'. $this->gw_this['vars']['arPost']['id_session'].'"') );
+				$this->oDb->sqlExec( gw_sql_update($q, $this->sys['tbl_prefix'].'import_sessions', 'id_session = "'.gw_text_sql($this->gw_this['vars']['arPost']['id_session']).'"') );
 			}
 
 		}
@@ -1565,29 +1615,29 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		/* Show time usage */
 		$this->str .= '<table cellpadding="2" cellspacing="1" width="100%" border="0"><tbody>';
 		/* Max execution time */
-		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1365).', '.$oL->m(1368).':</td><td><strong>' . $this->oFunc->number_format($arPost['max_execution_time'], 0, $this->oL->languagelist('4')) . '</strong></td></tr>';
+		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1365).', '.$oL->m(1368).':</td><td><strong>' . $this->oFunc->number_format($arPost['max_execution_time'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</strong></td></tr>';
 		/* Memory spend */
-		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1366).', '.$oL->m('kb').':</td><td><strong>' . $this->oFunc->number_format($sys['memory_spend']/1024, 0, $this->oL->languagelist('4')) . '</strong></td></tr>';
+		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1366).', '.$oL->m('kb').':</td><td><strong>' . $this->oFunc->number_format($sys['memory_spend']/1024, 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</strong></td></tr>';
 		/* Time spend, this step */
 		$sys['time_spend'] = $oTimer->end('import');
 		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].';width:50%">'.$oL->m(1367).', '.$oL->m(1368).':</td>';
-		$this->str .= '<td style="width:50%"><strong>' . $this->oFunc->number_format($sys['time_spend'], 2, $this->oL->languagelist('4')) . '</strong></td></tr>';
+		$this->str .= '<td style="width:50%"><strong>' . $this->oFunc->number_format($sys['time_spend'], 2, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</strong></td></tr>';
 		/* Time spend, all steps in total */
 		if (!isset($gw_this['vars']['date_start']))
 		{
 			$gw_this['vars']['date_start'] = $this->sys['time_now_gmt_unix'] - $sys['time_spend'];
 		}
-		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1369).':</td><td><strong>' . $this->oFunc->date_SecToTime($this->sys['time_now_gmt_unix']-$gw_this['vars']['date_start'])  . '</strong></td></tr>';
+		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1369).':</td><td><strong>' . $this->oFunc->dateSecToTime($this->sys['time_now_gmt_unix']-$gw_this['vars']['date_start'])  . '</strong></td></tr>';
 		/* Filename */
 		if (isset($file_location['name']) && ($file_location['name'] != ''))
 		{
 			$this->str .= '<tr class="xt"><td colspan="2">&#160;</td></tr>';
 			$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m(1321).':</td><td><strong>' . $file_location['name'] . '</strong></td></tr>';
-			$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m('size').', '.$oL->m('bytes').':</td><td><strong>'.$this->oFunc->number_format($file_location['size'], 0, $oL->languagelist('4')).'</strong></td></tr>';
+			$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m('size').', '.$oL->m('bytes').':</td><td><strong>'.$this->oFunc->number_format($file_location['size'], 0, $oL->languagelist(LOCALE_LANG_RULES)).'</strong></td></tr>';
 		}
 		$this->str .= '<tr class="xt"><td colspan="2">&#160;</td></tr>';
 		/* The number of added terms */
-		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m('termsamount').':</td><td><strong>'.$this->oFunc->number_format($this->gw_this['vars']['int_items_added'], 0, $oL->languagelist('4')).'</strong></td></tr>';
+		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m('termsamount').':</td><td><strong>'.$this->oFunc->number_format($this->gw_this['vars']['int_items_added'], 0, $oL->languagelist(LOCALE_LANG_RULES)).'</strong></td></tr>';
 
 		/* redirect to... */
 		$str_url = gw_after_redirect_url($gw_this['vars']['arPost']['after']);
@@ -1609,24 +1659,26 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 				display_countdown();
 			</script>';
 			/* Redirect URL */
-			$str_url = 'a=import&arPost[format]='.$gw_this['vars']['arPost']['format'].'&arPost[after]='.GW_AFTER_TERM_GW_A_IMPORT.'&'.GW_TARGET.'='.GW_T_TERMS.'&id='.$this->gw_this['vars']['id'].'&post=1&arPost[id_session]='.$this->gw_this['vars']['id_session'];
+			$str_url = 'a=import&arPost[format]='.$gw_this['vars']['arPost']['format'].'&arPost[after]='.GW_AFTER_TERM_GW_A_IMPORT.'&'.GW_TARGET.'='.GW_T_TERMS.'&id='.$this->gw_this['vars']['id'].'&post=1&arPost[id_session]='.$this->gw_this['vars']['id_session'].'&'.gw_csrf_url_param();
 			$this->oTpl->addVal( 'v:meta_refresh', gethtml_metarefresh($this->sys['page_admin'].'?'.$str_url, $this->sys['time_refresh']) );
-			$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'. sprintf("%s+:</td><td><strong>%s</strong></td></tr>", $oL->m('termsamount'), $this->oFunc->number_format($gw_this['vars']['int_items_left'], 0, $oL->languagelist('4')) );
+			$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'. sprintf("%s+:</td><td><strong>%s</strong></td></tr>", $oL->m('termsamount'), $this->oFunc->number_format($gw_this['vars']['int_items_left'], 0, $oL->languagelist(LOCALE_LANG_RULES)) );
 		}
 		/* The number of total terms */
-		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'.$oL->m('total').':</td><td><strong>'.$this->oFunc->number_format($this->gw_this['vars']['int_items_total'], 0, $oL->languagelist('4')).'</strong></td></tr>';
+		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'
+            .$oL->m('total').':</td><td><strong>'.$this->oFunc->number_format($this->gw_this['vars']['int_items_total'], 0, $oL->languagelist(LOCALE_LANG_RULES)).'</strong></td></tr>';
 		/* Terms per second */
-		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'. sprintf("%s, %s:</td><td><strong>%s</strong></td></tr>", $oL->m('1149'), $oL->m('1150'), $this->oFunc->number_format($gw_this['vars']['int_items_added']/$oTimer->end('import'), 1, $this->oL->languagelist('4')) );
+		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'
+            . sprintf("%s, %s:</td><td><strong>%s</strong></td></tr>", $oL->m('1149'), $oL->m('1150'), $this->oFunc->number_format($gw_this['vars']['int_items_added']/$oTimer->end('import'), 1, $this->oL->languagelist(LOCALE_LANG_RULES)) );
 		$this->str .= '</tbody></table>';
 
 		$this->str .= '<ul class="gwsql">';
-		for (reset($arStatus); list($k, $t) = each($arStatus);)
+		foreach ($arStatus as $k => $t)
 		{
 			$t = str_replace("\r\n", ' ', $t);
 			$t = str_replace("\n", ' ', $t);
 			$t = str_replace("\r", ' ', $t);
 			$t = str_replace("\t", ' ', $t);
-			$t = htmlspecialchars_ltgt($t);
+			$t = gw_htmlspecialchars_ltgt($t);
 			$t = gw_highlight_sql($t);
 			$this->str .= '<li>'.$t.'</li>';
 		}
@@ -1647,6 +1699,3 @@ break;
 default:
 break;
 }
-
-/* End of file */
-?>

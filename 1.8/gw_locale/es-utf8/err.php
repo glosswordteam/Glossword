@@ -29,6 +29,7 @@ $lang['1255'] = 'No hay datos';
 $lang['1254'] = 'Demasiados registros. El número máximo es: %s. Ha introducido: %s.';
 $lang['1090'] = 'Dirección de email incorrecta. Pruebe de nuevo.';
 $lang['1079'] = 'Errores';
+$lang['reason_27'] = 'La acción no se ha realizado: la página está desactualizada. Vuelva a cargar la página e inténtelo de nuevo.';
 $lang['reason_26'] = 'El término no existe';
 $lang['reason_25'] = 'El término ya existe';
 $lang['reason_24'] = 'Su cuenta ha sido activada. El nombre de usario y la contraseña han sido enviados al email que indicó en la página de registro.';
@@ -48,14 +49,13 @@ $lang['reason_11'] = 'No se pudo eliminar';
 $lang['reason_10'] = 'Fichero `%s` no encontrado';
 $lang['reason_9'] = 'Incorrecto';
 $lang['reason_8'] = 'La función %s no está instalada';
-$lang['reason_6'] = 'Imposible cargar la extensión PHP `iconv` o `recode`';
 $lang['reason_5'] = 'No hay resultados';
 $lang['reason_4'] = 'No se encontraron diccionarios';
 $lang['reason_3'] = 'Diccionarios encontrados en esta categoría';
 $lang['reason_2'] = 'Hay más categorías dentro de esta categoría.';
 $lang['reason_1'] = 'Última categoría. Al menos una de las categorías debe existir';
 $lang['reason_7'] = 'No se encontraron diccionarios';
+$lang['user_notice_no_email'] = 'Indique una dirección de correo para enviar el aviso de registro.';
 /**
  * The end of translation file.
  */
-?>

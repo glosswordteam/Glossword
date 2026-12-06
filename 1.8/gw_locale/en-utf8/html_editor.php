@@ -25,7 +25,7 @@ $lang['ed_copyright'] = 'copyright mark';
 $lang['ed_eurosign'] = 'euro sign';
 $lang['ed_trademark'] = 'trademark';
 $lang['ed_underline'] = 'underline';
-$lang['prompt_url'] = 'Enter URL (Example: http://glossword.info/)';
+$lang['prompt_url'] = 'Enter URL (Example: http://glossword.biz/)';
 $lang['prompt_lnk'] = 'Enter a link (term for search)';
 $lang['prompt_txt'] = 'Enter text (this text will be linked)';
 $lang['ed_nbsp'] = 'non-breakable space';
@@ -38,4 +38,3 @@ $lang['ed_bold'] = 'bold';
 /**
  * The end of translation file.
  */
-?>

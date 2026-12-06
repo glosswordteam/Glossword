@@ -195,7 +195,7 @@ div.actions-secondary {
 	white-space: nowrap;
 }
 .actions-third span { white-space: nowrap; }
-.actions-third a, .actions-third a:visited {
+.actions-third a, .actions-third a:visited, .actions-third button {
 	background: #eaf8ce url("bg_button_edit.png");
 	border-bottom: #acc872 1px solid;
 	border-left: #e6ffaf 1px solid;
@@ -215,7 +215,7 @@ div.actions-secondary {
 	
 }
 
-.actions-third a:hover {
+.actions-third a:hover, .actions-third button:hover {
 	text-decoration: none;
 	border: 1px solid #a5def6;
 	color: #077cae; 
@@ -233,4 +233,43 @@ div.actions-secondary {
 	text-align: center;
 	padding: 5px 10px 15px 10px;
 	margin-bottom: 1em;
+}
+
+.actions-third a.btn-default-on,
+.actions-third a.btn-default-on:visited {
+	background: #eaf8ce url("bg_button_edit.png");
+	border-bottom: #acc872 1px solid;
+	border-left: #e6ffaf 1px solid;
+	border-right: #acc872 1px solid;
+	border-top: #e6ffaf 1px solid;
+	color: #2f6b00;
+}
+
+.actions-third a.btn-default-on:hover {
+	background: #eaf8ce url("bg_button_edit.png");
+	border-bottom: #acc872 1px solid;
+	border-left: #e6ffaf 1px solid;
+	border-right: #acc872 1px solid;
+	border-top: #e6ffaf 1px solid;
+	color: #1f4d00;
+}
+
+.actions-third a.btn-default-off,
+.actions-third a.btn-default-off:visited {
+	background: #d9d9d9 url("bg_button_cancel.png");
+	border-bottom: #b6b6b6 1px solid;
+	border-left: #eee 1px solid;
+	border-right: #b6b6b6 1px solid;
+	border-top: #eee 1px solid;
+	color: #888;
+	cursor: pointer;
+}
+
+.actions-third a.btn-default-off:hover {
+	background: #e3e3e3 url("bg_button_cancel.png");
+	border-bottom: #b6b6b6 1px solid;
+	border-left: #eee 1px solid;
+	border-right: #b6b6b6 1px solid;
+	border-top: #eee 1px solid;
+	color: #666;
 }

@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ */
+
 if (!defined('IS_CLASS_GW2_HTMLTAGS')) {
     define('IS_CLASS_GW2_HTMLTAGS', 1);
 
@@ -97,7 +109,7 @@ if (!defined('IS_CLASS_GW2_HTMLTAGS')) {
                 parse_str($ar_path[1], $ar_url);
                 if ($this->is_sef && isset($this->sef_rule)) {
                     foreach ($this->sef_rule as $expr => $rule) {
-                        if (isset($ar_url[$this->v_get]) && (!$expr || strpos($ar_path[1], $expr))) {
+                        if (isset($ar_url[$this->v_get]) && (!$expr || strpos($ar_path[1], $expr) !== false)) {
                             $url = $this->url_do_sef($rule, $ar_url[$this->v_get]);
                         }
                     }

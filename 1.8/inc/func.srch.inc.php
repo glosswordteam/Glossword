@@ -1,45 +1,58 @@
 <?php
 
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008-2010 Glossword.biz team
- *  © 2002-2008 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if ( !defined( 'IN_GW' ) )
-{
-	die( '<!-- $Id: func.srch.inc.php 84 2007-06-19 13:01:21Z yrtimd $ -->' );
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
 }
 
 
 /**
- * Load the list of stopwords based on dictionary settings
+ * Load stop words list according to dictionary settings.
  *
- * @param    array  $arDictParam Dictionary parameters
- * @return   array  Array with stopwords (if any)
+ * @param array $dict_params Dictionary parameters.
+ *
+ * @return array
  */
-function gw_get_stopwords ( $arDictParam )
+function gw_get_stopwords($dict_params)
 {
-	global $oL;
-	$a_stopwords = array ( );
-	if ( !isset( $arDictParam['is_filter_stopwords'] ) )
-	{
-		return $a_stopwords;
-	}
-	if ( $arDictParam['is_filter_stopwords'] && is_array( $arDictParam['ar_filter_stopwords'] ) )
-	{
-		for ( reset( $arDictParam['ar_filter_stopwords'] ); list($locale_id, $vS) = each( $arDictParam['ar_filter_stopwords'] ); )
-		{
-			$a_stopwords = array_merge( $a_stopwords, array_flip( $oL->getCustom( 'stop_words', $locale_id, 'return' ) ) );
-		}
-		$a_stopwords = array_keys( $a_stopwords );
-	}
-	return $a_stopwords;
+    global $oL;
+
+    $stopwords = [];
+
+    if (empty($dict_params['is_filter_stopwords'])) {
+        return $stopwords;
+    }
+
+    if (empty($dict_params['ar_filter_stopwords']) || !is_array($dict_params['ar_filter_stopwords'])) {
+        return $stopwords;
+    }
+
+    foreach ($dict_params['ar_filter_stopwords'] as $locale_id => $is_enabled) {
+        if (!$is_enabled) {
+            continue;
+        }
+
+        $locale_stopwords = $oL->fetchCustomPhrases('stop_words', $locale_id);
+
+        if (!is_array($locale_stopwords) || empty($locale_stopwords)) {
+            continue;
+        }
+
+        $stopwords += array_flip($locale_stopwords);
+    }
+
+    return array_keys($stopwords);
 }
 
 
@@ -47,11 +60,11 @@ function gw_get_stopwords ( $arDictParam )
  * Main function for searching terms.
  *
  * @param    string  $q Search query string
- * @param    array   $arDict_Ids Dictionary IDs
+ * @param    array   $ar_dict_ids Dictionary IDs
  * @param    array   $a_search_params Search parameters
  * @return   array   String term items, int total terms
  */
-function gw_search ( $q, $arDict_Ids, $a_search_params )
+function gw_search ( $q, $ar_dict_ids, $a_search_params )
 {
 	global $arDictParam, $sys, $gw_this;
 	global $oSqlQ, $oDb, $oHtml, $oFunc, $oL;
@@ -91,7 +104,7 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 	if ( GW_IS_BROWSE_ADMIN )
 	{
 		$page_index = $sys['page_admin'];
-		$a_keywords = text2keywords( text_normalize( $q ), 1, 25, $sys['internal_encoding'] );
+		$a_keywords = text2keywords( text_normalize( $q ), 1, 25, 'UTF-8' );
 		if ( $q == '' )
 		{
 			$tmp['arCache']['found_total'] = 0;
@@ -107,22 +120,22 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 		if ( isset( $arDictParam['min_srch_length'] ) )
 		{
 			/* Search in single dictionary */
-			$a_keywords = text2keywords( text_normalize( $q ), $arDictParam['min_srch_length'], 25, $sys['internal_encoding'] );
+			$a_keywords = text2keywords( text_normalize( $q ), $arDictParam['min_srch_length'], 25, 'UTF-8' );
 		}
 		else
 		{
 			/* Search in multiple dictionaries */
-			$a_keywords = text2keywords( text_normalize( $q ), 1, 25, $sys['internal_encoding'] );
+			$a_keywords = text2keywords( text_normalize( $q ), 1, 25, 'UTF-8' );
 			$arDictParam['min_srch_length'] = 1;
 		}
 		/* Check for empty queries */
-		if ( $oFunc->mb_strlen( str_replace( '*', '', $q ), $sys['internal_encoding'] ) < $arDictParam['min_srch_length'] )
+		if ( mb_strlen( str_replace( '*', '', $q ) ) < $arDictParam['min_srch_length'] )
 		{
 			$strA[0] = $oL->m( 'error' );
 			return $strA;
 		}
 		/* Check for empty list of dictionaries */
-		if ( empty( $arDict_Ids ) )
+		if ( empty( $ar_dict_ids ) )
 		{
 			$strA[0] = $oL->m( 'error' );
 			return $strA;
@@ -141,17 +154,17 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 
 	/* Search in single dictionary */
 	$a_stopwords = array ( );
-	if ( sizeof( $arDict_Ids ) == 1 )
+	if ( sizeof( $ar_dict_ids ) == 1 )
 	{
-		$tmp['arCache']['id_d'] = $arDict_Ids[0];
-		$tmp['redirect_url'][0] = 'd=' . $arDict_Ids[0];
+		$tmp['arCache']['id_d'] = $ar_dict_ids[0];
+		$tmp['redirect_url'][0] = 'd=' . $ar_dict_ids[0];
 		/* Get stopwords */
 		$a_stopwords = gw_get_stopwords( $arDictParam );
 		$a_keywords = gw_array_exclude( $a_keywords, $a_stopwords );
 	}
-	for ( reset( $arDict_Ids ); list($k, $dictK) = each( $arDict_Ids ); )
+	foreach ($ar_dict_ids as $k => $dictK)
 	{
-		$tmp['arDictParam'][$dictK] = getDictParam( $dictK );
+		$tmp['arDictParam'][$dictK] = gw_get_dict_param($dictK );
 	}
 	$a_stopwords = array ( );
 	$tmp['intKeywords'] = sizeof( $a_keywords );
@@ -164,7 +177,7 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 	#exit;
 	// Assign `Unique ID' to query.
 	// Already uppercased, without stopwords, without special symbols, alphabetically sorted. Nice.
-	$tmp['arCache']['id_srch'] = md5( implode( '', $a_keywords ) . implode( '', $arDict_Ids ) . $tmp['arCache']['srch_settings']['in'] . $a_search_params['adv'] );
+	$tmp['arCache']['id_srch'] = md5( implode( '', $a_keywords ) . implode( '', $ar_dict_ids ) . $tmp['arCache']['srch_settings']['in'] . $a_search_params['adv'] );
 	// -----------------------------------------------
 	// Check for an existent query, if exists, get results and add hits + 1
 	if ( $sys['is_cache_search'] && $a_search_params['adv'] != 'phrase' )
@@ -232,7 +245,7 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 				break;
 			default:
 				/* Search by fields */
-				for ( reset( $a_search_params['in'] ); list($inK, $inV) = each( $a_search_params['in'] ); )
+				foreach ($a_search_params['in'] as $inK => $inV)
 				{
 					$tmp['arIn'][] = $inV;
 				}
@@ -253,8 +266,6 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 		if ( $a_search_params['adv'] == 'all'
 				|| $a_search_params['adv'] == 'phrase' )
 		{
-			/* Allows wildcard search */
-			$a_keywords = gw_text_wildcars( $a_keywords, 'sql' );
 
 			/* List all terms from one dictionary, for admin only */
 			if ( str_replace( '*', '', $q ) == '' )
@@ -265,22 +276,22 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 				}
 				else
 				{
-					$sql = $oSqlQ->getQ( 'get-terms-all', $arDictParam['tablename'], $arDict_Ids[0] );
+					$sql = $oSqlQ->getQ( 'get-terms-all', $arDictParam['tablename'], $ar_dict_ids[0] );
 				}
 #prn_r( $sql );
 #exit;
 				$arSql = $oDb->sqlExec( $sql );
 				/* Re-organize search results per dictionary . */
 				$i_cnt = 0;
-				for (; list($sqlK, $sqlV) = each( $arSql ); )
+				foreach ($arSql as $sqlK => $sqlV)
 				{
 					$tmp['a_results_temp'][$arDictParam['id']][$sqlV['term_id']][] = $sqlV['term_id'];
 					unset( $arSql[$i_cnt] );
 					$i_cnt++;
 				}
-				for ( reset( $tmp['a_results_temp'] ); list($dictK, $resultsV) = each( $tmp['a_results_temp'] ); )
+				foreach ($tmp['a_results_temp'] as $dictK => $resultsV)
 				{
-					while ( list($rK, $rV) = each( $resultsV ) )
+					foreach ($resultsV as $rK => $rV)
 					{
 						$tmp['arResults'][$dictK][] = $rK;
 						$tmp['arCache']['found']++;
@@ -293,39 +304,37 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 			}
 			else /* usual search */
 			{
-				for ( reset( $arDict_Ids ); list($kk, $id_dict) = each( $arDict_Ids ); )
-				{
+                foreach ($ar_dict_ids as $id_dict) {
 					/* Go for each word */
-					for ( reset( $a_keywords ); list($k, $v) = each( $a_keywords ); )
-					{
-						/* 11 April 2008: Enable like fulltext seach for Chinese, Japanese and Korean characters */
-						if ( preg_match( '/[\x{3040}-\x{312F}|\x{3400}-\x{9FFF}|\x{AC00}-\x{D7AF}]/u', $v, $ar_matches ) )
-						{
-							$v = '%' . $v . '%';
-						}
+                    foreach ($a_keywords as $keyword) {
+
+                        $keyword = (string) $keyword;
+                        $sql_like = gw_text_sql_like($keyword);
+
+                        /* 11 April 2008: Enable LIKE fulltext search for Chinese, Japanese and Korean characters */
+                        if (preg_match('/[\x{3040}-\x{312F}|\x{3400}-\x{9FFF}|\x{AC00}-\x{D7AF}]/u', $keyword)) {
+                            $sql_like = '%' . $sql_like . '%';
+                        }
+
 						/* 18 July 2007: Enable auto-asterisks for Chinese characters */
 						/* 06 May 2008: Enable auto-asterisks for Japanese and Korean characters */
-						if ( $oFunc->mb_strlen( $v, $sys['internal_encoding'] ) == 1 && function_exists( 'mb_encode_numericentity' ) )
-						{
-							$v_numeric = $v;
-							/* Hiragana, Katakana, Bopomofo */
-							$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0x3040, 0x312F, 0, 0xFFFF ), 'UTF-8' );
-							/* CJK */
-							$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0x3400, 0x9FFF, 0, 0xFFFF ), 'UTF-8' );
-							/* Hangul */
-							$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0xAC00, 0xD7AF, 0, 0xFFFF ), 'UTF-8' );
-							$v_numeric = intval( str_replace( '&#', '', str_replace( ';', '', $v_numeric ) ) );
-							if ( ($v_numeric >= 0x3040 && $v_numeric <= 0x312F)
-									|| ($v_numeric >= 0x3400 && $v_numeric <= 0x9FFF)
-									|| ($v_numeric >= 0xAC00 && $v_numeric <= 0xD7AF)
-							)
-							{
-								$v = '%' . $v . '%';
-							}
-						}
+                        if (mb_strlen($keyword) == 1) {
+                            $keyword_numeric = $keyword;
+                            $keyword_numeric = mb_encode_numericentity($keyword_numeric, [0x3040, 0x312F, 0, 0xFFFF]);
+                            $keyword_numeric = mb_encode_numericentity($keyword_numeric, [0x3400, 0x9FFF, 0, 0xFFFF]);
+                            $keyword_numeric = mb_encode_numericentity($keyword_numeric, [0xAC00, 0xD7AF, 0, 0xFFFF]);
+                            $keyword_numeric = (int) str_replace(['&#', ';'], '', $keyword_numeric);
+
+                            if (($keyword_numeric >= 0x3040 && $keyword_numeric <= 0x312F)
+                                || ($keyword_numeric >= 0x3400 && $keyword_numeric <= 0x9FFF)
+                                || ($keyword_numeric >= 0xAC00 && $keyword_numeric <= 0xD7AF)
+                            ) {
+                                $sql_like = '%' . $sql_like . '%';
+                            }
+                        }
 						/* */
-						$sql_word_srch = "k.word_text LIKE '" . $v . "'";
-						$sql_table_match = ', `' . $tmp['arDictParam'][$id_dict]['tablename'] . '` as t';
+                        $sql_word_srch = "k.word_text LIKE '" . $sql_like . "' ESCAPE '\\\\'";
+                        $sql_table_match = ', `' . $tmp['arDictParam'][$id_dict]['tablename'] . '` as t';
 						/* 1.8.7: Exclude removed terms */
 						$sql_term_match .= ' AND t.is_active != "3" ';
 
@@ -341,77 +350,71 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 						/* Frontend */
 #prn_r( $sql );
 #exit;
-						$arSql = $oDb->sqlExec( $sql );
+                        $ar_sql = $oDb->sqlExec( $sql );
 
 						/* Re-organize search results per dictionary */
 						$i_cnt = 0;
 
 						/* SEF mode */
-						switch ( $sys['pages_link_mode'] )
-						{
-							case GW_PAGE_LINK_NAME:
-								$term_field = 'term';
-								break;
-							case GW_PAGE_LINK_URI:
-								$term_field = 'term_uri';
-								break;
-							default:
-								$term_field = 'term_id';
-								break;
-						}
+                        switch ($sys['pages_link_mode']) {
+                            case GW_PAGE_LINK_NAME:
+                                $term_field = 'term';
+                                break;
+                            case GW_PAGE_LINK_URI:
+                                $term_field = 'term_uri';
+                                break;
+                            default:
+                                $term_field = 'term_id';
+                                break;
+                        }
 #						prn_r( $arSql );
 						/* $arSql has always at least one item in array */
-						while ( $i_cnt < $i_max_search_results && list( $sqlK, $sqlV ) = each( $arSql ) )
-						{
-							/* Term */
-							if ( isset( $sqlV['term'] ) )
-							{
-#								$id_term_redirect = ($sqlV[$term_field] == '') ? $sqlV['term'] : $sqlV[$term_field];
-							}
-							else
-							{
-								/* Search in all dictionaries */
-								$id_term_redirect = $sqlV['term_id'];
-								$term_field = 'term_id';
-							}
-							if ( $a_search_params['adv'] == 'phrase' )
-							{
-								/* We can select keywords from database or create new */
-								$a_keywordsTerm = text2keywords( text_normalize( $sqlV['term'] ), 1, 25, $sys['internal_encoding'] );
-#								$sql = $oSqlQ->getQ('srch-keyword-by-term',  implode(',', $arDict_Ids), $sql_term_match, $sqlV['term_id'] );
-								sort( $a_keywordsTerm );
-								if ( implode( '', $a_keywordsTerm ) == implode( '', $a_keywords ) )
-								{
-									$tmp['a_results_temp'][$sqlV['dict_id']][$sqlV['term_id']][] = $sqlV[$term_field];
-									$i_cnt++;
-									$id_term_redirect = ($sqlV[$term_field] == '') ? $sqlV['term'] : $sqlV[$term_field];
-								}
-								else
-								{
-									continue;
-								}
-							}
-							else
-							{
-								$tmp['a_results_temp'][$sqlV['dict_id']][$sqlV['term_id']][] = $sqlV[$term_field];
-								$i_cnt++;
-							}
-						}
-						$arSql = array ( );
-					}
+                        foreach ($ar_sql as $sql_key => $sql_value) {
+                            if ($i_cnt >= $i_max_search_results) {
+                                break;
+                            }
+
+                            /* Term */
+                            if (isset($sql_value['term'])) {
+                                #       $id_term_redirect = ($sql_value[$term_field] == '') ? $sql_value['term'] : $sql_value[$term_field];
+                            } else {
+                                /* Search in all dictionaries */
+                                $id_term_redirect = $sql_value['term_id'];
+                                $term_field = 'term_id';
+                            }
+
+                            if ($a_search_params['adv'] == 'phrase') {
+                                /* We can select keywords from database or create new */
+                                $a_keywords_term = text2keywords(text_normalize($sql_value['term']), 1, 25);
+                                sort($a_keywords_term);
+
+                                if (implode('', $a_keywords_term) == implode('', $a_keywords)) {
+                                    $tmp['a_results_temp'][(int) $sql_value['dict_id']][(int) $sql_value['term_id']][] = $sql_value[$term_field];
+                                    $i_cnt++;
+                                    $id_term_redirect = ($sql_value[$term_field] == '') ? $sql_value['term'] : $sql_value[$term_field];
+                                } else {
+                                    continue;
+                                }
+                            } else {
+                                $tmp['a_results_temp'][(int) $sql_value['dict_id']][(int) $sql_value['term_id']][] = $sql_value[$term_field];
+                                $i_cnt++;
+                            }
+                        } // forarch
+                        $arSql = [];
+                    }
 				}
 #prn_r( $tmp );
 #exit;
 				/* Now sort search results */
-				for ( reset( $tmp['a_results_temp'] ); list($dictK, $resultsV) = each( $tmp['a_results_temp'] ); )
+				foreach ($tmp['a_results_temp'] as $dictK => $resultsV)
 				{
 					/* Get stopwords per dictionary */
-					$a_current_dict_params = getDictParam( $dictK );
+					$a_current_dict_params = gw_get_dict_param($dictK );
 					$a_stopwords = gw_get_stopwords( $a_current_dict_params );
 					$a_keywordsD = gw_array_exclude( $a_keywords, $a_stopwords );
 					$tmp['intKeywords'] = sizeof( $a_keywordsD );
 					$tmp['arResults'][$dictK] = array ( );
-					while ( list($rK, $id_terms) = each( $resultsV ) )
+					foreach ($resultsV as $rK => $id_terms)
 					{
 						if ( $a_search_params['adv'] != 'phrase'
 								&& sizeof( $id_terms ) != $tmp['intKeywords'] )
@@ -441,7 +444,7 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 			/* ----------------------------------------- */
 			/* 28 Sep 2010: Exact match */
 			/* ----------------------------------------- */
-			foreach ( $arDict_Ids as $kk => $id_dict )
+			foreach ( $ar_dict_ids as $kk => $id_dict )
 			{
 				/* Go for each keyword */
 				foreach ( $a_keywords as $k => $v )
@@ -453,15 +456,15 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 					}
 					/* 18 July 2007: Enable auto-asterisks for Chinese characters */
 					/* 06 May 2008: Enable auto-asterisks for Japanese and Korean characters */
-					if ( $oFunc->mb_strlen( $v, $sys['internal_encoding'] ) == 1 && function_exists( 'mb_encode_numericentity' ) )
+					if ( mb_strlen( $v ) == 1 )
 					{
 						$v_numeric = $v;
 						/* Hiragana, Katakana, Bopomofo */
-						$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0x3040, 0x312F, 0, 0xFFFF ), 'UTF-8' );
+						$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0x3040, 0x312F, 0, 0xFFFF ));
 						/* CJK */
-						$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0x3400, 0x9FFF, 0, 0xFFFF ), 'UTF-8' );
+						$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0x3400, 0x9FFF, 0, 0xFFFF ));
 						/* Hangul */
-						$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0xAC00, 0xD7AF, 0, 0xFFFF ), 'UTF-8' );
+						$v_numeric = mb_encode_numericentity( $v_numeric, array ( 0xAC00, 0xD7AF, 0, 0xFFFF ));
 						$v_numeric = intval( str_replace( '&#', '', str_replace( ';', '', $v_numeric ) ) );
 						if ( ($v_numeric >= 0x3040 && $v_numeric <= 0x312F)
 								|| ($v_numeric >= 0x3400 && $v_numeric <= 0x9FFF)
@@ -508,14 +511,14 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 				foreach ( $tmp['a_results_temp'] as $id_dict_results => $a_results )
 				{
 					/* Get stopwords per dictionary */
-					$a_current_dict_params = getDictParam( $id_dict_results );
+					$a_current_dict_params = gw_get_dict_param($id_dict_results );
 					$a_stopwords = gw_get_stopwords( $a_current_dict_params );
 					$a_keywords_diff = gw_array_exclude( $a_keywords, $a_stopwords );
 
 					$tmp['intKeywords'] = sizeof( $a_keywords_diff );
 					$tmp['arResults'][$id_dict_results] = array ( );
 
-					while ( list( $rK, $id_terms) = each( $a_results ) )
+					foreach ($a_results as $rK => $id_terms)
 					{
 						/* Collect matched Term IDs */
 						$tmp['arResults'][$id_dict_results][] = $rK;
@@ -584,7 +587,7 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 	)
 	{
 		$tmp['arCache']['srch_settings'] = unserialize( $tmp['arCache']['srch_settings'] );
-		for ( reset( $tmp['arCache']['srch_settings']['results'] ); list($id_dict, $id_term) = each( $tmp['arCache']['srch_settings']['results'] ); )
+		foreach ($tmp['arCache']['srch_settings']['results'] as $id_dict => $id_term)
 		{
 			gwtk_header( $sys['server_proto'] . $sys['server_host'] .
 					$oHtml->url_normalize(
@@ -605,7 +608,7 @@ function gw_search ( $q, $arDict_Ids, $a_search_params )
 		$tmp['redirect_url'][] = 'note_afterpost=' . urlencode( $gw_this['vars']['note_afterpost'] );
 	}
 	/* */
-	for ( reset( $sys['ar_url_append'] ); list($k, $v) = each( $sys['ar_url_append'] ); )
+	foreach ($sys['ar_url_append'] as $k => $v)
 	{
 		$tmp['redirect_url'][] = $k . '=' . $v;
 	}
@@ -656,9 +659,9 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	$id_dict = in_array( $id_dict, $arSql['arDictIds'] ) ? $id_dict : 0;
 	$cnt_dict = 1;
 	/* Go for each dictionary */
-	for ( reset( $arSql['results'] ); list($dictK, $id_terms) = each( $arSql['results'] ); )
+	foreach ($arSql['results'] as $dictK => $id_terms)
 	{
-		$tmp['arDictParam'][$dictK] = getDictParam( $dictK );
+		$tmp['arDictParam'][$dictK] = gw_get_dict_param($dictK );
 		if ( $cnt_dict == 1 )
 		{
 			/* Selected first dictionary from search results. Used in navigation for search results.
@@ -687,7 +690,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 			/* A part of SQL-request for listing terms */
 			$sql_az = '';
 			$ar_az = array ( );
-			for (; list($k, $v) = each( $arAz ); )
+			foreach ($arAz as $k => $v)
 			{
 				$ar_az[] = $v['value'];
 			}
@@ -794,7 +797,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	$oHtml->setTag( 'a', 'style', 'text-decoration:underline' );
 	/* Resort dictionaries in alphabetic order */
 	$arQ['arDictIdsSorted'] = array ( );
-	for ( reset( $arSql['arDictIds'] ); list($k, $v_id_dict) = each( $arSql['arDictIds'] ); )
+	foreach ($arSql['arDictIds'] as $k => $v_id_dict)
 	{
 		$arSql['arDictIdsSorted'][$v_id_dict]['id'] = $tmp['arDictParam'][$v_id_dict]['id'];
 		$arSql['arDictIdsSorted'][$v_id_dict]['title'] = $tmp['arDictParam'][$v_id_dict]['title'];
@@ -806,7 +809,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	$tmp['dict_href'][3] = 'id_srch=' . $id_srch;
 	$tmp['dict_href'][4] = 'p=1';
 	$cnt = 1;
-	for ( reset( $arSql['arDictIdsSorted'] ); list($k1, $arV) = each( $arSql['arDictIdsSorted'] ); )
+	foreach ($arSql['arDictIdsSorted'] as $k1 => $arV)
 	{
 		$str_found_dict = $k1;
 		/* prepare the list of dictionaries with link to search results */
@@ -843,9 +846,9 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	$cnt = 0;
 #	prn_r( $arA );
 	/* For each re-formated results */
-	for ( reset( $arA ); list($k1, $v1) = each( $arA ); )
+	foreach ($arA as $k1 => $v1)
 	{
-		$arDictParam = getDictParam( $v1['d_id'] );
+		$arDictParam = gw_get_dict_param($v1['d_id'] );
 
 		/* Collect data for template */
 		$oTpl->tmp['d']['search_item'][$k1]['v:term_number'] = (($p - 1) * $arDictParam['page_limit_search']) + $k1 + 1;
@@ -853,7 +856,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 		$oTpl->tmp['d']['search_item'][$k1]['v:id_term'] = $v1['t_id'];
 		if ( GW_IS_BROWSE_ADMIN )
 		{
-			$oTpl->tmp['d']['search_item'][$k1]['v:status'] = $v1['is_active'] ? '' : '<span class="red">' . $oL->m( 'is_0' ) . '</span>';
+			$oTpl->tmp['d']['search_item'][$k1]['v:status'] = $v1['is_active'] ? '' : '<span class="badge badge-secondary">' . $oL->m( 'not_published' ) . '</span>';
 			/* Term is removed */
 			if ( $v1['is_active'] == 3 )
 			{
@@ -878,7 +881,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 				$oHtml->setTag( 'a', 'class', 'submitdel' );
 				$oTpl->tmp['d']['search_item'][$k1]['url:term_remove'] = '<span class="actions-third">' . $oHtml->a( $page_index
 								. '?' . GW_ACTION . '=' . GW_A_REMOVE . '&' . GW_TARGET . '=' . GW_T_TERMS . '&id=' . $v1['d_id'] . '&isConfirm=1&arPost[is_save_history]=1&arPost[after]=' . GW_AFTER_SRCH_BACK
-								. '&tid=' . $v1['t_id'], $oL->m( '3_remove' ) ) . '</span>';
+								. '&tid=' . $v1['t_id'] . '&' . gw_csrf_url_param(), $oL->m( '3_remove' ) ) . '</span>';
 				$oHtml->setTag( 'a', 'class', '' );
 				$oHtml->setTag( 'a', 'onclick', '' );
 			}
@@ -897,11 +900,11 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 			/* highlighted link from search results */
 			if ( trim( $v1['defn'] ) == '' )
 			{
-				$oTpl->tmp['d']['search_item'][$k1]['v:term'] = text_highlight( $v1['term_text'], $arSql['q'], $sys['internal_encoding'] );
+				$oTpl->tmp['d']['search_item'][$k1]['v:term'] = text_highlight( $v1['term_text'], $arSql['q'], 'UTF-8' );
 			}
 			else
 			{
-				$oTpl->tmp['d']['search_item'][$k1]['v:term'] = $oHtml->a( $v1['href'], text_highlight( $v1['term_text'], $arSql['q'], $sys['internal_encoding'] ) );
+				$oTpl->tmp['d']['search_item'][$k1]['v:term'] = $oHtml->a( $v1['href'], text_highlight( $v1['term_text'], $arSql['q'], 'UTF-8' ) );
 			}
 			/* links to edit and remove term */
 			/* not in use */
@@ -915,11 +918,11 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 								. '&tid=' . $v1['t_id'], $oL->m( '3_remove' ) );
 			}
 		}
-		$oTpl->tmp['d']['search_item'][$k1]['v:defn'] = text_highlight( $v1['defn'], $arSql['q'], $sys['internal_encoding'] );
+		$oTpl->tmp['d']['search_item'][$k1]['v:defn'] = text_highlight( $v1['defn'], $arSql['q'], 'UTF-8' );
 		$cnt++;
 	}
 	$oTpl->addVal( 'v:cnt_term_start', (($p - 1) * $arDictParam['page_limit_search']) + 1 );
-	$oTpl->addVal( 'v:cnt_term_end', (($p - 1) * $arDictParam['page_limit_search']) + 1 + $cnt );
+	$oTpl->addVal( 'v:cnt_term_end', (($p - 1) * $arDictParam['page_limit_search']) + $cnt );
 
 	$oTpl->addVal( 'l:1371', $oL->m( 1371 ) );
 	$oTpl->addVal( 'l:1372', $oL->m( 1372 ) );
@@ -968,6 +971,3 @@ function gw_search_cleanup ()
 	$oDb->sqlExec( $sql );
 	$oDb->sqlExec( 'CHECK TABLE `' . $sys['tbl_prefix'] . 'stat_search`' );
 }
-
-/* end of file */
-?>

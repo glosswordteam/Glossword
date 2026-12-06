@@ -1,18 +1,18 @@
 <?php
+
 /**
- *  Glossword - glossary compiler (http://glossword.biz/)
- *  © 2008 Glossword.biz team
- *  © 2002-2008 Dmitry N. Shilnikov <dev at glossword dot info>
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * Â© 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * Â© 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if (!defined('IN_GW'))
-{
-	die('<!-- $Id: topics_browse.inc.php 497 2008-06-14 07:15:56Z glossword_team $ -->');
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
 }
 /* Included from $oAddonAdm->alpha(); */
 
@@ -21,7 +21,7 @@ $this->str .= $this->_get_nav();
 
 /* */
 $this->str .= '<table class="tbl-browse gray" cellspacing="1" cellpadding="0" border="0" width="100%">';
-$this->str .= '<thead><tr style="color:'.$this->ar_theme['color_1'].';background:'.$this->ar_theme['color_6'].'">';
+$this->str .= '<thead><tr style="color:' . $this->ar_theme['color_1'] . ';background:' . $this->ar_theme['color_6'] . '">';
 $this->str .= '<th style="width:1%">N</th>';
 $this->str .= '<th>' . $this->oL->m('topic') . '</th>';
 $this->str .= '<th style="width:10%">' . $this->oL->m('1335') . '</th>';
@@ -37,5 +37,3 @@ $this->str .= gw_get_thread_pages($this->gw_this['ar_topics_list']);
 
 $this->str .= '</tbody></table>';
 $this->str .= '<br />';
-
-?>

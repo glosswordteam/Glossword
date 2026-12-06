@@ -1,15 +1,20 @@
 <?php
+
 /**
  * Glossword - glossary compiler (http://glossword.biz/)
- * © 2008-2021 Glossword.biz team <team at glossword dot biz>
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
  * © 2002-2008 Dmitry N. Shilnikov
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *  (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
+}
 
 /* --------------------------------------------------------
 	Draws a table, X and Y
@@ -41,20 +46,20 @@
 
 class gw_cells_tpl
 {
-    public $int_total = -1;
-    public $int_page = 1;
-    public $X = 1;
-    public $Y = 99;
-    public $arK = array();
-    public $tBorder = 0;
-    public $tSpacing = 1;
-    public $is_odd = 0;
-    public $tPadding = 0;
+    public $int_total  = -1;
+    public $int_page   = 1;
+    public $X          = 1;
+    public $Y          = 99;
+    public $arK        = [];
+    public $tBorder    = 0;
+    public $tSpacing   = 1;
+    public $is_odd     = 0;
+    public $tPadding   = 0;
     public $tAttrClass = '';
-    public $tpl = 'tpl_cells';
-    public $id_theme = 1;
-    public $class_tpl = 'sh_template';
-    public $arVar = array();
+    public $tpl        = 'tpl_cells';
+    public $id_theme   = 1;
+    public $class_tpl  = 'sh_template';
+    public $arVar      = [];
 
     /* */
     public function RowsCols($numCols, $numRows, $col, $row, $pages = 0)
@@ -73,7 +78,7 @@ class gw_cells_tpl
     /* */
     public function get_tmp()
     {
-        $tmp = array();
+        $tmp = [];
         /* */
         $tmp['x']               = $this->X;
         $tmp['y']               = $this->Y;
@@ -122,7 +127,7 @@ class gw_cells_tpl
         }
         $this->arK = array_values( $this->arK );
         /* -------------------------------------------- */
-        $arKeys = empty($this->arK[0]) ? array() : array_keys($this->arK[0]);
+        $arKeys = empty($this->arK[0]) ? [] : array_keys($this->arK[0]);
         $tmp    = $this->get_tmp();
         /* render <tr> */
         $bgcolorclass = 'even';
@@ -145,7 +150,7 @@ class gw_cells_tpl
                 if ($column_tr == 1) {
                     $tmp['int_td_width'] += intval(100 / $tmp['x']);
                     if ($column_td == $tmp['x']) {
-                        $tmp['auto_td_width'] = $tmp['auto_td_width'] + (100 - $tmp['int_td_width']) . '%';
+                        $tmp['auto_td_width'] = (intval(100 / $tmp['x']) + (100 - $tmp['int_td_width'])) . '%';
                     }
                     $oTpl->assign(array('cells_td:attr' => ' style="width:' . $tmp['auto_td_width'] . '"'));
                 }
