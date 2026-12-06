@@ -66,6 +66,36 @@ function gw_get_file_cache()
     return $arStatus;
 }
 
+/**
+ * Show the size of the compiled template cache, with a link to clear it.
+ *
+ * @return array Status rows.
+ */
+function gw_get_tpl_cache()
+{
+    global $oFunc, $oL, $sys, $gw_this;
+
+    $arStatus = [];
+    if ($gw_this['vars']['isConfirm'] == '3') {
+        gw_get_template_cache_info(true);
+        $arStatus[] = ['<span class="green">' . $oL->m('2_success') . '</span>'];
+    }
+    $ar_cache = gw_get_template_cache_info();
+    $arStatus[] = [$oL->m('tpl_cache_bytes'), $oFunc->number_format($ar_cache['bytes'], 0, $oL->languagelist(LOCALE_LANG_RULES))];
+    $arStatus[] = [$oL->m('1021'), $oFunc->number_format($ar_cache['files'], 0, $oL->languagelist(LOCALE_LANG_RULES))];
+    /* Link to confirm */
+    if (($ar_cache['files'] > 0) && ($gw_this['vars']['isConfirm'] != '3')) {
+        $arStatus[] = [
+            sprintf('<strong class="xw">%s</strong>', $oL->m('1023')),
+            sprintf('<span class="actions-third"><a href="%s">%s</a></span>',
+                append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&w1=' . $gw_this['vars']['w1'] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=3' . '&' . gw_csrf_url_param()),
+                $oL->m('1183')),
+        ];
+        $arStatus[] = ['&#160;'];
+    }
+    return $arStatus;
+}
+
 /* */
 function gw_parse_tree($path, $is_clean = 0)
 {
@@ -96,6 +126,7 @@ $this->str .= gw_get_form_title_nav($this->oL->m(1004));
 $arStatus = [];
 $arStatus = array_merge($arStatus, gw_get_sql_cache());
 $arStatus = array_merge($arStatus, gw_get_file_cache());
+$arStatus = array_merge($arStatus, gw_get_tpl_cache());
 
 $this->str .= '<div class="margin-inside xu">';
 $this->str .= html_array_to_table_multi($arStatus, 0);
