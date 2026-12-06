@@ -1321,6 +1321,21 @@ function append_url($url, $vars = [])
 }
 
 /**
+ * Get the URL parameter with the form token of the current session.
+ *
+ * Append it to administration links that change data right away
+ * (turn on/off, move up/down, start a task), for example:
+ * `$url . '&' . gw_csrf_url_param()`.
+ *
+ * @return string `csrf=<token>`
+ */
+function gw_csrf_url_param()
+{
+    global $oSess;
+    return GW_CSRF . '=' . (isset($oSess) ? $oSess->get_csrf_token() : '');
+}
+
+/**
  * Build HTML select element.
  *
  * @param array $ar_data Option list as value => label.

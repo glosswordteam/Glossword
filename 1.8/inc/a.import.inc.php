@@ -1659,7 +1659,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 				display_countdown();
 			</script>';
 			/* Redirect URL */
-			$str_url = 'a=import&arPost[format]='.$gw_this['vars']['arPost']['format'].'&arPost[after]='.GW_AFTER_TERM_GW_A_IMPORT.'&'.GW_TARGET.'='.GW_T_TERMS.'&id='.$this->gw_this['vars']['id'].'&post=1&arPost[id_session]='.$this->gw_this['vars']['id_session'];
+			$str_url = 'a=import&arPost[format]='.$gw_this['vars']['arPost']['format'].'&arPost[after]='.GW_AFTER_TERM_GW_A_IMPORT.'&'.GW_TARGET.'='.GW_T_TERMS.'&id='.$this->gw_this['vars']['id'].'&post=1&arPost[id_session]='.$this->gw_this['vars']['id_session'].'&'.gw_csrf_url_param();
 			$this->oTpl->addVal( 'v:meta_refresh', gethtml_metarefresh($this->sys['page_admin'].'?'.$str_url, $this->sys['time_refresh']) );
 			$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'. sprintf("%s+:</td><td><strong>%s</strong></td></tr>", $oL->m('termsamount'), $this->oFunc->number_format($gw_this['vars']['int_items_left'], 0, $oL->languagelist(LOCALE_LANG_RULES)) );
 		}

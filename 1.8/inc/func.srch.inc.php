@@ -881,7 +881,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 				$oHtml->setTag( 'a', 'class', 'submitdel' );
 				$oTpl->tmp['d']['search_item'][$k1]['url:term_remove'] = '<span class="actions-third">' . $oHtml->a( $page_index
 								. '?' . GW_ACTION . '=' . GW_A_REMOVE . '&' . GW_TARGET . '=' . GW_T_TERMS . '&id=' . $v1['d_id'] . '&isConfirm=1&arPost[is_save_history]=1&arPost[after]=' . GW_AFTER_SRCH_BACK
-								. '&tid=' . $v1['t_id'], $oL->m( '3_remove' ) ) . '</span>';
+								. '&tid=' . $v1['t_id'] . '&' . gw_csrf_url_param(), $oL->m( '3_remove' ) ) . '</span>';
 				$oHtml->setTag( 'a', 'class', '' );
 				$oHtml->setTag( 'a', 'onclick', '' );
 			}

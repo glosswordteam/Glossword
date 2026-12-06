@@ -191,7 +191,7 @@ foreach ($arDictMap as $tp => $arTopicDicts) {
             $this->str .= '<td class="xq" style="width:15%;text-align:center"><span class="gray">' . ($arV['lang'] ? $languagelist[$arV['lang']] : $languagelist[$this->sys['locale_name']]) . "</span></td>";
 
             /* 1.8.7: Turn on/off */
-            $href_onoff = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&tid=' . $arV['id'] . '&id=' . $arV['id'] . '&w1=' . $this->gw_this['vars']['w1'];
+            $href_onoff = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&tid=' . $arV['id'] . '&id=' . $arV['id'] . '&w1=' . $this->gw_this['vars']['w1'] . '&' . gw_csrf_url_param();
             $this->str .= '<td class="actions-third" style="width:120px;white-space:nowrap;text-align:center">';
             if ($is_allow_terms) {
                 $this->str .= ($arV['is_active']

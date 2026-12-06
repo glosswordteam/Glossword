@@ -48,7 +48,7 @@ function gw_html_contents()
             $arStatus[] = [
                 sprintf('<strong class="xw">%s</strong>', $oL->m('1016')),
                 sprintf('<span class="actions-third"><a href="%s">%s</a></span>',
-                    append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&w1=' . $gw_this['vars']['w1'] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=1'),
+                    append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&w1=' . $gw_this['vars']['w1'] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=1' . '&' . gw_csrf_url_param()),
                     $oL->m('1183')),
             ];
             $arStatus[] = ['&#160;'];

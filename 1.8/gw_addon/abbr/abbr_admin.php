@@ -240,11 +240,13 @@ class gw_addon_abbr_admin extends gw_addon
             'w1' => $this->gw_this['vars']['w1'],
             'w2' => $this->gw_this['vars']['w2'],
             'isConfirm' => 1,
+            GW_CSRF => $this->oSess->get_csrf_token(),
         ];
 
         $toggle_url_params = [
             'w1' => $this->gw_this['vars']['w1'],
             'w2' => $this->gw_this['vars']['w2'],
+            GW_CSRF => $this->oSess->get_csrf_token(),
         ];
 
         foreach ($arSql as $k => $arV) {

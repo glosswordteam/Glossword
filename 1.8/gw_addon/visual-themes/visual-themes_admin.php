@@ -263,7 +263,7 @@ function switch2edit(id)
             } else {
                 /* Controls for the group of templates */
                 $url_tpl_add = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_ADD . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&w2=' . $arV['settings_key'];
-                $url_tpl_remove = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_REMOVE . '&' . GW_TARGET . '=' . $this->component . '&isConfirm=1&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&w2=' . $arV['settings_key'];
+                $url_tpl_remove = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_REMOVE . '&' . GW_TARGET . '=' . $this->component . '&isConfirm=1&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&w2=' . $arV['settings_key'] . '&' . gw_csrf_url_param();
 
                 $str_tpl_ctrl = '<span class="actions-third" style="float:right">' . $this->oHtml->a(
                         $url_tpl_add,

@@ -27,7 +27,7 @@ function gw_show_form()
         sprintf('<strong class="xw">%s</strong>', $oL->m('9_remove')),
         sprintf(
             '<span class="actions-third"><a href="%s">%s</a></span>',
-            append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&w1=' . $gw_this['vars']['w1'] . '&w2=1'),
+            append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&w1=' . $gw_this['vars']['w1'] . '&w2=1' . '&' . gw_csrf_url_param()),
             $oL->m('1183')
         ),
     ];

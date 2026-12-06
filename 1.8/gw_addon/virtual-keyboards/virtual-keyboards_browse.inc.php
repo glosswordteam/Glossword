@@ -37,10 +37,10 @@ foreach ($this->ar_profiles as $profileKey => $profile) {
     $bgColor = ($countRow % 2) ? $this->ar_theme['color_1'] : $this->ar_theme['color_2'];
 
     $hrefEdit = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile']]);
-    $hrefRemove = $this->oUrlBuilder->build_admin_url(GW_A_REMOVE, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'isConfirm' => 1, 'remove' => 1]);
+    $hrefRemove = $this->oUrlBuilder->build_admin_url(GW_A_REMOVE, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'isConfirm' => 1, 'remove' => 1, GW_CSRF => $this->oSess->get_csrf_token()]);
     /* 1.8.12: on/off elements */
-    $hrefTurnOn = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'on']);
-    $hrefTurnOff = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'off']);
+    $hrefTurnOn = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'on', GW_CSRF => $this->oSess->get_csrf_token()]);
+    $hrefTurnOff = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'off', GW_CSRF => $this->oSess->get_csrf_token()]);
     $strStatus = $profile['is_active'] ? '' : ' <span class="badge badge-secondary"> ' . $this->oL->m('not_published') . '</span>';
 
     $this->str .= '<tr style="color:' . $this->ar_theme['color_5'] . ';background:' . $bgColor . '">';

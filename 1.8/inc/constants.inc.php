@@ -67,6 +67,7 @@ define('TBL_WORDMAP', $sys['tbl_prefix'] . 'wordmap');
 
 // Action URL parameters
 const GW_SID     = 'sid';
+const GW_CSRF    = 'csrf';
 const GW_ID_DICT = 'd';
 
 /* '?index.php?a=[...]&t=topics' calls file '[...]_topic.at.php' */

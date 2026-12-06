@@ -46,7 +46,7 @@ if ($tid > 0) {
         . ' action="' . $page_admin_url . '"'
         . ' enctype="application/x-www-form-urlencoded"'
         . ' id="form-custom-az"'
-        . ' method="get">';
+        . ' method="post">';
 
     $this->str .= '<table id="tbl-custom_az" class="tbl-browse" cellspacing="1" cellpadding="0" border="0" width="100%">';
     $this->str .= '<thead><tr>';
@@ -119,19 +119,19 @@ if ($tid > 0) {
         $up_url = $this->oUrlBuilder->build_admin_url(
             GW_A_EDIT,
             $this->component,
-            ['mode' => 'up', GW_TARGET_ID => $tid, 'w1' => $id_letter]
+            ['mode' => 'up', GW_TARGET_ID => $tid, 'w1' => $id_letter, GW_CSRF => $this->oSess->get_csrf_token()]
         );
 
         $down_url = $this->oUrlBuilder->build_admin_url(
             GW_A_EDIT,
             $this->component,
-            ['mode' => 'down', GW_TARGET_ID => $tid, 'w1' => $id_letter,]
+            ['mode' => 'down', GW_TARGET_ID => $tid, 'w1' => $id_letter, GW_CSRF => $this->oSess->get_csrf_token()]
         );
 
         $remove_url = $this->oUrlBuilder->build_admin_url(
             GW_A_EDIT,
             $this->component,
-            ['mode' => 'remove', GW_TARGET_ID => $tid, 'w1' => $id_letter,]
+            ['mode' => 'remove', GW_TARGET_ID => $tid, 'w1' => $id_letter, GW_CSRF => $this->oSess->get_csrf_token()]
         );
 
         $confirm_label = trim(strip_tags($az_value . ' ' . $az_value_lc));

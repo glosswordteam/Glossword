@@ -228,7 +228,7 @@ if ($this->gw_this['vars']['w1'] == 'viewhistory') {
 
         $str_edit = '<del>' . $this->oL->m('1295') . '</del>';
         $url_term = strip_tags($arV['term']);
-        $href_edit = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&w1=rollback&' . GW_TARGET . '=' . GW_T_TERMS . '&id=' . $arV['id_dict'] . '&tid=' . $arV['id_term'] . '&w2=' . $arV['id'];
+        $href_edit = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&w1=rollback&' . GW_TARGET . '=' . GW_T_TERMS . '&id=' . $arV['id_dict'] . '&tid=' . $arV['id_term'] . '&w2=' . $arV['id'] . '&' . gw_csrf_url_param();
         if ($is_allow_edit) {
             $str_edit = $this->oHtml->a($href_edit, $this->oL->m('1295'));
             $url_term = $this->oHtml->a($href_edit, strip_tags($arV['term']));

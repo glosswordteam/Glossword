@@ -179,6 +179,37 @@ class gw_session_1_9
 	}
 
 	/**
+	 * Get the form token of the current session.
+	 *
+	 * Forms and action links in the administration interface send this token
+	 * back, so the server accepts changes only from pages it has generated
+	 * for this session. The token is derived from the Session ID and changes
+	 * with every new login.
+	 *
+	 * @return string 64 lowercase hex characters, or an empty string without a session.
+	 */
+	public function get_csrf_token()
+	{
+		if (!$this->is_valid_session_id($this->id_sess))
+		{
+			return '';
+		}
+		return hash_hmac('sha256', 'gw-csrf', $this->id_sess);
+	}
+
+	/**
+	 * Check a form token against the token of the current session.
+	 *
+	 * @param mixed $token Token from a request parameter.
+	 * @return bool
+	 */
+	public function is_valid_csrf_token($token)
+	{
+		$token_expected = $this->get_csrf_token();
+		return $token_expected !== '' && is_string($token) && hash_equals($token_expected, $token);
+	}
+
+	/**
 	 * Start the session: load an existing one by its ID or start a guest session.
 	 *
 	 * A malformed Session ID is treated as a missing one: the cookie is removed

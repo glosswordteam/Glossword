@@ -1021,11 +1021,11 @@ function ctlgGetTopicsRow($ar = [], $startId = 0, $cntRow = 1)
 				$str .= '</tbody></table>';
 				$str .= '</td>';
 				$str .= '<td class="xt" style="text-align:center">[';
-				$str .= ($isUp && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=up&tid=' . $ar[$startId]['id'], $oL->m('3_up')) : $oL->m('3_up');
+				$str .= ($isUp && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=up&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_up')) : $oL->m('3_up');
 				$str .= '] [';
-				$str .= ($isDn && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=dn&tid=' . $ar[$startId]['id'], $oL->m('3_down')) : $oL->m('3_down');
+				$str .= ($isDn && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=dn&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_down')) : $oL->m('3_down');
 				$str .= '] [';
-				$str .= ($isReset && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=reset&tid=' . $ar[$startId]["id"], $oL->m('3_reset')) : $oL->m('3_reset');
+				$str .= ($isReset && $oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_UPDATE.'&t='.GW_T_TOPIC.'&mode=reset&tid=' . $ar[$startId]["id"] . '&' . gw_csrf_url_param(), $oL->m('3_reset')) : $oL->m('3_reset');
 				$str .= ']</td>';
 				$str .= '<td class="xt" style="text-align:center">[';
 				$str .= ($oSess->is('is-topics')) ? $oHtml->a( $page_index . '?a='.GW_A_ADD.'&t='.GW_T_TOPIC.'&tid=' . $ar[$startId]['id'], $oL->m('3_add_subtopic')) : $oL->m('3_add_subtopic');
@@ -1235,11 +1235,11 @@ function gw_get_thread_pages2($ar = [], $startId = 0, $cntRow = 1)
                 }
 
                 $str .= '<td class="actions-third" style="text-align:center">';
-                $str .= ($isUp && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=up&tid=' . $ar[$startId]['id'], $oL->m('3_up')) : '<del>' . $oL->m('3_up') . '</del>';
+                $str .= ($isUp && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=up&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_up')) : '<del>' . $oL->m('3_up') . '</del>';
                 $str .= ' ';
-                $str .= ($isDn && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=dn&tid=' . $ar[$startId]['id'], $oL->m('3_down')) : '<del>' . $oL->m('3_down') . '</del>';
+                $str .= ($isDn && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=dn&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_down')) : '<del>' . $oL->m('3_down') . '</del>';
                 $str .= ' ';
-                $str .= ($isReset && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=reset&tid=' . $ar[$startId]['id'], $oL->m('3_reset')) : '<del>' . $oL->m('3_reset') . '</del>';
+                $str .= ($isReset && $is_allow_edit) ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&mode=reset&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_reset')) : '<del>' . $oL->m('3_reset') . '</del>';
                 $str .= '</td>';
                 $str .= '<td class="actions-third" style="text-align:center">';
                 $str .= ($is_allow_edit ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_ADD . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&tid=' . $ar[$startId]['id'], $oL->m('3_add')) : '<del>' . $oL->m('3_add') . '</del>');
@@ -1248,12 +1248,12 @@ function gw_get_thread_pages2($ar = [], $startId = 0, $cntRow = 1)
                 $str .= ' ';
 
                 $oHtml->setTag('a', 'onclick', 'return confirm(\'' . $oL->m('3_remove') . ': &quot;' . htmlspecialchars($ar[$startId]['title']) . '&quot;. ' . $oL->m('9_remove') . '\' )');
-                $str .= ($is_allow_edit ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_REMOVE . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=1&tid=' . $ar[$startId]['id'], $oL->m('3_remove')) : '<del>' . $oL->m('3_remove') . '</del>');
+                $str .= ($is_allow_edit ? $oHtml->a($page_index . '?' . GW_ACTION . '=' . GW_A_REMOVE . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=1&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param(), $oL->m('3_remove')) : '<del>' . $oL->m('3_remove') . '</del>');
                 $oHtml->setTag('a', 'onclick', '');
 
                 $str .= '</td>';
                 /* 1.8.7: Turn on/off */
-                $href_onoff = $page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&tid=' . $ar[$startId]['id'];
+                $href_onoff = $page_index . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&tid=' . $ar[$startId]['id'] . '&' . gw_csrf_url_param();
                 $str .= '<td class="actions-third" style="text-align:center">';
                 $str .= ($is_allow_edit
                     ? ($ar[$startId]['is_active']
@@ -1587,13 +1587,13 @@ function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
 
             $str .= '<td class="actions-third" style="text-align:center">';
             $str .= ($is_up && $is_allow_edit)
-                ? $oHtml->a($build_url(GW_A_EDIT, ['mode' => 'up', GW_TARGET_ID => $row_id]), $oL->m('3_up'))
+                ? $oHtml->a($build_url(GW_A_EDIT, ['mode' => 'up', GW_TARGET_ID => $row_id, GW_CSRF => $oSess->get_csrf_token()]), $oL->m('3_up'))
                 : '<del>' . $oL->m('3_up') . '</del>';
 
             $str .= ' ';
 
             $str .= ($is_dn && $is_allow_edit)
-                ? $oHtml->a($build_url(GW_A_EDIT, ['mode' => 'dn', GW_TARGET_ID => $row_id]), $oL->m('3_down'))
+                ? $oHtml->a($build_url(GW_A_EDIT, ['mode' => 'dn', GW_TARGET_ID => $row_id, GW_CSRF => $oSess->get_csrf_token()]), $oL->m('3_down'))
                 : '<del>' . $oL->m('3_down') . '</del>';
 
             $str .= '</td>';
@@ -1615,6 +1615,7 @@ function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
                     $build_url(GW_A_REMOVE, [
                         'isConfirm' => 1,
                         GW_TARGET_ID => $row_id,
+                        GW_CSRF => $oSess->get_csrf_token(),
                     ]),
                     $oL->m('3_remove')
                 )
@@ -1627,6 +1628,7 @@ function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
 
             $href_onoff = $build_url(GW_A_EDIT, [
                 GW_TARGET_ID => $row_id,
+                GW_CSRF => $oSess->get_csrf_token(),
             ]);
 
             $str .= '<td class="actions-third" style="text-align:center">';

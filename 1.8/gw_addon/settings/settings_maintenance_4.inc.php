@@ -36,7 +36,7 @@ function gw_get_sql_cache()
         $arStatus[] = [
             sprintf('<strong class="xw">%s</strong>', $oL->m('1023')),
             sprintf('<span class="actions-third"><a href="%s">%s</a></span>',
-                append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&w1=' . $gw_this['vars']['w1'] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=2'),
+                append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&w1=' . $gw_this['vars']['w1'] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=2' . '&' . gw_csrf_url_param()),
                 $oL->m('1183')),
         ];
         $arStatus[] = ['&#160;'];
@@ -58,7 +58,7 @@ function gw_get_file_cache()
         $arStatus[] = [
             sprintf('<strong class="xw">%s</strong>', $oL->m('1023')),
             sprintf('<span class="actions-third"><a href="%s">%s</a></span>',
-                append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&w1=' . $gw_this['vars']['w1'] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=1'),
+                append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&w1=' . $gw_this['vars']['w1'] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=1' . '&' . gw_csrf_url_param()),
                 $oL->m('1183')),
         ];
         $arStatus[] = ['&#160;'];

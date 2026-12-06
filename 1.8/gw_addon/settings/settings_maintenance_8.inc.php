@@ -31,7 +31,7 @@ function gw_show_form()
         sprintf('<strong class="xw">%s</strong>', $oL->m('9_remove')),
         sprintf(
             '<span class="actions-third"><a href="%s">%s</a></span>',
-            append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&w1=' . $gw_this['vars']['w1'] . '&w2=1'),
+            append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&w1=' . $gw_this['vars']['w1'] . '&w2=1' . '&' . gw_csrf_url_param()),
             $oL->m('1183')
         ),
     ];
@@ -208,7 +208,7 @@ function gw_backup()
             '',
             sprintf(
                 '<span class="actions-third"><a href="%s">%s <span id="countdown"></span></a>',
-                append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&w1=' . $gw_this['vars']['w1'] . '&w2=' . $gw_this['vars']['w2'] . '&w3=' . $gw_this['vars']['w3']),
+                append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&w1=' . $gw_this['vars']['w1'] . '&w2=' . $gw_this['vars']['w2'] . '&w3=' . $gw_this['vars']['w3'] . '&' . gw_csrf_url_param()),
                 $oL->m('1183')) . '</span>',
         ];
     } else {
@@ -235,7 +235,7 @@ if ($this->gw_this['vars']['w2']) {
     $str_proc .= html_array_to_table_multi(gw_backup(), 0);
 
     if ($this->gw_this['vars']['w2'] < 8) {
-        $url_refresh = $this->sys['server_url'] . '/' . $this->sys['file_admin'] . '?' . GW_ACTION . '=' . $this->gw_this['vars'][GW_ACTION] . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'] . '&w2=' . $this->gw_this['vars']['w2'] . '&w3=' . $this->gw_this['vars']['w3'];
+        $url_refresh = $this->sys['server_url'] . '/' . $this->sys['file_admin'] . '?' . GW_ACTION . '=' . $this->gw_this['vars'][GW_ACTION] . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'] . '&w2=' . $this->gw_this['vars']['w2'] . '&w3=' . $this->gw_this['vars']['w3'] . '&' . gw_csrf_url_param();
         $this->oTpl->addVal('v:meta_refresh', gethtml_metarefresh($url_refresh, $this->sys['time_refresh']));
         /* countdown */
         $this->oTpl->addVal('v:javascripts', '

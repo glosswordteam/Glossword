@@ -61,9 +61,9 @@ foreach ($arMenu as $id_component => $arV) {
     $this->str .= '<td class="actions-third center">';
     $this->str .= $this->oHtml->a($href_edit_cm . '&w1=primary&tid=' . $arV[0]['id_component'], $this->oL->m('3_edit'));
     $this->str .= ' ';
-    $this->str .= ($is_up ? $this->oHtml->a($href_edit_cm . '&w2=up&w1=primary&tid=' . $arV[0]['id_component'], $this->oL->m('3_up')) : '<del>' . $this->oL->m('3_up') . '</del>');
+    $this->str .= ($is_up ? $this->oHtml->a($href_edit_cm . '&w2=up&w1=primary&tid=' . $arV[0]['id_component'] . '&' . gw_csrf_url_param(), $this->oL->m('3_up')) : '<del>' . $this->oL->m('3_up') . '</del>');
     $this->str .= ' ';
-    $this->str .= ($is_down ? $this->oHtml->a($href_edit_cm . '&w2=down&w1=primary&tid=' . $arV[0]['id_component'], $this->oL->m('3_down')) : '<del>' . $this->oL->m('3_down') . '</del>');
+    $this->str .= ($is_down ? $this->oHtml->a($href_edit_cm . '&w2=down&w1=primary&tid=' . $arV[0]['id_component'] . '&' . gw_csrf_url_param(), $this->oL->m('3_down')) : '<del>' . $this->oL->m('3_down') . '</del>');
     $this->str .= '</td>';
     $this->str .= '</tr>';
 
@@ -90,9 +90,9 @@ foreach ($arMenu as $id_component => $arV) {
         $this->str .= '<td class="actions-third center">&#160;&#160;&#160;&#160;';
         $this->str .= $this->oHtml->a($href_edit_cm . '&w1=secondary&tid=' . $arV2['id'], $this->oL->m('3_edit'));
         $this->str .= ' ';
-        $this->str .= ($is_up ? $this->oHtml->a($href_edit_cm . '&w3=' . $arV[0]['id_component'] . '&w2=up&w1=secondary&tid=' . $arV2['id'], $this->oL->m('3_up')) : '<del>' . $this->oL->m('3_up') . '</del>');
+        $this->str .= ($is_up ? $this->oHtml->a($href_edit_cm . '&w3=' . $arV[0]['id_component'] . '&w2=up&w1=secondary&tid=' . $arV2['id'] . '&' . gw_csrf_url_param(), $this->oL->m('3_up')) : '<del>' . $this->oL->m('3_up') . '</del>');
         $this->str .= ' ';
-        $this->str .= ($is_down ? $this->oHtml->a($href_edit_cm . '&w3=' . $arV[0]['id_component'] . '&w2=down&w1=secondary&tid=' . $arV2['id'], $this->oL->m('3_down')) : '<del>' . $this->oL->m('3_down') . '</del>');
+        $this->str .= ($is_down ? $this->oHtml->a($href_edit_cm . '&w3=' . $arV[0]['id_component'] . '&w2=down&w1=secondary&tid=' . $arV2['id'] . '&' . gw_csrf_url_param(), $this->oL->m('3_down')) : '<del>' . $this->oL->m('3_down') . '</del>');
         $this->str .= '</td>';
         $this->str .= '</tr>';
         $int_secondary++;

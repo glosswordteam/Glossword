@@ -90,7 +90,7 @@ foreach ($arSql as $k => $arV) {
 
     /* 5 Oct 2010: Copy theme */
     if ($arV['id_theme'] != 'gw_admin') {
-        $a_actions[] = $this->oHtml->a($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $arV['id_theme'] . '&mode=copy', $this->oL->m('Copy'));
+        $a_actions[] = $this->oHtml->a($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $arV['id_theme'] . '&mode=copy&' . gw_csrf_url_param(), $this->oL->m('Copy'));
     }
 
     /* Import theme */
@@ -112,7 +112,7 @@ foreach ($arSql as $k => $arV) {
     $this->str .= '</td>';
 
     /* 1.8.7: Turn on/off */
-    $href_onoff = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&tid=' . $arV['id_theme'];
+    $href_onoff = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&tid=' . $arV['id_theme'] . '&' . gw_csrf_url_param();
 
     $this->str .= '<td class="actions-third" style="text-align:center;vertical-align:middle">';
 
