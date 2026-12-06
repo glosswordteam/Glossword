@@ -23,9 +23,10 @@ if (!defined('IN_GW')) {
  * Build dictionary selector item HTML.
  *
  * @param array $ar_dict_param Dictionary parameters.
+ * @param array $ar_url_params Additional URL parameters for the dictionary link.
  * @return string
  */
-function gw_dict_browse_for_select(array $ar_dict_param)
+function gw_dict_browse_for_select(array $ar_dict_param, array $ar_url_params = [])
 {
     global $gw_this, $oFunc, $oHtml, $oL, $oUrlBuilder;
 
@@ -38,7 +39,7 @@ function gw_dict_browse_for_select(array $ar_dict_param)
             $oUrlBuilder->build_admin_url(
                 $gw_this['vars'][GW_ACTION],
                 $gw_this['vars'][GW_TARGET],
-                ['id' => $dict_id]
+                ['id' => $dict_id] + $ar_url_params
             ),
             $dict_title
         )

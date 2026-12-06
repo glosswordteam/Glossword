@@ -28,11 +28,10 @@ $this->str .= $this->_get_nav();
 $is_allow_dict = 0;
 $dict_id = (int)$this->gw_this['vars']['id'];
 
-/* Dictionary ID is specified */
-if ($dict_id > 0) {
+/* Dictionary ID is specified and removal is confirmed */
+if ($dict_id > 0 && $this->gw_this['vars']['isConfirm']) {
     global $arDictParam;
 
-    /* 1.8.9: Quick remove is allowed, confirmation is not required. */
     if (
         $this->oSess->is('is-sys-settings')
         || $this->oSess->is('is-dicts')
@@ -52,7 +51,7 @@ if ($dict_id > 0) {
         return;
     }
 } else {
-    /* No dictionary ID is specified */
+    /* No dictionary ID is specified or removal is not confirmed */
     /* Show the list of dictionaries */
     $this->str .= '<div class="margin-inside">';
     $this->str .= '<div class="xu">' . $this->oL->m('srch_selectdict') . ':</div>';
@@ -87,7 +86,10 @@ if ($dict_id > 0) {
                 "return confirm('" . $confirm_message . "')"
             );
 
-            $this->str .= '<li>' . gw_dict_browse_for_select($dict_item) . '</li>';
+            $this->str .= '<li>' . gw_dict_browse_for_select($dict_item, [
+                'isConfirm' => 1,
+                GW_CSRF => $this->oSess->get_csrf_token(),
+            ]) . '</li>';
             $cnt_dict++;
         }
     }
