@@ -27,6 +27,15 @@ define('GW_IS_BROWSE_WEB', 0);
 define('GW_IS_BROWSE_ADMIN', 1);
 /* Maximum error control when in admin mode */
 error_reporting(E_ALL);
+/* Admin is available only after installation is complete. */
+if (!is_file('gw_temp/install_lock.txt')) {
+    if (is_file('gw_install/index.php')) {
+        header('Location: gw_install/index.php');
+        exit;
+    }
+    http_response_code(503);
+    exit('Installation is not complete.');
+}
 /* ------------------------------------------------------- */
 /* Load configuration */
 $sys['is_prepend'] = 1;
