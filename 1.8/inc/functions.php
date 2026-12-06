@@ -623,3 +623,53 @@ function gw_fix_interface_locale(array &$vars, array $ar_languages, $default_loc
     $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $default_locale);
     $vars['locale_name'] = $vars[GW_LANG_I] . '-' . $vars['lang_enc'];
 }
+
+/**
+ * Return the file of a visual theme page template, if the template is stored as a file.
+ *
+ * Only page templates (`tpl_*` keys) can be stored as files:
+ * `<path_temporary>/t/<id_theme>/templates/<settings_key>.html`.
+ *
+ * @param string $id_theme Visual theme ID, for example `gw_brand`.
+ * @param string $settings_key Template key, for example `tpl_header`.
+ * @return string Path to the file, or an empty string when the template has no file.
+ */
+function gw_get_template_file($id_theme, $settings_key)
+{
+    global $sys;
+
+    $id_theme = (string) $id_theme;
+    $settings_key = (string) $settings_key;
+    if (!preg_match('/^[a-z0-9_-]+$/i', $id_theme) || !preg_match('/^tpl_[a-z0-9_]+$/i', $settings_key)) {
+        return '';
+    }
+    $filename = $sys['path_temporary'] . '/t/' . $id_theme . '/templates/' . $settings_key . '.html';
+
+    return is_file($filename) ? $filename : '';
+}
+
+/**
+ * Count or remove compiled template files.
+ *
+ * @param bool $is_clean Remove the files instead of counting them.
+ * @return array `files` and `bytes` of the compiled template files, `names` of the removed files.
+ */
+function gw_get_template_cache_info($is_clean = false)
+{
+    global $sys;
+
+    $ar = ['files' => 0, 'bytes' => 0, 'names' => []];
+    $ar_files = glob($sys['path_cache_tpl'] . '/*/*.php');
+    foreach (is_array($ar_files) ? $ar_files : [] as $filename) {
+        if ($is_clean) {
+            if (@unlink($filename)) {
+                $ar['names'][] = $filename;
+            }
+            continue;
+        }
+        $ar['files']++;
+        $ar['bytes'] += (int) filesize($filename);
+    }
+
+    return $ar;
+}
