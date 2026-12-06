@@ -623,3 +623,80 @@ function gw_fix_interface_locale(array &$vars, array $ar_languages, $default_loc
     $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $default_locale);
     $vars['locale_name'] = $vars[GW_LANG_I] . '-' . $vars['lang_enc'];
 }
+
+/**
+ * Return the directory with page templates stored as files.
+ *
+ * The directory is set by `$sys['path_tpl_files']` and may be located outside the web root.
+ *
+ * @return string The directory, or an empty string when PHP cannot read it,
+ *                for example because of `open_basedir` or file permissions.
+ */
+function gw_get_template_files_path()
+{
+    global $sys;
+    static $ar_checked = [];
+
+    $path = rtrim((string) ($sys['path_tpl_files'] ?? ''), '/\\');
+    if ($path === '') {
+        return '';
+    }
+    if (!isset($ar_checked[$path])) {
+        /* Suppress open_basedir warnings; an unreadable directory means "no template files" */
+        $ar_checked[$path] = @is_dir($path) && @is_readable($path);
+    }
+
+    return $ar_checked[$path] ? $path : '';
+}
+
+/**
+ * Return the file of a visual theme page template, if the template is stored as a file.
+ *
+ * Only page templates (`tpl_*` keys) can be stored as files:
+ * `<path_tpl_files>/<id_theme>/<settings_key>.html`.
+ *
+ * @param string $id_theme Visual theme ID, for example `gw_brand`.
+ * @param string $settings_key Template key, for example `tpl_header`.
+ * @return string Path to the file, or an empty string when the template has no file.
+ */
+function gw_get_template_file($id_theme, $settings_key)
+{
+    $id_theme = (string) $id_theme;
+    $settings_key = (string) $settings_key;
+    if (!preg_match('/^[a-z0-9_-]+$/i', $id_theme) || !preg_match('/^tpl_[a-z0-9_]+$/i', $settings_key)) {
+        return '';
+    }
+    $path = gw_get_template_files_path();
+    if ($path === '') {
+        return '';
+    }
+    $filename = $path . '/' . $id_theme . '/' . $settings_key . '.html';
+
+    return is_file($filename) ? $filename : '';
+}
+
+/**
+ * Count or remove compiled template files.
+ *
+ * @param bool $is_clean Remove the files instead of counting them.
+ * @return array `files` and `bytes` of the compiled template files, `names` of the removed files.
+ */
+function gw_get_template_cache_info($is_clean = false)
+{
+    global $sys;
+
+    $ar = ['files' => 0, 'bytes' => 0, 'names' => []];
+    $ar_files = glob($sys['path_cache_tpl'] . '/*/*.php');
+    foreach (is_array($ar_files) ? $ar_files : [] as $filename) {
+        if ($is_clean) {
+            if (@unlink($filename)) {
+                $ar['names'][] = $filename;
+            }
+            continue;
+        }
+        $ar['files']++;
+        $ar['bytes'] += (int) filesize($filename);
+    }
+
+    return $ar;
+}

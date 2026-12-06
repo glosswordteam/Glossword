@@ -201,6 +201,25 @@ if ($this->gw_this['vars']['post'] == '') {
     $this->sys['id_current_status'] = $this->sys['id_current_status'] . ': ' . $this->cur_template;
     /* */
     $this->str .= $this->get_form_theme($arSql, 0, 0, $ar_req_fields);
+    /* Tips: where page templates are read from */
+    foreach ($arSql as $arV) {
+        if (preg_match('/^tpl_/', $arV['settings_key'])) {
+            $str_path = htmlspecialchars($this->sys['path_tpl_files'] . '/' . $this->gw_this['vars']['tid'] . '/tpl_header.html', ENT_QUOTES);
+            $str_help = '<dl>' .
+                '<dt><b>[' . $this->oL->m('tpl_source_db') . ']</b></dt>' .
+                '<dd>' . $this->oL->m('tpl_tip_db') . '</dd>' .
+                '<dt><b>[' . $this->oL->m('tpl_source_file') . ']</b></dt>' .
+                '<dd>' . sprintf($this->oL->m('tpl_tip_file'), '<code>' . $str_path . '</code>') .
+                ' ' . sprintf(
+                    $this->oL->m('tpl_tip_path'),
+                    '<code>db_config.php</code>',
+                    '<code>' . htmlspecialchars("\$sys['path_tpl_files'] = '../glossword_templates';", ENT_QUOTES) . '</code>'
+                ) . '</dd>' .
+                '</dl>';
+            $this->str .= '<br />' . kTbHelp($this->oL->m('2_tip'), $str_help);
+            break;
+        }
+    }
 } else {
     global $gw_oW;
     $gw_oW->is_strip_tags = 0;
@@ -213,6 +232,10 @@ if ($this->gw_this['vars']['post'] == '') {
 #		if (preg_match("/^is_/", $arV['settings_key']))
         /* Group of theme settings */
         foreach ($vars as $k => $v) {
+            /* A template stored as a file is edited in the file only */
+            if (gw_get_template_file($this->gw_this['vars']['tid'], $k) !== '') {
+                continue;
+            }
             $q = [];
             $q['date_compiled'] = $this->sys['time_now_gmt_unix'] - 2;
             $q['date_modified'] = $this->sys['time_now_gmt_unix'];

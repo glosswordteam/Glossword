@@ -43,6 +43,7 @@ $lang['pass_new'] = 'Новый пароль';
 $lang['pass_current'] = 'Текущий пароль';
 $lang['2_page__'] = 'Панель управления';
 $lang['securenote'] = 'Для служебного пользования';
+$lang['tpl_cache_bytes'] = 'Кэш скомпилированных шаблонов, байт';
 /**
  * The end of translation file.
  */

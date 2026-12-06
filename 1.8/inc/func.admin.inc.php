@@ -863,3 +863,39 @@ function gw_admin_reject_request()
         . '</body></html>';
     exit;
 }
+
+/**
+ * Build a ZIP archive in memory.
+ *
+ * Needs only zlib, so the zip extension is not required. File names are stored as UTF-8.
+ *
+ * @param array $ar_files File contents keyed by the path inside the archive.
+ * @param int $timestamp Modification time of the files.
+ * @return string ZIP archive.
+ */
+function gw_zip_build(array $ar_files, $timestamp)
+{
+    $ar_date = getdate((int) $timestamp);
+    $dos_time = ($ar_date['hours'] << 11) | ($ar_date['minutes'] << 5) | ($ar_date['seconds'] >> 1);
+    $dos_date = ((max($ar_date['year'], 1980) - 1980) << 9) | ($ar_date['mon'] << 5) | $ar_date['mday'];
+    $str_data = '';
+    $str_dir = '';
+    foreach ($ar_files as $path => $content) {
+        $path = (string) $path;
+        $content = (string) $content;
+        $crc = crc32($content);
+        $data = function_exists('gzdeflate') ? gzdeflate($content, 9) : false;
+        $method = ($data === false) ? 0 : 8;
+        if ($data === false) {
+            $data = $content;
+        }
+        /* Bit 11: the file name is UTF-8 */
+        $header = pack('vvvvvVVVvv', 20, 0x0800, $method, $dos_time, $dos_date, $crc, strlen($data), strlen($content), strlen($path), 0);
+        $offset = strlen($str_data);
+        $str_data .= "PK\x03\x04" . $header . $path . $data;
+        $str_dir .= "PK\x01\x02" . pack('v', 20) . $header . pack('vvvVV', 0, 0, 0, 0, $offset) . $path;
+    }
+
+    return $str_data . $str_dir
+        . "PK\x05\x06" . pack('vvvvVVv', 0, 0, count($ar_files), count($ar_files), strlen($str_dir), strlen($str_data), 0);
+}
