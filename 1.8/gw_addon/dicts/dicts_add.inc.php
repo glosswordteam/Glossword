@@ -20,7 +20,7 @@ if (!defined('IN_GW')) {
 $this->str .= $this->_get_nav();
 
 
-$ar_req_fields = ['title', 'id_topic', 'tablename', 'lang', 'visualtheme'];
+$ar_req_fields = ['title', 'id_topic', 'lang', 'visualtheme'];
 
 global $arDictParam, $topic_mode, $arFields;
 
@@ -28,7 +28,6 @@ global $arDictParam, $topic_mode, $arFields;
 if ($this->gw_this['vars']['post'] == '') {
     $tid = 0; // global value for topic list
     $vars['title'] = $vars['description'] = $vars['announce'] = "";
-    $vars['tablename'] = strtolower($this->sys['tbl_prefix'] . 'dict_' . gw_make_uid('x', 8));
     $vars['id_topic'] = $this->gw_this['vars']['tid'];
     $vars['lang'] = 0;
     $vars['visualtheme'] = 0;
@@ -45,7 +44,6 @@ if ($this->gw_this['vars']['post'] == '') {
         'topic'        => 'tip006',
         'lang_source'  => 'tip005',
         'visual_theme' => 'tip004',
-        'sysname'      => 'tip003',
     ];
     $strHelp = '';
     $strHelp .= '<dl>';
@@ -78,9 +76,10 @@ if ($this->gw_this['vars']['post'] == '') {
         foreach ($arIsV as $k => $v) {
             $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
         }
-        /* Fixes for database name */
-        $arPost['tablename'] = strtolower(preg_replace("/![0-9a-zA-Z-]/", '', $arPost['tablename']));
-        /* */
+        /* Generate a database table name that is not taken yet */
+        do {
+            $arPost['tablename'] = gw_get_tbl_name('dict_' . gw_make_uid('x', 8));
+        } while (gw_get_table_info($arPost['tablename']));
         $q = $q3 = [];
         /* Default dictionary settings */
         $arDictNewSettings = [

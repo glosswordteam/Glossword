@@ -39,7 +39,7 @@ if (!$is_allow_dict) {
 }
 
 
-$ar_req_fields = ['title', 'id_topic', 'uid', 'tablename', 'lang', 'cfg', 'visualtheme'];
+$ar_req_fields = ['title', 'id_topic', 'uid', 'lang', 'cfg', 'visualtheme'];
 
 global $arDictParam, $topic_mode, $arFields;
 
@@ -240,12 +240,6 @@ if ($this->gw_this['vars']['post'] == '') {
             }
         }
 
-        if (($arPost['tablename_old'] != $arPost['tablename'])
-            && !gw_get_table_info($arPost['tablename'])) {
-            /* Database table name changed */
-            $q['tablename'] = $arPost['tablename'];
-            $arQ[] = $this->oSqlQ->getQ('rename-tbl', $arPost['tablename_old'], $arPost['tablename']);
-        }
         $tmp['ar_created_his'] = explode(':', $arPost['date_createdS']);
         /* hour, minute, second, month, day, year  */
         $q['date_created'] = mktime($tmp['ar_created_his'][0], $tmp['ar_created_his'][1], $tmp['ar_created_his'][2],
