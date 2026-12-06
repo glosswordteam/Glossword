@@ -7,6 +7,8 @@ Glossword is the software to create and publish online multilingual dictionary, 
 
 Stand-alone version with the latest updates.
 
+New version released. Runs on PHP 8.5.x+
+
 Upgrading
 ---------
 
