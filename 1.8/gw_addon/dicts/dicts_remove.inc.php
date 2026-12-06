@@ -124,6 +124,9 @@ $ar_query[] = gw_sql_update(
     '`id_dict` = ' . $dict_id
 );
 
+/* Remove the dictionary from the users' lists of assigned dictionaries */
+$ar_query = array_merge($ar_query, $this->_get_queries_unassign_dict($dict_id));
+
 $dict_table_name = isset($arDictParam['tablename']) ? (string)$arDictParam['tablename'] : '';
 if ($dict_table_name !== '' && preg_match('/^[a-zA-Z0-9_]+$/', $dict_table_name)) {
     $ar_query[] = $this->oSqlQ->getQ('drop-table', $dict_table_name);
