@@ -1,5 +1,5 @@
 <?php
-/* tol.php | Lithuanian - lietuvių kalba | Phrases: 29 | Generated: 2014-04-20 15:17:10 GMT */
+/* tol.php | Lithuanian - lietuvių kalba | Phrases: 28 | Generated: 2014-04-20 15:17:10 GMT */
 
 $lang['tip032'] = 'Tinkintas PHP kodas turi būti paleistas puslapiui. Pavyzdžiui:
 <ul class="noindent">
@@ -42,5 +42,4 @@ $lang['tip006'] = 'Pasirinkite temą iš katalogo.';
 $lang['tip005'] = 'Pasirinkite kalbą žodyno sąsajai. Daugiakalbiams žodynams naudokite standartinę sistemos kalbą.';
 $lang['tip004'] = 'Pasirinite direktorijos pavadinimą kur HTML šablonai yra laikomi.';
 $lang['tip001'] = 'Eksprotuoti reikšmes, kurios pridėtos ar atnaujintos pasirinktu laikotarpiu.';
-$lang['tip003'] = 'Įvardinkite žodyno duombazės lentelę, naudokite [0-9a-z]. Vėliau pakeisti nebus galima.';
 $lang['tip002'] = 'Išskirkite terminus naujomis eilutėmis.';
