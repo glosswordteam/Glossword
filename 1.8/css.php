@@ -1,6 +1,6 @@
 <?php
 /**
- *  Glossword - glossary compiler (http://glossword.info/)
+ *  Glossword - glossary compiler (http://glossword.biz/)
  *  © 2002-2007 Dmitry N. Shilnikov <dev at glossword dot info>
  *
  *  This program is free software; you can redistribute it and/or modify

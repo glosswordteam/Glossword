@@ -13,7 +13,7 @@
 /* --------------------------------------------------------
  * Helps to uppercase and lowercase characters
  * Removes special characters
- * Addition to Translation Kit, http://glossword.info/tkit/
+ * Addition to Translation Kit, http://glossword.biz/tkit/
  * ----------------------------------------------------- */
 if (!defined('IS_CLASS_CASE')) { define('IS_CLASS_CASE', 1);
 $tmp['mtime'] = explode(' ', microtime());

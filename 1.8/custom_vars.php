@@ -4,7 +4,7 @@ if (!defined('IN_GW')) {
     die('<!-- $Id: custom_vars.php 42 2007-05-26 11:23:42Z yrtimd $ -->');
 }
 /**
- *  Glossword - glossary compiler (http://glossword.info/)
+ *  Glossword - glossary compiler (http://glossword.biz/)
  *  © 2002-2008 Dmitry N. Shilnikov <dev at glossword dot info>
  *
  *  This program is free software; you can redistribute it and/or modify
@@ -107,7 +107,7 @@ function my_function_1()
 */
 
 /* ----------------------------------------------------- */
-/* Glossword.info search form (1) */
+/* Glossword.biz search form (1) */
 /* ----------------------------------------------------- */
 # $oTpl->addVal( 'block:gwsearch1', $oFunc->file_get_contents($sys['path_tpl'].'/common/gw_info1.html') );
 # $oTpl->addVal( 'block:google_ads', $oFunc->file_get_contents($sys['path_tpl'].'/common/google_ads.txt') );
