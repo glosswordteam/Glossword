@@ -116,22 +116,20 @@ function my_function_1()
 /* ----------------------------------------------------- */
 /* Counters */
 /* ----------------------------------------------------- */
+/**
+ * Returns counter images and counter links.
+ *
+ * Each counter link is [width, height, alt text, image file name, URL].
+ *
+ * @return array [counter images HTML, counter links]
+ */
 function gw_cfg_counters()
 {
     global $sys;
     $ar_images = [
         '<img alt="" height="1" width="1" src="' . $sys['path_img'] . '/0x0.gif" />',
-        '<div id="cntrax"></div><script type="text/javascript">/*<![CDATA[*/DOM_make_rax(\'cntrax\');/*]]>*/</script>',
     ];
-    $ar_counters = [
-        'rax' => [
-            38,
-            31,
-            'показана симпатичная кнопка',
-            '38x31_li02.gif',
-            'http://www.liveinternet.ru/stat/glossword.info/index.html',
-        ],
-    ];
+    $ar_counters = [];
     return [$ar_images, $ar_counters];
 }
 
