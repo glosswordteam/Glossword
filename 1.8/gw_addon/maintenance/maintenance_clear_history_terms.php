@@ -53,7 +53,7 @@ class gw_addon_clear_history_terms extends gw_addon
         foreach ($arTermIds as $id_dict => $v) {
             $sql = 'DELETE FROM `' . $this->gw_this['ar_dict_list'][$id_dict]['tablename'] . '` WHERE id IN (' . implode(',', $v) . ')';
             $this->oDb->sqlExec($sql);
-            $sql = 'DELETE FROM `' . TBL_WORDMAP . '` WHERE term_id IN (' . implode(',', $v) . ')';
+            $sql = 'DELETE FROM `' . TBL_WORDMAP . '` WHERE term_id IN (' . implode(',', $v) . ') AND dict_id = "' . $id_dict . '"';
             $this->oDb->sqlExec($sql);
             $sql = 'DELETE FROM `' . TBL_MAP_USER_TERM . '` WHERE term_id IN (' . implode(',', $v) . ') AND dict_id = "' . $id_dict . '"';
             $this->oDb->sqlExec($sql);

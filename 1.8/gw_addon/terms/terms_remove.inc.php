@@ -46,6 +46,20 @@ if ($dict_id <= 0 || $dict_table === '' || !preg_match('/^[a-zA-Z0-9_]+$/', $dic
 
 $ar_query = [];
 
+/**
+ * Builds queries that remove keywords and user assignments of the terms selected by `$sql_terms`.
+ * Must run before the terms themselves are removed.
+ *
+ * @param string $sql_terms SELECT query that returns `id` of the terms to clean up.
+ * @return array
+ */
+$get_term_cleanup_queries = function ($sql_terms) use ($dict_id) {
+    return [
+        'DELETE FROM `' . TBL_WORDMAP . '` WHERE `dict_id` = ' . $dict_id . ' AND `term_id` IN (' . $sql_terms . ')',
+        'DELETE FROM `' . TBL_MAP_USER_TERM . '` WHERE `dict_id` = ' . $dict_id . ' AND `term_id` IN (' . $sql_terms . ')',
+    ];
+};
+
 /* Check permissions */
 $sql_where = '';
 if (!$this->oSess->is('is-terms')) {
@@ -67,6 +81,16 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
             . $sql_where;
     } else {
         /* Remove now */
+        if ($sql_where === '') {
+            $ar_query[] = $this->oSqlQ->getQ('del-wordmap-by-dict', $dict_id);
+            $ar_query[] = $this->oSqlQ->getQ('del-by-dict_id', TBL_MAP_USER_TERM, $dict_id);
+        } else {
+            /* Only the terms of the current user */
+            $ar_query = array_merge(
+                $ar_query,
+                $get_term_cleanup_queries('SELECT `id` FROM `' . $dict_table . '` WHERE 1 = 1' . $sql_where)
+            );
+        }
         $ar_query[] = 'DELETE FROM `' . $dict_table . '` WHERE 1 = 1' . $sql_where;
         $ar_query[] = 'DELETE FROM `'
             . $this->sys['tbl_prefix']
@@ -113,6 +137,10 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
             }
         } else {
             /* Remove now */
+            $ar_query = array_merge(
+                $ar_query,
+                $get_term_cleanup_queries('SELECT `id` FROM `' . $dict_table . '` WHERE `id` = ' . $id_term . $sql_where)
+            );
             $ar_query[] = 'DELETE FROM `' . $dict_table . '` WHERE `id` = ' . $id_term . $sql_where;
             $ar_query[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'history_terms` WHERE `id_term` = ' . $id_term . $sql_where;
         }

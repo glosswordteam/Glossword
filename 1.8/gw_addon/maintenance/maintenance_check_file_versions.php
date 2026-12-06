@@ -110,8 +110,6 @@ class gw_addon_check_file_versions extends gw_addon
         $ar_files[] = 'gw_install/class.upgrade_to_1_8_4.php';
         $ar_files[] = 'gw_install/class.upgrade_to_1_8_5.php';
         $ar_files[] = 'gw_install/class.upgrade_to_1_8_6.php';
-        $ar_files[] = 'inc/a.export.inc.php';
-        $ar_files[] = 'inc/a.export.js.php';
         $ar_files[] = 'inc/a.import.inc.php';
         $ar_files[] = 'inc/a.import.js.php';
         $ar_files[] = 'inc/class.confirm.php';

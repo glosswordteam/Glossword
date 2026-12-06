@@ -108,7 +108,7 @@ function getUnusedKeywords()
             $ar_term_id[] = $v2['term_id'];
         }
         if (!empty($ar_term_id)) {
-            $sql2 = 'DELETE FROM `' . TBL_WORDMAP . '` WHERE term_id IN (' . implode(',', $ar_term_id) . ')';
+            $sql2 = 'DELETE FROM `' . TBL_WORDMAP . '` WHERE dict_id = ' . $v['id'] . ' AND term_id IN (' . implode(',', $ar_term_id) . ')';
             $oDb->sqlExec($sql2, '', 0);
         }
     }
