@@ -40,6 +40,7 @@ $lang['pass_new'] = 'ახალი პაროლი';
 $lang['pass_current'] = 'მიმდინარე პაროლი';
 $lang['2_page__'] = 'მართვის პანელის მთავარი გვერდი';
 $lang['securenote'] = 'მხოლოდ შიდა გამოყენებისთვის';
+$lang['tpl_cache_bytes'] = 'კომპილირებული შაბლონების ქეში, ბაიტი';
 /**
  * The end of translation file.
  */

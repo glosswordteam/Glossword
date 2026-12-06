@@ -231,6 +231,8 @@ $lang['sysname'] = 'Nombre de la tabla en la base de datos';
 $lang['options'] = 'Opciones';
 $lang['ed_xref'] = 'Poner un enlace a un término';
 $lang['not_published'] = 'No publicado';
+$lang['sitemap_enable'] = 'Habilitar el mapa del sitio XML';
+$lang['sitemap_url_note'] = 'URL del mapa del sitio para robots.txt (Sitemap: …) y para las herramientas de los buscadores:';
 /**
  * The end of translation file.
  */

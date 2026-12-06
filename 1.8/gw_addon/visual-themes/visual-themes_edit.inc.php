@@ -201,6 +201,25 @@ if ($this->gw_this['vars']['post'] == '') {
     $this->sys['id_current_status'] = $this->sys['id_current_status'] . ': ' . $this->cur_template;
     /* */
     $this->str .= $this->get_form_theme($arSql, 0, 0, $ar_req_fields);
+    /* Tips: where page templates are read from */
+    foreach ($arSql as $arV) {
+        if (preg_match('/^tpl_/', $arV['settings_key'])) {
+            $str_path = htmlspecialchars($this->sys['path_tpl_files'] . '/' . $this->gw_this['vars']['tid'] . '/tpl_header.html', ENT_QUOTES);
+            $str_help = '<dl>' .
+                '<dt><b>[' . $this->oL->m('tpl_source_db') . ']</b></dt>' .
+                '<dd>' . $this->oL->m('tpl_tip_db') . '</dd>' .
+                '<dt><b>[' . $this->oL->m('tpl_source_file') . ']</b></dt>' .
+                '<dd>' . sprintf($this->oL->m('tpl_tip_file'), '<code>' . $str_path . '</code>') .
+                ' ' . sprintf(
+                    $this->oL->m('tpl_tip_path'),
+                    '<code>db_config.php</code>',
+                    '<code>' . htmlspecialchars("\$sys['path_tpl_files'] = '../glossword_templates';", ENT_QUOTES) . '</code>'
+                ) . '</dd>' .
+                '</dl>';
+            $this->str .= '<br />' . kTbHelp($this->oL->m('2_tip'), $str_help);
+            break;
+        }
+    }
 } else {
     global $gw_oW;
     $gw_oW->is_strip_tags = 0;
@@ -213,6 +232,10 @@ if ($this->gw_this['vars']['post'] == '') {
 #		if (preg_match("/^is_/", $arV['settings_key']))
         /* Group of theme settings */
         foreach ($vars as $k => $v) {
+            /* A template stored as a file is edited in the file only */
+            if (gw_get_template_file($this->gw_this['vars']['tid'], $k) !== '') {
+                continue;
+            }
             $q = [];
             $q['date_compiled'] = $this->sys['time_now_gmt_unix'] - 2;
             $q['date_modified'] = $this->sys['time_now_gmt_unix'];
@@ -231,15 +254,23 @@ if ($this->gw_this['vars']['post'] == '') {
             $vars[$k] = str_replace(['{%', '%}'], ['{', '}'], $vars[$k]);
         }
         $path_css = $this->sys['path_temporary'] . '/t/' . $this->gw_this['ar_themes'][$this->gw_this['vars']['tid']]['id_theme'];
-        $isWrite = $this->oFunc->file_put_contents($path_css . '/style.css', $vars['css_style'], 'w');
+        /* Form field => CSS file name */
+        $ar_css_files = [
+            'css_style' => 'style.css',
+            'css_print' => 'style_print.css',
+        ];
         $this->str .= '<ul class="xt">';
-        $this->str .= '<li><span class="gray">';
-        $this->str .= $path_css . '/style.css' . '</span>&#8230; ';
-        $this->str .= ($isWrite ? 'ok (' . $this->oFunc->number_format(strlen($vars['css_style']), 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . " " . $this->oL->m('bytes') . ')' : $this->oL->m('error')) . '</li>';
-        $this->str .= '<li><span class="gray">';
-        $this->str .= $path_css . '/style_print.css' . '</span>&#8230; ';
-        $this->str .= ($isWrite ? 'ok (' . $this->oFunc->number_format(strlen($vars['css_print']), 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . " " . $this->oL->m('bytes') . ')' : $this->oL->m('error')) . '</li>';
-        $this->str .= '</ol>';
+        foreach ($ar_css_files as $field_name => $file_name) {
+            /* Do not overwrite a file whose field was not submitted */
+            if (!isset($vars[$field_name])) {
+                continue;
+            }
+            $is_write = $this->oFunc->file_put_contents($path_css . '/' . $file_name, $vars[$field_name], 'w');
+            $this->str .= '<li><span class="gray">';
+            $this->str .= $path_css . '/' . $file_name . '</span>&#8230; ';
+            $this->str .= ($is_write ? 'ok (' . $this->oFunc->number_format(strlen($vars[$field_name]), 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . " " . $this->oL->m('bytes') . ')' : $this->oL->m('error')) . '</li>';
+        }
+        $this->str .= '</ul>';
     } else {
         /* General theme settings (author, version etc.) */
         $q1 = [];

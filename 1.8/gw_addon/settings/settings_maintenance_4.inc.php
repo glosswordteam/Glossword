@@ -44,17 +44,25 @@ function gw_get_sql_cache()
     return $arStatus;
 }
 
-/* */
+/**
+ * Show the size of the SQL file cache, with a link to clear it.
+ *
+ * @return array Status rows.
+ */
 function gw_get_file_cache()
 {
     global $oFunc, $oL, $sys, $gw_this;
 
-    $ar_tree = gw_parse_tree($sys['path_cache_sql'], ($gw_this['vars']['is'] == 1) ? 1 : 0);
-    $arStatus = $ar_tree['names'];
+    $arStatus = [];
+    $is_clean = ($gw_this['vars']['isConfirm'] == '1');
+    $ar_tree = gw_parse_tree($sys['path_cache_sql'], $is_clean);
+    if ($is_clean) {
+        $arStatus[] = ['<span class="green">' . $oL->m('2_success') . '</span>'];
+    }
     $arStatus[] = [$oL->m('1022'), $oFunc->number_format($ar_tree['bytes'], 0, $oL->languagelist(LOCALE_LANG_RULES))];
     $arStatus[] = [$oL->m('1021'), $oFunc->number_format($ar_tree['files'], 0, $oL->languagelist(LOCALE_LANG_RULES))];
     /* Link to confirm */
-    if (($ar_tree['bytes'] > 1) && ($gw_this['vars']['isConfirm'] != '1')) {
+    if (($ar_tree['files'] > 0) && !$is_clean) {
         $arStatus[] = [
             sprintf('<strong class="xw">%s</strong>', $oL->m('1023')),
             sprintf('<span class="actions-third"><a href="%s">%s</a></span>',
@@ -66,28 +74,66 @@ function gw_get_file_cache()
     return $arStatus;
 }
 
-/* */
-function gw_parse_tree($path, $is_clean = 0)
+/**
+ * Show the size of the compiled template cache, with a link to clear it.
+ *
+ * @return array Status rows.
+ */
+function gw_get_tpl_cache()
 {
-    $ar = ['files' => 0, 'bytes' => 0, 'names' => []];
-    if (!file_exists($path)) {
+    global $oFunc, $oL, $sys, $gw_this;
+
+    $arStatus = [];
+    if ($gw_this['vars']['isConfirm'] == '3') {
+        gw_get_template_cache_info(true);
+        $arStatus[] = ['<span class="green">' . $oL->m('2_success') . '</span>'];
+    }
+    $ar_cache = gw_get_template_cache_info();
+    $arStatus[] = [$oL->m('tpl_cache_bytes'), $oFunc->number_format($ar_cache['bytes'], 0, $oL->languagelist(LOCALE_LANG_RULES))];
+    $arStatus[] = [$oL->m('1021'), $oFunc->number_format($ar_cache['files'], 0, $oL->languagelist(LOCALE_LANG_RULES))];
+    /* Link to confirm */
+    if (($ar_cache['files'] > 0) && ($gw_this['vars']['isConfirm'] != '3')) {
+        $arStatus[] = [
+            sprintf('<strong class="xw">%s</strong>', $oL->m('1023')),
+            sprintf('<span class="actions-third"><a href="%s">%s</a></span>',
+                append_url($sys['page_admin'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&w1=' . $gw_this['vars']['w1'] . '&' . GW_TARGET . '=' . $gw_this['vars'][GW_TARGET] . '&isConfirm=3' . '&' . gw_csrf_url_param()),
+                $oL->m('1183')),
+        ];
+        $arStatus[] = ['&#160;'];
+    }
+    return $arStatus;
+}
+
+/**
+ * Count or remove the SQL cache files in a directory.
+ *
+ * Only cache files (`*.tmp`, and `*.part` left by an interrupted write) are counted and removed;
+ * service files such as `index.html` and `.htaccess`, and subdirectories, are kept.
+ *
+ * @param string $path Cache directory.
+ * @param bool $is_clean Remove the cache files.
+ * @return array `files` and `bytes` of the cache files that remain in the directory.
+ */
+function gw_parse_tree($path, $is_clean = false)
+{
+    $ar = ['files' => 0, 'bytes' => 0];
+    $path = rtrim($path, '/');
+    if (!is_dir($path) || ($h_dir = opendir($path)) === false) {
         return $ar;
     }
-    if (substr($path, -1) != '/') {
-        $path = $path . '/';
-    }
-    $h_all = opendir($path);
-    while (($filename = readdir($h_all)) !== false) {
-        if ($filename != '.' && $filename != '..' && !is_dir($filename)) {
-            if ($is_clean) {
-                $ar['names'][] = '<span class="green">' . $path . $filename . '</span>';
-                unlink($path . $filename);
-            } else {
-                $ar['files']++;
-                $ar['bytes'] += filesize($path . $filename);
-            }
+    while (($filename = readdir($h_dir)) !== false) {
+        $file_path = $path . '/' . $filename;
+        if (!preg_match('/\.(tmp|part)$/', $filename) || !is_file($file_path)) {
+            continue;
         }
+        if ($is_clean && @unlink($file_path)) {
+            continue;
+        }
+        $ar['files']++;
+        $ar['bytes'] += (int) filesize($file_path);
     }
+    closedir($h_dir);
+
     return $ar;
 }
 
@@ -96,6 +142,7 @@ $this->str .= gw_get_form_title_nav($this->oL->m(1004));
 $arStatus = [];
 $arStatus = array_merge($arStatus, gw_get_sql_cache());
 $arStatus = array_merge($arStatus, gw_get_file_cache());
+$arStatus = array_merge($arStatus, gw_get_tpl_cache());
 
 $this->str .= '<div class="margin-inside xu">';
 $this->str .= html_array_to_table_multi($arStatus, 0);

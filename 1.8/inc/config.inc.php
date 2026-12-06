@@ -64,6 +64,9 @@ define('GW_A_CUSTOMPAGE', 'viewpage');
 ## is_tpl_show_names    [ 1 - on | 0 - off ] Show teplate file names. Useful for customizing themes.
 ## path_temporary       Path to temporary directory. Do not try session_save_path(), because the directory must be available from web.
 ## path_cache_sql       Path to directory where cached sql-queries are stored.
+## path_cache_tpl       Path to directory where compiled template files are stored.
+## path_tpl_files       Path to directory with page templates stored as files: <path_tpl_files>/<theme>/<key>.html.
+##                      Set it in db_config.php to keep the files outside the web root, e.g. '../glossword_templates'.
 ## path_export          Path to directory where exported files are stored.
 ## is_LogGzip           [ 1 - on | 0 - off ] Save Gzip optimization results.
 ## path_logs            Path to directory where log-files are stored.
@@ -79,6 +82,8 @@ define('GW_A_CUSTOMPAGE', 'viewpage');
 ## mod_rewrite_suffix   [ .xhtml ] Extension name for pages.
 ## mod_rewrite_index    [ index.xhtml ] Filename for homepages (title page, dictionary home page).
 ## meta_robots          [ index|archive|noindex|noarchive ] Rules for <meta content="" name="robots" />
+## is_sitemap           [ 1 - on | 0 - off ] Serve the XML sitemap at sitemap.php. Default value; changed in Settings.
+## sitemap_max_urls     [ 0-9 ] Maximum number of URLs in one sitemap file (50000 by the sitemaps.org protocol). Can be set in db_config.php.
 
 /* ------------------------------------------------------- */
 $sys['is_check_ip'] = 0;
@@ -91,6 +96,8 @@ $sys['cache_zlib'] = 0;
 $sys['cache_lifetime'] = 10080; /* week */
 $sys['path_temporary'] = 'gw_temp';
 $sys['path_cache_sql'] = $sys['path_temporary'] . '/gw_cache_sql';
+$sys['path_cache_tpl'] = $sys['path_temporary'] . '/gw_cache_tpl';
+$sys['path_tpl_files'] ??= $sys['path_temporary'] . '/templates';
 $sys['path_export'] = $sys['path_temporary'] . '/gw_export';
 $sys['path_logs'] = $sys['path_temporary'] . '/gw_logs';
 $sys['refreshtime'] = 2;
@@ -110,6 +117,8 @@ $sys['max_page_links'] = 3;
 $sys['mod_rewrite_suffix'] = '.xhtml';
 $sys['mod_rewrite_index'] = 'index.xhtml';
 $sys['meta_robots'] = 'index,follow,archive';
+$sys['is_sitemap'] = 1;
+$sys['sitemap_max_urls'] ??= 50000;
 
 $sys['int_jpeg_compression'] = 51;
 $sys['is_ext_fields'] = 1;

@@ -13,6 +13,12 @@ DirectoryIndex index.php index.html index.htm
 
 Options -Indexes +FollowSymLinks
 
+## Uncomment to serve the XML sitemap also as /sitemap.xml (requires mod_rewrite)
+#<IfModule mod_rewrite.c>
+#    RewriteEngine On
+#    RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
+#</IfModule>
+
 <Files .htaccess>
     Order allow,deny
     Deny from all

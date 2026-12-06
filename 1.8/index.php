@@ -75,26 +75,8 @@ if (isset($_GET['server_']) && $sys['is_allow_tech_support']) {
  * mod_rewrite configuration
  * ------------------------------------------------------- */
 $oHtml = new gw_html;
-$oHtml->setVar('ar_url_append', $sys['ar_url_append']);
-$oHtml->setVar('is_htmlspecialchars', 0);
-$oHtml->setVar('is_mod_rewrite', $sys['is_mod_rewrite']);
+gw_set_html_url_rules($oHtml);
 #$oHtml->setVar('is_mod_rewrite', 0);
-$oHtml->setVar('mod_rewrite_suffix', $sys['mod_rewrite_suffix']);
-$oHtml->setVar('mod_rewrite_index', $sys['mod_rewrite_index']);
-$oHtml->setVar('server_dir', $sys['page_index']);
-$oHtml->setVar('mod_rewrite_rule',
-    [
-        'a=' . GW_A_LIST       => '/a/d/p,w1,w2,w3',
-        'a=' . GW_A_PRINT      => '/a/q,t,d',
-        'a=index'              => '/a/d/',
-        'a=contents'           => '/a/d/',
-        'a=' . GW_A_SEARCH     => '',
-        'a=' . GW_T_TERM       => '/a/r/d,t',
-        'a=' . GW_A_CUSTOMPAGE => '/a/id,uid,t,d',
-        'a=' . GW_A_PROFILE    => '/a/t/id',
-        '/a/t/id_topic,p,id,uid',
-    ]
-);
 /* can't use dirname(GW_REQUEST_URI) */
 $sys['GW_REQUEST_URI'] = str_replace($sys['page_index'], '', GW_REQUEST_URI); /* index.php?a= */
 if ($sys['server_dir'] != '') {
@@ -409,8 +391,10 @@ $gw_this['ar_topics_list'] = gw_create_tree_topics();
 /* 25 sep 2002, Translation Kit */
 $oL = new gwtk;
 $oL->setHomeDir($sys['path_locale']);
-$oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $gw_this['vars']['ar_languages'] = $oL->getLanguages();
+/* Use the default interface language when the selected one is not installed */
+gw_fix_interface_locale($gw_this['vars'], $gw_this['vars']['ar_languages'], $sys['locale_name']);
+$oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 /* Language files */
 $oL->applyCustomPhrases('actions', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $oL->applyCustomPhrases('err', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);

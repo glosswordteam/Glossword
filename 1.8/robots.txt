@@ -3,3 +3,7 @@ Disallow: /gw_admin/
 Disallow: /inc/
 Disallow: /locale/
 Disallow: /cache/
+
+# XML sitemap: replace example.com with the site address and uncomment the line.
+# The address is shown in Settings, next to "Enable XML sitemap".
+# Sitemap: http://example.com/sitemap.php

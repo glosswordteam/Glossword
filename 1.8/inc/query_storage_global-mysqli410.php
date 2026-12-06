@@ -285,6 +285,26 @@ $tmp['ar_queries'] = [
 						AND date_created <= %s
 						ORDER BY d.lang, d.title
 					',
+    /* XML sitemap: published terms of a dictionary */
+    'get-sitemap-terms-info'      => 'SELECT COUNT(*) AS int_terms, MAX(date_modified) AS date_modified, MAX(date_created) AS date_created
+						FROM `%s`
+						WHERE is_active = "1"
+						AND date_created <= %d
+					',
+    'get-sitemap-terms'           => 'SELECT id, term, term_uri, date_modified
+						FROM `%s`
+						WHERE is_active = "1"
+						AND date_created <= %d
+						ORDER BY id
+						LIMIT %d, %d
+					',
+    /* XML sitemap: active custom pages, one row per language */
+    'get-sitemap-pages'           => 'SELECT gp.id_page, gp.page_uri, gp.date_modified, gp.page_php_1, gpph.page_title, gpph.id_lang
+						FROM `' . $sys['tbl_prefix'] . 'pages` AS gp, `' . $sys['tbl_prefix'] . 'pages_phrase` AS gpph
+						WHERE gp.id_page = gpph.id_page
+						AND gp.is_active = "1"
+						ORDER BY gp.int_sort, gp.id_page
+					',
     'get-dict'                    => 'SELECT CONCAT(u.user_fname, " ", u.user_sname) AS user_name, u.user_email, u.location, u.is_showcontact, d.*
 						FROM ' . $sys['tbl_prefix'] . 'dict AS d, ' . $sys['tbl_prefix'] . 'users AS u
 						WHERE d.id = "%d"

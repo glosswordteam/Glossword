@@ -12,19 +12,64 @@
  */
 if (!defined('IN_GW')){die();}
 
+/* One update for 1.8.12 and 1.8.13 installations.
+   Visual themes are imported again for 1.8.12 only: 1.8.13 already has
+   the themes of this release, and the import would overwrite their changes. */
 $str_version_from = '1.8.12';
-$str_version_to = '1.8.13';
+$str_version_to = '1.8.14';
+$ar_versions_from = ['1.8.12', '1.8.13'];
+$str_version_themes = '1.8.13';
 
 $this->oTpl->addVal( 'v:favicon', 'favicon_update.ico' );
 
 $this->set_steps(3);
 $ar_status = [];
 
+/**
+ * Connect to the database from db_config.php.
+ *
+ * @return bool True when the application is installed (the settings table exists).
+ */
+$connect_db = function ()
+{
+	include('../db_config.php');
+	$ar_params = [];
+	$ar_params['db_host'] = GW_DB_HOST;
+	$ar_params['db_user'] = GW_DB_USER;
+	$ar_params['db_name'] = str_replace('`', '', GW_DB_DATABASE);
+	$ar_params['db_pass'] = GW_DB_PASSWORD;
+	$ar_params['db_prefix'] = $sys['tbl_prefix'];
+	$ar_params['db_type'] = $sys['db_type'];
+	$ar_params['db_type'] = str_replace('410', '', $ar_params['db_type']);
+	$this->oDb = $this->_init_db($ar_params);
+	$this->oDb->db_debug_q = false;
+
+	return $this->oDb->table_exists('settings');
+};
+
+/**
+ * Return the installed version from the settings table, or an empty string.
+ *
+ * @return string
+ */
+$get_installed_version = function ()
+{
+	$query = $this->oDb->get_where('settings', ['settings_key' => 'version'], 1);
+	$ar_row = $query ? $query->row_array() : [];
+
+	return isset($ar_row['settings_val']) ? trim($ar_row['settings_val']) : '';
+};
+
+/* Versions for the "designed for version" notice: 1.8.12, 1.8.13 */
+$str_versions_from = '<strong>'.implode('</strong>, <strong>', $ar_versions_from).'</strong>';
+
 /* */
 switch($this->gv['step'])
 {
 	case 1:
-		/* Visual themes to be imported again at step 2 */
+		/* Visual themes to be imported again at step 2.
+		   An unknown version is treated as an old one. */
+		$is_import_themes = !$connect_db() || version_compare($get_installed_version(), $str_version_themes, '<');
 		$ar_themes = [];
 		foreach (glob('xml/visual-themes_*.xml') as $filename)
 		{
@@ -41,9 +86,9 @@ switch($this->gv['step'])
 				'<input type="hidden" name="arg[action]" value="'.$this->gv['action'].'" />'.
 				'<input type="hidden" name="arg[step]" value="'.$this->get_next_step($this->gv['step']).'" />'.
 				'<input type="hidden" name="arg[il]" value="'.$this->gv['il'].'" />'.
-				'<p>'.$this->oTkit->_(20009, '<strong>'.$str_version_from.'</strong>').'</p>'.
+				'<p>'.$this->oTkit->_(20009, $str_versions_from).'</p>'.
 				'<p>'.$this->oTkit->_(20008).'</p>'.
-				'<p class="state-warning">'.$this->oTkit->_(20083, implode(', ', $ar_themes)).'</p>'
+				($is_import_themes ? '<p class="state-warning">'.$this->oTkit->_(20083, implode(', ', $ar_themes)).'</p>' : '')
 		);
 		$this->oTpl->addVal( 'v:text_after', '<div class="center">'.
 				' <a href="#" class="submitcancel" onclick="history.back(-1);return false">'.$this->oTkit->_(20007).'</a>'.
@@ -57,21 +102,8 @@ switch($this->gv['step'])
 		$this->oHtml->append_html_title( $this->oTkit->_(20003, $str_version_from, $str_version_to) );
 		$this->oHtml->append_html_title( $this->oTkit->_(10001).' '.$this->gv['step'] );
 
-		/* Read database configuration file */
-		include('../db_config.php');
-		$ar_params['db_host'] = GW_DB_HOST;
-		$ar_params['db_user'] = GW_DB_USER;
-		$ar_params['db_name'] = str_replace('`', '', GW_DB_DATABASE);
-		$ar_params['db_pass'] = GW_DB_PASSWORD;
-		$ar_params['db_prefix'] = $sys['tbl_prefix'];
-		$ar_params['db_type'] = $sys['db_type'];
-		$ar_params['db_type'] = str_replace('410', '', $ar_params['db_type']);
-		$this->oDb = $this->_init_db($ar_params);
-		$this->oDb->db_debug_q = false;
-		
-
 		/* Check if not installed */
-		if (!$this->oDb->table_exists('settings'))
+		if (!$connect_db())
 		{
 			$this->oTpl->addVal( 'v:text_inside',
 				'<p>'.$this->oTkit->_(20020).'</p>'.
@@ -81,15 +113,22 @@ switch($this->gv['step'])
 			return;
 		}
 
-		/* Import visual themes */
-		$ar_status['themes'] = '<div>'.$this->oTkit->_(20010).': '.$this->oTkit->_(20011).'</div>';
-		$ar_items = [];
-		foreach (glob('xml/visual-themes_*.xml') as $filename)
+		/* Import visual themes, for installations older than 1.8.13 only */
+		if (version_compare($get_installed_version(), $str_version_themes, '<'))
 		{
-			$this->import_visual_themes_file($filename);
-			$ar_items[] = str_replace('xml/', '', $filename);
+			$ar_status['themes'] = '<div>'.$this->oTkit->_(20010).': '.$this->oTkit->_(20011).'</div>';
+			$ar_items = [];
+			foreach (glob('xml/visual-themes_*.xml') as $filename)
+			{
+				$this->import_visual_themes_file($filename);
+				$ar_items[] = str_replace('xml/', '', $filename);
+			}
+			$ar_status['themes'] .= '<p>('.sizeof($ar_items).') '.implode(', ', $ar_items).'</p>';
 		}
-		$ar_status['themes'] .= '<p>('.sizeof($ar_items).') '.implode(', ', $ar_items).'</p>';
+		else
+		{
+			$ar_status['themes'] = '<div>'.$this->oTkit->_(20011).': '.$this->oTkit->_(20081).'</div>';
+		}
 
 		/* == Update database structure == */
 		

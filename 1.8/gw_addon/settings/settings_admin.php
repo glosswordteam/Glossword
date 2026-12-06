@@ -131,6 +131,13 @@ class gw_addon_settings_admin extends gw_addon
 					'<td class="'.$v_class_2.'">' . $arBrokenMsg['pages_link_mode'] . $oForm->field('select', 'arPost[pages_link_mode]', $vars['pages_link_mode'], 0, $ar_link_modes) . '</td>'.
 					'</tr>';
 
+		/* XML sitemap */
+		$str_url_sitemap = $this->sys['server_url'] . '/sitemap.php';
+		$str_form .= '<tr>'.
+					'<td class="'.$v_class_1.'">' . $oForm->field('checkbox', 'arPost[is_sitemap]', $vars['is_sitemap']) . '</td>'.
+					'<td class="'.$v_class_2.'"><label for="arPost_is_sitemap_">' . $this->oL->m('sitemap_enable') . '</label>'.
+					'<div class="xt gray">' . $this->oL->m('sitemap_url_note') . ' <a href="' . htmlspecialchars($str_url_sitemap, ENT_QUOTES) . '" onclick="window.open(this.href);return false">' . htmlspecialchars($str_url_sitemap, ENT_QUOTES) . '</a></div></td>'.
+					'</tr>';
 		$oForm->setTag('input', 'class', '');
 		$oForm->setTag('input', 'size', '4');
 		$oForm->setTag('input', 'maxlength', '4');

@@ -97,15 +97,19 @@ class pch_template extends gwv_template
                 /* Do not load file second time */
                 continue;
             }
-            $this->pairsC[$tkey] = [
-                'filename' => $arV['settings_key'],
-                'code'     => $arV['code'],
-                'html'     => $arV['settings_value'],
-            ];
-            if ($arV['date_modified'] < $arV['date_compiled']) {
-                @eval(' ?' . '>' . $arV['code_i'] . '<?php ');
-            } else {
-                @eval($this->_compile($tkey));
+            /* A page template stored as a file overrides the database version */
+            $filename = gw_get_template_file($this->id_style, $arV['settings_key']);
+            if (($filename === '') || !$this->_load_template_file($tkey, $arV['settings_key'], $filename, $arBlockI)) {
+                $this->pairsC[$tkey] = [
+                    'filename' => $arV['settings_key'],
+                    'code'     => $arV['code'],
+                    'html'     => $arV['settings_value'],
+                ];
+                if ($arV['date_modified'] < $arV['date_compiled']) {
+                    @eval(' ?' . '>' . $arV['code_i'] . '<?php ');
+                } else {
+                    @eval($this->_compile($tkey));
+                }
             }
             if (!isset($arBlockI)) {
                 $arBlockI = [];
@@ -134,48 +138,142 @@ class pch_template extends gwv_template
         $oDb->sqlExec($sql);
     }
 
+    /**
+     * Compile a database template and store the compiled code in the database.
+     *
+     * @param string $tplName Template ID in `pairsC`.
+     * @return string PHP code that fills `$arBlockI` with the block information.
+     */
     public function _compile($tplName)
     {
         global $sys;
-        $this->oCmd->_reset();
-        $tmp = [];
-        $tmp['filename_c'] = '';
-        $tmp['str_i'] = $tmp['str'] = '';
+        $strInternal = '';
         if (isset($this->pairsC[$tplName]) && isset($this->pairsC[$tplName]['html'])) {
-            $arRpl = [];
-            $tmp['tpl_content'] =& $this->pairsC[$tplName]['html'];
-            $tmp['filename_c'] =& $this->pairsC[$tplName]['filename'];
-            $tmp['filename_i'] =& $this->pairsC[$tplName]['filename'];
-            $preg = "/({)([ A-Za-z0-9:\/\-_]+)(})/i";
-            if (preg_match_all($preg, $tmp['tpl_content'], $tmp['tpl_matches'])) {
-                $arCmd = [];
-                $arCmd[] = '<?xml';
-                $arRpl[] = '<?' . 'php echo "<","?xml"; ?' . '>';
-                foreach ($tmp['tpl_matches'][2] as $k => $cmd_src) {
-                    $arCmd[] = $tmp['tpl_matches'][1][$k] . $cmd_src . $tmp['tpl_matches'][3][$k];
-                    $tmp['cmd'] = trim($cmd_src);
-                    if (strstr($tmp['cmd'], ' ')) {
-                        $arCmdParts = explode(' ', $tmp['cmd']);
-                        $arRpl[] = $this->oCmd->{$arCmdParts[0]}($arCmdParts[1]);
-                    } elseif (substr($tmp['cmd'], 0, 1) == "/") {
-                        $func = '_' . substr($tmp['cmd'], 1) . 'End';
-                        $arRpl[] = $this->oCmd->$func();
-                    } else {
-                        $arRpl[] = $this->oCmd->_var($tmp['cmd']);
-                    }
-                    $tmp['str'] = str_replace($arCmd, $arRpl, $tmp['tpl_content']);
-                }
-                $this->_file_save($tmp['filename_c'], $tmp['str'], 'code', $this->id_style);
+            $filename = $this->pairsC[$tplName]['filename'];
+            $ar_compiled = $this->_compile_html($this->pairsC[$tplName]['html']);
+            if ($ar_compiled['code'] !== null) {
+                $this->_file_save($filename, $ar_compiled['code'], 'code', $this->id_style);
             }
-            $strInternal = $this->oCmd->get_contents_c();
-            $tmp['str_i'] = '<?' . 'php' .
+            $strInternal = $ar_compiled['code_i'];
+            $str_i = '<?' . 'php' .
                 CRLF . '$template_timestamp = ' . $sys['time_now_gmt_unix'] . ';' .
                 CRLF . $strInternal . '?' . '>';
-            $this->_file_save($tmp['filename_i'], $tmp['str_i'], 'code_i', $this->id_style);
+            $this->_file_save($filename, $str_i, 'code_i', $this->id_style);
             /* 12 feb 2005: Run compiled code */
-            $this->pairsC[$tplName] = ['code' => $tmp['str']];
+            $this->pairsC[$tplName] = ['code' => (string) $ar_compiled['code']];
         }
         return $strInternal;
+    }
+
+    /**
+     * Compile template source into PHP code.
+     *
+     * @param string $html Template source.
+     * @return array `code`: compiled template, or null when the source has no template commands;
+     *               `code_i`: PHP code that fills `$arBlockI` with the block information.
+     */
+    private function _compile_html($html)
+    {
+        $this->oCmd->_reset();
+        $code = null;
+        $preg = "/({)([ A-Za-z0-9:\/\-_]+)(})/i";
+        if (preg_match_all($preg, $html, $ar_matches)) {
+            $arCmd = ['<?xml'];
+            $arRpl = ['<?' . 'php echo "<","?xml"; ?' . '>'];
+            foreach ($ar_matches[2] as $k => $cmd_src) {
+                $arCmd[] = $ar_matches[1][$k] . $cmd_src . $ar_matches[3][$k];
+                $cmd = trim($cmd_src);
+                if (strstr($cmd, ' ')) {
+                    $arCmdParts = explode(' ', $cmd);
+                    $arRpl[] = $this->oCmd->{$arCmdParts[0]}($arCmdParts[1]);
+                } elseif (substr($cmd, 0, 1) == "/") {
+                    $func = '_' . substr($cmd, 1) . 'End';
+                    $arRpl[] = $this->oCmd->$func();
+                } else {
+                    $arRpl[] = $this->oCmd->_var($cmd);
+                }
+            }
+            $code = str_replace($arCmd, $arRpl, $html);
+        }
+
+        return ['code' => $code, 'code_i' => $this->oCmd->get_contents_c()];
+    }
+
+    /**
+     * Load a page template from its file, compiling it into the template cache when needed.
+     *
+     * The cache file names contain the modification time and the size of the template file,
+     * so any change of either one compiles the template again.
+     *
+     * @param string $tkey Template ID in `pairsC`.
+     * @param string $settings_key Template key.
+     * @param string $filename Template file.
+     * @param array $arBlockI Receives the block information of the template.
+     * @return bool False when the template file cannot be read.
+     */
+    private function _load_template_file($tkey, $settings_key, $filename, &$arBlockI)
+    {
+        global $sys;
+
+        $version = filemtime($filename) . '-' . filesize($filename);
+        $path_cache = $sys['path_cache_tpl'] . '/' . $this->id_style;
+        $file_c = $path_cache . '/' . $settings_key . '.' . $version . '.php';
+        $file_i = $path_cache . '/' . $settings_key . '.' . $version . '.i.php';
+
+        if (!is_file($file_c) || !is_file($file_i)) {
+            $html = @file_get_contents($filename);
+            if ($html === false) {
+                return false;
+            }
+            $ar_compiled = $this->_compile_html($html);
+            /* A template without commands is plain text; keep the XML declaration printable */
+            $code = $ar_compiled['code'] ?? str_replace('<?xml', '<?' . 'php echo "<","?xml"; ?' . '>', $html);
+            if (!$this->_write_cache_file($file_c, $code)
+                || !$this->_write_cache_file($file_i, '<?' . 'php' . "\n" . $ar_compiled['code_i'])
+            ) {
+                /* The cache directory is not writable: run the compiled code without caching */
+                @eval($ar_compiled['code_i']);
+                $this->pairsC[$tkey] = ['filename' => $settings_key, 'code' => $code];
+                return true;
+            }
+            /* Remove the cache files of the previous versions of this template */
+            $ar_old = glob($path_cache . '/' . $settings_key . '.*.php');
+            foreach (is_array($ar_old) ? $ar_old : [] as $file_old) {
+                if ($file_old !== $file_c && $file_old !== $file_i) {
+                    @unlink($file_old);
+                }
+            }
+        }
+        @include $file_i;
+        $this->pairsC[$tkey] = ['filename' => $settings_key, 'code_file' => $file_c];
+
+        return true;
+    }
+
+    /**
+     * Write a compiled template file atomically.
+     *
+     * @param string $filename Target file.
+     * @param string $content File contents.
+     * @return bool
+     */
+    private function _write_cache_file($filename, $content)
+    {
+        $path = dirname($filename);
+        if (!is_dir($path) && !@mkdir($path, 0777, true) && !is_dir($path)) {
+            return false;
+        }
+        /* A parallel request must never read a partly written file */
+        $file_tmp = $filename . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (@file_put_contents($file_tmp, $content) === false) {
+            return false;
+        }
+        if (!@rename($file_tmp, $filename)) {
+            @unlink($file_tmp);
+            return false;
+        }
+
+        return true;
     }
 
     public function parse($varName = '', $cacheKey = null)
@@ -188,7 +286,12 @@ class pch_template extends gwv_template
             if ($this->is_tpl_show_names) {
                 print '<table border="1" cellspacing="0"><tr><td>' . $arV['filename'] . '</td></tr><tr><td>';
             }
-            @eval (' ?' . '>' . $arV['code'] . '<?' . 'php ');
+            if (isset($arV['code_file'])) {
+                /* Compiled from a template file */
+                @include $arV['code_file'];
+            } else {
+                @eval (' ?' . '>' . $arV['code'] . '<?' . 'php ');
+            }
             if ($this->is_tpl_show_names) {
                 print '</td></tr></table>';
             }

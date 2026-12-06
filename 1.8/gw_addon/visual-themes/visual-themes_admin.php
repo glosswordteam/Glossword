@@ -203,6 +203,17 @@ function switch2edit(id)
             '<strong class="xw">' . $this->gw_this['vars']['tid'] . '</strong>'
         );
 
+        /* Page templates cannot be loaded from files when PHP cannot read the configured directory */
+        if (gw_get_template_files_path() === '') {
+            foreach ($vars as $arV) {
+                if (preg_match('/^tpl_/', $arV['settings_key'])) {
+                    $str_form .= '<p class="xt red">' . $this->oL->m('tpl_path_error') .
+                        ' <code>' . htmlspecialchars((string) $this->sys['path_tpl_files'], ENT_QUOTES) . '</code></p>';
+                    break;
+                }
+            }
+        }
+
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset gray" width="100%">';
         $str_form .= '<tbody>';
@@ -288,6 +299,23 @@ function switch2edit(id)
 
                 $str_tpl_ctrl .= '</span>';
 
+                /* A template stored as a file is edited in the file only */
+                $file_tpl = gw_get_template_file($this->gw_this['vars']['tid'], $arV['settings_key']);
+                if ($file_tpl !== '') {
+                    $str_file_value = gw_fix_db_to_field((string) @file_get_contents($file_tpl));
+                    $int_height = $this->oFunc->getFormHeight($str_file_value, 20) + 2;
+                    $str_form .= '<tr>' .
+                        '<td class="' . $v_class_2 . '">' .
+                        '<div class="xu" style="margin-bottom:2px;height:2em;overflow:hidden;">' . $str_tpl_ctrl . ' <strong>' . $arV['settings_key'] . '</strong>: ' .
+                        '<span class="green">[' . $this->oL->m('tpl_source_file') . ']</span></div>' .
+                        '<div class="codeinput" dir="ltr" style="height:' . $int_height . 'em">' . gw_bbcode_html($str_file_value) . '</div>' .
+                        '<div class="xt gray">' . htmlspecialchars($file_tpl, ENT_QUOTES) . ', ' . date('Y-m-d H:i', (int) filemtime($file_tpl)) .
+                        '. ' . $this->oL->m('tpl_file_note') . '</div>' .
+                        '</td>' .
+                        '</tr>';
+                    continue;
+                }
+
                 $int_height = $this->oFunc->getFormHeight($arV['settings_value'], 20) + 2;
                 $bg_tag = ' dir="ltr" style="height:' . $int_height . 'em"';
 
@@ -314,7 +342,8 @@ function switch2edit(id)
 
                 $str_form .= '<tr>' .
                     '<td class="' . $v_class_2 . '">' .
-                    '<div class="xu" style="margin-bottom:2px;height:2em;overflow:hidden;">' . $str_tpl_ctrl . ' <strong>' . $arV['settings_key'] . '</strong>: ' . '</div>' .
+                    '<div class="xu" style="margin-bottom:2px;height:2em;overflow:hidden;">' . $str_tpl_ctrl . ' <strong>' . $arV['settings_key'] . '</strong>: ' .
+                    (preg_match('/^tpl_/', $arV['settings_key']) ? '<span class="gray">[' . $this->oL->m('tpl_source_db') . ']</span>' : '') . '</div>' .
                     '<div class="codeinput" id="d_' . $arV['settings_key'] . '"' . $bg_tag . '>' . $url_edit .
                     (gw_bbcode_html($arV['settings_value'])) . '</div>' . $str_textarea . '</td>' .
                     '</tr>';
@@ -381,6 +410,20 @@ function switch2edit(id)
         $str_form .= '</tbody></table>';
         $str_form .= '</td></tr>';
 
+        $oForm->setTag('select', 'class', 'input');
+        $oForm->setTag('select', 'style', '');
+        $str_form .= '<tr>' .
+            '<td class="td1">' . $this->oL->m('tpl_export_format') . ':</td>' .
+            '<td class="td2">' . $oForm->field(
+                'select',
+                'arPost[format]',
+                $vars['format'],
+                0,
+                ['xml' => 'XML', 'zip' => $this->oL->m('tpl_export_zip')]
+            ) . '<div class="xt gray">' . $this->oL->m('tpl_export_zip') . ': ' . $this->oL->m('tpl_export_zip_note') .
+            ' <code>' . htmlspecialchars((string) $this->sys['path_tpl_files'], ENT_QUOTES) . '</code></div></td>' .
+            '</tr>';
+
         $str_form .= '<tr>' .
             '<td class="td1">' . $oForm->field('checkbox', 'arPost[is_as_file]', $vars['is_as_file']) . '</td>' .
             '<td class="td2">' . '<label for="' . $oForm->text_field2id('arPost[is_as_file]') . '">' . $this->oL->m(
@@ -399,6 +442,54 @@ function switch2edit(id)
         return $oForm->Output($str_form);
     }
 
+
+    /**
+     * Export the page templates of a theme as a ZIP archive with one file per template.
+     *
+     * The archive contains `<id_theme>/<settings_key>.html`, ready to unpack into `$sys['path_tpl_files']`.
+     *
+     * @param array $ar_post Export form values: `tpl_page` (selected template groups), `is_as_file`.
+     * @return string HTML with the result when the archive is saved to the export directory.
+     */
+    public function export_template_files(array $ar_post)
+    {
+        $id_theme = (string) $this->gw_this['vars']['tid'];
+        if (!preg_match('/^[a-z0-9_-]+$/i', $id_theme)) {
+            return '<p class="xt red">' . $this->oL->m('error') . '</p>';
+        }
+        /* All template groups when none is selected */
+        $ar_groups = (!empty($ar_post['tpl_page']) && is_array($ar_post['tpl_page']))
+            ? array_keys($ar_post['tpl_page'])
+            : array_keys($this->get_tpl_pages($id_theme));
+        $ar_groups = array_map('intval', $ar_groups);
+        $arSql = $this->oDb->sqlExec($this->oSqlQ->getQ('get-theme', gw_text_sql($id_theme), implode(',', $ar_groups)));
+        $ar_files = [];
+        foreach ($arSql as $arV) {
+            if (!preg_match('/^tpl_[a-z0-9_]+$/i', $arV['settings_key'])) {
+                continue;
+            }
+            $ar_files[$id_theme . '/' . $arV['settings_key'] . '.html'] = str_replace(["\r\n", "\r"], "\n", $arV['settings_value']);
+        }
+        $zip = gw_zip_build($ar_files, $this->sys['time_now_gmt_unix']);
+        $filename = 'visual-themes_' . $id_theme . '_templates_' . date('Y-m[M]-d', $this->sys['time_now_gmt_unix']) . '.zip';
+
+        if (!empty($ar_post['is_as_file'])) {
+            header('Content-Type: application/zip');
+            header('Content-Length: ' . strlen($zip));
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            print $zip;
+            exit;
+        }
+        /* Write to disk */
+        $filename = $this->sys['path_export'] . '/' . gw_get_export_hashed_name($filename);
+        $is_write = $this->oFunc->file_put_contents($filename, $zip, 'w');
+
+        return '<ul class="xt"><li><span class="gray">' . $this->oHtml->a($filename, $filename) . '</span>&#8230; ' .
+            ($is_write
+                ? 'ok (' . count($ar_files) . ', ' . $this->oFunc->number_format(strlen($zip), 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . ' ' . $this->oL->m('bytes') . ')'
+                : $this->oL->m('error')) .
+            '</li></ul>';
+    }
 
     public function get_form_import($vars)
     {
