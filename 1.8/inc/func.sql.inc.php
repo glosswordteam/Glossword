@@ -194,7 +194,7 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
     $qT['term_3'] = $oDom->get_attribute('t3', 'term', $arPre['term']);
     /* -- Custom Alphabetic Toolbar -- */
     /* Select custom rules for uppercasing */
-    $sql = 'SELECT az_value, az_value_lc FROM `' . $sys['tbl_prefix'] . 'custom_az` WHERE `id_profile` = "' . $arDictParam['id_custom_az'] . '"';
+    $sql = 'SELECT az_value, az_value_lc FROM `' . $sys['tbl_prefix'] . 'custom_az` WHERE `id_profile` = "' . (int)$arDictParam['id_custom_az'] . '"';
     $arSqlAz = $oDb->sqlRun($sql, 'st');
     foreach ($arSqlAz as $arK => $arV) {
         $str_term_src = str_replace($arV['az_value_lc'], $arV['az_value'], $str_term_src);
@@ -1124,26 +1124,6 @@ function gw_sql_escape($value)
 
     return mysqli_real_escape_string($oDb->conn_id, (string)$value);
 }
-
-/**
- * Escape value for SQL LIKE pattern.
- *
- * @param string $value
- * @return string
- */
-function gw_sql_escape_like($value)
-{
-    $value = gw_sql_escape((string)$value);
-
-    $value = str_replace(
-        ['\\', '%', '_'],
-        ['\\\\', '\\%', '\\_'],
-        $value
-    );
-
-    return $value;
-}
-
 
 /**
  * Escape string for MySQL SQL literal.

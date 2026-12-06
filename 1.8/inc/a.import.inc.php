@@ -263,7 +263,7 @@ function gw_import_xml()
 	}
 
 	/* Select custom rules for uppercasing */
-	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.$arDictParam['id_custom_az'].'"';
+	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.(int)$arDictParam['id_custom_az'].'"';
 	$arCustomAZOrder = $oDb->sqlRun($sql, 'st');
 
 	/* Parsing time */
@@ -652,7 +652,7 @@ function gw_import_csv()
 	$oT = new gw_timer('parse');
 
 	/* Select custom rules for uppercasing */
-	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.$arDictParam['id_custom_az'].'"';
+	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.(int)$arDictParam['id_custom_az'].'"';
 	$arCustomAZOrder = $oDb->sqlRun($sql, 'st');
 
 	/* 1.8.4: Partial import */

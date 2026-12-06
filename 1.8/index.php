@@ -568,7 +568,7 @@ if ($sys['is_log_ref']) {
 $oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 if ($sys['is_use_xhtml'] && !$sys['is_debug_output']) {
     /* Content-type for XHTML 1.1 */
-    $sys['content_type'] = preg_match("/application\/xhtml\+xml/", $_SERVER['HTTP_ACCEPT']) ? 'application/xhtml+xml' : $sys['content_type'];
+    $sys['content_type'] = preg_match("/application\/xhtml\+xml/", $_SERVER['HTTP_ACCEPT'] ?? '') ? 'application/xhtml+xml' : $sys['content_type'];
 }
 $oTpl->addVal('v:content_type', $sys['content_type']);
 /* Last header */
