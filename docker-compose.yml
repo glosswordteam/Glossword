@@ -56,24 +56,6 @@ services:
     networks:
       - default
 
-  mcp:
-    build:
-      context: ./mcp
-    environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: 3306
-      MYSQL_DATABASE: glossword18
-      MYSQL_USER: glossword
-      MYSQL_PASSWORD: glossword
-      GW_TABLE_PREFIX: gw_
-    depends_on:
-      mysql:
-        condition: service_healthy
-    profiles:
-      - mcp
-    networks:
-      - default
-
 volumes:
   mysql_data:
     name: glossword_mysql_data
