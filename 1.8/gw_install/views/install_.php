@@ -19,6 +19,65 @@ $this->oHtml->append_html_title($this->oTkit->_(20002));
 
 $this->set_steps(7);
 
+/* Configuration file written by the setup wizard */
+$file_config = '../db_config.php';
+/* Maximum password length in bytes: password_hash() with bcrypt uses only the first 72 bytes */
+$int_password_max_length = 72;
+
+/**
+ * Get the full path of a file for messages.
+ *
+ * @param string $filename
+ *
+ * @return string
+ */
+$fn_real_filename = static function (string $filename): string {
+    $dir = realpath(dirname($filename));
+
+    return str_replace('\\', '/', $dir ? $dir . '/' . basename($filename) : $filename);
+};
+
+/**
+ * Check whether the configuration file can be created or overwritten.
+ *
+ * @param string $filename
+ *
+ * @return bool
+ */
+$fn_is_config_writable = static function (string $filename): bool {
+    return is_file($filename) ? is_writable($filename) : is_writable(dirname($filename));
+};
+
+/**
+ * Check whether the configuration file contains database settings.
+ *
+ * @param string $filename
+ *
+ * @return bool
+ */
+$fn_is_config_written = static function (string $filename): bool {
+    clearstatcache(true, $filename);
+
+    return is_file($filename) && str_contains((string)file_get_contents($filename), 'GW_DB_HOST');
+};
+
+/**
+ * Build the "You cannot continue" note with the Back button and, optionally, the Reload button.
+ *
+ * @param bool $is_reload
+ *
+ * @return string
+ */
+$fn_html_cannot_continue = function (bool $is_reload): string {
+    return $this->oHtml->get_note_afterpost($this->oTkit->_(10048), false)
+        . '<br /><br /><div class="center">'
+        . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>'
+        . ($is_reload
+            ? ' <a href="#" class="submitcancel" onclick="window.location.reload();return false">' . $this->oTkit->_(10049) . '</a>'
+            : '')
+        . '</div>';
+};
+
 switch ($this->gv['step']) {
     case 1:
         /* Heading */
@@ -637,7 +696,7 @@ function INSTALL_select_db_name(id)
 
 <label for="arp-admin-pass-"' . $ar_class_incorrect['admin_pass'] . '><em>' . $this->oTkit->_(20058) . '&#160;<strong class="state-warning">*</strong></em>
 	<span class="password-field w50">
-		<input id="arp-admin-pass-" type="password" class="inp" name="arp[admin_pass]" value="' . $this->gv['arp']['admin_pass'] . '" />
+		<input id="arp-admin-pass-" type="password" class="inp" name="arp[admin_pass]" maxlength="' . $int_password_max_length . '" value="' . htmlspecialchars((string)$this->gv['arp']['admin_pass'], ENT_QUOTES, 'UTF-8') . '" />
 		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-admin-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">&#128065;</button>
 	</span>
 </label>
@@ -697,6 +756,9 @@ start_timer_full_path();
         if (isset($this->ar_broken['server_dir'])) {
             unset($this->ar_broken['server_dir']);
         }
+        if (strlen((string)$this->gv['arp']['admin_pass']) > $int_password_max_length) {
+            $this->ar_broken['admin_pass'] = true;
+        }
         /* Fields are incorrect */
         if (!empty($this->ar_broken)) {
             $this->oTpl->addVal('v:note_afterpost', $this->oHtml->get_note_afterpost($this->oTkit->_(20046), false));
@@ -708,6 +770,29 @@ start_timer_full_path();
         $this->oTpl->addVal('v:current_status', $this->oTkit->_(20065));
         $this->oHtml->append_html_title($this->oTkit->_(20065));
         $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
+
+        /* Stop before any database changes when the configuration file cannot be written */
+        if (!$fn_is_config_writable($file_config)) {
+            $this->oTpl->set_tpl(GW2_TPL_WEB_INDEX);
+            $this->oTpl->assign([
+                'v:id'            => hash('md5', $this->oTkit->_(20070)),
+                'v:li_class'      => 'status-error',
+                'v:subject'       => $this->oTkit->_(10047, $file_config),
+                'v:val_ini'       => $this->oTkit->_(10016),
+                'v:val_req'       => $this->oTkit->_(10017),
+                'v:pts'           => '',
+                'v:description'   => $this->oTkit->_(10046, $fn_real_filename($file_config)),
+                'v:passed_failed' => $this->oTkit->_(10006),
+            ]);
+            $this->oTpl->parseDynamic('foreach:sequence');
+            $this->oTpl->assign([
+                'v:total_points'        => '',
+                'v:total_passed_failed' => $this->oTkit->_(10006),
+            ]);
+            $this->oTpl->tmp['d']['if:sequence'] = true;
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
+            break;
+        }
 
         $ar_results = [];
 
@@ -872,6 +957,7 @@ start_timer_full_path();
         $real_filename = str_replace('\\', '/', $real_filename);
 
         $is_return = $this->oFunc->file_put_contents('../db_config.php', $str_file, 'w');
+        $is_config_written = $is_return && $fn_is_config_written($file_config);
         $ar_results[] = [
             'tag'     => 'file',
             'name'    => $this->oTkit->_(20070),
@@ -917,12 +1003,16 @@ start_timer_full_path();
             ]);
             $this->oTpl->parseDynamic('foreach:sequence');
         }
-        /* Always "Passed" */
+        /* The installation can continue only with the configuration file written */
         $this->oTpl->assign([
             'v:total_points'        => '',
-            'v:total_passed_failed' => $this->oTkit->_(10007),
+            'v:total_passed_failed' => $is_config_written ? $this->oTkit->_(10007) : $this->oTkit->_(10006),
         ]);
         $this->oTpl->tmp['d']['if:sequence'] = true;
+        if (!$is_config_written) {
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+            break;
+        }
         /* */
         $this->oTpl->addVal(
             'v:text_before',
@@ -1113,6 +1203,17 @@ start_timer_full_path();
 
         break;
     case 7:
+        /* Do not lock the setup wizard until the configuration file is written */
+        if (!$fn_is_config_written($file_config)) {
+            $this->oTpl->addVal('v:current_status', $this->oTkit->_(20070));
+            $this->oHtml->append_html_title($this->oTkit->_(20070));
+            $this->oTpl->addVal(
+                'v:text_inside',
+                '<p class="state-warning">' . $this->oTkit->_(10047, $fn_real_filename($file_config)) . ': ' . $this->oTkit->_(10006) . '</p>'
+                . $fn_html_cannot_continue(true)
+            );
+            break;
+        }
         /* Heading */
         $this->oTpl->addVal('v:current_status', $this->oTkit->_(20074));
         $this->oHtml->append_html_title($this->oTkit->_(20074));
@@ -1138,11 +1239,11 @@ start_timer_full_path();
             '
 <label>
 <em>' . $this->oTkit->_(20057) . '</em>
-<strong>' . $this->gv['arp']['admin_login'] . '</strong>
+<strong>' . htmlspecialchars((string)$this->gv['arp']['admin_login'], ENT_QUOTES, 'UTF-8') . '</strong>
 </label>
 <label>
 <em>' . $this->oTkit->_(20058) . '</em>
-<strong>' . $this->gv['arp']['admin_pass'] . '</strong>
+<strong>' . htmlspecialchars((string)$this->gv['arp']['admin_pass'], ENT_QUOTES, 'UTF-8') . '</strong>
 </label>
 <label>
 <em>' . $this->oTkit->_(20068) . '</em>
