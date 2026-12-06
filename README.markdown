@@ -10,17 +10,15 @@ Stand-alone version with the latest updates.
 Upgrading
 ---------
 
-To update from 1.8.13:
+To update from 1.8.12 or 1.8.13:
 
 1. Back up the database and the files.
 2. Upload the 1.8.14 files.
 3. Delete `gw_temp/install_lock.txt`, open `gw_install/index.php` and run
-   **Update from 1.8.13 to 1.8.14**. It does not change the database
-   structure or the visual themes.
+   **Update from 1.8.12 to 1.8.14**.
 
-To update from 1.8.12, run **Update from 1.8.12 to 1.8.13** first, then
-delete `install_lock.txt` again and run **Update from 1.8.13 to 1.8.14**.
-The 1.8.12 → 1.8.13 update imports the visual themes again.
+The update imports the visual themes again for 1.8.12 only, so changes
+made to these themes are overwritten. On 1.8.13 the themes are kept.
 
 The setup wizard of 1.8.14 updates only from 1.8.12 and 1.8.13. An
 installation of 1.8.9, 1.8.10 or 1.8.11 must be updated to 1.8.12 first,
@@ -40,8 +38,7 @@ To update from one of these versions:
 4. Delete `gw_temp/install_lock.txt`, open `gw_install/index.php` and run
    the next update. Every update creates `install_lock.txt` again when it
    finishes, so delete the file before each next update.
-5. When the installation is at 1.8.12, run **Update from 1.8.12 to 1.8.13**
-   and then **Update from 1.8.13 to 1.8.14**.
+5. When the installation is at 1.8.12, run **Update from 1.8.12 to 1.8.14**.
 6. Delete the copied update scripts from `gw_install/views/`.
 
 Until `install_lock.txt` is created again, the site and the administration

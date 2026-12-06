@@ -12,34 +12,83 @@
  */
 if (!defined('IN_GW')){die();}
 
-/* 1.8.14 has no database structure changes and does not change visual themes,
-   so the update only sets the version number. New settings use the defaults
-   from inc/config.inc.php until they are saved in the administration panel. */
-$str_version_from = '1.8.13';
+/* One update for 1.8.12 and 1.8.13 installations.
+   Visual themes are imported again for 1.8.12 only: 1.8.13 already has
+   the themes of this release, and the import would overwrite their changes. */
+$str_version_from = '1.8.12';
 $str_version_to = '1.8.14';
+$ar_versions_from = ['1.8.12', '1.8.13'];
+$str_version_themes = '1.8.13';
 
 $this->oTpl->addVal( 'v:favicon', 'favicon_update.ico' );
 
 $this->set_steps(3);
 $ar_status = [];
 
+/**
+ * Connect to the database from db_config.php.
+ *
+ * @return bool True when the application is installed (the settings table exists).
+ */
+$connect_db = function ()
+{
+	include('../db_config.php');
+	$ar_params = [];
+	$ar_params['db_host'] = GW_DB_HOST;
+	$ar_params['db_user'] = GW_DB_USER;
+	$ar_params['db_name'] = str_replace('`', '', GW_DB_DATABASE);
+	$ar_params['db_pass'] = GW_DB_PASSWORD;
+	$ar_params['db_prefix'] = $sys['tbl_prefix'];
+	$ar_params['db_type'] = $sys['db_type'];
+	$ar_params['db_type'] = str_replace('410', '', $ar_params['db_type']);
+	$this->oDb = $this->_init_db($ar_params);
+	$this->oDb->db_debug_q = false;
+
+	return $this->oDb->table_exists('settings');
+};
+
+/**
+ * Return the installed version from the settings table, or an empty string.
+ *
+ * @return string
+ */
+$get_installed_version = function ()
+{
+	$query = $this->oDb->get_where('settings', ['settings_key' => 'version'], 1);
+	$ar_row = $query ? $query->row_array() : [];
+
+	return isset($ar_row['settings_val']) ? trim($ar_row['settings_val']) : '';
+};
+
+/* Versions for the "designed for version" notice: 1.8.12, 1.8.13 */
+$str_versions_from = '<strong>'.implode('</strong>, <strong>', $ar_versions_from).'</strong>';
+
 /* */
 switch($this->gv['step'])
 {
 	case 1:
+		/* Visual themes to be imported again at step 2.
+		   An unknown version is treated as an old one. */
+		$is_import_themes = !$connect_db() || version_compare($get_installed_version(), $str_version_themes, '<');
+		$ar_themes = [];
+		foreach (glob('xml/visual-themes_*.xml') as $filename)
+		{
+			$ar_themes[] = '<strong>'.htmlspecialchars(preg_replace('/^visual-themes_(.+?)_\d{4}-.*$/', '$1', basename($filename)), ENT_QUOTES, 'UTF-8').'</strong>';
+		}
 		/* Heading */
 		$this->oTpl->addVal( 'v:current_status', $this->oTkit->_(20003, $str_version_from, $str_version_to) );
 		$this->oHtml->append_html_title( $this->oTkit->_(20003, $str_version_from, $str_version_to) );
 		$this->oHtml->append_html_title( $this->oTkit->_(10001).' '.$this->gv['step'] );
 		/* */
 		$this->oTpl->addVal( 'v:text_before', '<form accept-charset="utf-8" action="'.$this->g('file_index') .'" enctype="application/x-www-form-urlencoded" id="form-install" method="post">' );
-		$this->oTpl->addVal( 'v:text_inside',
+		$this->oTpl->addVal( 'v:text_inside', 
 				'<input type="hidden" name="arg[target]" value="'.$this->gv['target'].'" />'.
 				'<input type="hidden" name="arg[action]" value="'.$this->gv['action'].'" />'.
 				'<input type="hidden" name="arg[step]" value="'.$this->get_next_step($this->gv['step']).'" />'.
 				'<input type="hidden" name="arg[il]" value="'.$this->gv['il'].'" />'.
-				'<p>'.$this->oTkit->_(20009, '<strong>'.$str_version_from.'</strong>').'</p>'.
-				'<p>'.$this->oTkit->_(20008).'</p>'
+				'<p>'.$this->oTkit->_(20009, $str_versions_from).'</p>'.
+				'<p>'.$this->oTkit->_(20008).'</p>'.
+				($is_import_themes ? '<p class="state-warning">'.$this->oTkit->_(20083, implode(', ', $ar_themes)).'</p>' : '')
 		);
 		$this->oTpl->addVal( 'v:text_after', '<div class="center">'.
 				' <a href="#" class="submitcancel" onclick="history.back(-1);return false">'.$this->oTkit->_(20007).'</a>'.
@@ -53,20 +102,8 @@ switch($this->gv['step'])
 		$this->oHtml->append_html_title( $this->oTkit->_(20003, $str_version_from, $str_version_to) );
 		$this->oHtml->append_html_title( $this->oTkit->_(10001).' '.$this->gv['step'] );
 
-		/* Read database configuration file */
-		include('../db_config.php');
-		$ar_params['db_host'] = GW_DB_HOST;
-		$ar_params['db_user'] = GW_DB_USER;
-		$ar_params['db_name'] = str_replace('`', '', GW_DB_DATABASE);
-		$ar_params['db_pass'] = GW_DB_PASSWORD;
-		$ar_params['db_prefix'] = $sys['tbl_prefix'];
-		$ar_params['db_type'] = $sys['db_type'];
-		$ar_params['db_type'] = str_replace('410', '', $ar_params['db_type']);
-		$this->oDb = $this->_init_db($ar_params);
-		$this->oDb->db_debug_q = false;
-
 		/* Check if not installed */
-		if (!$this->oDb->table_exists('settings'))
+		if (!$connect_db())
 		{
 			$this->oTpl->addVal( 'v:text_inside',
 				'<p>'.$this->oTkit->_(20020).'</p>'.
@@ -76,21 +113,67 @@ switch($this->gv['step'])
 			return;
 		}
 
-		/* Older installations must run the previous updates first,
-		   because this update does not change the database structure.
-		   The same or a newer version is accepted, so the update can be run again. */
-		$query = $this->oDb->get_where('settings', ['settings_key' => 'version'], 1);
-		$ar_row = $query ? $query->row_array() : [];
-		$str_version_db = isset($ar_row['settings_val']) ? trim($ar_row['settings_val']) : '';
-		if (version_compare($str_version_db, $str_version_from, '<'))
+		/* Import visual themes, for installations older than 1.8.13 only */
+		if (version_compare($get_installed_version(), $str_version_themes, '<'))
 		{
-			$this->oTpl->addVal( 'v:text_inside',
-				'<p class="state-warning">'.$this->oTkit->_(20009, '<strong>'.$str_version_from.'</strong>').'</p>'.
-				'<p><a href="'.$this->g('file_index').'">'.$this->oTkit->_(20007).'</a></p>'
-			);
-			$this->oTpl->tmp['d']['if:install'] = true;
-			return;
+			$ar_status['themes'] = '<div>'.$this->oTkit->_(20010).': '.$this->oTkit->_(20011).'</div>';
+			$ar_items = [];
+			foreach (glob('xml/visual-themes_*.xml') as $filename)
+			{
+				$this->import_visual_themes_file($filename);
+				$ar_items[] = str_replace('xml/', '', $filename);
+			}
+			$ar_status['themes'] .= '<p>('.sizeof($ar_items).') '.implode(', ', $ar_items).'</p>';
 		}
+		else
+		{
+			$ar_status['themes'] = '<div>'.$this->oTkit->_(20011).': '.$this->oTkit->_(20081).'</div>';
+		}
+
+		/* == Update database structure == */
+		
+		/**
+		 * Return the length of the `users`.`password` column, or 0 if it is unknown.
+		 *
+		 * @return int
+		 */
+		$get_password_column_length = function ()
+		{
+			$query = $this->oDb->query(
+				'SHOW COLUMNS FROM '.$this->oDb->_protect_identifiers( $this->oDb->dbprefix( 'users' ) ).' LIKE \'password\''
+			);
+			$ar_row = $query ? $query->row_array() : [];
+			if ( isset( $ar_row['Type'] ) && preg_match( '/^(?:var)?char\((\d+)\)/i', $ar_row['Type'], $ar_match ) )
+			{
+				return (int) $ar_match[1];
+			}
+			return 0;
+		};
+
+		/* Widen the password column for password_hash() results.
+		   Skipped when the column is already wide enough, so the step can be run again. */
+		if ( $get_password_column_length() >= 255 )
+		{
+			$ar_status['passwords'] = '<div>'.$this->oTkit->_(20080).': '.$this->oTkit->_(20081).'</div>';
+		}
+		else
+		{
+			$ar_fields = [
+					'password' => [
+							'name' => 'password',
+							'type' => 'varchar',
+							'constraint' => 255,
+							'null' => FALSE,
+					] ];
+			$this->oDb->forge->modify_column( 'users', $ar_fields );
+			$ar_status['passwords'] = ( $get_password_column_length() >= 255 )
+				? '<div>'.$this->oTkit->_(20013).': '.$this->oTkit->_(20080).'</div>'
+				: '<div class="state-warning">'.$this->oTkit->_(20080).': '.$this->oTkit->_(20082).'</div>';
+		}
+
+		/* Update topics */
+
+		/* Update dictionaries */
 
 		/* Update settings */
 		$ar_status['settings'] = '<div>'.$this->oTkit->_(20013).': '.$this->oTkit->_(20015).'</div>';
@@ -121,7 +204,7 @@ switch($this->gv['step'])
 
 		/* Update complete */
 		$ar_status[] = $this->oTkit->_(20016);
-
+		
 		/* Go to title page */
 		include('../db_config.php');
 		$ar_status[] = $this->oTkit->_(20073) . '<a href="#" onclick="window.open(\''.$sys['server_url'].'/\');return false;">'.$sys['server_url'].'/</a>';
@@ -139,3 +222,4 @@ if (!empty($ar_status))
 
 /* */
 $this->oTpl->tmp['d']['if:install'] = true;
+
