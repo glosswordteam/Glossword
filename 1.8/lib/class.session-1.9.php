@@ -62,6 +62,9 @@ class gw_session_1_9
     public $db_table_users    = '';
     public $db_table_sessions = '';
 
+    /** @var bool|null Cached result of is_password_storage_ready() */
+    private $_is_password_storage_ready = null;
+
     /** @var int Whether the session is marked as remember-me */
     public $is_remember = 0;
 
@@ -274,6 +277,120 @@ class gw_session_1_9
 	public function make_session_id()
 	{
 		return bin2hex(random_bytes(16));
+	}
+
+	/**
+	 * Check whether the `users`.`password` column can store password_hash() results.
+	 *
+	 * Old installations have a char(32) column which only fits MD5 hashes.
+	 * The column is widened by the 1.8.12-1.8.13 update in the installer.
+	 * The result is cached for the request.
+	 *
+	 * @return bool
+	 */
+	public function is_password_storage_ready()
+	{
+		if ($this->_is_password_storage_ready === null)
+		{
+			$this->_is_password_storage_ready = false;
+			$arSql = $this->oDb->sqlExec('SHOW COLUMNS FROM `'.$this->db_table_users.'` LIKE \'password\'');
+			if (isset($arSql[0]['Type']) && preg_match('/^(?:var)?char\((\d+)\)/i', $arSql[0]['Type'], $ar_match))
+			{
+				$this->_is_password_storage_ready = ((int)$ar_match[1] >= 255);
+			}
+		}
+		return $this->_is_password_storage_ready;
+	}
+
+	/**
+	 * Create a password hash for the `users`.`password` column.
+	 *
+	 * Falls back to a legacy MD5 hash until the column is widened,
+	 * because a longer hash would be truncated by a char(32) column.
+	 *
+	 * @param string $password Plain text password.
+	 * @return string
+	 */
+	public function user_password_hash($password)
+	{
+		if (!$this->is_password_storage_ready())
+		{
+			return md5((string)$password);
+		}
+		return password_hash((string)$password, PASSWORD_DEFAULT);
+	}
+
+	/**
+	 * Check a plain text password against a stored hash.
+	 *
+	 * Legacy MD5 hashes were created from the password escaped in different ways:
+	 * as is (user editor, installer, password reset), with the current
+	 * gw_text_sql() (log in form since 1.8.13), and with the gw_text_sql()
+	 * of 1.8.12 and earlier. All variants are accepted.
+	 *
+	 * @param string $password Plain text password.
+	 * @param string $hash Stored hash.
+	 * @return bool
+	 */
+	public function user_password_verify($password, $hash)
+	{
+		$password = (string)$password;
+		$hash = (string)$hash;
+		if ($password === '' || $hash === '')
+		{
+			return false;
+		}
+		if (!$this->_is_legacy_password_hash($hash))
+		{
+			return password_verify($password, $hash);
+		}
+		$hash = strtolower($hash);
+		$ar_variants = [
+			$password,
+			gw_text_sql($password),
+			str_replace(['_', '%'], ['\\_', '\\%'], addslashes($password)),
+		];
+		foreach (array_unique($ar_variants) as $str_variant)
+		{
+			if (hash_equals($hash, md5($str_variant)))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Check whether a stored hash should be replaced with a new one.
+	 *
+	 * Legacy MD5 hashes are upgraded only when the column can store
+	 * password_hash() results.
+	 *
+	 * @param string $hash Stored hash.
+	 * @return bool
+	 */
+	public function user_password_needs_rehash($hash)
+	{
+		if (!$this->is_password_storage_ready())
+		{
+			return false;
+		}
+		if ($this->_is_legacy_password_hash($hash))
+		{
+			return true;
+		}
+		return password_needs_rehash((string)$hash, PASSWORD_DEFAULT);
+	}
+
+	/**
+	 * Check whether a stored hash is a legacy MD5 hash.
+	 *
+	 * @param string $hash
+	 * @return bool
+	 */
+	private function _is_legacy_password_hash($hash)
+	{
+		return preg_match('/^[a-f0-9]{32}$/Di', (string)$hash) === 1;
 	}
 	/* */
 	public function url($url)

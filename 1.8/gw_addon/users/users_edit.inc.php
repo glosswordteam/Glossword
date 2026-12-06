@@ -236,7 +236,7 @@ if ($this->gw_this['vars']['post'] == '') {
     if ($bSuccess) {
         $q1 = $ar_q = [];
         if (isset($arPost['pass_confirm']) && ($arPost['pass_confirm'] != '')) {
-            $q1['password'] = md5($arPost['pass_confirm']);
+            $q1['password'] = $this->oSess->user_password_hash($arPost['pass_confirm']);
         }
         /* Must be 1 */
         $q1['is_active'] = isset($arPost['is_active']) ? $arPost['is_active'] : 1;

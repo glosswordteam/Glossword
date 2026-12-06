@@ -288,7 +288,7 @@ if ($gw_this['vars']['k']) {
 
         /* Create a new password */
         $str_password = gw_make_uid('', 8);
-        $sql = gw_sql_update(['password' => md5($str_password)], $oSess->db_table_users, 'id_user = "' . $arSql['id_user'] . '"');
+        $sql = gw_sql_update(['password' => $oSess->user_password_hash($str_password)], $oSess->db_table_users, 'id_user = "' . $arSql['id_user'] . '"');
         $oDb->sqlExec($sql);
 
         $sys['is_debug_mail'] = 0;
@@ -429,16 +429,28 @@ if ($gw_this['vars']['post'] == '') {
         $sql = 'SELECT u.* ';
         $sql .= 'FROM `' . $oSess->db_table_users . '` AS u ';
         $sql .= 'WHERE u.login = "' . gw_text_sql($gw_this['vars']['arPost']['user_name']) . '" ';
-        $sql .= 'AND u.password = "' . md5(gw_text_sql($gw_this['vars']['arPost']['user_pass'])) . '" ';
         $sql .= 'LIMIT 1 ';
         $arSql = $oDb->sqlExec($sql);
         $arSql = isset($arSql[0]) ? $arSql[0] : [];
+        /* Check password */
+        if (!empty($arSql) && !$oSess->user_password_verify($gw_this['vars']['arPost']['user_pass'], $arSql['password'])) {
+            $arSql = [];
+        }
         if (!empty($arSql)) {
             /* User found */
 
             /* Check user status */
             if ($arSql['is_active'] == '1') {
                 /* Account is active */
+                /* Upgrade a legacy or outdated password hash */
+                if ($oSess->user_password_needs_rehash($arSql['password'])) {
+                    $sql = gw_sql_update(
+                        ['password' => $oSess->user_password_hash($gw_this['vars']['arPost']['user_pass'])],
+                        $oSess->db_table_users,
+                        'id_user = "' . (int)$arSql['id_user'] . '"'
+                    );
+                    $oDb->sqlExec($sql);
+                }
                 /* Load user settings */
                 $oSess->is_remember = 1;
                 $oSess->user_start($arSql['id_user'], 'merge');

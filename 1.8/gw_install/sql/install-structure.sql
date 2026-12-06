@@ -475,7 +475,7 @@ DROP TABLE IF EXISTS `{prefix}users`;
 CREATE TABLE IF NOT EXISTS `{prefix}users` (
   `id_user` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `login` varbinary(128) NOT NULL,
-  `password` char(32) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `is_multiple` tinyint(1) unsigned NOT NULL DEFAULT '0',
   `is_show_contact` tinyint(1) unsigned NOT NULL DEFAULT '1',

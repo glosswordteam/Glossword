@@ -166,7 +166,7 @@ if ($this->gw_this['vars']['post'] == '') {
             $q1['login'] = $arPost['username'];
         }
         if (isset($arPost['pass_confirm']) && ($arPost['pass_confirm'] != '')) {
-            $q1['password'] = md5($arPost['pass_confirm']);
+            $q1['password'] = $this->oSess->user_password_hash($arPost['pass_confirm']);
         }
 
         /* */

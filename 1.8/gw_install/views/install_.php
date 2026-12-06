@@ -804,9 +804,9 @@ start_timer_full_path();
         $this->oDb->update(
             'users',
             [
-                'password'      => hash(
-                    'md5',
-                    $this->gv['arp']['admin_pass']
+                'password'      => password_hash(
+                    (string)$this->gv['arp']['admin_pass'],
+                    PASSWORD_DEFAULT
                 ),
                 'login'         => $this->gv['arp']['admin_login'],
                 'is_active'     => 1,
