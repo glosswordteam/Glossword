@@ -146,7 +146,7 @@ class tkit_template extends gwv_template
                     $tmp['cmd'] = trim($cmd_src);
                     if (strstr($tmp['cmd'], ' ')) {
                         $arCmdParts = explode(' ', $tmp['cmd']);
-                        $arRpl[] = $this->oCmd->$arCmdParts[0]($arCmdParts[1]);
+                        $arRpl[] = $this->oCmd->{$arCmdParts[0]}($arCmdParts[1]);
                     } elseif (substr($tmp['cmd'], 0, 1) == "/") {
                         $func = '_' . substr($tmp['cmd'], 1) . 'End';
                         $arRpl[] = $this->oCmd->$func();
