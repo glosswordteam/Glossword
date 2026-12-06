@@ -6,3 +6,132 @@ Glossword is the software to create and publish online multilingual dictionary, 
 <http://glossword.biz/>
 
 Stand-alone version with the latest updates.
+
+Local development with Docker
+-----------------------------
+
+The repository includes a Docker Compose stack for local development.
+It runs the application from the `1.8/` directory on PHP 8.5 with Apache,
+with MySQL 5.7 and phpMyAdmin.
+
+> **Development only.** The stack uses fixed passwords, opens phpMyAdmin
+> without a login and makes the writable directories world-writable. Do not
+> expose it to the internet or use it in production.
+
+### Requirements
+
+- Docker Engine with the Compose plugin (`docker compose`), or Docker Desktop.
+- Free ports `8082` and `8182` on the host.
+- An x86-64 host or emulation: the `mysql:5.7` image is published for
+  `linux/amd64` only. On Apple silicon, Docker Desktop runs it through
+  emulation.
+
+### Services
+
+| Service      | Container              | Address                 | Purpose                                   |
+|--------------|------------------------|-------------------------|-------------------------------------------|
+| `php`        | `glossword-php`        | <http://localhost:8082> | Glossword (PHP 8.5 + Apache)              |
+| `mysql`      | `glossword-mysql`      | not published           | MySQL 5.7; data in volume `glossword_mysql_data` |
+| `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, signed in as `glossword`      |
+
+Database credentials created by the stack:
+
+| Setting       | Value         |
+|---------------|---------------|
+| Host          | `mysql`       |
+| Database      | `glossword18` |
+| User          | `glossword`   |
+| Password      | `glossword`   |
+| Root password | `root`        |
+
+The `1.8/` directory is mounted into the container at `/var/www/html`, so
+changes to PHP files and templates take effect without rebuilding the image.
+
+### First start
+
+1. Build the image and start the stack from the repository root:
+
+   ```sh
+   docker compose up -d --build
+   ```
+
+   The `php` and `phpmyadmin` services wait until MySQL reports healthy;
+   on the first start this takes up to a minute.
+
+2. Open <http://localhost:8082>. When the application is not installed yet,
+   it redirects to the setup wizard (`/gw_install/index.php`).
+
+   If you see a database error instead, the lock file
+   `1.8/gw_temp/install_lock.txt` is present: delete it and reload the page.
+
+3. Go through the setup wizard:
+
+   - Choose **New installation** and accept the license.
+   - **Database configuration:**
+     - **Database host:** `mysql`. The wizard suggests `localhost`, which
+       does not work in Docker.
+     - **Database username / password:** `glossword` / `glossword`.
+     - **Table prefix:** `gw_`.
+     - **Install sample data:** optional; adds example terms.
+     - **Database name:** keep **Use an existent database** with
+       `glossword18`. The `glossword` user has no permission to create
+       databases.
+   - The wizard connects to the database and checks the PHP requirements
+     and write permissions.
+   - **Administrator account:** set the login, password and e-mail.
+     Keep the server host (`localhost:8082`) and leave the path empty.
+
+4. When the wizard finishes, it writes `1.8/db_config.php` and creates
+   `1.8/gw_temp/install_lock.txt`, which disables the wizard. Open
+   <http://localhost:8082> for the site and
+   <http://localhost:8082/gw_login.php> for the administration panel.
+
+### Everyday commands
+
+Run them from the repository root.
+
+```sh
+docker compose up -d                 # start the stack
+docker compose stop                  # stop the containers, keep the data
+docker compose logs -f php           # Apache access and error log
+docker compose exec php bash         # shell in the PHP container
+docker compose exec mysql mysql -uglossword -pglossword glossword18   # MySQL client
+docker compose up -d --build php     # rebuild after changing Dockerfile or docker/php.ini
+```
+
+Back up and restore the database:
+
+```sh
+docker compose exec -T mysql mysqldump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T mysql mysql -uglossword -pglossword glossword18 < backup.sql
+```
+
+### Starting over
+
+To remove the containers and the database volume and install again:
+
+```sh
+docker compose down -v
+rm 1.8/gw_temp/install_lock.txt
+docker compose up -d
+```
+
+Then run the setup wizard again as described in [First start](#first-start).
+
+### Configuration files
+
+| File                          | Purpose                                                                 |
+|-------------------------------|-------------------------------------------------------------------------|
+| `docker-compose.yml`          | Services, ports, credentials and the MySQL volume                       |
+| `Dockerfile`                  | PHP image: `php:8.5.13-apache` with `mysqli`, `gd`, `mbstring`, `xmlreader` |
+| `entrypoint.sh`               | Makes `gw_temp/`, `gw_install/temp/` and `db_config.php` writable, then starts Apache |
+| `docker/php.ini`              | PHP settings, copied into the image (rebuild after changes)             |
+| `docker/000-default.conf`     | Apache virtual host; denies HTTP access to logs, SQL cache and backups  |
+| `docker/my.cnf`               | MySQL settings (`sql_mode`)                                             |
+| `docker/config.user.inc.php`  | phpMyAdmin settings                                                     |
+| `1.8/db_config.php`           | Glossword database and URL settings, written by the setup wizard        |
+
+To use other host ports, change the `ports` entries in `docker-compose.yml`.
+If you change the port of the `php` service after installation, also update
+`$sys['server_host']` in `1.8/db_config.php`, because the application builds
+absolute URLs from it.
