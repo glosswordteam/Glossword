@@ -396,15 +396,15 @@ function INSTALL_select_db_name(id)
                 'status'  => $is_return,
             ];
         }
-        /* Checking permissions for folders */
+        /* Checking permissions for files */
         $ar_files = [
             '../db_config.php',
         ];
         foreach ($ar_files as $filename) {
-            $is_return = false;
-            if (file_exists($filename) && is_file($filename) && is_writeable($filename)) {
-                $is_return = true;
-            }
+            /* A missing file is created later, so its directory must be writable then */
+            $is_return = file_exists($filename)
+                ? (is_file($filename) && is_writeable($filename))
+                : is_writeable(dirname($filename));
             $real_filename = realpath(dirname($filename)) ? realpath(dirname($filename)) . '/' . basename(
                     $filename
                 ) : $filename;

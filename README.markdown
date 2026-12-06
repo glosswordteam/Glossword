@@ -61,9 +61,6 @@ changes to PHP files and templates take effect without rebuilding the image.
 2. Open <http://localhost:8082>. When the application is not installed yet,
    it redirects to the setup wizard (`/gw_install/index.php`).
 
-   If you see a database error instead, the lock file
-   `1.8/gw_temp/install_lock.txt` is present: delete it and reload the page.
-
 3. Go through the setup wizard:
 
    - Choose **New installation** and accept the license.
@@ -82,7 +79,8 @@ changes to PHP files and templates take effect without rebuilding the image.
      Keep the server host (`localhost:8082`) and leave the path empty.
 
 4. When the wizard finishes, it writes `1.8/db_config.php` and creates
-   `1.8/gw_temp/install_lock.txt`, which disables the wizard. Open
+   `1.8/gw_temp/install_lock.txt`, which disables the wizard. Both files
+   belong to the local installation and are ignored by Git. Open
    <http://localhost:8082> for the site and
    <http://localhost:8082/gw_login.php> for the administration panel.
 
