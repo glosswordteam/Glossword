@@ -4,7 +4,7 @@
  theme_name="Administrative interface"
  theme_author="Dmitry N. Shilnikov"
  theme_email="team@glossword.biz"
- theme_url="http://sourceforge.net/projects/glossword/"
+ theme_url="https://github.com/glosswordteam/Glossword"
  version="1.8.13">
 	<group id="settings">
 		<setting key="color_1"><![CDATA[#f9fdf6]]></setting>
