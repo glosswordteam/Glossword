@@ -112,7 +112,7 @@ class gw_mini_site
                                         'path_includes' => 'includes',
                                         'path_db' => 'includes',
                                         'file_index' => 'index.php',
-                                        'version' => '1.8.13',
+                                        'version' => '1.8.14',
                                         'site_name' => 'Glossword',
                                         'site_desc' => 'Glossary compiler',
                                         'path_temp_app' => '../gw_temp',

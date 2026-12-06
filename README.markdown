@@ -10,9 +10,22 @@ Stand-alone version with the latest updates.
 Upgrading
 ---------
 
-The setup wizard of 1.8.13 updates only from 1.8.12. An installation of
-1.8.9, 1.8.10 or 1.8.11 must be updated to 1.8.12 first, with the update
-scripts of the previous setup wizard. They are kept in the Git history:
+To update from 1.8.13:
+
+1. Back up the database and the files.
+2. Upload the 1.8.14 files.
+3. Delete `gw_temp/install_lock.txt`, open `gw_install/index.php` and run
+   **Update from 1.8.13 to 1.8.14**. It does not change the database
+   structure or the visual themes.
+
+To update from 1.8.12, run **Update from 1.8.12 to 1.8.13** first, then
+delete `install_lock.txt` again and run **Update from 1.8.13 to 1.8.14**.
+The 1.8.12 → 1.8.13 update imports the visual themes again.
+
+The setup wizard of 1.8.14 updates only from 1.8.12 and 1.8.13. An
+installation of 1.8.9, 1.8.10 or 1.8.11 must be updated to 1.8.12 first,
+with the update scripts of the previous setup wizard. They are kept in the
+Git history:
 
 - [update_1.8.9-1.8.10.php](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.9-1.8.10.php)
 - [update_1.8.10-1.8.11.php](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.10-1.8.11.php)
@@ -21,13 +34,14 @@ scripts of the previous setup wizard. They are kept in the Git history:
 To update from one of these versions:
 
 1. Back up the database and the files.
-2. Upload the 1.8.13 files.
+2. Upload the 1.8.14 files.
 3. Copy the update scripts you need, starting with your current version,
    into `gw_install/views/`. The setup wizard lists them on its first page.
 4. Delete `gw_temp/install_lock.txt`, open `gw_install/index.php` and run
    the next update. Every update creates `install_lock.txt` again when it
    finishes, so delete the file before each next update.
-5. When the installation is at 1.8.12, run **Update from 1.8.12 to 1.8.13**.
+5. When the installation is at 1.8.12, run **Update from 1.8.12 to 1.8.13**
+   and then **Update from 1.8.13 to 1.8.14**.
 6. Delete the copied update scripts from `gw_install/views/`.
 
 Until `install_lock.txt` is created again, the site and the administration
