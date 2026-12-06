@@ -31,7 +31,7 @@ class gw_session_1_9
     public $is_changed = 0;
     public $is_closed  = 0;
 
-    /* Used for creatign Session ID */
+    /* Kept for backward compatibility; Session ID is now built by random_bytes() */
     public $is_use_remote_ip = 0;
     public $is_use_remote_ua = 0;
     public $str_secret;
@@ -161,16 +161,44 @@ class gw_session_1_9
 		return false;
 	}
 
-	/* One function that manages sessions */
+	/**
+	 * Check whether a value has the Session ID format: 32 lowercase hex characters.
+	 *
+	 * Session IDs arrive from cookies and request parameters, so the value
+	 * must be validated before it is used in SQL queries or cookies.
+	 *
+	 * @param mixed $id_sess
+	 * @return bool
+	 */
+	public function is_valid_session_id($id_sess)
+	{
+		return is_string($id_sess) && preg_match('/^[a-f0-9]{32}$/D', $id_sess) === 1;
+	}
+
+	/**
+	 * Start the session: load an existing one by its ID or start a guest session.
+	 *
+	 * A malformed Session ID is treated as a missing one: the cookie is removed
+	 * and a guest session is started.
+	 *
+	 * @param mixed $id_sess Session ID from a cookie or request parameter.
+	 * @return void
+	 */
 	public function sess_init($id_sess = 0)
 	{
+		if ($id_sess && !$this->is_valid_session_id($id_sess))
+		{
+			/* Malformed Session ID, remove cookie */
+			gw_setcookie( $this->sid.$this->sys['token'], '', $this->time_now - 2, $this->sys['server_dir'] );
+			$id_sess = 0;
+		}
 		if ($id_sess)
 		{
 			/* Search Session ID in database. Load user settings also */
 			$this->id_sess = $id_sess;
 			$sql = 'SELECT s.*, u.* ';
 			$sql .= 'FROM `'.$this->db_table_sessions.'` AS s, `'.$this->db_table_users.'` AS u ';
-			$sql .= 'WHERE u.id_user = s.id_user AND s.id_sess = "'.$this->id_sess.'" ';
+			$sql .= 'WHERE u.id_user = s.id_user AND s.id_sess = "'.gw_text_sql($this->id_sess).'" ';
 			$sql .= 'LIMIT 1';
 			$arSql = $this->oDb->sqlExec($sql);
 			$arSql = isset($arSql[0]) ? $arSql[0] : [];
@@ -235,12 +263,17 @@ class gw_session_1_9
 			}
 		}
 	}
-	/* Construct session unique number */
+	/**
+	 * Construct a unique Session ID.
+	 *
+	 * Uses a CSPRNG. The result keeps the legacy format of 32 hex characters,
+	 * which matches the `id_sess` char(32) column.
+	 *
+	 * @return string
+	 */
 	public function make_session_id()
 	{
-		$str_remote_ip = ($this->is_use_remote_ip) ? $this->remote_ip : '';
-		$str_remote_ua = ($this->is_use_remote_ua) ? $this->remote_ua : '';
-		return md5($this->url_login . $this->time_now . $str_remote_ip . $str_remote_ua . mt_rand() . $this->str_secret);
+		return bin2hex(random_bytes(16));
 	}
 	/* */
 	public function url($url)
@@ -273,7 +306,7 @@ class gw_session_1_9
 		if ($this->id_sess)
 		{
 			$this->ar_sess['ip'] = sprintf( "%u", ip2long($this->ar_sess['ip']) );
-			$sql = gw_sql_update($this->ar_sess, $this->db_table_sessions, '`id_sess` = "'.$this->id_sess.'"');
+			$sql = gw_sql_update($this->ar_sess, $this->db_table_sessions, '`id_sess` = "'.gw_text_sql($this->id_sess).'"');
 			$this->oDb->sqlExec($sql);
 		}
 	}
@@ -443,7 +476,7 @@ class gw_session_1_9
 	{
 		$sql = 'DELETE ';
 		$sql .= 'FROM `'.$this->db_table_sessions.'` ';
-		$sql .= 'WHERE `id_sess` = "'.$this->id_sess.'" ';
+		$sql .= 'WHERE `id_sess` = "'.gw_text_sql($this->id_sess).'" ';
 		$sql .= 'LIMIT 1';
 		$this->oDb->sqlExec($sql);
 		/* "You have logged out" */

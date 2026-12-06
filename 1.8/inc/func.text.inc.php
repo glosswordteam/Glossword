@@ -874,10 +874,11 @@ function gw_text_wildcards($text = '', $mode = 'none')
 
 
 /**
- * Generate pseudo-random readable string using a limited character set.
+ * Generate a random readable string using a limited character set.
  *
- * This function is suitable for friendly identifiers.
- * Do not use it for passwords, reset tokens or session secrets.
+ * Characters are picked by random_int() (CSPRNG), because the result is also
+ * used for generated passwords and password reset keys. Note that the limited
+ * character sets give low entropy for short strings.
  *
  * @param string $prefix Prefix for returned string
  * @param int $max_char Maximum returned string length
@@ -925,7 +926,7 @@ function gw_make_uid($prefix = '', $max_char = 8, $set = 0)
     $random_len = $max_char - strlen($prefix);
 
     for ($i = 0; $i < $random_len; $i++) {
-        $char_index = mt_rand(0, $pool_len - 1);
+        $char_index = random_int(0, $pool_len - 1);
         $result     .= $char_pool[$char_index];
     }
 

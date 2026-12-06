@@ -264,11 +264,14 @@ function gw_login_form($ar_vars, $ar_broken = [], $ar_req = [])
 
 /* Activation key */
 if ($gw_this['vars']['k']) {
+    /* Password reset key lifetime, in seconds (24 hours) */
+    $int_auth_key_ttl = 86400;
     /* Select key */
     $sql = 'SELECT u.id_user, u.login, u.user_email, CONCAT(u.user_fname," ",u.user_sname) AS user_name ';
     $sql .= 'FROM `' . $oSess->db_table_users . '` AS u, `' . $sys['tbl_prefix'] . 'auth_restore` AS a  ';
     $sql .= 'WHERE a.auth_key = "' . gw_text_sql($gw_this['vars']['k']) . '" ';
     $sql .= 'AND a.id_user = u.id_user ';
+    $sql .= 'AND a.date_created >= ' . (int)($sys['time_now_gmt_unix'] - $int_auth_key_ttl) . ' ';
     $sql .= 'LIMIT 1 ';
     $arSql = $oDb->sqlExec($sql);
     $arSql = isset($arSql[0]) ? $arSql[0] : [];
