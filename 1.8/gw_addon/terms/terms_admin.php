@@ -229,16 +229,19 @@ class gw_addon_terms_admin extends gw_addon
         $str_form .= $oForm->field('hidden', 'id', $this->gw_this['vars']['id']);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
         $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
-        /* */
+        /* Save button in the form title, the same as in other admin forms */
+        $str_title_nav = '';
+        if ($oForm->isButtonSubmit) {
+            $str_title_nav = '<span style="float:right">' . $oForm->get_button('submit') . '</span>';
+        }
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_ADD) {
             $tmp['intFormHeight'] = 8;
             $str_form .= $oForm->field('hidden', GW_ACTION, GW_A_ADD);
-            $str_form .= gw_get_form_title_nav($this->oL->m('term'));
         } else {
             $str_form .= $oForm->field('hidden', 'arPre[date_created]', $vars['date_created']);
             $str_form .= $oForm->field('hidden', GW_ACTION, GW_A_EDIT);
-            $str_form .= gw_get_form_title_nav($this->oL->m('term'));
         }
+        $str_form .= gw_get_form_title_nav($this->oL->m('term'), $str_title_nav);
 
         // Send XML array to $oForm class
         $oForm->Set('arEl', $vars);
