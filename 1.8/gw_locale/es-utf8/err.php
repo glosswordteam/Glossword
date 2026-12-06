@@ -29,6 +29,7 @@ $lang['1255'] = 'No hay datos';
 $lang['1254'] = 'Demasiados registros. El número máximo es: %s. Ha introducido: %s.';
 $lang['1090'] = 'Dirección de email incorrecta. Pruebe de nuevo.';
 $lang['1079'] = 'Errores';
+$lang['reason_27'] = 'La acción no se ha realizado: la página está desactualizada. Vuelva a cargar la página e inténtelo de nuevo.';
 $lang['reason_26'] = 'El término no existe';
 $lang['reason_25'] = 'El término ya existe';
 $lang['reason_24'] = 'Su cuenta ha sido activada. El nombre de usario y la contraseña han sido enviados al email que indicó en la página de registro.';

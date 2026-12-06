@@ -73,6 +73,7 @@ $gw_this['vars'] = $oGlobals->register([
     GW_ACTION,
     GW_SID,
     GW_SID . 'r',
+    GW_CSRF,
     GW_TARGET,
     GW_LANG_I,
     GW_LANG_C,
@@ -219,6 +220,13 @@ include_once($sys['path_include'] . '/class.forms.php');
 include_once($sys['path_include'] . '/class.gw_htmlforms.php');
 include_once($sys['path_include'] . '/func.admin.inc.php');
 include_once($sys['path_include'] . '/class.confirm.php');
+
+/* Accept changes only with the form token of the current session */
+if (gw_admin_is_state_changing_request($gw_this['vars'], $_SERVER['REQUEST_METHOD'] ?? 'GET')
+    && !$oSess->is_valid_csrf_token($gw_this['vars'][GW_CSRF] ?? '')
+) {
+    gw_admin_reject_request();
+}
 /* Uppercase / lowercase */
 $oCase = new gwv_casemap([1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5]);
 $oCase->set_replace_sp(['--' => ' ', '-' => ' ', '[' => '[', ']' => ']']);
@@ -529,7 +537,7 @@ if ($gw_this['vars']['d']) {
     $languagelist = $oL->languagelist();
 
     /* 1.8.7: Turn on/off */
-    $href_onoff = $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . GW_T_DICTS . '&tid=' . $gw_this['vars']['id'] . '&id=' . $gw_this['vars']['id'];
+    $href_onoff = $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . GW_T_DICTS . '&tid=' . $gw_this['vars']['id'] . '&id=' . $gw_this['vars']['id'] . '&' . gw_csrf_url_param();
     $str_is = ($arDictParam['is_active']
         ? $oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $oL->m('is_1') . '</span>')
         : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('1057')));
@@ -903,6 +911,7 @@ if (!$sys['is_debug_output'] && is_array($sys['filters_output'])) {
         $str_output = $v($str_output);
     }
 }
+$str_output = gw_admin_add_csrf_fields($str_output, $oSess->get_csrf_token());
 print $str_output;
 
 #print_r($_POST);

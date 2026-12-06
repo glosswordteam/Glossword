@@ -774,3 +774,91 @@ function gw_get_export_hashed_name($filename)
     }
     return substr($filename, 0, $pos) . '_' . gw_get_export_hash() . substr($filename, $pos);
 }
+
+/**
+ * Check whether an administration request asks to change data.
+ *
+ * Such requests must carry the form token of the current session.
+ * Every POST request changes data. A GET request changes data when it has
+ * a parameter that runs an action: save, confirm, turn on/off, move,
+ * roll back a term, start a maintenance step, or a bulk action on terms.
+ * The search form sends `post` with GET; search does not change data.
+ *
+ * @param array  $vars           Request variables, `$gw_this['vars']`.
+ * @param string $request_method HTTP request method.
+ * @return bool
+ */
+function gw_admin_is_state_changing_request(array $vars, $request_method)
+{
+    if (strtoupper((string)$request_method) === 'POST') {
+        return true;
+    }
+    $action = isset($vars[GW_ACTION]) ? (string)$vars[GW_ACTION] : '';
+    $target = isset($vars[GW_TARGET]) ? (string)$vars[GW_TARGET] : '';
+    foreach (['post', 'isConfirm', 'isUpdate', 'mode', 'arPre', 'arControl'] as $key) {
+        if ($key === 'post' && $action === GW_A_SEARCH) {
+            continue;
+        }
+        if (!empty($vars[$key])) {
+            return true;
+        }
+    }
+    /* Bulk actions on the search results */
+    if (isset($vars['arPost']) && is_array($vars['arPost'])) {
+        foreach (array_keys($vars['arPost']) as $key) {
+            if (str_starts_with((string)$key, 'selected_term_')) {
+                return true;
+            }
+        }
+    }
+    /* Roll back a term to a saved version */
+    if (isset($vars['w1']) && $vars['w1'] === 'rollback') {
+        return true;
+    }
+    /* Move menu items, run steps of maintenance tasks */
+    if (isset($vars['w2']) && $vars['w2'] !== '') {
+        if (($target === GW_T_MENUMANAGER && $action === GW_A_EDIT)
+            || ($target === GW_T_SYSTEM && $action === GW_A_MAINTENANCE)
+        ) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Add the form token field to every POST form of an HTML page.
+ *
+ * Forms come from PHP code and from visual themes stored in the database,
+ * so the field is added to the final page output.
+ *
+ * @param string $html  Page HTML.
+ * @param string $token Form token of the current session.
+ * @return string
+ */
+function gw_admin_add_csrf_fields($html, $token)
+{
+    $field = '<input type="hidden" name="' . GW_CSRF . '" value="' . htmlspecialchars($token, ENT_QUOTES) . '" />';
+    return preg_replace_callback('/<form\b[^>]*>/i', function ($m) use ($field) {
+        return preg_match('/\bmethod\s*=\s*["\']?post\b/i', $m[0]) ? $m[0] . $field : $m[0];
+    }, $html);
+}
+
+/**
+ * Stop a request that changes data but has no valid form token.
+ *
+ * Sends HTTP 403 with a short message and a link to the control panel.
+ *
+ * @return never
+ */
+function gw_admin_reject_request()
+{
+    global $oL, $sys;
+    http_response_code(403);
+    header('Content-Type: text/html; charset=UTF-8');
+    print '<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>403</title></head><body>'
+        . '<p>' . $oL->m('reason_27') . '</p>'
+        . '<p><a href="' . htmlspecialchars($sys['page_admin'], ENT_QUOTES) . '">' . $oL->m('2_page__') . '</a></p>'
+        . '</body></html>';
+    exit;
+}

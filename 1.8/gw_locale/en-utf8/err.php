@@ -29,6 +29,7 @@ $lang['1255'] = 'No data';
 $lang['1254'] = 'Too many records. The maximum number: %s. You have inserted: %s.';
 $lang['1090'] = 'Incorrect e-mail address. Try again.';
 $lang['1079'] = 'Errors';
+$lang['reason_27'] = 'The action was not performed: the page is out of date. Reload the page and try again.';
 $lang['reason_26'] = 'Term does not exist.';
 $lang['reason_25'] = 'Term already exists';
 $lang['reason_24'] = 'Your account has been activated. Login and password were send to e-mail, chosen on registration page.';

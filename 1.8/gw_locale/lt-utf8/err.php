@@ -14,6 +14,7 @@ $lang[1255] = 'Nėra duomenų';
 $lang[1254] = 'Per daug įrašų. Maksimalus skaičius: %s. Jūs įvedėte: %s.';
 $lang[1090] = 'Neteisingas el. pašto adresas. Bandykite dar kartą';
 $lang[1079] = 'Klaidos';
+$lang['reason_27'] = 'Veiksmas neatliktas: puslapis pasenęs. Atnaujinkite puslapį ir bandykite dar kartą.';
 $lang['reason_26'] = 'Terminas neegzistuoja';
 $lang['reason_25'] = 'Toks terminas jau yra';
 $lang['reason_24'] = 'Jūsų sąskaita buvo aktyvuota. Prisijungimo duomenys išsiųsti el. paštu, kurį nurodėte registruodamiesi.';
