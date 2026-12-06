@@ -23,6 +23,7 @@ $this->str .= $this->_get_nav();
 if ($this->gw_this['vars']['post'] == '') {
     $arV['tpl_pages'] = $this->get_tpl_pages($this->gw_this['vars']['tid']);
     $arV['is_as_file'] = 0;
+    $arV['format'] = 'xml';
     /* Not submitted */
     $this->str .= $this->get_form_export($arV);
 } else {
@@ -35,6 +36,11 @@ if ($this->gw_this['vars']['post'] == '') {
     $arIsV = ['is_binary', 'is_as_file'];
     foreach ($arIsV as $k => $v) {
         $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
+    }
+    /* Page templates as files */
+    if (isset($arPost['format']) && ($arPost['format'] === 'zip')) {
+        $this->str .= $this->export_template_files($arPost);
+        return;
     }
     /* */
     $xml = '<' . '?xml version="1.0" encoding="UTF-8"?' . '>';
