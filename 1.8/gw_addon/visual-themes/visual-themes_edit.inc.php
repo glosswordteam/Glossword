@@ -209,7 +209,12 @@ if ($this->gw_this['vars']['post'] == '') {
                 '<dt><b>[' . $this->oL->m('tpl_source_db') . ']</b></dt>' .
                 '<dd>' . $this->oL->m('tpl_tip_db') . '</dd>' .
                 '<dt><b>[' . $this->oL->m('tpl_source_file') . ']</b></dt>' .
-                '<dd>' . sprintf($this->oL->m('tpl_tip_file'), '<code>' . $str_path . '</code>') . '</dd>' .
+                '<dd>' . sprintf($this->oL->m('tpl_tip_file'), '<code>' . $str_path . '</code>') .
+                ' ' . sprintf(
+                    $this->oL->m('tpl_tip_path'),
+                    '<code>db_config.php</code>',
+                    '<code>' . htmlspecialchars("\$sys['path_tpl_files'] = '../glossword_templates';", ENT_QUOTES) . '</code>'
+                ) . '</dd>' .
                 '</dl>';
             $this->str .= '<br />' . kTbHelp($this->oL->m('2_tip'), $str_help);
             break;

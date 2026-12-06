@@ -32,6 +32,7 @@ $lang['tpl_export_zip_note'] = 'Contains the page templates of the selected page
 $lang['tpl_path_error'] = 'PHP cannot read the template files directory, so page templates are loaded from the database. Check the path_tpl_files setting, the directory permissions and open_basedir:';
 $lang['tpl_tip_db'] = 'The template is read from the database and edited on this page.';
 $lang['tpl_tip_file'] = 'A page template can also be stored on disk as a file, for example: %s. Such templates are marked [File]. They are shown here read-only and are edited in the file. To get the files, use Export with the format Template files (ZIP).';
+$lang['tpl_tip_path'] = 'To keep the files outside the web root, set the directory in %1$s, for example: %2$s';
 /**
  * The end of translation file.
  */
