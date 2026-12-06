@@ -127,9 +127,14 @@ Then run the setup wizard again as described in [First start](#first-start).
 | `entrypoint.sh`               | Makes `gw_temp/`, `gw_install/temp/` and `db_config.php` writable, then starts Apache |
 | `docker/php.ini`              | PHP settings, copied into the image (rebuild after changes)             |
 | `docker/000-default.conf`     | Apache virtual host; denies HTTP access to logs, SQL cache and backups  |
-| `docker/my.cnf`               | MySQL settings (`sql_mode`)                                             |
 | `docker/config.user.inc.php`  | phpMyAdmin settings                                                     |
 | `1.8/db_config.php`           | Glossword database and URL settings, written by the setup wizard        |
+
+MySQL runs with the default settings of the `mysql:5.7` image, as most
+hosting providers do. The default `sql_mode` includes `ONLY_FULL_GROUP_BY`
+and `STRICT_TRANS_TABLES`, so queries that fail on a typical production
+server also fail locally. Do not relax `sql_mode` to make a query work; fix
+the query instead.
 
 To use other host ports, change the `ports` entries in `docker-compose.yml`.
 If you change the port of the `php` service after installation, also update
