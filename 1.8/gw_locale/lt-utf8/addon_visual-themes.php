@@ -15,3 +15,5 @@ $lang['tpl_export_format'] = 'Formatas';
 $lang['tpl_export_zip'] = 'Šablonų failai (ZIP)';
 $lang['tpl_export_zip_note'] = 'Yra pasirinktų puslapių šablonai. Išskleiskite archyvą į šablonų failų katalogą:';
 $lang['tpl_path_error'] = 'PHP negali skaityti šablonų failų katalogo, todėl puslapių šablonai įkeliami iš duomenų bazės. Patikrinkite nustatymą path_tpl_files, katalogo teises ir open_basedir:';
+$lang['tpl_tip_db'] = 'Šablonas skaitomas iš duomenų bazės ir redaguojamas šiame puslapyje.';
+$lang['tpl_tip_file'] = 'Puslapio šabloną taip pat galima laikyti diske kaip failą: %s, pavyzdžiui, tpl_header.html. Tokie šablonai pažymimi [Failas]. Čia jie rodomi tik skaitymui, o redaguojami faile. Norėdami gauti failus, naudokite eksportą formatu „Šablonų failai (ZIP)“.';
