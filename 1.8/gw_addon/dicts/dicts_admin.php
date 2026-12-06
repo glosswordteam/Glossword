@@ -54,6 +54,44 @@ class gw_addon_dicts_admin extends gw_addon
     }
 
     /**
+     * Removes a dictionary from the users' lists of assigned dictionaries.
+     *
+     * The list of the current user is changed in the session and saved
+     * when the session closes; other users get UPDATE queries.
+     *
+     * @param int $dict_id Dictionary ID.
+     * @return array SQL queries to run.
+     */
+    private function _get_queries_unassign_dict($dict_id)
+    {
+        $ar_query = [];
+        $ar_sql = $this->oDb->sqlExec($this->oSqlQ->getQ('get-users-settings'));
+        foreach ($ar_sql as $ar_user) {
+            if ((int) $ar_user['id_user'] === (int) $this->oSess->id_user) {
+                continue;
+            }
+            $ar_settings = @unserialize($ar_user['user_settings'], ['allowed_classes' => false]);
+            if (!is_array($ar_settings)
+                || !is_array($ar_settings['dictionaries'] ?? null)
+                || !isset($ar_settings['dictionaries'][$dict_id])) {
+                continue;
+            }
+            unset($ar_settings['dictionaries'][$dict_id]);
+            $ar_query[] = gw_sql_update(
+                ['user_settings' => serialize($ar_settings)],
+                gw_get_tbl_name('users'),
+                '`id_user` = "' . (int) $ar_user['id_user'] . '"'
+            );
+        }
+        $ar_user_dict = $this->oSess->user_get('dictionaries');
+        if (is_array($ar_user_dict) && isset($ar_user_dict[$dict_id])) {
+            unset($ar_user_dict[$dict_id]);
+            $this->oSess->user_set('dictionaries', $ar_user_dict);
+        }
+        return $ar_query;
+    }
+
+    /**
      * HTML-form for a profile
      */
     public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
