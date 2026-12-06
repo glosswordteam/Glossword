@@ -288,6 +288,23 @@ function switch2edit(id)
 
                 $str_tpl_ctrl .= '</span>';
 
+                /* A template stored as a file is edited in the file only */
+                $file_tpl = gw_get_template_file($this->gw_this['vars']['tid'], $arV['settings_key']);
+                if ($file_tpl !== '') {
+                    $str_file_value = gw_fix_db_to_field((string) @file_get_contents($file_tpl));
+                    $int_height = $this->oFunc->getFormHeight($str_file_value, 20) + 2;
+                    $str_form .= '<tr>' .
+                        '<td class="' . $v_class_2 . '">' .
+                        '<div class="xu" style="margin-bottom:2px;height:2em;overflow:hidden;">' . $str_tpl_ctrl . ' <strong>' . $arV['settings_key'] . '</strong>: ' .
+                        '<span class="green">[' . $this->oL->m('tpl_source_file') . ']</span></div>' .
+                        '<div class="codeinput" dir="ltr" style="height:' . $int_height . 'em">' . gw_bbcode_html($str_file_value) . '</div>' .
+                        '<div class="xt gray">' . htmlspecialchars($file_tpl, ENT_QUOTES) . ', ' . date('Y-m-d H:i', (int) filemtime($file_tpl)) .
+                        '. ' . $this->oL->m('tpl_file_note') . '</div>' .
+                        '</td>' .
+                        '</tr>';
+                    continue;
+                }
+
                 $int_height = $this->oFunc->getFormHeight($arV['settings_value'], 20) + 2;
                 $bg_tag = ' dir="ltr" style="height:' . $int_height . 'em"';
 
@@ -314,7 +331,8 @@ function switch2edit(id)
 
                 $str_form .= '<tr>' .
                     '<td class="' . $v_class_2 . '">' .
-                    '<div class="xu" style="margin-bottom:2px;height:2em;overflow:hidden;">' . $str_tpl_ctrl . ' <strong>' . $arV['settings_key'] . '</strong>: ' . '</div>' .
+                    '<div class="xu" style="margin-bottom:2px;height:2em;overflow:hidden;">' . $str_tpl_ctrl . ' <strong>' . $arV['settings_key'] . '</strong>: ' .
+                    (preg_match('/^tpl_/', $arV['settings_key']) ? '<span class="gray">[' . $this->oL->m('tpl_source_db') . ']</span>' : '') . '</div>' .
                     '<div class="codeinput" id="d_' . $arV['settings_key'] . '"' . $bg_tag . '>' . $url_edit .
                     (gw_bbcode_html($arV['settings_value'])) . '</div>' . $str_textarea . '</td>' .
                     '</tr>';

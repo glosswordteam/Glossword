@@ -213,6 +213,10 @@ if ($this->gw_this['vars']['post'] == '') {
 #		if (preg_match("/^is_/", $arV['settings_key']))
         /* Group of theme settings */
         foreach ($vars as $k => $v) {
+            /* A template stored as a file is edited in the file only */
+            if (gw_get_template_file($this->gw_this['vars']['tid'], $k) !== '') {
+                continue;
+            }
             $q = [];
             $q['date_compiled'] = $this->sys['time_now_gmt_unix'] - 2;
             $q['date_modified'] = $this->sys['time_now_gmt_unix'];

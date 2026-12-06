@@ -23,6 +23,12 @@ $lang['1145'] = 'Embedded blocks';
 $lang['1143'] = 'Title page';
 $lang['1142'] = 'Variables';
 $lang['1141'] = 'Colors';
+$lang['tpl_source_file'] = 'File';
+$lang['tpl_source_db'] = 'Database';
+$lang['tpl_file_note'] = 'This template is loaded from a file. Edit the file; delete it to use the database version again.';
+$lang['tpl_export_format'] = 'Format';
+$lang['tpl_export_zip'] = 'Template files (ZIP)';
+$lang['tpl_export_zip_note'] = 'Contains the page templates of the selected pages. Unpack the archive into the gw_temp/t/ directory.';
 /**
  * The end of translation file.
  */

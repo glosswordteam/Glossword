@@ -23,6 +23,12 @@ $lang['1145'] = 'Bloques incrustados';
 $lang['1143'] = 'Portada';
 $lang['1142'] = 'Variables';
 $lang['1141'] = 'Colores';
+$lang['tpl_source_file'] = 'Archivo';
+$lang['tpl_source_db'] = 'Base de datos';
+$lang['tpl_file_note'] = 'Esta plantilla se carga desde un archivo. Edite el archivo; elimínelo para volver a usar la versión de la base de datos.';
+$lang['tpl_export_format'] = 'Formato';
+$lang['tpl_export_zip'] = 'Archivos de plantillas (ZIP)';
+$lang['tpl_export_zip_note'] = 'Contiene las plantillas de las páginas seleccionadas. Descomprima el archivo en el directorio gw_temp/t/.';
 /**
  * The end of translation file.
  */

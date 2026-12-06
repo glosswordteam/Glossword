@@ -43,6 +43,7 @@ $lang['pass_new'] = 'New password';
 $lang['pass_current'] = 'Current password';
 $lang['2_page__'] = 'Control Panel Home';
 $lang['securenote'] = 'For internal use only';
+$lang['tpl_cache_bytes'] = 'Compiled template cache, bytes';
 /**
  * The end of translation file.
  */

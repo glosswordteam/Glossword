@@ -28,3 +28,4 @@ $lang['pass_new'] = 'Naujas slaptažodis';
 $lang['pass_current'] = 'Esamas slaptažodis';
 $lang['2_page__'] = 'Nustatymų panelės pradžia';
 $lang['securenote'] = 'Tik vidiniam naudojimui';
+$lang['tpl_cache_bytes'] = 'Sukompiliuotų šablonų podėlis, baitai';
