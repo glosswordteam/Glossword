@@ -90,7 +90,7 @@ $gw_this['vars'] = $oGlobals->register([
     'gw_is_save_' . GW_LANG_I,
 ]);
 $gw_this['cookie'] = [];
-if (isset($gw_this['vars']['cookie'])) {
+if (isset($gw_this['vars']['_cookie'])) {
     $gw_this['cookie'] = $gw_this['vars']['_cookie'];
     unset($gw_this['vars']['_cookie']);
 }
