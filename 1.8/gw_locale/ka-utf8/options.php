@@ -228,6 +228,8 @@ $lang['sysname'] = 'მონაცემთა ბაზის ცხრილ�
 $lang['options'] = 'პარამეტრები';
 $lang['ed_xref'] = 'ტერმინის ბმულის ჩასმა';
 $lang['not_published'] = 'გამოუქვეყნებელი';
+$lang['sitemap_enable'] = 'XML საიტის რუკის ჩართვა';
+$lang['sitemap_url_note'] = 'საიტის რუკის URL robots.txt-ისთვის (Sitemap: …) და საძიებო სისტემების ხელსაწყოებისთვის:';
 /**
  * The end of translation file.
  */

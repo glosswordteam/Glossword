@@ -72,6 +72,7 @@ if ($this->gw_this['vars']['post'] == '') {
         'is_show_topic_descr',
         'is_use_xhtml',
         'is_mod_rewrite',
+        'is_sitemap',
     ];
     foreach ($arIsV as $k => $v) {
         $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
