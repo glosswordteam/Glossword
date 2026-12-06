@@ -13,4 +13,5 @@ $lang['tpl_source_db'] = 'Duomenų bazė';
 $lang['tpl_file_note'] = 'Šis šablonas įkeliamas iš failo. Redaguokite failą; ištrinkite jį, kad vėl būtų naudojama duomenų bazės versija.';
 $lang['tpl_export_format'] = 'Formatas';
 $lang['tpl_export_zip'] = 'Šablonų failai (ZIP)';
-$lang['tpl_export_zip_note'] = 'Yra pasirinktų puslapių šablonai. Išskleiskite archyvą į katalogą gw_temp/t/.';
+$lang['tpl_export_zip_note'] = 'Yra pasirinktų puslapių šablonai. Išskleiskite archyvą į šablonų failų katalogą:';
+$lang['tpl_path_error'] = 'PHP negali skaityti šablonų failų katalogo, todėl puslapių šablonai įkeliami iš duomenų bazės. Patikrinkite nustatymą path_tpl_files, katalogo teises ir open_basedir:';

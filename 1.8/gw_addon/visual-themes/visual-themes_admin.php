@@ -203,6 +203,17 @@ function switch2edit(id)
             '<strong class="xw">' . $this->gw_this['vars']['tid'] . '</strong>'
         );
 
+        /* Page templates cannot be loaded from files when PHP cannot read the configured directory */
+        if (gw_get_template_files_path() === '') {
+            foreach ($vars as $arV) {
+                if (preg_match('/^tpl_/', $arV['settings_key'])) {
+                    $str_form .= '<p class="xt red">' . $this->oL->m('tpl_path_error') .
+                        ' <code>' . htmlspecialchars((string) $this->sys['path_tpl_files'], ENT_QUOTES) . '</code></p>';
+                    break;
+                }
+            }
+        }
+
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset gray" width="100%">';
         $str_form .= '<tbody>';
@@ -409,7 +420,8 @@ function switch2edit(id)
                 $vars['format'],
                 0,
                 ['xml' => 'XML', 'zip' => $this->oL->m('tpl_export_zip')]
-            ) . '<div class="xt gray">' . $this->oL->m('tpl_export_zip') . ': ' . $this->oL->m('tpl_export_zip_note') . '</div></td>' .
+            ) . '<div class="xt gray">' . $this->oL->m('tpl_export_zip') . ': ' . $this->oL->m('tpl_export_zip_note') .
+            ' <code>' . htmlspecialchars((string) $this->sys['path_tpl_files'], ENT_QUOTES) . '</code></div></td>' .
             '</tr>';
 
         $str_form .= '<tr>' .
@@ -434,7 +446,7 @@ function switch2edit(id)
     /**
      * Export the page templates of a theme as a ZIP archive with one file per template.
      *
-     * The archive contains `<id_theme>/templates/<settings_key>.html`, ready to unpack into `gw_temp/t/`.
+     * The archive contains `<id_theme>/<settings_key>.html`, ready to unpack into `$sys['path_tpl_files']`.
      *
      * @param array $ar_post Export form values: `tpl_page` (selected template groups), `is_as_file`.
      * @return string HTML with the result when the archive is saved to the export directory.
@@ -456,7 +468,7 @@ function switch2edit(id)
             if (!preg_match('/^tpl_[a-z0-9_]+$/i', $arV['settings_key'])) {
                 continue;
             }
-            $ar_files[$id_theme . '/templates/' . $arV['settings_key'] . '.html'] = str_replace(["\r\n", "\r"], "\n", $arV['settings_value']);
+            $ar_files[$id_theme . '/' . $arV['settings_key'] . '.html'] = str_replace(["\r\n", "\r"], "\n", $arV['settings_value']);
         }
         $zip = gw_zip_build($ar_files, $this->sys['time_now_gmt_unix']);
         $filename = 'visual-themes_' . $id_theme . '_templates_' . date('Y-m[M]-d', $this->sys['time_now_gmt_unix']) . '.zip';

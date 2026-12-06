@@ -28,7 +28,8 @@ $lang['tpl_source_db'] = 'Database';
 $lang['tpl_file_note'] = 'This template is loaded from a file. Edit the file; delete it to use the database version again.';
 $lang['tpl_export_format'] = 'Format';
 $lang['tpl_export_zip'] = 'Template files (ZIP)';
-$lang['tpl_export_zip_note'] = 'Contains the page templates of the selected pages. Unpack the archive into the gw_temp/t/ directory.';
+$lang['tpl_export_zip_note'] = 'Contains the page templates of the selected pages. Unpack the archive into the template files directory:';
+$lang['tpl_path_error'] = 'PHP cannot read the template files directory, so page templates are loaded from the database. Check the path_tpl_files setting, the directory permissions and open_basedir:';
 /**
  * The end of translation file.
  */

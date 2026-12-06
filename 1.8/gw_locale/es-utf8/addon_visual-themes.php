@@ -28,7 +28,8 @@ $lang['tpl_source_db'] = 'Base de datos';
 $lang['tpl_file_note'] = 'Esta plantilla se carga desde un archivo. Edite el archivo; elimínelo para volver a usar la versión de la base de datos.';
 $lang['tpl_export_format'] = 'Formato';
 $lang['tpl_export_zip'] = 'Archivos de plantillas (ZIP)';
-$lang['tpl_export_zip_note'] = 'Contiene las plantillas de las páginas seleccionadas. Descomprima el archivo en el directorio gw_temp/t/.';
+$lang['tpl_export_zip_note'] = 'Contiene las plantillas de las páginas seleccionadas. Descomprima el archivo en el directorio de archivos de plantillas:';
+$lang['tpl_path_error'] = 'PHP no puede leer el directorio de archivos de plantillas, por lo que las plantillas de página se cargan desde la base de datos. Compruebe el ajuste path_tpl_files, los permisos del directorio y open_basedir:';
 /**
  * The end of translation file.
  */
