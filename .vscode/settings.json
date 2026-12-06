@@ -1,3 +1,0 @@
-{
-    "window.title": "${dirty}${activeEditorShort}${separator}${rootName}${separator}${profileName}${separator}${appName}${separator}[Branch: 1.8.13-dev]"
-}
