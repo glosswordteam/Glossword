@@ -118,7 +118,7 @@ if ($this->gw_this['vars']['post'] == '') {
             $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_14') . '</span></p>';
             $isPostError = 1;
         } else {
-            if (strlen($arPost['pass_new']) > 32) {
+            if (strlen($arPost['pass_new']) > gw_session_1_9::PASSWORD_MAX_LENGTH) {
                 $arBroken['pass_new'] = $arBroken['pass_confirm'] = true;
                 $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_19') . '</span></p>';
                 $isPostError = 1;

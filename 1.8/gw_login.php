@@ -258,7 +258,7 @@ function gw_login_form($ar_vars, $ar_broken = [], $ar_req = [])
         $strForm .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $strForm .= '<table class="gw2TableFieldset" width="100%">';
         $strForm .= '<tbody><tr>' . '<td style="width:35%" class="' . $v_class_1 . '"><label for="arPost_user_name_">' . $oL->m('login') . ':' . $ar_req_m['user_name'] . '</label></td>' . '<td class="' . $v_class_2 . '">' . $ar_broken_m['user_name'] . $oForm->field('input', 'arPost[user_name]', textcodetoform($ar_vars['user_name']), 16) . '</td>' . '</tr>';
-        $strForm .= '<tr>' . '<td class="' . $v_class_1 . '"><label for="arPost_user_pass_">' . $oL->m('password') . ':' . $ar_req_m['user_pass'] . '</label></td>' . '<td class="' . $v_class_2 . '">' . $ar_broken_m['user_pass'] . $oForm->field('pass', 'arPost[user_pass]', textcodetoform($ar_vars['user_pass']), 16) . '</td>' . '</tr>';
+        $strForm .= '<tr>' . '<td class="' . $v_class_1 . '"><label for="arPost_user_pass_">' . $oL->m('password') . ':' . $ar_req_m['user_pass'] . '</label></td>' . '<td class="' . $v_class_2 . '">' . $ar_broken_m['user_pass'] . $oForm->field('pass', 'arPost[user_pass]', textcodetoform($ar_vars['user_pass']), gw_session_1_9::PASSWORD_MAX_LENGTH) . '</td>' . '</tr>';
         $oForm->setTag('select', 'class', 'input');
         $oForm->setTag('select', 'style', 'width:98%');
         $strForm .= '<tr>' . '<td class="' . $v_class_1 . '"><label for="arPost_locale_name_">' . $oL->m('lang') . ':</label></td>' . '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[locale_name]', $ar_vars['locale_name'], 0, $gw_this['vars']['ar_languages']) . '</td>' . '</tr>';

@@ -17,6 +17,12 @@ if (!defined('IN_GW')) {
 }
 class gw_session_1_9
 {
+    /**
+     * Maximum password length in bytes.
+     * password_hash() with bcrypt uses only the first 72 bytes of a password.
+     */
+    public const PASSWORD_MAX_LENGTH = 72;
+
     public $oDb;
     public $oL;
     public $sys;

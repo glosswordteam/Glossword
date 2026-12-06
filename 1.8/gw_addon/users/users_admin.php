@@ -205,12 +205,12 @@ class gw_addon_users_admin extends gw_addon
             /* allow edit username */
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('pass_new') . ':' . $ar_req_msg['pass_new'] . '</td>' .
-                '<td class="' . $v_class_2 . '">' . $ar_broken_msg['pass_new'] . $oForm->field("pass", "arPost[pass_new]", textcodetoform($vars['pass_new']), 16) .
+                '<td class="' . $v_class_2 . '">' . $ar_broken_msg['pass_new'] . $oForm->field("pass", "arPost[pass_new]", textcodetoform($vars['pass_new']), gw_session_1_9::PASSWORD_MAX_LENGTH) .
                 ($this->ar_state['is_user_add'] ? '' : '<div class="gray">' . $this->oL->m('tip023') . '</div>') . '</td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('pass_confirm') . ':' . $ar_req_msg['pass_confirm'] . '</td>' .
-                '<td class="' . $v_class_2 . '">' . $ar_broken_msg['pass_confirm'] . $oForm->field('pass', 'arPost[pass_confirm]', textcodetoform($vars['pass_confirm']), 16) .
+                '<td class="' . $v_class_2 . '">' . $ar_broken_msg['pass_confirm'] . $oForm->field('pass', 'arPost[pass_confirm]', textcodetoform($vars['pass_confirm']), gw_session_1_9::PASSWORD_MAX_LENGTH) .
                 ($this->ar_state['is_user_add'] ? '' : '<div class="gray">' . $this->oL->m('tip024') . '</div>') . '</td>' .
                 '</tr>';
         }
