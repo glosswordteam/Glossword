@@ -320,7 +320,7 @@ class gw_session_1_9
 	 * Check whether the `users`.`password` column can store password_hash() results.
 	 *
 	 * Old installations have a char(32) column which only fits MD5 hashes.
-	 * The column is widened by the 1.8.12-1.8.14 update in the installer.
+	 * The installer widens the column when it updates an installation of 1.8.12.
 	 * The result is cached for the request.
 	 *
 	 * @return bool
