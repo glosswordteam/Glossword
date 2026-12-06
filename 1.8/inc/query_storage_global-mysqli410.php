@@ -531,7 +531,7 @@ $tmp['ar_queries'] = [
 					',
     'get-term-exists-spec'        => 'SELECT t.id, t.term, t.term_uri
 						FROM `%s` AS t
-						WHERE (t.term LIKE "%s" OR t.id = "%d")
+						WHERE (t.term = "%s" OR t.id = "%d")
 						AND t.is_active != "3"
 						GROUP BY t.id
 					',

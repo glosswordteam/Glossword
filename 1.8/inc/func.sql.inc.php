@@ -109,17 +109,10 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
             );
             /* Get existent keywords, keep specialchars mode */
             if (($is_specialchars) || empty($arKeywordsT)) {
-                $ar_chars_sql = [
-                    '\\'  => '\\\\',
-                    '\\%' => '\\\\\\\%',
-                    '\\_' => '\\\\\\\_',
-                    '\\"' => '\\\\\\\"',
-                    "\\'" => "\\\\\\\'",
-                ];
                 $sql = $oSqlQ->getQ(
                     'get-term-exists-spec',
                     $arDictParam['tablename'],
-                    str_replace(array_keys($ar_chars_sql), array_values($ar_chars_sql), addslashes($str_term_src))
+                    gw_text_sql($str_term_src)
                 );
             }
             $arSql = $oDb->sqlExec($sql);
@@ -1089,6 +1082,9 @@ function gw_db_legacy_encode($value)
 /**
  * Decode legacy database value.
  *
+ * Exact inverse of gw_db_legacy_encode(): addslashes() there is consumed
+ * by the SQL string literal, so only the legacy character map is reverted here.
+ *
  * @param mixed $value
  * @return mixed
  */
@@ -1106,10 +1102,10 @@ function gw_db_legacy_decode($value)
         return $value;
     }
 
-    return stripslashes(strtr(
+    return strtr(
         (string)$value,
         array_flip(gw_db_legacy_chars())
-    ));
+    );
 }
 
 /**

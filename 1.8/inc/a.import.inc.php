@@ -377,7 +377,8 @@ function gw_import_xml()
 					if ($gw_this['vars']['arPost']['is_check_exist'])
 					{
 						/* Strict search for an existent term including special chars */
-						if ($gw_this['vars']['arPost']['is_specialchars'])
+						$is_strict_search = ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[1]));
+						if ($is_strict_search)
 						{
                             $sql = $oSqlQ->getQ(
                                 'get-term-exists-spec',
@@ -415,8 +416,14 @@ function gw_import_xml()
 								$is_term_exists = 1;
 								break;
 							}
-							/* Compare using keywords */
-							$ar_kw_existent_term = text2keywords( text_normalize($arV['term']), 1, 25, 'UTF-8' );
+							/* Strict search returns only the same term */
+							if ($is_strict_search)
+							{
+								$is_term_exists = 1;
+								break;
+							}
+							/* Compare using keywords, with the same minimum length as for the imported term */
+							$ar_kw_existent_term = text2keywords( text_normalize($arV['term']), $arDictParam['min_srch_length'], 25, 'UTF-8' );
 							sort($ar_keywords[1]);
 							sort($ar_kw_existent_term);
 							/* Keywords from imported Term ID and from existent Term ID are the same */
@@ -702,7 +709,8 @@ function gw_import_csv()
 #		gw_fix_newline($gw_this['vars']['arPost']['csv']);
 
 		/* trim() can be used, since there is an additional support for incomplete records */
-		$ar_lines_csv = explode(CRLF, rtrim($gw_this['vars']['arPost']['csv']));
+		/* Request values have new lines converted to PHP_EOL, uploaded files keep their own */
+		$ar_lines_csv = preg_split('/\r\n|\n|\r/', rtrim($gw_this['vars']['arPost']['csv']));
 		$int_fields = sizeof($arFields);
 		$int_lines = sizeof($ar_lines_csv);
 		$gw_this['vars']['int_bytes'] = strlen($gw_this['vars']['arPost']['csv']);
@@ -972,7 +980,8 @@ function gw_import_csv()
 		$qT = $arTermMap = $arQ = [];
 		$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
 		$qT['id'] = $arData[$uid]['id'];
-		if ($qT['id'] == '')
+		/* The ID is an integer, 0 when the CSV column is empty */
+		if (!$qT['id'])
 		{
 			$id_term_db = $oDb->NextId($arDictParam['tablename'], 'id');
 			$qT['id'] = $id_term_db;
@@ -985,13 +994,13 @@ function gw_import_csv()
 		if ($gw_this['vars']['arPost']['is_check_exist'])
 		{
 			/* Strict search for an existent term including special chars */
-			if ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[$uid][1]) )
+			$is_strict_search = ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[$uid][1]));
+			if ($is_strict_search)
 			{
-				$ar_chars_sql = array('\\' => '\\\\', '\\%' => '\\\\\\\%', '\\_' => '\\\\\\\_', '\\"' => '\\\\\\\"', "\\'" => "\\\\\\\'");
 				$sql = $oSqlQ->getQ('get-term-exists-spec',
-								$arDictParam['tablename'],
-							str_replace(array_keys($ar_chars_sql), array_values($ar_chars_sql), addslashes($str_term_src)),
-							$qT['id']
+					$arDictParam['tablename'],
+					gw_text_sql($str_term_src),
+					$qT['id']
 				);
 			}
 			else
@@ -1013,7 +1022,17 @@ function gw_import_csv()
 					$is_term_exists = 1;
 					break;
 				}
-				$ar_kw_existent_term = text2keywords( $oCase->nc($arV['term']), 1, 25, 'UTF-8' );
+				/* Strict search returns only the same term */
+				if ($is_strict_search)
+				{
+					$is_term_exists = 1;
+					break;
+				}
+				/* Compare using keywords, built the same way as for the imported term */
+				$ar_kw_existent_term = gw_array_exclude(
+					text2keywords(text_normalize($arV['term']), $arDictParam['min_srch_length'], 25, 'UTF-8'),
+					$arStop
+				);
 				sort($ar_keywords[$uid][1]);
 				sort($ar_kw_existent_term);
 				if (implode('', $ar_keywords[$uid][1]) == implode('', $ar_kw_existent_term))
