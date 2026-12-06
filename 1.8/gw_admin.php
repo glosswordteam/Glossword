@@ -336,6 +336,8 @@ $oTpl->addVal('v:top_right', implode(' &#8226; ', $ar_menu_info));
 $oTpl->addVal('v:site_name', $oL->m('2_page__'));
 $oTpl->addVal('href:home', $oHtml->url_normalize($sys['server_proto'] . $sys['server_host'] . $sys['page_admin']));
 $oTpl->addVal('v:glossword_version', $sys['version']);
+/* Current year, used in the copyright notice */
+$oTpl->addVal('v:current_year', date('Y'));
 $oTpl->addVal('termsamount', $oL->m('termsamount'));
 $oTpl->addVal('v:sitename', $oL->m('sitename'));
 $oTpl->addVal('url:mailto_contact_name', $oFunc->text_mailto('<a href="mailto:' . $sys['y_email'] . '">' . $sys['y_name'] . '</a>'));

@@ -355,6 +355,8 @@ $oTpl->addVal('v:server_dir', $sys['server_dir']);
 $oTpl->addVal('v:path_img', $sys['path_img']);
 $oTpl->addVal('v:path_css_script', $sys['path_css_script']);
 $oTpl->addVal('v:keyboard', '');
+/* Current year, used in the copyright notice */
+$oTpl->addVal('v:current_year', date('Y'));
 /* 24 jan 2006: load theme setting from database */
 $ar_theme = gw_get_theme($gw_this['vars']['visualtheme']);
 

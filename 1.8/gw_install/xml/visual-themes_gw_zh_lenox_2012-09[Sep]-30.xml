@@ -229,7 +229,7 @@
 <table border="0" cellpadding="10" cellspacing="0" width="100%">
 <tbody>
 <tr class="gray xq" style="vertical-align:middle">
-<td style="width:35%;text-align:{v:css_align_left}">&#169; 2008 {url:mailto_contact_name}</td>
+<td style="width:35%;text-align:{v:css_align_left}">&#169; {v:current_year} {url:mailto_contact_name}</td>
 <td style="text-align:center">
 
 <a href="#" onclick="nw('{href:valid_xhtml}');return false">XHTML</a> |
@@ -500,7 +500,7 @@
 <tbody>
 
 <tr style="vertical-align:middle">
-<td class="xt" style="width:35%;text-align:{v:css_align_left}"><p>&#169; 2008 {url:mailto_contact_name}</p></td>
+<td class="xt" style="width:35%;text-align:{v:css_align_left}"><p>&#169; {v:current_year} {url:mailto_contact_name}</p></td>
 
 <td class="center"><button class="non-print" onclick="print(); return false">{l:1379}</button></td>
 
@@ -646,7 +646,7 @@
 <table border="0" cellpadding="10" cellspacing="0" width="100%">
 <tbody>
 <tr class="gray xq" style="vertical-align:middle">
-<td style="width:35%;text-align:{v:css_align_left}">&#169; 2008 {url:mailto_contact_name}</td>
+<td style="width:35%;text-align:{v:css_align_left}">&#169; {v:current_year} {url:mailto_contact_name}</td>
 <td style="text-align:center">
 
 <a href="#" onclick="nw('{href:valid_xhtml}');return false">XHTML</a> |
