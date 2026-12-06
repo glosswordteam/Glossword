@@ -82,6 +82,8 @@ define('GW_A_CUSTOMPAGE', 'viewpage');
 ## mod_rewrite_suffix   [ .xhtml ] Extension name for pages.
 ## mod_rewrite_index    [ index.xhtml ] Filename for homepages (title page, dictionary home page).
 ## meta_robots          [ index|archive|noindex|noarchive ] Rules for <meta content="" name="robots" />
+## is_sitemap           [ 1 - on | 0 - off ] Serve the XML sitemap at sitemap.php. Default value; changed in Settings.
+## sitemap_max_urls     [ 0-9 ] Maximum number of URLs in one sitemap file (50000 by the sitemaps.org protocol). Can be set in db_config.php.
 
 /* ------------------------------------------------------- */
 $sys['is_check_ip'] = 0;
@@ -115,6 +117,8 @@ $sys['max_page_links'] = 3;
 $sys['mod_rewrite_suffix'] = '.xhtml';
 $sys['mod_rewrite_index'] = 'index.xhtml';
 $sys['meta_robots'] = 'index,follow,archive';
+$sys['is_sitemap'] = 1;
+$sys['sitemap_max_urls'] ??= 50000;
 
 $sys['int_jpeg_compression'] = 51;
 $sys['is_ext_fields'] = 1;

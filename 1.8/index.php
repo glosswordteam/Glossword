@@ -75,26 +75,8 @@ if (isset($_GET['server_']) && $sys['is_allow_tech_support']) {
  * mod_rewrite configuration
  * ------------------------------------------------------- */
 $oHtml = new gw_html;
-$oHtml->setVar('ar_url_append', $sys['ar_url_append']);
-$oHtml->setVar('is_htmlspecialchars', 0);
-$oHtml->setVar('is_mod_rewrite', $sys['is_mod_rewrite']);
+gw_set_html_url_rules($oHtml);
 #$oHtml->setVar('is_mod_rewrite', 0);
-$oHtml->setVar('mod_rewrite_suffix', $sys['mod_rewrite_suffix']);
-$oHtml->setVar('mod_rewrite_index', $sys['mod_rewrite_index']);
-$oHtml->setVar('server_dir', $sys['page_index']);
-$oHtml->setVar('mod_rewrite_rule',
-    [
-        'a=' . GW_A_LIST       => '/a/d/p,w1,w2,w3',
-        'a=' . GW_A_PRINT      => '/a/q,t,d',
-        'a=index'              => '/a/d/',
-        'a=contents'           => '/a/d/',
-        'a=' . GW_A_SEARCH     => '',
-        'a=' . GW_T_TERM       => '/a/r/d,t',
-        'a=' . GW_A_CUSTOMPAGE => '/a/id,uid,t,d',
-        'a=' . GW_A_PROFILE    => '/a/t/id',
-        '/a/t/id_topic,p,id,uid',
-    ]
-);
 /* can't use dirname(GW_REQUEST_URI) */
 $sys['GW_REQUEST_URI'] = str_replace($sys['page_index'], '', GW_REQUEST_URI); /* index.php?a= */
 if ($sys['server_dir'] != '') {

@@ -996,22 +996,7 @@ function gw_get_dict_param($dictId)
 
             unset($dictItem['dict_settings']);
 
-            // Add dictionary URI
-            switch ($sys['pages_link_mode']) {
-                case GW_PAGE_LINK_NAME:
-                    $dictItem['uri'] = urlencode($dictItem['title']);
-                    break;
-
-                case GW_PAGE_LINK_URI:
-                    $dictItem['uri'] = urlencode($dictItem['dict_uri']);
-                    break;
-
-                default:
-                    $dictItem['uri'] = $dictId;
-                    break;
-            }
-
-            return $dictItem;
+            return gw_apply_uri_for_dict_param($dictItem, $dictId);
         }
     }
 
@@ -1296,6 +1281,67 @@ function gw_get_term_by_name($name)
     $rows = $oDb->sqlExec($sql, sprintf('%05d', $gw_this['vars'][GW_ID_DICT]), 0);
 
     return findMatchedTermByName($rows, $name, $keywordsTarget);
+}
+
+/**
+ * Adds public URI field to a dictionary.
+ *
+ * @param array $dict Dictionary row with `title` and `dict_uri`.
+ * @param string|int $dictId Dictionary ID used in URLs when pages are linked by ID.
+ * @return array
+ */
+function gw_apply_uri_for_dict_param($dict, $dictId)
+{
+    global $sys;
+
+    switch ($sys['pages_link_mode']) {
+        case GW_PAGE_LINK_NAME:
+            $dict['uri'] = urlencode($dict['title']);
+            break;
+
+        case GW_PAGE_LINK_URI:
+            $dict['uri'] = urlencode($dict['dict_uri']);
+            break;
+
+        default:
+            $dict['uri'] = $dictId;
+            break;
+    }
+
+    return $dict;
+}
+
+/**
+ * Set the URL rules of the website pages: URL rewriting and the short URL of each action.
+ *
+ * Used by `index.php` and `sitemap.php`, so the sitemap lists the same URLs as the website.
+ *
+ * @param gw_html $oHtml HTML class used to build URLs.
+ * @return void
+ */
+function gw_set_html_url_rules($oHtml)
+{
+    global $sys;
+
+    $oHtml->setVar('ar_url_append', $sys['ar_url_append']);
+    $oHtml->setVar('is_htmlspecialchars', 0);
+    $oHtml->setVar('is_mod_rewrite', $sys['is_mod_rewrite']);
+    $oHtml->setVar('mod_rewrite_suffix', $sys['mod_rewrite_suffix']);
+    $oHtml->setVar('mod_rewrite_index', $sys['mod_rewrite_index']);
+    $oHtml->setVar('server_dir', $sys['page_index']);
+    $oHtml->setVar('mod_rewrite_rule',
+        [
+            'a=' . GW_A_LIST       => '/a/d/p,w1,w2,w3',
+            'a=' . GW_A_PRINT      => '/a/q,t,d',
+            'a=index'              => '/a/d/',
+            'a=contents'           => '/a/d/',
+            'a=' . GW_A_SEARCH     => '',
+            'a=' . GW_T_TERM       => '/a/r/d,t',
+            'a=' . GW_A_CUSTOMPAGE => '/a/id,uid,t,d',
+            'a=' . GW_A_PROFILE    => '/a/t/id',
+            '/a/t/id_topic,p,id,uid',
+        ]
+    );
 }
 
 /**

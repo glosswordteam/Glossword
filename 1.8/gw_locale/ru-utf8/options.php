@@ -231,6 +231,8 @@ $lang['sysname'] = 'Имя таблицы базы данных';
 $lang['options'] = 'Опции';
 $lang['ed_xref'] = 'поставить ссылку на термин';
 $lang['not_published'] = 'Не опубликован';
+$lang['sitemap_enable'] = 'Включить XML-карту сайта';
+$lang['sitemap_url_note'] = 'Адрес карты сайта для robots.txt (Sitemap: …) и инструментов поисковых систем:';
 /**
  * The end of translation file.
  */
