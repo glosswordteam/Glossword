@@ -14,6 +14,9 @@
  *      - Glossword translators
  */
 $lang['log_search'] = 'საძიებო მოთხოვნების ჟურნალი';
+$lang['log_search_recent'] = 'ბოლო მოთხოვნები';
+$lang['log_search_not_found'] = 'პოპულარული მოთხოვნები შედეგების გარეშე';
+$lang['log_search_found'] = 'პოპულარული მოთხოვნები შედეგებით';
 /**
  * The end of translation file.
  */

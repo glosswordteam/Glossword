@@ -82,22 +82,22 @@ class gw_addon_log_search_admin extends gw_addon
     {
         $links = [];
 
-        // Profile 1
+        // Recent queries for the selected period
         $links[] = $this->oHtml->a(
             $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, ['p' => 1]),
-            $this->oL->m('3_profile') . ' 1'
+            $this->oL->m('log_search_recent')
         );
 
-        // Profile 2
+        // The most frequent queries with no results
         $links[] = $this->oHtml->a(
             $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, ['w1' => 'rp03', 'p' => 1]),
-            $this->oL->m('3_profile') . ' 2'
+            $this->oL->m('log_search_not_found')
         );
 
-        // Profile 3
+        // The most frequent queries with results
         $links[] = $this->oHtml->a(
             $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, ['w1' => 'rp04', 'p' => 1]),
-            $this->oL->m('3_profile') . ' 3'
+            $this->oL->m('log_search_found')
         );
 
         return '<div class="actions-secondary">'
