@@ -134,8 +134,10 @@ if (isset($gw_this['vars']['arPost']['locale_name'])) {
 /* Translation engine */
 $oL = new gwtk;
 $oL->setHomeDir($sys['path_locale']);
-$oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $gw_this['vars']['ar_languages'] = $oL->getLanguages();
+/* Use the default interface language when the selected one is not installed */
+gw_fix_interface_locale($gw_this['vars'], $gw_this['vars']['ar_languages'], $sys['locale_name']);
+$oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $oL->applyCustomPhrases('admin', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $oL->applyCustomPhrases('err', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $oL->applyCustomPhrases('mail', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
