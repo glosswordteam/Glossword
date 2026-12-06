@@ -211,7 +211,7 @@ table.term-definition-fields .term-definition-preview {
 	width: 100% !important;
 	min-height: 7em;
 	margin: 8px 0 0 !important;
-	padding: 16px 18px;
+	padding: 6px 8px;
 	border-radius: 0;
 	white-space: normal;
 }
@@ -423,7 +423,7 @@ table.term-definition-fields .term-source-heading {
 	min-width: 0;
 	min-height: 180px;
 	margin: 0 !important;
-	padding: 16px 18px;
+	padding: 6px 8px;
 	border: 0 !important;
 	border-radius: 0;
 	background: #FFF;
