@@ -24,15 +24,30 @@ $this->oTpl->addVal( 'v:favicon', 'favicon_update.ico' );
 
 $this->set_steps(3);
 $ar_status = [];
+$file_config = __DIR__.'/../../db_config.php';
 
 /**
  * Connect to the database from db_config.php.
  *
  * @return bool True when the application is installed (the settings table exists).
  */
-$connect_db = function ()
+$connect_db = function () use ($file_config)
 {
-	include('../db_config.php');
+	if (!is_file($file_config) || !is_readable($file_config))
+	{
+		return false;
+	}
+
+	include($file_config);
+	if (!defined('GW_DB_HOST')
+		|| !defined('GW_DB_USER')
+		|| !defined('GW_DB_DATABASE')
+		|| !defined('GW_DB_PASSWORD')
+		|| !isset($sys['tbl_prefix'], $sys['db_type']))
+	{
+		return false;
+	}
+
 	$ar_params = [];
 	$ar_params['db_host'] = GW_DB_HOST;
 	$ar_params['db_user'] = GW_DB_USER;
@@ -206,10 +221,17 @@ switch($this->gv['step'])
 		$ar_status[] = $this->oTkit->_(20016);
 		
 		/* Go to title page */
-		include('../db_config.php');
-		$ar_status[] = $this->oTkit->_(20073) . '<a href="#" onclick="window.open(\''.$sys['server_url'].'/\');return false;">'.$sys['server_url'].'/</a>';
+		if (is_file($file_config) && is_readable($file_config))
+		{
+			$sys = [];
+			include($file_config);
+			if (isset($sys['server_url']))
+			{
+				$ar_status[] = $this->oTkit->_(20073) . '<a href="#" onclick="window.open(\''.$sys['server_url'].'/\');return false;">'.$sys['server_url'].'/</a>';
 
-		$ar_status[] = $this->oTkit->_(20068) . '<a href="#" onclick="window.open(\''.$sys['server_url'].'/gw_login.php\');return false;">'.$sys['server_url'].'/gw_login.php</a>';
+				$ar_status[] = $this->oTkit->_(20068) . '<a href="#" onclick="window.open(\''.$sys['server_url'].'/gw_login.php\');return false;">'.$sys['server_url'].'/gw_login.php</a>';
+			}
+		}
 
 	break;
 }
@@ -222,4 +244,3 @@ if (!empty($ar_status))
 
 /* */
 $this->oTpl->tmp['d']['if:install'] = true;
-
