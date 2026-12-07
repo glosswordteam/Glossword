@@ -1,0 +1,60 @@
+name: glossword-macos
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: glossword-macos-php
+    environment:
+      GW_DB_HOST: mysql
+    ports:
+      - "8082:80"
+    volumes:
+      - ./1.8:/var/www/html
+      - ./docker/000-default.conf:/etc/apache2/sites-available/000-default.conf:ro
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mariadb:11.8
+    container_name: glossword-macos-mysql
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: glossword18
+      MARIADB_USER: glossword
+      MARIADB_PASSWORD: glossword
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: glossword-macos-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_ARBITRARY: 0
+      PMA_USER: glossword
+      PMA_PASSWORD: glossword
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8182:80"
+    volumes:
+      - ./docker/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php:ro
+
+volumes:
+  mysql_data:
+    name: glossword_macos_mysql_data
