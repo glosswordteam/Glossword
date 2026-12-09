@@ -25,7 +25,7 @@ Requirements
 ------------
 
 - PHP 8.5.x, with `mbstring`, `mysqli`, `xml`, and `gd` extensions.
-- MySQL 5.7 or MySQL 8.0. The local development stack uses MariaDB 11.8.
+- MariaDB 11.8 (used by the local development stack) or MySQL 8.0.
 - A web server configured to run PHP, plus permission for the installer and
   application to write their configuration and temporary files.
 
@@ -209,38 +209,6 @@ docker compose exec -T mysql mariadb-dump -uglossword -pglossword --single-trans
 docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
-### Migrating an existing MySQL 5.7 development database
-
-The standard stack previously used the `glossword_mysql_data` volume. The
-MariaDB stack uses a new, empty `glossword_mariadb_data` volume and does not
-delete the old volume. Back up `1.8/db_config.php` and your application
-files as well as the database.
-
-Before switching to the new Compose file, dump the old database while the
-MySQL 5.7 stack is running. Stop the application first to prevent changes
-while the backup is being created:
-
-```sh
-docker compose stop php
-docker compose exec -T mysql mysqldump -uglossword -pglossword --single-transaction --routines --events --triggers --hex-blob --no-tablespaces glossword18 > backup.sql
-docker compose down
-```
-
-After updating the Compose file, start MariaDB, import the dump, and then
-start the rest of the stack:
-
-```sh
-docker compose up -d --wait mysql
-docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
-docker compose up -d --build
-```
-
-Keep the old volume and backup until you have checked the imported site. If
-the new Compose file is already in place, stop the new stack and temporarily
-use the [previous MySQL 5.7 Compose file](https://github.com/glosswordteam/Glossword/blob/b98ca9aa836589814e43d0fe8da198a2aa4ae975/docker-compose.yml)
-to start the old database and create the dump. Do not mount the old MySQL
-data volume into MariaDB.
-
 ### Starting over
 
 To remove the containers and the database volume and install again:
@@ -267,7 +235,7 @@ Then run the setup wizard again as described in [First start](#first-start).
 | `1.8/db_config.php`           | Glossword database and URL settings, written by the setup wizard        |
 
 MariaDB and MySQL have different SQL behavior and default `sql_mode`
-settings. Test changes against MySQL 5.7 and MySQL 8 as well when MySQL
+settings. Test changes against MariaDB 11.8 and MySQL 8 as well when MySQL
 compatibility matters.
 
 To use other host ports, change the `ports` entries in the Compose file you

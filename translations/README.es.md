@@ -21,7 +21,7 @@ Requisitos
 ----------
 
 - PHP 8.5.x con las extensiones `mbstring`, `mysqli`, `xml` y `gd`.
-- MySQL 5.7 o MySQL 8.0. Para el desarrollo local se utiliza MariaDB 11.8.
+- MariaDB 11.8 (usado en el desarrollo local) o MySQL 8.0.
 - Un servidor web configurado para ejecutar PHP y permisos para que el
   instalador y la aplicación escriban sus archivos de configuración y
   temporales.
@@ -234,7 +234,7 @@ Después, vuelve a ejecutar el asistente como se describe en [Primer inicio](#pr
 
 MariaDB y MySQL difieren en el comportamiento de SQL y en los valores
 predeterminados de `sql_mode`. Si necesitas compatibilidad con MySQL, prueba
-también los cambios en MySQL 5.7 y MySQL 8. Consulta la [migración de una base de desarrollo MySQL 5.7](../README.markdown#migrating-an-existing-mysql-57-development-database).
+también los cambios en MariaDB 11.8 y MySQL 8.
 
 Para usar otros puertos del equipo anfitrión, cambia las entradas `ports` del
 archivo Compose que utilices (`docker-compose.yml` o

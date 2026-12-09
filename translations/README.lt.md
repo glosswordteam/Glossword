@@ -21,7 +21,7 @@ Reikalavimai
 ------------
 
 - PHP 8.5.x su `mbstring`, `mysqli`, `xml` ir `gd` plėtiniais.
-- MySQL 5.7 arba MySQL 8.0. Vietinei plėtrai naudojama MariaDB 11.8.
+- MariaDB 11.8 (naudojama vietinei plėtrai) arba MySQL 8.0.
 - PHP vykdymui sukonfigūruotas žiniatinklio serveris ir leidimas diegimo
   programai bei programai rašyti konfigūracijos ir laikinuosius failus.
 
@@ -225,8 +225,8 @@ Tada dar kartą paleiskite diegimo vedlį, kaip aprašyta skyriuje [Pirmasis pal
 | `1.8/db_config.php` | Glossword duomenų bazės ir URL nustatymai, kuriuos įrašo vedlys |
 
 MariaDB ir MySQL skiriasi SQL elgsena ir numatytaisiais `sql_mode` nustatymais.
-Jei svarbus suderinamumas su MySQL, pakeitimus tikrinkite ir su MySQL 5.7,
-ir su MySQL 8. Žr. [vietinės MySQL 5.7 duomenų bazės perkėlimą](../README.markdown#migrating-an-existing-mysql-57-development-database).
+Jei svarbus suderinamumas su MySQL, pakeitimus tikrinkite ir su MariaDB 11.8,
+ir su MySQL 8.
 
 Norėdami naudoti kitus pagrindinio kompiuterio prievadus, pakeiskite
 naudojamo Compose failo (`docker-compose.yml` arba
