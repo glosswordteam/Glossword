@@ -1,50 +1,87 @@
 Glossword
 =========
 
-Glossword is the software to create and publish online multilingual dictionary, glossary, or encyclopedia.
+Glossword is a free, self-hosted application for creating and publishing
+multilingual dictionaries, glossaries, and encyclopedias. Its web-based
+administration panel lets you manage terms, topics, and translations, and
+customize the site's appearance with visual themes.
 
-<http://glossword.biz/>
+- Latest release: [1.8.14](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
+- Download source: [1.8.14 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.14.zip)
 
-Stand-alone version with the latest updates.
+The source archive contains the full repository. The standalone application
+is in `1.8/`; upload the **contents** of that directory to your website's
+document root.
 
-New version released. Runs on PHP 8.5.x+
+Requirements
+------------
 
-Upgrading
----------
+- PHP 8.5.x, with `mbstring`, `mysqli`, `xml`, and `gd` extensions.
+- MySQL 5.7 or MySQL 8.0.
+- A web server configured to run PHP, plus permission for the installer and
+  application to write their configuration and temporary files.
 
-To update from 1.8.12 or 1.8.13:
+Install
+-------
 
-1. Back up the database and the files.
-2. Upload the 1.8.14 files.
-3. Delete `gw_temp/install_lock.txt`, open `gw_install/index.php` and run
-   **Update from 1.8.12 to 1.8.14**.
+1. Download and extract the [latest source archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.14.zip).
+2. Upload the contents of its `1.8/` directory to your website's document
+   root. Do not expose the repository root as the website.
+3. Create an empty MySQL database and a database user with permission to
+   create and update tables in it.
+4. Open `https://your-domain.example/gw_install/index.php` and follow the
+   setup wizard. Enter the database details and create the administrator
+   account when prompted.
+5. When setup completes, check that `gw_temp/install_lock.txt` exists. It
+   prevents the setup wizard from being run again.
 
-The update imports the visual themes again for 1.8.12 only, so changes
-made to these themes are overwritten. On 1.8.13 the themes are kept.
+Update
+------
 
-The setup wizard of 1.8.14 updates only from 1.8.12 and 1.8.13. An
-installation of 1.8.9, 1.8.10 or 1.8.11 must be updated to 1.8.12 first,
-with the update scripts of the previous setup wizard. They are kept in the
-Git history:
+Before updating, back up both the database and all application files.
+Download the new release, replace the application files with the contents
+of its `1.8/` directory, and keep your existing `db_config.php` and any
+custom files. Follow the version-specific steps below to run the database
+update.
 
-- [update_1.8.9-1.8.10.php](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.9-1.8.10.php)
-- [update_1.8.10-1.8.11.php](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.10-1.8.11.php)
-- [update_1.8.11-1.8.12.php](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.11-1.8.12.php)
+The 1.8.14 setup wizard updates **1.8.12** and **1.8.13** directly:
 
-To update from one of these versions:
+1. Upload the 1.8.14 files, preserving `db_config.php` and your custom files.
+2. Delete `gw_temp/install_lock.txt`.
+3. Open `gw_install/index.php` and run **Update from 1.8.12 to 1.8.14**.
+   The site and administration panel redirect to the setup wizard while the
+   lock file is absent.
+4. When the update completes, confirm that `gw_temp/install_lock.txt` has
+   been created again.
 
-1. Back up the database and the files.
-2. Upload the 1.8.14 files.
-3. Copy the update scripts you need, starting with your current version,
-   into `gw_install/views/`. The setup wizard lists them on its first page.
-4. Delete `gw_temp/install_lock.txt`, open `gw_install/index.php` and run
-   the next update. Every update creates `install_lock.txt` again when it
-   finishes, so delete the file before each next update.
-5. When the installation is at 1.8.12, run **Update from 1.8.12 to 1.8.14**.
-6. Delete the copied update scripts from `gw_install/views/`.
+When updating from **1.8.12**, the updater imports visual themes again, so
+custom changes to those themes are overwritten. When updating from
+**1.8.13**, themes are kept.
 
-Until `install_lock.txt` is created again, the site and the administration
-panel redirect to the setup wizard.
+Older versions need an intermediate update to 1.8.12 first. The 1.8.9,
+1.8.10, and 1.8.11 update scripts are available in the
+[Git history](https://github.com/glosswordteam/Glossword/tree/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views):
+
+- [1.8.9 to 1.8.10](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.9-1.8.10.php)
+- [1.8.10 to 1.8.11](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.10-1.8.11.php)
+- [1.8.11 to 1.8.12](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.11-1.8.12.php)
+
+Copy the required scripts, in order, into `gw_install/views/`. For each
+update, remove `gw_temp/install_lock.txt`, open `gw_install/index.php`, and
+run the next update. Remove the copied scripts after reaching 1.8.12, then
+run the 1.8.12 to 1.8.14 update.
+
+Help and customization
+----------------------
+
+For installation help, customization questions, or to report a problem,
+open an [issue](https://github.com/glosswordteam/Glossword/issues). Include
+your Glossword, PHP, and MySQL versions, the steps to reproduce the problem,
+and any relevant error message. Do not post passwords, database
+credentials, or other private information.
+
+See the [1.8.14 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
+for changes in this version.
 
 Local development with Docker
 -----------------------------
@@ -61,9 +98,10 @@ with MySQL 5.7 and phpMyAdmin.
 
 - Docker Engine with the Compose plugin (`docker compose`), or Docker Desktop.
 - Free ports `8082` and `8182` on the host.
-- An x86-64 host or emulation: the `mysql:5.7` image is published for
-  `linux/amd64` only. On Apple silicon, Docker Desktop runs it through
-  emulation.
+- An x86-64 host or emulation for the default stack: the `mysql:5.7` image
+  is published for `linux/amd64` only. For Apple silicon Macs with M-series
+  processors, use the included macOS Compose configuration instead; it uses
+  MariaDB 11.8.
 
 ### Services
 
@@ -71,6 +109,7 @@ with MySQL 5.7 and phpMyAdmin.
 |--------------|------------------------|-------------------------|-------------------------------------------|
 | `php`        | `glossword-php`        | <http://localhost:8082> | Glossword (PHP 8.5 + Apache)              |
 | `mysql`      | `glossword-mysql`      | not published           | MySQL 5.7; data in volume `glossword_mysql_data` |
+| `mysql` (macOS) | `glossword-macos-mysql` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, signed in as `glossword`      |
 
 Database credentials created by the stack:
@@ -88,14 +127,22 @@ changes to PHP files and templates take effect without rebuilding the image.
 
 ### First start
 
-1. Build the image and start the stack from the repository root:
+1. Build the image and start **one** stack from the repository root:
+
+   Standard stack:
 
    ```sh
    docker compose up -d --build
    ```
 
-   The `php` and `phpmyadmin` services wait until MySQL reports healthy;
-   on the first start this takes up to a minute.
+   Apple silicon (M-series Macs):
+
+   ```sh
+   docker compose -f docker-compose.macos.yml up -d --build
+   ```
+
+   The `php` and `phpmyadmin` services wait until the database reports
+   healthy; on the first start this takes up to a minute.
 
 2. Open <http://localhost:8082>. When the application is not installed yet,
    it redirects to the setup wizard (`/gw_install/index.php`).
@@ -122,6 +169,9 @@ changes to PHP files and templates take effect without rebuilding the image.
    belong to the local installation and are ignored by Git. Open
    <http://localhost:8082> for the site and
    <http://localhost:8082/gw_login.php> for the administration panel.
+
+When using `docker-compose.macos.yml`, add `-f docker-compose.macos.yml`
+after `docker compose` in the commands below as well.
 
 ### Everyday commands
 
@@ -160,6 +210,7 @@ Then run the setup wizard again as described in [First start](#first-start).
 | File                          | Purpose                                                                 |
 |-------------------------------|-------------------------------------------------------------------------|
 | `docker-compose.yml`          | Services, ports, credentials and the MySQL volume                       |
+| `docker-compose.macos.yml`    | Apple silicon stack using MariaDB 11.8                                   |
 | `Dockerfile`                  | PHP image: `php:8.5.13-apache` with `mysqli`, `gd`, `mbstring`, `xmlreader` |
 | `entrypoint.sh`               | Makes `gw_temp/`, `gw_install/temp/` and `db_config.php` writable, then starts Apache |
 | `docker/php.ini`              | PHP settings, copied into the image (rebuild after changes)             |
@@ -167,13 +218,14 @@ Then run the setup wizard again as described in [First start](#first-start).
 | `docker/config.user.inc.php`  | phpMyAdmin settings                                                     |
 | `1.8/db_config.php`           | Glossword database and URL settings, written by the setup wizard        |
 
-MySQL runs with the default settings of the `mysql:5.7` image, as most
-hosting providers do. The default `sql_mode` includes `ONLY_FULL_GROUP_BY`
-and `STRICT_TRANS_TABLES`, so queries that fail on a typical production
-server also fail locally. Do not relax `sql_mode` to make a query work; fix
-the query instead.
+In the standard stack, MySQL runs with the default settings of the
+`mysql:5.7` image, as most hosting providers do. The default `sql_mode`
+includes `ONLY_FULL_GROUP_BY` and `STRICT_TRANS_TABLES`, so queries that
+fail on a typical production server also fail locally. Do not relax
+`sql_mode` to make a query work; fix the query instead.
 
-To use other host ports, change the `ports` entries in `docker-compose.yml`.
+To use other host ports, change the `ports` entries in the Compose file you
+use (`docker-compose.yml` or `docker-compose.macos.yml`).
 If you change the port of the `php` service after installation, also update
 `$sys['server_host']` in `1.8/db_config.php`, because the application builds
 absolute URLs from it.
