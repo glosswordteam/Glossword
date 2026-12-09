@@ -1,3 +1,7 @@
+<p align="center">
+  English | <a href="translations/README.es.md">Español</a> | <a href="translations/README.ka.md">ქართული</a> | <a href="translations/README.lt.md">Lietuvių</a> | <a href="translations/README.ru.md">Русский</a>
+</p>
+
 Glossword
 =========
 
