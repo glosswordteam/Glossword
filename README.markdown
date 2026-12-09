@@ -5,6 +5,10 @@
 Glossword
 =========
 
+[![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white&style=flat-square)](#requirements)
+[![Latest release](https://img.shields.io/github/v/release/glosswordteam/Glossword?label=release&style=flat-square)](https://github.com/glosswordteam/Glossword/releases/latest)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white&style=flat-square)](docker-compose.yml)
+
 Glossword is a free, self-hosted application for creating and publishing
 multilingual dictionaries, glossaries, and encyclopedias. Its web-based
 administration panel lets you manage terms, topics, and translations, and
@@ -42,11 +46,10 @@ Install
 Update
 ------
 
-Before updating, back up both the database and all application files.
-Download the new release, replace the application files with the contents
-of its `1.8/` directory, and keep your existing `db_config.php` and any
-custom files. Follow the version-specific steps below to run the database
-update.
+Before unpacking the release, put the site in maintenance mode at the web
+server. Keep the installer accessible only to the operator while it is
+unlocked. Glossword does not create or require a backup. The operator manages
+backups and recovery outside the application using tools of their choice.
 
 The 1.8.15 setup wizard updates **1.8.12**, **1.8.13**, and **1.8.14**
 directly. It checks the database schema and applies only any missing changes,
@@ -55,10 +58,12 @@ so existing installations can update straight to 1.8.15:
 1. Upload the 1.8.15 files, preserving `db_config.php` and your custom files.
 2. Delete `gw_temp/install_lock.txt`.
 3. Open `gw_install/index.php` and run **Update from 1.8.12 to 1.8.15**.
-   The site and administration panel redirect to the setup wizard while the
-   lock file is absent.
+   Continue until the updater reports completion. If interrupted, reopen
+   the same updater and continue from its saved progress. Until completion,
+   the database version stays unchanged and the application refuses to start.
 4. When the update completes, confirm that `gw_temp/install_lock.txt` has
-   been created again.
+   been created again, then disable web server maintenance mode. To roll
+   back a partially applied upgrade, restore both the database and files.
 
 When updating from **1.8.12**, the updater imports visual themes again, so
 custom changes to those themes are overwritten. When updating from **1.8.13**
@@ -92,9 +97,10 @@ for changes in this version.
 Local development with Docker
 -----------------------------
 
-The repository includes a Docker Compose stack for local development.
-It runs the application from the `1.8/` directory on PHP 8.5 with Apache,
-with MariaDB 11.8 and phpMyAdmin.
+The repository includes two Docker Compose configurations for local
+development: `docker-compose.yml` and `docker-compose.macos.yml`. Both run
+the application from `1.8/` on PHP 8.5 with Apache and use `mariadb:11.8`
+for the database service named `mysql`, alongside phpMyAdmin.
 
 > **Development only.** The stack uses fixed passwords, opens phpMyAdmin
 > without a login and makes the writable directories world-writable. Do not

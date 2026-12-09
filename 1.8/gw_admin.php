@@ -28,7 +28,7 @@ define('GW_IS_BROWSE_ADMIN', 1);
 /* Maximum error control when in admin mode */
 error_reporting(E_ALL);
 /* Admin is available only after installation is complete. */
-if (!is_file('gw_temp/install_lock.txt')) {
+if (!is_file('db_config.php') && !is_file('gw_temp/install_lock.txt')) {
     if (is_file('gw_install/index.php')) {
         header('Location: gw_install/index.php');
         exit;
@@ -354,7 +354,7 @@ $oTpl->addVal('l:top_of_page', $oL->m('3_top'));
 $oTpl->addVal('v:top_right', implode(' &#8226; ', $ar_menu_info));
 $oTpl->addVal('v:site_name', $oL->m('2_page__'));
 $oTpl->addVal('href:home', $oHtml->url_normalize($sys['server_proto'] . $sys['server_host'] . $sys['page_admin']));
-$oTpl->addVal('v:glossword_version', require __DIR__ . '/version.php');
+$oTpl->addVal('v:glossword_version', $sys['version']);
 /* Current year, used in the copyright notice */
 $oTpl->addVal('v:current_year', date('Y'));
 $oTpl->addVal('termsamount', $oL->m('termsamount'));
@@ -926,4 +926,3 @@ $str_output = gw_admin_add_csrf_fields($str_output, $oSess->get_csrf_token());
 print $str_output;
 
 #print_r($_POST);
-

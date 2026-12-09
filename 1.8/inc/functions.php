@@ -479,6 +479,7 @@ function gw_setcookie($name, $value, $expires, $path = '/', $domain = '', $secur
  * Return system settings as key-value array.
  *
  * If settings are missing and installer exists, redirect to installation.
+ * Refuse to start with an incompatible database or during maintenance.
  *
  * @return array
  */
@@ -487,7 +488,8 @@ function gw_get_settings()
     global $oSqlQ, $oDb, $sys;
 
     $settings = [];
-    $settings_rows = $oDb->sqlRun($oSqlQ->getQ('get-settings'), 'st');
+    // The upgrade gate must see the current database state, not cached settings.
+    $settings_rows = $oDb->sqlExec($oSqlQ->getQ('get-settings'));
 
     /* No system settings found, run installer */
     if (empty($settings_rows)) {
@@ -511,6 +513,27 @@ function gw_get_settings()
 
     foreach ($settings_rows as $row) {
         $settings[$row['settings_key']] = $row['settings_val'];
+    }
+
+    $release_version = require __DIR__ . '/../version.php';
+    $settings['version'] = trim($settings['version'] ?? '');
+    $installed_version = $settings['version'];
+    $message = match (true) {
+        !preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+\z/', $installed_version) =>
+            'The installed database version could not be determined.',
+        version_compare($installed_version, $release_version, '>') =>
+            "Installed version: $installed_version. Files: $release_version. Restore compatible release files.",
+        $installed_version !== $release_version =>
+            "Installed version: $installed_version. Files: $release_version. Run the updater at gw_install/index.php.",
+        isset($settings['upgrade_progress']) || !is_file(__DIR__ . '/../gw_temp/install_lock.txt') =>
+            "Installed version: $installed_version. Glossword is in maintenance mode.",
+        default => null,
+    };
+    if ($message !== null) {
+        http_response_code(503);
+        header('Content-Type: text/plain; charset=UTF-8');
+        header('Cache-Control: no-store');
+        exit($message);
     }
 
     return $settings;

@@ -21,7 +21,7 @@ Requisitos
 ----------
 
 - PHP 8.5.x con las extensiones `mbstring`, `mysqli`, `xml` y `gd`.
-- MySQL 5.7 o MySQL 8.0.
+- MySQL 5.7 o MySQL 8.0. Para el desarrollo local se utiliza MariaDB 11.8.
 - Un servidor web configurado para ejecutar PHP y permisos para que el
   instalador y la aplicación escriban sus archivos de configuración y
   temporales.
@@ -44,11 +44,11 @@ Instalación
 Actualización
 -------------
 
-Antes de actualizar, haz una copia de seguridad de la base de datos y de todos
-los archivos de la aplicación. Descarga la nueva versión, sustituye los
-archivos de la aplicación por el contenido de su directorio `1.8/` y conserva
-tu `db_config.php` y cualquier archivo personalizado. Sigue los pasos
-específicos de la versión para actualizar la base de datos.
+Antes de descomprimir la nueva versión, activa el modo de mantenimiento en el
+servidor web. Restringe el acceso al asistente al operador mientras esté
+desbloqueado. Glossword no crea ni exige copias de seguridad: el operador
+gestiona las copias y la recuperación fuera de la aplicación con las
+herramientas que prefiera.
 
 El asistente de instalación de 1.8.15 actualiza directamente las versiones
 **1.8.12**, **1.8.13** y **1.8.14**. Comprueba el esquema de la base de datos
@@ -59,8 +59,9 @@ directamente a 1.8.15:
    personalizados.
 2. Elimina `gw_temp/install_lock.txt`.
 3. Abre `gw_install/index.php` y ejecuta **Update from 1.8.12 to 1.8.15**.
-   Mientras falte el archivo de bloqueo, el sitio y el panel de
-   administración redirigirán al asistente.
+   Hasta que termine la actualización, la versión de la base de datos no cambia
+   y la aplicación no se inicia. Si se interrumpe, vuelve a abrir el asistente
+   para continuar desde el último paso guardado.
 4. Cuando termine la actualización, confirma que se haya creado de nuevo
    `gw_temp/install_lock.txt`.
 
@@ -96,9 +97,10 @@ para ver los cambios de esta versión.
 Desarrollo local con Docker
 ---------------------------
 
-El repositorio incluye una configuración de Docker Compose para el desarrollo
-local. Ejecuta la aplicación desde `1.8/` con PHP 8.5 y Apache, MySQL 5.7 y
-phpMyAdmin.
+El repositorio incluye dos configuraciones de Docker Compose para el desarrollo
+local: `docker-compose.yml` y `docker-compose.macos.yml`. Ambas ejecutan la
+aplicación desde `1.8/` con PHP 8.5 y Apache, y usan `mariadb:11.8` para el
+servicio de base de datos `mysql`, junto con phpMyAdmin.
 
 > **Solo para desarrollo.** La configuración usa contraseñas fijas, abre
 > phpMyAdmin sin iniciar sesión y permite escritura a todos en los
@@ -108,17 +110,15 @@ phpMyAdmin.
 
 - Docker Engine con el complemento Compose (`docker compose`) o Docker Desktop.
 - Puertos `8082` y `8182` disponibles en el equipo anfitrión.
-- Un equipo x86-64 o emulación para la configuración predeterminada: la imagen
-  `mysql:5.7` solo está publicada para `linux/amd64`. En Mac con Apple silicon
-  (procesadores M), usa la configuración Compose para macOS, que utiliza
-  MariaDB 11.8.
+- La configuración predeterminada funciona en x86-64 y Apple silicon. La
+  configuración de macOS sigue disponible para las instalaciones que ya la usan.
 
 ### Servicios
 
 | Servicio | Contenedor | Dirección | Propósito |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-mysql` | no publicado | MySQL 5.7; datos en el volumen `glossword_mysql_data` |
+| `mysql` | `glossword-mysql` | no publicado | MariaDB 11.8; datos en el volumen `glossword_mariadb_data` |
 | `mysql` (macOS) | `glossword-macos-mysql` | no publicado | MariaDB 11.8; datos en el volumen `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, con sesión iniciada como `glossword` |
 
@@ -223,7 +223,7 @@ Después, vuelve a ejecutar el asistente como se describe en [Primer inicio](#pr
 
 | Archivo | Propósito |
 |---|---|
-| `docker-compose.yml` | Servicios, puertos, credenciales y volumen MySQL |
+| `docker-compose.yml` | Servicios, puertos, credenciales y volumen MariaDB |
 | `docker-compose.macos.yml` | Configuración para Apple silicon con MariaDB 11.8 |
 | `Dockerfile` | Imagen PHP: `php:8.5.13-apache` con `mysqli`, `gd`, `mbstring`, `xmlreader` |
 | `entrypoint.sh` | Permite escritura en `gw_temp/`, `gw_install/temp/` y `db_config.php`, luego inicia Apache |
@@ -232,12 +232,9 @@ Después, vuelve a ejecutar el asistente como se describe en [Primer inicio](#pr
 | `docker/config.user.inc.php` | Configuración de phpMyAdmin |
 | `1.8/db_config.php` | Configuración de base de datos y URL de Glossword, escrita por el asistente |
 
-En la configuración estándar, MySQL se ejecuta con los valores
-predeterminados de la imagen `mysql:5.7`, como en la mayoría de los proveedores
-de alojamiento. `sql_mode` incluye `ONLY_FULL_GROUP_BY` y
-`STRICT_TRANS_TABLES`, por lo que las consultas que fallan en un servidor de
-producción típico también fallarán localmente. No relajes `sql_mode` para
-hacer funcionar una consulta; corrige la consulta.
+MariaDB y MySQL difieren en el comportamiento de SQL y en los valores
+predeterminados de `sql_mode`. Si necesitas compatibilidad con MySQL, prueba
+también los cambios en MySQL 5.7 y MySQL 8. Consulta la [migración de una base de desarrollo MySQL 5.7](../README.markdown#migrating-an-existing-mysql-57-development-database).
 
 Para usar otros puertos del equipo anfitrión, cambia las entradas `ports` del
 archivo Compose que utilices (`docker-compose.yml` o

@@ -21,7 +21,7 @@ Reikalavimai
 ------------
 
 - PHP 8.5.x su `mbstring`, `mysqli`, `xml` ir `gd` plėtiniais.
-- MySQL 5.7 arba MySQL 8.0.
+- MySQL 5.7 arba MySQL 8.0. Vietinei plėtrai naudojama MariaDB 11.8.
 - PHP vykdymui sukonfigūruotas žiniatinklio serveris ir leidimas diegimo
   programai bei programai rašyti konfigūracijos ir laikinuosius failus.
 
@@ -42,10 +42,10 @@ Diegimas
 Atnaujinimas
 ------------
 
-Prieš atnaujindami sukurkite duomenų bazės ir visų programos failų atsargines
-kopijas. Atsisiųskite naują laidą, pakeiskite programos failus katalogo
-`1.8/` turiniu ir palikite esamą `db_config.php` bei pasirinktinius failus.
-Atnaujindami duomenų bazę atlikite konkrečiai versijai nurodytus veiksmus.
+Prieš išskleisdami naują laidą, žiniatinklio serveryje įjunkite priežiūros
+režimą. Kol vedlys atrakintas, leiskite juo naudotis tik operatoriui.
+Glossword nekuria atsarginių kopijų ir jų nereikalauja. Atsarginėmis kopijomis
+ir atkūrimu operatorius rūpinasi už programos ribų pasirinktomis priemonėmis.
 
 1.8.15 diegimo vedlys gali tiesiogiai atnaujinti **1.8.12**, **1.8.13** ir
 **1.8.14**. Jis patikrina duomenų bazės schemą ir atlieka tik trūkstamus
@@ -54,8 +54,9 @@ pakeitimus:
 1. Įkelkite 1.8.15 failus, išsaugodami `db_config.php` ir savo failus.
 2. Ištrinkite `gw_temp/install_lock.txt`.
 3. Atidarykite `gw_install/index.php` ir paleiskite
-   **Update from 1.8.12 to 1.8.15**. Kol nėra užrakto failo, svetainė ir
-   administravimo skydelis nukreipiami į diegimo vedlį.
+   **Update from 1.8.12 to 1.8.15**. Kol atnaujinimas nebaigtas, duomenų bazės
+   versija nesikeičia ir programa nepaleidžiama. Atnaujinimui nutrūkus,
+   vėl atidarykite vedlį ir tęskite nuo išsaugoto žingsnio.
 4. Baigę atnaujinti patikrinkite, ar vėl sukurtas
    `gw_temp/install_lock.txt`.
 
@@ -90,9 +91,10 @@ prisijungimo duomenų ar kitos privačios informacijos.
 Vietinė plėtra naudojant Docker
 -------------------------------
 
-Saugykloje yra vietinei plėtrai skirta Docker Compose konfigūracija. Ji
-paleidžia programą iš `1.8/` katalogo su PHP 8.5 ir Apache, MySQL 5.7 bei
-phpMyAdmin.
+Saugykloje yra dvi vietinei plėtrai skirtos Docker Compose konfigūracijos:
+`docker-compose.yml` ir `docker-compose.macos.yml`. Abi paleidžia programą iš
+`1.8/` katalogo su PHP 8.5 ir Apache, o duomenų bazės paslaugai `mysql`
+naudoja `mariadb:11.8`. Duomenų bazei valdyti galima naudoti phpMyAdmin.
 
 > **Tik plėtrai.** Konfigūracijoje naudojami nekintami slaptažodžiai,
 > phpMyAdmin pasiekiamas neprisijungus, o įrašomuose kataloguose leidžiama
@@ -103,17 +105,15 @@ phpMyAdmin.
 
 - Docker Engine su Compose papildiniu (`docker compose`) arba Docker Desktop.
 - Pagrindiniame kompiuteryje turi būti laisvi prievadai `8082` ir `8182`.
-- Numatytoji konfigūracija reikalauja x86-64 pagrindinio kompiuterio arba
-  emuliacijos: `mysql:5.7` atvaizdas skelbiamas tik `linux/amd64` platformai.
-  „Apple silicon“ („Mac“ su M serijos procesoriais) naudokite macOS Compose
-  konfigūraciją, kurioje naudojama MariaDB 11.8.
+- Numatytoji konfigūracija veikia x86-64 ir „Apple silicon“ platformose.
+  Atskira macOS konfigūracija tebėra prieinama esamoms įdiegtims.
 
 ### Paslaugos
 
 | Paslauga | Konteineris | Adresas | Paskirtis |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-mysql` | nepaskelbtas | MySQL 5.7; duomenys tome `glossword_mysql_data` |
+| `mysql` | `glossword-mysql` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_mariadb_data` |
 | `mysql` (macOS) | `glossword-macos-mysql` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, prisijungta kaip `glossword` |
 
@@ -215,7 +215,7 @@ Tada dar kartą paleiskite diegimo vedlį, kaip aprašyta skyriuje [Pirmasis pal
 
 | Failas | Paskirtis |
 |---|---|
-| `docker-compose.yml` | Paslaugos, prievadai, prisijungimo duomenys ir MySQL tomas |
+| `docker-compose.yml` | Paslaugos, prievadai, prisijungimo duomenys ir MariaDB tomas |
 | `docker-compose.macos.yml` | „Apple silicon“ konfigūracija su MariaDB 11.8 |
 | `Dockerfile` | PHP atvaizdas: `php:8.5.13-apache` su `mysqli`, `gd`, `mbstring`, `xmlreader` |
 | `entrypoint.sh` | Suteikia rašymo teises `gw_temp/`, `gw_install/temp/` ir `db_config.php`, tada paleidžia Apache |
@@ -224,12 +224,9 @@ Tada dar kartą paleiskite diegimo vedlį, kaip aprašyta skyriuje [Pirmasis pal
 | `docker/config.user.inc.php` | phpMyAdmin nustatymai |
 | `1.8/db_config.php` | Glossword duomenų bazės ir URL nustatymai, kuriuos įrašo vedlys |
 
-Standartinėje konfigūracijoje MySQL naudoja numatytuosius `mysql:5.7`
-atvaizdo nustatymus, kaip ir dauguma prieglobos paslaugų teikėjų.
-Numatytajame `sql_mode` yra `ONLY_FULL_GROUP_BY` ir
-`STRICT_TRANS_TABLES`, todėl užklausos, neveikiančios įprastame produkciniame
-serveryje, neveiks ir vietoje. Neatlaisvinkite `sql_mode`, kad užklausa
-veiktų – pataisykite pačią užklausą.
+MariaDB ir MySQL skiriasi SQL elgsena ir numatytaisiais `sql_mode` nustatymais.
+Jei svarbus suderinamumas su MySQL, pakeitimus tikrinkite ir su MySQL 5.7,
+ir su MySQL 8. Žr. [vietinės MySQL 5.7 duomenų bazės perkėlimą](../README.markdown#migrating-an-existing-mysql-57-development-database).
 
 Norėdami naudoti kitus pagrindinio kompiuterio prievadus, pakeiskite
 naudojamo Compose failo (`docker-compose.yml` arba

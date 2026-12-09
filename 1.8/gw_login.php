@@ -18,7 +18,7 @@ define('IN_GW', 1);
 /* Turn on any warnings */
 error_reporting(E_ALL);
 /* Admin is available only after installation is complete. */
-if (!is_file('gw_temp/install_lock.txt')) {
+if (!is_file('db_config.php') && !is_file('gw_temp/install_lock.txt')) {
     if (is_file('gw_install/index.php')) {
         header('Location: gw_install/index.php');
         exit;
@@ -158,7 +158,7 @@ $oTpl->addVal('v:top_right', $oL->m('securenote'));
 $oTpl->addVal('href:home', $sys['server_dir'] . '/index.php');
 $oTpl->addVal('url:title_page', $oHtml->a($sys['page_index'], $oL->m('3_tomain')));
 $oTpl->addVal('l:top_of_page', $oL->m('3_top'));
-$oTpl->addVal('v:glossword_version', require __DIR__ . '/version.php');
+$oTpl->addVal('v:glossword_version', $sys['version']);
 /* Current year, used in the copyright notice */
 $oTpl->addVal('v:current_year', date('Y'));
 $oTpl->addVal('v:html_title', $sys['site_name'] . $sys['txt_sep_htmltitle'] . $oL->m('2_login'));

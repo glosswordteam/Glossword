@@ -10,242 +10,206 @@
  * (at your option) any later version.
  * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-if (!defined('IN_GW')){die();}
-
-/* One update for the supported 1.8 release line.
-   Visual themes are imported again only for installations older than 1.8.13. */
-$str_version_from = '1.8.12';
-$str_version_to = $this->g('version');
-$version_prefix = substr($str_version_from, 0, strrpos($str_version_from, '.'));
-$version_from_patch = (int)substr($str_version_from, strrpos($str_version_from, '.') + 1);
-$version_to_patch = (int)substr($str_version_to, strrpos($str_version_to, '.') + 1);
-$ar_versions_from = [];
-for ($version_patch = $version_from_patch; $version_patch < $version_to_patch; $version_patch++) {
-	$ar_versions_from[] = $version_prefix.'.'.$version_patch;
+if (!defined('IN_GW')) {
+    die();
 }
-$str_version_themes = '1.8.13';
 
-$this->oTpl->addVal( 'v:favicon', 'favicon_update.ico' );
-
-$this->set_steps(3);
-$ar_status = [];
-$file_config = __DIR__.'/../../db_config.php';
-
-/**
- * Connect to the database from db_config.php.
- *
- * @return bool True when the application is installed (the settings table exists).
- */
-$connect_db = function () use ($file_config)
-{
-	if (!is_file($file_config) || !is_readable($file_config))
-	{
-		return false;
-	}
-
-	include($file_config);
-	if (!defined('GW_DB_HOST')
-		|| !defined('GW_DB_USER')
-		|| !defined('GW_DB_DATABASE')
-		|| !defined('GW_DB_PASSWORD')
-		|| !isset($sys['tbl_prefix'], $sys['db_type']))
-	{
-		return false;
-	}
-
-	$ar_params = [];
-	$ar_params['db_host'] = GW_DB_HOST;
-	$ar_params['db_user'] = GW_DB_USER;
-	$ar_params['db_name'] = str_replace('`', '', GW_DB_DATABASE);
-	$ar_params['db_pass'] = GW_DB_PASSWORD;
-	$ar_params['db_prefix'] = $sys['tbl_prefix'];
-	$ar_params['db_type'] = $sys['db_type'];
-	$ar_params['db_type'] = str_replace('410', '', $ar_params['db_type']);
-	$this->oDb = $this->_init_db($ar_params);
-	$this->oDb->db_debug_q = false;
-
-	return $this->oDb->table_exists('settings');
+// Only approve the next patch after the last reviewed source. Bumping the file
+// version alone must never approve a transition with unknown data changes.
+$sources = ['1.8.12', '1.8.13', '1.8.14'];
+$last_source = explode('.', end($sources));
+$last_source[2] = (int) $last_source[2] + 1;
+$target = $this->g('version');
+$progress_key = 'upgrade_progress';
+$escape = static fn ($value) => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+$fail = static function ($message) {
+    throw new RuntimeException($message);
 };
 
-/**
- * Return the installed version from the settings table, or an empty string.
- *
- * @return string
- */
-$get_installed_version = function ()
-{
-	$query = $this->oDb->get_where('settings', ['settings_key' => 'version'], 1);
-	$ar_row = $query ? $query->row_array() : [];
-
-	return isset($ar_row['settings_val']) ? trim($ar_row['settings_val']) : '';
-};
-
-/* Versions for the "designed for version" notice. */
-$str_versions_from = '<strong>'.implode('</strong>, <strong>', $ar_versions_from).'</strong>';
-
-/* */
-switch($this->gv['step'])
-{
-	case 1:
-		/* Visual themes to be imported again at step 2.
-		   An unknown version is treated as an old one. */
-		$is_import_themes = !$connect_db() || version_compare($get_installed_version(), $str_version_themes, '<');
-		$ar_themes = [];
-		foreach (glob('xml/visual-themes_*.xml') as $filename)
-		{
-			$ar_themes[] = '<strong>'.htmlspecialchars(preg_replace('/^visual-themes_(.+?)_\d{4}-.*$/', '$1', basename($filename)), ENT_QUOTES, 'UTF-8').'</strong>';
-		}
-		/* Heading */
-		$this->oTpl->addVal( 'v:current_status', $this->oTkit->_(20003, $str_version_from, $str_version_to) );
-		$this->oHtml->append_html_title( $this->oTkit->_(20003, $str_version_from, $str_version_to) );
-		$this->oHtml->append_html_title( $this->oTkit->_(10001).' '.$this->gv['step'] );
-		/* */
-		$this->oTpl->addVal( 'v:text_before', '<form accept-charset="utf-8" action="'.$this->g('file_index') .'" enctype="application/x-www-form-urlencoded" id="form-install" method="post">' );
-		$this->oTpl->addVal( 'v:text_inside', 
-				'<input type="hidden" name="arg[target]" value="'.$this->gv['target'].'" />'.
-				'<input type="hidden" name="arg[action]" value="'.$this->gv['action'].'" />'.
-				'<input type="hidden" name="arg[step]" value="'.$this->get_next_step($this->gv['step']).'" />'.
-				'<input type="hidden" name="arg[il]" value="'.$this->gv['il'].'" />'.
-				'<p>'.$this->oTkit->_(20009, $str_versions_from).'</p>'.
-				'<p>'.$this->oTkit->_(20008).'</p>'.
-				($is_import_themes ? '<p class="state-warning">'.$this->oTkit->_(20083, implode(', ', $ar_themes)).'</p>' : '')
-		);
-		$this->oTpl->addVal( 'v:text_after', '<div class="center">'.
-				' <a href="#" class="submitcancel" onclick="history.back(-1);return false">'.$this->oTkit->_(20007).'</a>'.
-				' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">'.$this->oTkit->_(10002).'</a>'.
-				'</div></form>'
-		);
-	break;
-	case 2:
-		/* Heading */
-		$this->oTpl->addVal( 'v:current_status', $this->oTkit->_(20003, $str_version_from, $str_version_to) );
-		$this->oHtml->append_html_title( $this->oTkit->_(20003, $str_version_from, $str_version_to) );
-		$this->oHtml->append_html_title( $this->oTkit->_(10001).' '.$this->gv['step'] );
-
-		/* Check if not installed */
-		if (!$connect_db())
-		{
-			$this->oTpl->addVal( 'v:text_inside',
-				'<p>'.$this->oTkit->_(20020).'</p>'.
-				'<p><a href="'.$this->g('file_index').'">'.$this->oTkit->_(20021).'</a></p>'
-			);
-			$this->oTpl->tmp['d']['if:install'] = true;
-			return;
-		}
-
-		/* Import visual themes, for installations older than 1.8.13 only */
-		if (version_compare($get_installed_version(), $str_version_themes, '<'))
-		{
-			$ar_status['themes'] = '<div>'.$this->oTkit->_(20010).': '.$this->oTkit->_(20011).'</div>';
-			$ar_items = [];
-			foreach (glob('xml/visual-themes_*.xml') as $filename)
-			{
-				$this->import_visual_themes_file($filename);
-				$ar_items[] = str_replace('xml/', '', $filename);
-			}
-			$ar_status['themes'] .= '<p>('.sizeof($ar_items).') '.implode(', ', $ar_items).'</p>';
-		}
-		else
-		{
-			$ar_status['themes'] = '<div>'.$this->oTkit->_(20011).': '.$this->oTkit->_(20081).'</div>';
-		}
-
-		/* == Update database structure == */
-		
-		/**
-		 * Return the length of the `users`.`password` column, or 0 if it is unknown.
-		 *
-		 * @return int
-		 */
-		$get_password_column_length = function ()
-		{
-			$query = $this->oDb->query(
-				'SHOW COLUMNS FROM '.$this->oDb->_protect_identifiers( $this->oDb->dbprefix( 'users' ) ).' LIKE \'password\''
-			);
-			$ar_row = $query ? $query->row_array() : [];
-			if ( isset( $ar_row['Type'] ) && preg_match( '/^(?:var)?char\((\d+)\)/i', $ar_row['Type'], $ar_match ) )
-			{
-				return (int) $ar_match[1];
-			}
-			return 0;
-		};
-
-		/* Widen the password column for password_hash() results.
-		   Skipped when the column is already wide enough, so the step can be run again. */
-		if ( $get_password_column_length() >= 255 )
-		{
-			$ar_status['passwords'] = '<div>'.$this->oTkit->_(20080).': '.$this->oTkit->_(20081).'</div>';
-		}
-		else
-		{
-			$ar_fields = [
-					'password' => [
-							'name' => 'password',
-							'type' => 'varchar',
-							'constraint' => 255,
-							'null' => FALSE,
-					] ];
-			$this->oDb->forge->modify_column( 'users', $ar_fields );
-			$ar_status['passwords'] = ( $get_password_column_length() >= 255 )
-				? '<div>'.$this->oTkit->_(20013).': '.$this->oTkit->_(20080).'</div>'
-				: '<div class="state-warning">'.$this->oTkit->_(20080).': '.$this->oTkit->_(20082).'</div>';
-		}
-
-		/* Update topics */
-
-		/* Update dictionaries */
-
-		/* Update settings */
-		$ar_status['settings'] = '<div>'.$this->oTkit->_(20013).': '.$this->oTkit->_(20015).'</div>';
-
-		$this->oDb->update('settings', ['settings_val' => $str_version_to], ['settings_key' => 'version'] );
-
-		/* Go to next step */
-		$this->oTpl->addVal( 'v:text_before', '<form accept-charset="utf-8" action="'.$this->g('file_index') .'" enctype="application/x-www-form-urlencoded" id="form-install" method="post">' );
-		$this->oTpl->addVal( 'v:text_after', '<div class="center">'.
-				'<input type="hidden" name="arg[target]" value="'.$this->gv['target'].'" />'.
-				'<input type="hidden" name="arg[action]" value="'.$this->gv['action'].'" />'.
-				'<input type="hidden" name="arg[step]" value="'.$this->get_next_step($this->gv['step']).'" />'.
-				'<input type="hidden" name="arg[il]" value="'.$this->gv['il'].'" />'.
-				' <a href="#" class="submitcancel" onclick="history.back(-1);return false">'.$this->oTkit->_(20007).'</a>'.
-				' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">'.$this->oTkit->_(10002).'</a>'.
-				'</div></form>'
-		);
-	break;
-	case 3:
-		/* Heading */
-		$this->oTpl->addVal( 'v:current_status', $this->oTkit->_(20003, $str_version_from, $str_version_to) );
-		$this->oHtml->append_html_title( $this->oTkit->_(20003, $str_version_from, $str_version_to) );
-		$this->oHtml->append_html_title( $this->oTkit->_(10001).' '.$this->gv['step'] );
-
-		/* Lock the installer */
-		$ar_status[] = $this->oTkit->_(20018);
-		$this->oFunc->file_put_contents($this->g('file_lock'), 'When this file is here, installation script is disabled.', 'w');
-
-		/* Update complete */
-		$ar_status[] = $this->oTkit->_(20016);
-		
-		/* Go to title page */
-		if (is_file($file_config) && is_readable($file_config))
-		{
-			$sys = [];
-			include($file_config);
-			if (isset($sys['server_url']))
-			{
-				$ar_status[] = $this->oTkit->_(20073) . '<a href="#" onclick="window.open(\''.$sys['server_url'].'/\');return false;">'.$sys['server_url'].'/</a>';
-
-				$ar_status[] = $this->oTkit->_(20068) . '<a href="#" onclick="window.open(\''.$sys['server_url'].'/gw_login.php\');return false;">'.$sys['server_url'].'/gw_login.php</a>';
-			}
-		}
-
-	break;
-}
-
-/* */
-if (!empty($ar_status))
-{
-	$this->oTpl->addVal( 'v:text_inside', '<ul class="select-action"><li>'.implode('</li><li>', $ar_status).'</li></ul>' );
-}
-
-/* */
 $this->oTpl->tmp['d']['if:install'] = true;
+$this->oTpl->addVal('v:favicon', 'favicon_update.ico');
+$this->oTpl->addVal('v:current_status', $this->oTkit->_(20003, reset($sources), $target));
+$this->oHtml->append_html_title($this->oTkit->_(20003, reset($sources), $target));
+header('Cache-Control: no-store');
+
+$post = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+$in_transaction = false;
+$show_form = false;
+
+try {
+    if ($target !== implode('.', $last_source)) {
+        $fail('No reviewed database upgrade is available for this release.');
+    }
+
+    $file_config = __DIR__ . '/../../db_config.php';
+    if (!is_readable($file_config)) {
+        $fail('Existing installation configuration was not found.');
+    }
+    include $file_config;
+    if (!defined('GW_DB_HOST') || !defined('GW_DB_USER') || !defined('GW_DB_DATABASE')
+        || !defined('GW_DB_PASSWORD') || !isset($sys['tbl_prefix'], $sys['db_type'])) {
+        $fail('Existing installation configuration is incomplete.');
+    }
+    $params = [
+        'db_host' => GW_DB_HOST,
+        'db_user' => GW_DB_USER,
+        'db_name' => str_replace('`', '', GW_DB_DATABASE),
+        'db_pass' => GW_DB_PASSWORD,
+        'db_prefix' => $sys['tbl_prefix'],
+        'db_type' => str_replace('410', '', $sys['db_type']),
+    ];
+
+    if (!session_start(['use_strict_mode' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict'])) {
+        $fail('Could not open the updater session.');
+    }
+    $token = $_SESSION['gw_upgrade_token'] ??= bin2hex(random_bytes(32));
+    session_write_close();
+    if ($post && (!is_string($_POST['upgrade_token'] ?? null) || !hash_equals($token, $_POST['upgrade_token']))) {
+        $fail('Invalid update request. Reopen the updater and try again.');
+    }
+
+    $db = $this->oDb = $this->_init_db($params);
+    $db->db_debug_q = false;
+    $table = static fn ($name) => '`' . str_replace('`', '``', $db->dbprefix($name)) . '`';
+    $query = static function ($sql, $binds = false, $return_object = true) use ($db, $fail) {
+        return $db->query($sql, $binds, $return_object) ?: $fail('Database operation failed. See the server log and retry.');
+    };
+    $require_innodb = static function ($name) use ($query, $db, $fail) {
+        $row = $query('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+            [$db->dbprefix($name)])->row_array();
+        if (($row['ENGINE'] ?? null) !== 'InnoDB') {
+            $fail("The $name table must use InnoDB for a resumable upgrade.");
+        }
+    };
+
+    if ($post) {
+        $require_innodb('settings');
+        $query('SET SESSION innodb_lock_wait_timeout = 2');
+        $query('START TRANSACTION', false, false);
+        $in_transaction = true;
+    }
+    // The existing version row is unique. Lock it before reading progress or writing data.
+    $row = $query('SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key = ?'
+        . ($post ? ' FOR UPDATE' : ''), ['version'])->row_array();
+    $source = trim($row['settings_val'] ?? '');
+    if (!in_array($source, $sources, true) && $source !== $target) {
+        $fail('The installed database version is missing or is not supported by this updater.');
+    }
+
+    $row = $query('SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key])->row_array();
+    $progress = isset($row['settings_val']) ? json_decode($row['settings_val'], true) : null;
+    $themes = [];
+    if (version_compare($source, '1.8.13', '<')) {
+        $themes = glob(__DIR__ . '/../xml/visual-themes_*.xml') ?: [];
+        if (!$themes) {
+            $fail('The release archive is missing the visual theme files.');
+        }
+    }
+    $theme_files = array_map('basename', $themes);
+    if ($row && ($source === $target || ($progress['source'] ?? null) !== $source
+        || ($progress['target'] ?? null) !== $target || ($progress['theme_files'] ?? null) !== $theme_files
+        || !is_int($progress['next'] ?? null)
+        || $progress['next'] < 0 || $progress['next'] > count($themes) + 1)) {
+        $fail('Saved upgrade progress does not match this database and release. Restore the matching files or a backup.');
+    }
+
+    $password_column = static function ($connection) use ($table, $fail) {
+        $result = $connection->query('SHOW COLUMNS FROM ' . $table('users') . " LIKE 'password'");
+        $row = $result ? $result->row_array() : [];
+        if (!preg_match('/\A(?:var)?char\((\d+)\)\z/i', $row['Type'] ?? '', $matches)) {
+            $fail('Could not verify the users password column.');
+        }
+        return (int) $matches[1];
+    };
+
+    $message = "Installed version: $source. Files: $target.";
+    $complete = $source === $target;
+    if ($post && !$complete) {
+        if ($progress === null) {
+            $progress = ['source' => $source, 'target' => $target, 'theme_files' => $theme_files, 'next' => 0];
+            $message = 'Upgrade initialized. The installed version has not changed.';
+        } elseif ($progress['next'] === 0) {
+            // MySQL DDL commits implicitly. Keep the settings lock on a separate connection.
+            $ddl = $this->_init_db($params);
+            try {
+                if ($password_column($ddl) < 255) {
+                    $ddl->forge->modify_column('users', [
+                        'password' => ['name' => 'password', 'type' => 'varchar', 'constraint' => 255, 'null' => false],
+                    ]);
+                    if ($password_column($ddl) < 255) {
+                        $fail('The users password column could not be widened.');
+                    }
+                }
+            } finally {
+                $ddl->close();
+            }
+            $progress['next']++;
+            $message = 'The users password column has been verified.';
+        } elseif ($progress['next'] <= count($themes)) {
+            $require_innodb('theme');
+            $require_innodb('theme_settings');
+            if (!$this->import_visual_themes_file($themes[$progress['next'] - 1])) {
+                $fail('Visual theme import failed. Fix the problem and retry the same step.');
+            }
+            $message = 'Imported visual theme ' . $progress['next'] . ' of ' . count($themes) . '.';
+            $progress['next']++;
+        } else {
+            // This reviewed transition does not change the dictionary data format.
+            // Future conversions must finish and verify all batches before this commit.
+            if ($password_column($db) < 255) {
+                $fail('The users password column did not pass final verification.');
+            }
+            $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
+            $query('UPDATE ' . $table('settings') . ' SET settings_val = ? WHERE settings_key = ?', [$target, 'version']);
+            if ($db->affected_rows() !== 1) {
+                $fail('Could not record the new database version.');
+            }
+            $complete = true;
+        }
+        if (!$complete) {
+            $state = json_encode($progress, JSON_THROW_ON_ERROR);
+            $query('INSERT INTO ' . $table('settings') . ' (settings_key, settings_val) VALUES (?, ?)'
+                . ' ON DUPLICATE KEY UPDATE settings_val = ?', [$progress_key, $state, $state]);
+        }
+    }
+
+    if ($in_transaction) {
+        $query('COMMIT', false, false);
+        $in_transaction = false;
+    }
+    if ($post && $complete) {
+        // A retry after a failed lock-file write only closes the installer; it does not rerun work.
+        if (!is_file($this->g('file_lock')) && !@touch($this->g('file_lock'))) {
+            $fail('The database is updated, but the installer could not be locked. Check directory permissions and retry.');
+        }
+        $message = "Update complete. Installed version: $target.";
+    } else {
+        $show_form = true;
+    }
+} catch (Throwable $error) {
+    if ($in_transaction) {
+        $db->close(); // Disconnecting rolls back any uncommitted database changes.
+    }
+    if ($error instanceof mysqli_sql_exception || get_class($error) !== RuntimeException::class) {
+        error_log('Glossword updater: ' . $error->getMessage());
+        $message = 'Update failed. See the server log, fix the problem and retry.';
+    } else {
+        $message = $error->getMessage();
+    }
+    $message .= ' Reopen the updater to resume from saved progress.';
+    http_response_code(503);
+}
+
+$content = '<p>' . $escape($message) . '</p>';
+if ($show_form) {
+    $label = $complete ? 'Lock installer' : ($progress === null ? 'Start update' : 'Continue update');
+    $content .= '<form method="post" action="' . $escape($this->g('file_index')) . '">'
+        . '<input type="hidden" name="arg[target]" value="update">'
+        . '<input type="hidden" name="arg[action]" value="1.8.12-current">'
+        . '<input type="hidden" name="arg[il]" value="' . $escape($this->gv['il']) . '">'
+        . '<input type="hidden" name="upgrade_token" value="' . $escape($token) . '">'
+        . '<button type="submit">' . $escape($label) . '</button></form>';
+} elseif ($post && !isset($error) && $complete) {
+    $content .= '<p><a href="../">Glossword</a> | <a href="../gw_login.php">Sign in</a></p>';
+}
+$this->oTpl->addVal('v:text_inside', $content);

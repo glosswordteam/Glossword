@@ -35,7 +35,7 @@ function gw_sitemap_not_found()
 }
 
 /* Not installed */
-if (!is_file('gw_temp/install_lock.txt') || !is_file('db_config.php')) {
+if (!is_file('db_config.php')) {
     gw_sitemap_not_found();
 }
 /* ------------------------------------------------------- */

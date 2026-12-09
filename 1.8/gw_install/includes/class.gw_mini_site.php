@@ -752,7 +752,7 @@ class gw_mini_site
      *
      * @param string $filename
      *
-     * @return bool
+     * @return bool Whether all database and file writes succeeded.
      */
     public function import_visual_themes_file($filename)
     {
@@ -780,11 +780,11 @@ class gw_mini_site
         $q1['id_theme'] = str_replace('_', '\\_', $q1['id_theme']);
 
         /* Clear settings for existing theme */
-        $this->oDb->delete('theme', ['id_theme' => $q1['id_theme']]);
-        $this->oDb->delete('theme_settings', ['id_theme' => $q1['id_theme']]);
-
-        /* Insert new */
-        $this->oDb->insert('theme', $q1);
+        if (!$this->oDb->delete('theme', ['id_theme' => $q1['id_theme']])
+            || !$this->oDb->delete('theme_settings', ['id_theme' => $q1['id_theme']])
+            || !$this->oDb->insert('theme', $q1)) {
+            return false;
+        }
 
         foreach ($ar_data['style'][0]['value']['group'] as $ar_v1) {
             $id_group = $ar_v1['attributes']['id'];
@@ -809,22 +809,19 @@ class gw_mini_site
                         case 'binary':
                             $binary_filename = $this->g('path_temp_app') . '/t/' . $theme_dir . '/' . $ar_v3['attributes']['key'];
                             $binary_value = isset($ar_v3['value']) ? (string) $ar_v3['value'] : '';
-                            $this->oFunc->file_put_contents(
-                                $binary_filename,
-                                pack('H' . strlen($binary_value), $binary_value),
-                                'w'
-                            );
+                            $binary_data = hex2bin($binary_value);
+                            if ($binary_data === false
+                                || !$this->oFunc->file_put_contents($binary_filename, $binary_data, 'w')
+                                || ($binary_data !== '' && @file_get_contents($binary_filename) !== $binary_data)) {
+                                return false;
+                            }
                             break;
                     }
                 }
             }
         }
 
-        if (!empty($q2)) {
-            $this->oDb->insert('theme_settings', $q2);
-        }
-
-        return true;
+        return empty($q2) || $this->oDb->insert('theme_settings', $q2);
     }
 
     /**
