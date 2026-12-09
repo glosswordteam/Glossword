@@ -10,6 +10,10 @@ Glossword is a PHP-based glossary/dictionary compiler.
 
 - **Runtime target:** the latest PHP 8.5.x release line; all new code must run on PHP 8.5.x
 - **Database target:** MySQL 5.7, with a forward path to MySQL 8
+
+The application release version is defined in `1.8/version.php`. Installer
+metadata and update scripts must read it rather than duplicate the current
+release number.
 ---
 
 ## Agent Response Rules

@@ -97,6 +97,8 @@ class gw_mini_site
      */
     public function __construct()
     {
+        $version = require __DIR__ . '/../../version.php';
+
         $this->V = new gw_var_store([
                                         'is_debug_time' => 0,
                                         'is_debug_tkit' => 0,
@@ -112,7 +114,7 @@ class gw_mini_site
                                         'path_includes' => 'includes',
                                         'path_db' => 'includes',
                                         'file_index' => 'index.php',
-                                        'version' => '1.8.15',
+                                        'version' => $version,
                                         'site_name' => 'Glossword',
                                         'site_desc' => 'Glossary compiler',
                                         'path_temp_app' => '../gw_temp',

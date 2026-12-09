@@ -12,12 +12,17 @@
  */
 if (!defined('IN_GW')){die();}
 
-/* One update for 1.8.12, 1.8.13, and 1.8.14 installations.
-   Visual themes are imported again for 1.8.12 only: 1.8.13 and later already
-   have the themes of this release, and the import would overwrite changes. */
+/* One update for the supported 1.8 release line.
+   Visual themes are imported again only for installations older than 1.8.13. */
 $str_version_from = '1.8.12';
-$str_version_to = '1.8.15';
-$ar_versions_from = ['1.8.12', '1.8.13', '1.8.14'];
+$str_version_to = $this->g('version');
+$version_prefix = substr($str_version_from, 0, strrpos($str_version_from, '.'));
+$version_from_patch = (int)substr($str_version_from, strrpos($str_version_from, '.') + 1);
+$version_to_patch = (int)substr($str_version_to, strrpos($str_version_to, '.') + 1);
+$ar_versions_from = [];
+for ($version_patch = $version_from_patch; $version_patch < $version_to_patch; $version_patch++) {
+	$ar_versions_from[] = $version_prefix.'.'.$version_patch;
+}
 $str_version_themes = '1.8.13';
 
 $this->oTpl->addVal( 'v:favicon', 'favicon_update.ico' );
@@ -75,7 +80,7 @@ $get_installed_version = function ()
 	return isset($ar_row['settings_val']) ? trim($ar_row['settings_val']) : '';
 };
 
-/* Versions for the "designed for version" notice: 1.8.12, 1.8.13, 1.8.14 */
+/* Versions for the "designed for version" notice. */
 $str_versions_from = '<strong>'.implode('</strong>, <strong>', $ar_versions_from).'</strong>';
 
 /* */
