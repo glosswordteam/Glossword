@@ -2,9 +2,9 @@ Glossword
 =========
 
 Glossword is a free, self-hosted application for creating and publishing
-multilingual dictionaries, glossaries, and encyclopedias. Manage terms,
-topics, translations, and visual themes in its web-based administration
-panel.
+multilingual dictionaries, glossaries, and encyclopedias. Its web-based
+administration panel lets you manage terms, topics, and translations, and
+customize the site's appearance with visual themes.
 
 - Project site: <http://glossword.biz/>
 - Latest release: [1.8.14](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
