@@ -14,6 +14,12 @@ Glossword is a PHP-based glossary/dictionary compiler.
 The application release version is defined in `1.8/version.php`. Installer
 metadata and update scripts must read it rather than duplicate the current
 release number.
+
+The version badge in `README.markdown` must show the release version of the
+branch (for example, `1.8.15` on `1.8.15-dev`). Use a static Shields badge
+and update it in the same change as `1.8/version.php`. Do not use the GitHub
+latest-release badge for this purpose: it can show a different branch's release.
+
 ---
 
 ## Agent Response Rules
