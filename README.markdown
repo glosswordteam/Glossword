@@ -102,18 +102,14 @@ with MariaDB 11.8 and phpMyAdmin.
 
 - Docker Engine with the Compose plugin (`docker compose`), or Docker Desktop.
 - Free ports `8082` and `8182` on the host.
-- An x86-64 host or emulation for the default stack: the `mysql:5.7` image
-  is published for `linux/amd64` only. For Apple silicon Macs with M-series
-  processors, use the included macOS Compose configuration instead; it uses
-  MariaDB 11.8.
-- The default stack supports both x86-64 and Apple silicon.
+- The default stack supports both x86-64 and Apple silicon. The macOS Compose
+  configuration is also available for installations already using it.
 
 ### Services
 
 | Service      | Container              | Address                 | Purpose                                   |
 |--------------|------------------------|-------------------------|-------------------------------------------|
 | `php`        | `glossword-php`        | <http://localhost:8082> | Glossword (PHP 8.5 + Apache)              |
-| `mysql`      | `glossword-mysql`      | not published           | MySQL 5.7; data in volume `glossword_mysql_data` |
 | `mysql`      | `glossword-mysql`      | not published           | MariaDB 11.8; data in volume `glossword_mariadb_data` |
 | `mysql` (macOS) | `glossword-macos-mysql` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, signed in as `glossword`      |
@@ -184,7 +180,6 @@ When using `docker-compose.macos.yml`, add `-f docker-compose.macos.yml`
 after `docker compose` in the commands below as well. In `exec` commands,
 also use the `mariadb` client instead of `mysql`, and `mariadb-dump` instead
 of `mysqldump`; keep the Compose service name `mysql` unchanged.
-after `docker compose` in the commands below as well.
 
 ### Everyday commands
 
@@ -254,7 +249,6 @@ Then run the setup wizard again as described in [First start](#first-start).
 
 | File                          | Purpose                                                                 |
 |-------------------------------|-------------------------------------------------------------------------|
-| `docker-compose.yml`          | Services, ports, credentials and the MySQL volume                       |
 | `docker-compose.yml`          | Services, ports, credentials and the MariaDB volume                     |
 | `docker-compose.macos.yml`    | Apple silicon stack using MariaDB 11.8                                   |
 | `Dockerfile`                  | PHP image: `php:8.5.13-apache` with `mysqli`, `gd`, `mbstring`, `xmlreader` |

@@ -163,7 +163,6 @@ $fn_validate_install_state = static function ($state): ?array {
     }
 
     $state['db_settings'] = $db_settings;
-
     return $state;
 };
 
