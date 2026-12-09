@@ -100,7 +100,7 @@ Desarrollo local con Docker
 El repositorio incluye dos configuraciones de Docker Compose para el desarrollo
 local: `docker-compose.yml` y `docker-compose.macos.yml`. Ambas ejecutan la
 aplicación desde `1.8/` con PHP 8.5 y Apache, y usan `mariadb:11.8` para el
-servicio de base de datos `mysql`, junto con phpMyAdmin.
+servicio de base de datos `db`, junto con phpMyAdmin.
 
 > **Solo para desarrollo.** La configuración usa contraseñas fijas, abre
 > phpMyAdmin sin iniciar sesión y permite escritura a todos en los
@@ -118,15 +118,15 @@ servicio de base de datos `mysql`, junto con phpMyAdmin.
 | Servicio | Contenedor | Dirección | Propósito |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-db` | no publicado | MariaDB 11.8; datos en el volumen `glossword_mariadb_data` |
-| `mysql` (macOS) | `glossword-macos-db` | no publicado | MariaDB 11.8; datos en el volumen `glossword_macos_mysql_data` |
+| `db` | `glossword-db` | no publicado | MariaDB 11.8; datos en el volumen `glossword_mariadb_data` |
+| `db` (macOS) | `glossword-macos-db` | no publicado | MariaDB 11.8; datos en el volumen `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, con sesión iniciada como `glossword` |
 
 Credenciales de base de datos creadas por la configuración:
 
 | Parámetro | Valor |
 |---|---|
-| Host | `mysql` |
+| Host | `db` |
 | Base de datos | `glossword18` |
 | Usuario | `glossword` |
 | Contraseña | `glossword` |
@@ -163,7 +163,7 @@ imagen.
 
    - Elige **New installation** y acepta la licencia.
    - **Configuración de la base de datos:**
-     - **Database host:** `mysql`. El asistente sugiere `localhost`, que no
+     - **Database host:** `db`. El asistente sugiere `localhost`, que no
        funciona en Docker.
      - **Database username / password:** `glossword` / `glossword`.
      - **Table prefix:** `gw_`.
@@ -195,15 +195,15 @@ docker compose up -d                 # iniciar los contenedores
 docker compose stop                  # detenerlos y conservar los datos
 docker compose logs -f php           # registros de acceso y errores de Apache
 docker compose exec php bash         # abrir una shell en el contenedor PHP
-docker compose exec mysql mariadb -uglossword -pglossword glossword18   # cliente MariaDB
+docker compose exec db mariadb -uglossword -pglossword glossword18   # cliente MariaDB
 docker compose up -d --build php     # reconstruir tras cambiar Dockerfile o docker/php.ini
 ```
 
 Crear y restaurar una copia de seguridad de la base de datos:
 
 ```sh
-docker compose exec -T mysql mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Empezar de cero

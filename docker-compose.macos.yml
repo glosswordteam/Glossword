@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
     container_name: glossword-macos-php
     environment:
-      GW_DB_HOST: mysql
+      GW_DB_HOST: db
     ports:
       - "8082:80"
     volumes:
@@ -15,10 +15,10 @@ services:
       - ./docker/000-default.conf:/etc/apache2/sites-available/000-default.conf:ro
     restart: unless-stopped
     depends_on:
-      mysql:
+      db:
         condition: service_healthy
 
-  mysql:
+  db:
     image: mariadb:11.8
     container_name: glossword-macos-db
     restart: unless-stopped
@@ -41,13 +41,13 @@ services:
     container_name: glossword-macos-phpmyadmin
     restart: unless-stopped
     environment:
-      PMA_HOST: mysql
+      PMA_HOST: db
       PMA_PORT: 3306
       PMA_ARBITRARY: 0
       PMA_USER: glossword
       PMA_PASSWORD: glossword
     depends_on:
-      mysql:
+      db:
         condition: service_healthy
     ports:
       - "8182:80"

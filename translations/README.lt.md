@@ -93,7 +93,7 @@ Vietinė plėtra naudojant Docker
 
 Saugykloje yra dvi vietinei plėtrai skirtos Docker Compose konfigūracijos:
 `docker-compose.yml` ir `docker-compose.macos.yml`. Abi paleidžia programą iš
-`1.8/` katalogo su PHP 8.5 ir Apache, o duomenų bazės paslaugai `mysql`
+`1.8/` katalogo su PHP 8.5 ir Apache, o duomenų bazės paslaugai `db`
 naudoja `mariadb:11.8`. Duomenų bazei valdyti galima naudoti phpMyAdmin.
 
 > **Tik plėtrai.** Konfigūracijoje naudojami nekintami slaptažodžiai,
@@ -113,15 +113,15 @@ naudoja `mariadb:11.8`. Duomenų bazei valdyti galima naudoti phpMyAdmin.
 | Paslauga | Konteineris | Adresas | Paskirtis |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_mariadb_data` |
-| `mysql` (macOS) | `glossword-macos-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_macos_mysql_data` |
+| `db` | `glossword-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_mariadb_data` |
+| `db` (macOS) | `glossword-macos-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, prisijungta kaip `glossword` |
 
 Konfigūracijoje sukuriami duomenų bazės prisijungimo duomenys:
 
 | Nustatymas | Reikšmė |
 |---|---|
-| Pagrindinis kompiuteris | `mysql` |
+| Pagrindinis kompiuteris | `db` |
 | Duomenų bazė | `glossword18` |
 | Naudotojas | `glossword` |
 | Slaptažodis | `glossword` |
@@ -157,7 +157,7 @@ PHP failų ir šablonų pakeitimai įsigalioja neatkūrus atvaizdo.
 
    - Pasirinkite **New installation** ir sutikite su licencija.
    - **Duomenų bazės konfigūracija:**
-     - **Database host:** `mysql`. Vedlys siūlo `localhost`, kuris Docker
+     - **Database host:** `db`. Vedlys siūlo `localhost`, kuris Docker
        aplinkoje neveikia.
      - **Database username / password:** `glossword` / `glossword`.
      - **Table prefix:** `gw_`.
@@ -188,15 +188,15 @@ docker compose up -d                 # paleisti konteinerius
 docker compose stop                  # sustabdyti konteinerius, išsaugoti duomenis
 docker compose logs -f php           # Apache prieigos ir klaidų žurnalas
 docker compose exec php bash         # atverti apvalkalą PHP konteineryje
-docker compose exec mysql mariadb -uglossword -pglossword glossword18   # MariaDB klientas
+docker compose exec db mariadb -uglossword -pglossword glossword18   # MariaDB klientas
 docker compose up -d --build php     # atkurti pakeitus Dockerfile arba docker/php.ini
 ```
 
 Duomenų bazės atsarginės kopijos kūrimas ir atkūrimas:
 
 ```sh
-docker compose exec -T mysql mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Pradėti iš naujo

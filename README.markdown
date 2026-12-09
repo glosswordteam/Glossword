@@ -100,7 +100,7 @@ Local development with Docker
 The repository includes two Docker Compose configurations for local
 development: `docker-compose.yml` and `docker-compose.macos.yml`. Both run
 the application from `1.8/` on PHP 8.5 with Apache and use `mariadb:11.8`
-for the database service named `mysql`, alongside phpMyAdmin.
+for the database service named `db`, alongside phpMyAdmin.
 
 > **Development only.** The stack uses fixed passwords, opens phpMyAdmin
 > without a login and makes the writable directories world-writable. Do not
@@ -118,8 +118,8 @@ for the database service named `mysql`, alongside phpMyAdmin.
 | Service      | Container              | Address                 | Purpose                                   |
 |--------------|------------------------|-------------------------|-------------------------------------------|
 | `php`        | `glossword-php`        | <http://localhost:8082> | Glossword (PHP 8.5 + Apache)              |
-| `mysql`      | `glossword-db`         | not published           | MariaDB 11.8; data in volume `glossword_mariadb_data` |
-| `mysql` (macOS) | `glossword-macos-db` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
+| `db`         | `glossword-db`         | not published           | MariaDB 11.8; data in volume `glossword_mariadb_data` |
+| `db` (macOS) | `glossword-macos-db` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, signed in as `glossword`      |
 
 The macOS stack also uses `glossword-macos-php` and
@@ -130,7 +130,7 @@ Database credentials created by the stack:
 
 | Setting       | Value         |
 |---------------|---------------|
-| Host          | `mysql`       |
+| Host          | `db`          |
 | Database      | `glossword18` |
 | User          | `glossword`   |
 | Password      | `glossword`   |
@@ -165,7 +165,7 @@ changes to PHP files and templates take effect without rebuilding the image.
 
    - Choose **New installation** and accept the license.
    - **Database configuration:**
-     - **Database host:** `mysql`. The wizard suggests `localhost`, which
+     - **Database host:** `db`. The wizard suggests `localhost`, which
        does not work in Docker.
      - **Database username / password:** `glossword` / `glossword`.
      - **Table prefix:** `gw_`.
@@ -187,7 +187,7 @@ changes to PHP files and templates take effect without rebuilding the image.
 When using `docker-compose.macos.yml`, add `-f docker-compose.macos.yml`
 after `docker compose` in the commands below as well. In `exec` commands,
 also use the `mariadb` client instead of `mysql`, and `mariadb-dump` instead
-of `mysqldump`; keep the Compose service name `mysql` unchanged.
+of `mysqldump`.
 
 ### Everyday commands
 
@@ -198,15 +198,15 @@ docker compose up -d                 # start the stack
 docker compose stop                  # stop the containers, keep the data
 docker compose logs -f php           # Apache access and error log
 docker compose exec php bash         # shell in the PHP container
-docker compose exec mysql mariadb -uglossword -pglossword glossword18   # MariaDB client
+docker compose exec db mariadb -uglossword -pglossword glossword18   # MariaDB client
 docker compose up -d --build php     # rebuild after changing Dockerfile or docker/php.ini
 ```
 
 Back up and restore the database:
 
 ```sh
-docker compose exec -T mysql mariadb-dump -uglossword -pglossword --single-transaction --routines --events --triggers --hex-blob glossword18 > backup.sql
-docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --single-transaction --routines --events --triggers --hex-blob glossword18 > backup.sql
+docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Starting over

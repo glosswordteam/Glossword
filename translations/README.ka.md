@@ -99,7 +99,7 @@ Docker-ით ლოკალური განვითარება
 რეპოზიტორიაში ლოკალური განვითარებისთვის ორი Docker Compose-ის კონფიგურაციაა:
 `docker-compose.yml` და `docker-compose.macos.yml`. ორივე `1.8/` დირექტორიიდან
 უშვებს აპლიკაციას PHP 8.5-ითა და Apache-ით, ხოლო მონაცემთა ბაზის სერვისისთვის
-`mysql` იყენებს `mariadb:11.8`-ს. მონაცემთა ბაზის მართვისთვის ხელმისაწვდომია phpMyAdmin.
+`db` იყენებს `mariadb:11.8`-ს. მონაცემთა ბაზის მართვისთვის ხელმისაწვდომია phpMyAdmin.
 
 > **მხოლოდ განვითარებისთვის.** კონფიგურაციაში გამოყენებულია ფიქსირებული
 > პაროლები, phpMyAdmin ხელმისაწვდომია შესვლის გარეშე და ჩაწერად
@@ -118,15 +118,15 @@ Docker-ით ლოკალური განვითარება
 | სერვისი | კონტეინერი | მისამართი | დანიშნულება |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-db` | გამოქვეყნებული არ არის | MariaDB 11.8; მონაცემები `glossword_mariadb_data` ტომში |
-| `mysql` (macOS) | `glossword-macos-db` | გამოქვეყნებული არ არის | MariaDB 11.8; მონაცემები `glossword_macos_mysql_data` ტომში |
+| `db` | `glossword-db` | გამოქვეყნებული არ არის | MariaDB 11.8; მონაცემები `glossword_mariadb_data` ტომში |
+| `db` (macOS) | `glossword-macos-db` | გამოქვეყნებული არ არის | MariaDB 11.8; მონაცემები `glossword_macos_mysql_data` ტომში |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, შესული `glossword` მომხმარებლით |
 
 კონფიგურაციით შექმნილი მონაცემთა ბაზის ანგარიშის მონაცემები:
 
 | პარამეტრი | მნიშვნელობა |
 |---|---|
-| ჰოსტი | `mysql` |
+| ჰოსტი | `db` |
 | მონაცემთა ბაზა | `glossword18` |
 | მომხმარებელი | `glossword` |
 | პაროლი | `glossword` |
@@ -163,7 +163,7 @@ Docker-ით ლოკალური განვითარება
 
    - აირჩიეთ **New installation** და დაეთანხმეთ ლიცენზიას.
    - **მონაცემთა ბაზის კონფიგურაცია:**
-     - **Database host:** `mysql`. ოსტატი გთავაზობთ `localhost`-ს, რომელიც
+     - **Database host:** `db`. ოსტატი გთავაზობთ `localhost`-ს, რომელიც
        Docker-ში არ იმუშავებს.
      - **Database username / password:** `glossword` / `glossword`.
      - **Table prefix:** `gw_`.
@@ -195,15 +195,15 @@ docker compose up -d                 # კონტეინერების �
 docker compose stop                  # გაჩერება მონაცემების შენარჩუნებით
 docker compose logs -f php           # Apache-ის წვდომისა და შეცდომების ჟურნალი
 docker compose exec php bash         # PHP კონტეინერის shell
-docker compose exec mysql mariadb -uglossword -pglossword glossword18   # MariaDB კლიენტი
+docker compose exec db mariadb -uglossword -pglossword glossword18   # MariaDB კლიენტი
 docker compose up -d --build php     # ხელახლა აგება Dockerfile-ის ან docker/php.ini-ის შეცვლის შემდეგ
 ```
 
 მონაცემთა ბაზის სარეზერვო ასლის შექმნა და აღდგენა:
 
 ```sh
-docker compose exec -T mysql mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### თავიდან დაწყება

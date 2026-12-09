@@ -98,7 +98,7 @@ Glossword не создаёт и не требует резервную копи
 В репозитории есть две конфигурации для локальной разработки:
 `docker-compose.yml` и `docker-compose.macos.yml`. Обе запускают приложение
 из `1.8/` на PHP 8.5 с Apache и используют образ `mariadb:11.8` для сервиса
-базы данных `mysql`. Для работы с базой доступен phpMyAdmin.
+базы данных `db`. Для работы с базой доступен phpMyAdmin.
 
 > **Только для разработки.** В конфигурации используются фиксированные
 > пароли, phpMyAdmin открыт без входа в систему, а на запись в изменяемые
@@ -117,15 +117,15 @@ Glossword не создаёт и не требует резервную копи
 | Сервис | Контейнер | Адрес | Назначение |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-db` | не опубликован | MariaDB 11.8; данные в томе `glossword_mariadb_data` |
-| `mysql` (macOS) | `glossword-macos-db` | не опубликован | MariaDB 11.8; данные в томе `glossword_macos_mysql_data` |
+| `db` | `glossword-db` | не опубликован | MariaDB 11.8; данные в томе `glossword_mariadb_data` |
+| `db` (macOS) | `glossword-macos-db` | не опубликован | MariaDB 11.8; данные в томе `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, выполнен вход как `glossword` |
 
 Учётные данные базы данных, созданные конфигурацией:
 
 | Параметр | Значение |
 |---|---|
-| Хост | `mysql` |
+| Хост | `db` |
 | База данных | `glossword18` |
 | Пользователь | `glossword` |
 | Пароль | `glossword` |
@@ -160,7 +160,7 @@ PHP-файлов и шаблонов применяются без пересб�
 
    - Выберите **New installation** и примите лицензию.
    - **Настройка базы данных:**
-     - **Database host:** `mysql`. Мастер предлагает `localhost`, который
+     - **Database host:** `db`. Мастер предлагает `localhost`, который
        не работает в Docker.
      - **Database username / password:** `glossword` / `glossword`.
      - **Table prefix:** `gw_`.
@@ -192,15 +192,15 @@ docker compose up -d                 # запустить контейнеры
 docker compose stop                  # остановить контейнеры, сохранив данные
 docker compose logs -f php           # журнал доступа и ошибок Apache
 docker compose exec php bash         # оболочка в PHP-контейнере
-docker compose exec mysql mariadb -uglossword -pglossword glossword18   # клиент MariaDB
+docker compose exec db mariadb -uglossword -pglossword glossword18   # клиент MariaDB
 docker compose up -d --build php     # пересобрать после изменений Dockerfile или docker/php.ini
 ```
 
 Создание резервной копии и восстановление базы данных:
 
 ```sh
-docker compose exec -T mysql mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Начать заново
