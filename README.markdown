@@ -177,7 +177,9 @@ changes to PHP files and templates take effect without rebuilding the image.
    <http://localhost:8082/gw_login.php> for the administration panel.
 
 When using `docker-compose.macos.yml`, add `-f docker-compose.macos.yml`
-after `docker compose` in the commands below as well.
+after `docker compose` in the commands below as well. In `exec` commands,
+also use the `mariadb` client instead of `mysql`, and `mariadb-dump` instead
+of `mysqldump`; keep the Compose service name `mysql` unchanged.
 
 ### Everyday commands
 
