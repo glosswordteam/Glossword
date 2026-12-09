@@ -78,6 +78,9 @@ $fn_html_cannot_continue = function (bool $is_reload): string {
         . '</div>';
 };
 
+if (intval($this->gv['step']) > 1 && ($this->gv['license_accepted'] ?? '') !== '1') {
+    $this->gv['step'] = '1';
+}
 /**
  * Decode state passed between installation steps.
  *
@@ -160,7 +163,6 @@ $fn_validate_install_state = static function ($state): ?array {
     }
 
     $state['db_settings'] = $db_settings;
-
     return $state;
 };
 
@@ -192,7 +194,7 @@ switch ($this->gv['step']) {
                 'v:text_after',
                 '<div class="center">' . '<p>' . $this->oTkit->_(
                     20025
-                ) . '</p>' . '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+                ) . '</p>' . '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                     $this->gv['step']
                 ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
                     20026
@@ -251,7 +253,7 @@ switch ($this->gv['step']) {
 
         $this->oTpl->addVal(
             'v:text_after',
-            '<div class="center">' . '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+            '<div class="center">' . '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
             ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
                 20007
@@ -689,7 +691,7 @@ function INSTALL_select_db_name(id)
             'v:text_inside',
             '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
-            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[db_settings]" value="' . base64_encode(
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arp[db_settings]" value="' . base64_encode(
                 json_encode($this->gv['arp'])
             ) . '" />
 		'
@@ -755,7 +757,7 @@ function INSTALL_select_db_name(id)
         );
         $this->oTpl->addVal(
             'v:text_after',
-            '<div class="center">' . '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+            '<div class="center">' . '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
             ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . '<input type="hidden" name="arp[db_settings]" value="' . ($this->gv['arp']['db_settings'] ?? '') . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
                 20007
@@ -1121,7 +1123,7 @@ start_timer_full_path();
             'v:text_inside',
             '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
-            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp" value="' . base64_encode(
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arp" value="' . base64_encode(
                 json_encode($this->gv['arp'])
             ) . '" />'
         );
@@ -1289,7 +1291,7 @@ start_timer_full_path();
             'v:text_inside',
             '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
-            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp" value="' . base64_encode(
+            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arp" value="' . base64_encode(
                 json_encode($this->gv['arp'])
             ) . '" />'
         );
