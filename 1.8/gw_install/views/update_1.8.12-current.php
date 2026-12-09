@@ -35,6 +35,10 @@ header('Cache-Control: no-store');
 $post = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 $in_transaction = false;
 $show_form = false;
+$progress = null;
+$themes = [];
+$source = '';
+$message = '';
 
 try {
     if ($target !== implode('.', $last_source)) {
@@ -122,12 +126,12 @@ try {
         return (int) $matches[1];
     };
 
-    $message = "Installed version: $source. Files: $target.";
     $complete = $source === $target;
+    $message = $complete ? $this->oTkit->_(20016) : '';
     if ($post && !$complete) {
         if ($progress === null) {
             $progress = ['source' => $source, 'target' => $target, 'theme_files' => $theme_files, 'next' => 0];
-            $message = 'Upgrade initialized. The installed version has not changed.';
+            $message = $this->oTkit->_(20087);
         } elseif ($progress['next'] === 0) {
             // MySQL DDL commits implicitly. Keep the settings lock on a separate connection.
             $ddl = $this->_init_db($params);
@@ -144,14 +148,15 @@ try {
                 $ddl->close();
             }
             $progress['next']++;
-            $message = 'The users password column has been verified.';
+            $message = $this->oTkit->_(20089);
         } elseif ($progress['next'] <= count($themes)) {
             $require_innodb('theme');
             $require_innodb('theme_settings');
             if (!$this->import_visual_themes_file($themes[$progress['next'] - 1])) {
                 $fail('Visual theme import failed. Fix the problem and retry the same step.');
             }
-            $message = 'Imported visual theme ' . $progress['next'] . ' of ' . count($themes) . '.';
+            $message = $this->oTkit->_(20010) . ': ' . $this->oTkit->_(20011)
+                . ' (' . $progress['next'] . '/' . count($themes) . ').';
             $progress['next']++;
         } else {
             // This reviewed transition does not change the dictionary data format.
@@ -182,7 +187,7 @@ try {
         if (!is_file($this->g('file_lock')) && !@touch($this->g('file_lock'))) {
             $fail('The database is updated, but the installer could not be locked. Check directory permissions and retry.');
         }
-        $message = "Update complete. Installed version: $target.";
+        $message = $this->oTkit->_(20016);
     } else {
         $show_form = true;
     }
@@ -200,16 +205,46 @@ try {
     http_response_code(503);
 }
 
-$content = '<p>' . $escape($message) . '</p>';
+$content = $message !== '' ? '<p>' . $escape($message) . '</p>' : '';
 if ($show_form) {
-    $label = $complete ? 'Lock installer' : ($progress === null ? 'Start update' : 'Continue update');
-    $content .= '<form method="post" action="' . $escape($this->g('file_index')) . '">'
-        . '<input type="hidden" name="arg[target]" value="update">'
+    $label = $complete
+        ? $this->oTkit->_(20086)
+        : ($progress === null ? $this->oTkit->_(20084) : $this->oTkit->_(20085));
+    $this->oTpl->addVal(
+        'v:text_before',
+        '<form accept-charset="utf-8" action="' . $escape($this->g('file_index'))
+        . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">'
+    );
+    $content .= '<input type="hidden" name="arg[target]" value="update">'
         . '<input type="hidden" name="arg[action]" value="1.8.12-current">'
         . '<input type="hidden" name="arg[il]" value="' . $escape($this->gv['il']) . '">'
-        . '<input type="hidden" name="upgrade_token" value="' . $escape($token) . '">'
-        . '<button type="submit">' . $escape($label) . '</button></form>';
-} elseif ($post && !isset($error) && $complete) {
-    $content .= '<p><a href="../">Glossword</a> | <a href="../gw_login.php">Sign in</a></p>';
+        . '<input type="hidden" name="upgrade_token" value="' . $escape($token) . '">';
+    if (!$complete && $progress === null) {
+        $versions = '<strong>' . implode('</strong>, <strong>', $sources) . '</strong>';
+        $content .= '<p>' . $this->oTkit->_(20009, $versions) . '</p>';
+        $content .= '<p>' . $this->oTkit->_(20008) . '</p>';
+    }
+    if (!$complete && version_compare($source, '1.8.13', '<')
+        && ($progress === null || $progress['next'] <= count($themes))) {
+        $theme_titles = array_map(
+            static fn ($filename) => '<strong>'
+                . htmlspecialchars(preg_replace('/^visual-themes_(.+?)_\d{4}-.*$/', '$1', basename($filename)), ENT_QUOTES, 'UTF-8')
+                . '</strong>',
+            $themes
+        );
+        $content .= '<p class="state-warning">' . $this->oTkit->_(20083, implode(', ', $theme_titles)) . '</p>';
+    }
+    $this->oTpl->addVal('v:text_inside', $content);
+    $this->oTpl->addVal(
+        'v:text_after',
+        '<div class="center">'
+        . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>'
+        . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $escape($label) . '</a>'
+        . '</div></form>'
+    );
+} else {
+    if ($post && !isset($error) && $complete) {
+        $content .= '<p><a href="../">Glossword</a> | <a href="../gw_login.php">' . $this->oTkit->_(20088) . '</a></p>';
+    }
+    $this->oTpl->addVal('v:text_inside', $content);
 }
-$this->oTpl->addVal('v:text_inside', $content);

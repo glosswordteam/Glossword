@@ -1006,8 +1006,8 @@ start_timer_full_path();
             ],
             ['id_user' => '2']
         );
-        /* Change system settings */
-        $this->oDb->update('settings', ['settings_val' => $this->g('version')], ['settings_key' => 'version']);
+        /* Change system settings. The installed version is recorded only when
+           setup is complete, like the updater does. */
         $this->oDb->update('settings', ['settings_val' => $this->gv['arp']['admin_name']], ['settings_key' => 'y\_name']
         );
         $this->oDb->update(
@@ -1319,17 +1319,39 @@ start_timer_full_path();
             );
             break;
         }
-        /* Heading */
-        $this->oTpl->addVal('v:current_status', $this->oTkit->_(20074));
-        $this->oHtml->append_html_title($this->oTkit->_(20074));
-        $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
-
         $install_state = $fn_validate_install_state($fn_decode_install_state($this->gv['arp']));
         if ($install_state === null) {
+            $this->oTpl->addVal('v:current_status', $this->oTkit->_(20074));
+            $this->oHtml->append_html_title($this->oTkit->_(20074));
+            $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
             $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20046), false));
             break;
         }
         $this->gv['arp'] = $install_state;
+
+        /* Record the installed database version only after every setup step is
+           complete, so a fresh install and an upgraded database expose the same
+           version marker for future updates. */
+        $this->oDb = $this->_init_db($this->gv['arp']['db_settings']);
+        $this->oDb->db_debug_q = false;
+        $this->oDb->update('settings', ['settings_val' => $this->g('version')], ['settings_key' => 'version']);
+        $query_version = $this->oDb->get_where('settings', ['settings_key' => 'version'], 1);
+        $row_version = $query_version ? $query_version->row_array() : [];
+        if (!isset($row_version['settings_val']) || trim((string)$row_version['settings_val']) !== $this->g('version')) {
+            $this->oTpl->addVal('v:current_status', $this->oTkit->_(20090));
+            $this->oHtml->append_html_title($this->oTkit->_(20090));
+            $this->oTpl->addVal(
+                'v:text_inside',
+                '<p class="state-warning">' . $this->oTkit->_(20090) . '</p>'
+                . $fn_html_cannot_continue(true)
+            );
+            break;
+        }
+
+        /* Heading */
+        $this->oTpl->addVal('v:current_status', $this->oTkit->_(20074));
+        $this->oHtml->append_html_title($this->oTkit->_(20074));
+        $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
 
         /* Link to administrative interface */
         $this->gv['arp']['server_url'] = $this->gv['arp']['server_proto'] . $this->gv['arp']['server_host'] . rtrim(
