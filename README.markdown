@@ -6,7 +6,6 @@ multilingual dictionaries, glossaries, and encyclopedias. Its web-based
 administration panel lets you manage terms, topics, and translations, and
 customize the site's appearance with visual themes.
 
-- Project site: <http://glossword.biz/>
 - Latest release: [1.8.14](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
 - Download source: [1.8.14 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.14.zip)
 
@@ -79,8 +78,7 @@ For installation help, customization questions, or to report a problem,
 open an [issue](https://github.com/glosswordteam/Glossword/issues). Include
 your Glossword, PHP, and MySQL versions, the steps to reproduce the problem,
 and any relevant error message. Do not post passwords, database
-credentials, or other private information. For general project information,
-visit <http://glossword.biz/>.
+credentials, or other private information.
 
 See the [1.8.14 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
 for changes in this version.
