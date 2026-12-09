@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Установка Glossword</title>
+  <link rel="icon" href="data:,">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Segoe UI', 'Arial', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    [v-cloak] { display: none; }
+    .license-scroll { max-height: 19rem; }
+  </style>
+  <style type="text/tailwindcss">
+    @layer components {
+      .field-label {
+        @apply block text-sm font-medium text-slate-700;
+      }
+
+      .field-input {
+        @apply mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#526d70] text-slate-800 antialiased">
+  <div id="app" v-cloak class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-4 text-white">
+      <a href="#" class="inline-flex items-center gap-3" @click.prevent="goToStep(0)">
+        <img src="../1.8/gw_install/visual-theme/gw_logo.png" width="120" height="31" alt="Glossword" class="h-auto w-[120px]">
+        <span class="hidden border-l border-white/30 pl-3 text-sm text-white/75 sm:inline">Мастер установки</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <span class="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium tracking-wide">MVP · DEMO</span>
+        <span class="text-sm text-white/75">Версия 1.8.15-dev</span>
+      </div>
+    </header>
+
+    <div class="overflow-hidden rounded-2xl border border-white/40 bg-[#e4f6ff] shadow-2xl shadow-slate-950/20">
+      <div class="grid lg:grid-cols-[270px_minmax(0,1fr)]">
+        <aside class="border-b border-sky-200 bg-[#d5edf5] p-5 lg:border-b-0 lg:border-r">
+          <div class="mb-5">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-sky-800">Установка Glossword</p>
+            <h1 class="mt-1 text-xl font-bold text-slate-900">Мастер установки</h1>
+          </div>
+
+          <div class="mb-5" aria-label="Прогресс установки">
+            <div class="mb-2 flex items-center justify-between text-xs font-medium text-slate-600">
+              <span>{{ currentStep === 0 ? 'Готов к началу' : `Шаг ${currentStep} из ${steps.length}` }}</span>
+              <span>{{ progressPercent }}%</span>
+            </div>
+            <div class="h-2 overflow-hidden rounded-full bg-white/80">
+              <div class="h-full rounded-full bg-emerald-600 transition-all duration-500" :style="{ width: `${progressPercent}%` }"></div>
+            </div>
+          </div>
+
+          <nav aria-label="Этапы установки" class="space-y-1">
+            <button
+              v-for="step in steps"
+              :key="step.id"
+              type="button"
+              class="group flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition"
+              :class="currentStep === step.id ? 'bg-white text-sky-950 shadow-sm ring-1 ring-sky-200' : 'text-slate-600 hover:bg-white/60'"
+              @click="goToStep(step.id)"
+            >
+              <span
+                class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                :class="stepStatusClass(step.id)"
+              >{{ step.id < currentStep ? '✓' : step.id }}</span>
+              <span>
+                <span class="block text-sm font-semibold">{{ step.title }}</span>
+                <span class="mt-0.5 block text-xs text-slate-500">{{ step.subtitle }}</span>
+              </span>
+            </button>
+          </nav>
+
+          <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+            Это демонстрационный макет. Данные не отправляются, файлы и база данных не изменяются.
+          </div>
+        </aside>
+
+        <main class="min-h-[640px] bg-gradient-to-br from-white to-sky-50/70">
+          <div class="p-5 sm:p-8 lg:p-10">
+            <div class="mb-7 flex flex-wrap items-start justify-between gap-3 border-b border-sky-100 pb-5">
+              <div>
+                <p class="text-sm font-semibold text-sky-800">{{ currentStep === 0 ? 'Добро пожаловать' : `Шаг ${currentStep} · ${steps[currentStep - 1].title}` }}</p>
+                <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{{ pageTitle }}</h2>
+                <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{{ pageDescription }}</p>
+              </div>
+              <span class="rounded-lg bg-sky-100 px-3 py-1.5 text-xs font-semibold text-sky-900">Glossword 1.8.15-dev</span>
+            </div>
+
+            <section v-if="currentStep === 0" class="max-w-3xl">
+              <div class="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm sm:p-7">
+                <label for="language" class="mb-2 block text-sm font-semibold text-slate-800">Язык интерфейса</label>
+                <select id="language" v-model="language" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none transition focus:border-sky-600 focus:ring-4 focus:ring-sky-100 sm:max-w-sm">
+                  <option value="ru">Русский</option>
+                  <option value="en">English</option>
+                  <option value="es">Español</option>
+                  <option value="lt">Lietuvių</option>
+                  <option value="ka">ქართული</option>
+                </select>
+                <div class="mt-6 rounded-xl bg-sky-50 p-4 text-sm leading-6 text-slate-700">
+                  <p class="font-semibold text-slate-900">Перед началом</p>
+                  <p class="mt-1">Мастер проведёт через лицензию, параметры базы данных, проверку окружения, настройки администратора и загрузку начальных данных.</p>
+                </div>
+              </div>
+            </section>
+
+            <section v-else-if="currentStep === 1" class="max-w-3xl">
+              <div class="license-scroll overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-700 shadow-inner">
+                <h3 class="font-bold text-slate-900">GNU GENERAL PUBLIC LICENSE</h3>
+                <p class="mt-3 font-semibold">Version 2, June 1991</p>
+                <p class="mt-4">This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.</p>
+                <p class="mt-3">This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p>
+                <p class="mt-3">You should have received a copy of the GNU General Public License along with this program. If not, see the license text included with the Glossword distribution.</p>
+                <p class="mt-3">Glossword is a glossary and dictionary compiler. Copyright notices and the complete license are included in the project source.</p>
+              </div>
+              <label class="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-sky-100 bg-white p-4 text-sm text-slate-700">
+                <input v-model="form.acceptLicense" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
+                <span>Я ознакомился с условиями лицензии и принимаю их <span class="text-xs text-slate-400">(необязательно в этом макете)</span></span>
+              </label>
+            </section>
+
+            <section v-else-if="currentStep === 2" class="space-y-5">
+              <div class="grid gap-5 xl:grid-cols-2">
+                <fieldset class="rounded-xl border border-sky-100 bg-white p-5 shadow-sm">
+                  <legend class="px-1 text-sm font-bold text-slate-900">Подключение к базе данных</legend>
+                  <div class="mt-2 grid gap-4 sm:grid-cols-2">
+                    <label class="field-label">Тип базы данных
+                      <select v-model="form.dbType" class="field-input"><option>MySQLi</option></select>
+                    </label>
+                    <label class="field-label">Хост
+                      <input v-model="form.dbHost" class="field-input" type="text" placeholder="localhost">
+                    </label>
+                    <label class="field-label">Пользователь
+                      <input v-model="form.dbUser" class="field-input" type="text" placeholder="glossword">
+                    </label>
+                    <label class="field-label">Пароль
+                      <input v-model="form.dbPassword" class="field-input" type="password" placeholder="Пароль пользователя БД">
+                    </label>
+                    <label class="field-label sm:col-span-2">Префикс таблиц
+                      <input v-model="form.dbPrefix" class="field-input sm:max-w-xs" type="text" placeholder="gw_">
+                    </label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="rounded-xl border border-sky-100 bg-white p-5 shadow-sm">
+                  <legend class="px-1 text-sm font-bold text-slate-900">База данных</legend>
+                  <div class="mt-2 space-y-3">
+                    <label class="flex items-center gap-2 text-sm text-slate-700">
+                      <input v-model="form.databaseMode" type="radio" value="new" class="h-4 w-4 border-slate-300 text-sky-700 focus:ring-sky-600">
+                      Создать новую базу данных
+                    </label>
+                    <label class="field-label pl-6">Имя новой базы
+                      <input v-model="form.newDatabase" class="field-input" type="text" placeholder="glossword18">
+                    </label>
+                    <label class="flex items-center gap-2 pt-2 text-sm text-slate-700">
+                      <input v-model="form.databaseMode" type="radio" value="existing" class="h-4 w-4 border-slate-300 text-sky-700 focus:ring-sky-600">
+                      Использовать существующую базу данных
+                    </label>
+                    <label class="field-label pl-6">Имя существующей базы
+                      <input v-model="form.existingDatabase" class="field-input" type="text" placeholder="glossword18">
+                    </label>
+                    <label class="flex items-start gap-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
+                      <input v-model="form.loadSampleData" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
+                      <span>Загрузить демонстрационные данные</span>
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+              <p class="text-xs text-slate-500">Поля показаны для прототипа: проверка значений и подключение к БД не выполняются.</p>
+            </section>
+
+            <section v-else-if="currentStep === 3" class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                <div>
+                  <p class="font-semibold text-emerald-950">Предварительная проверка окружения</p>
+                  <p class="mt-1 text-sm text-emerald-800">Демонстрационные статусы — реальная проверка не выполняется.</p>
+                </div>
+                <button type="button" class="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100" @click="showRequirements = !showRequirements">
+                  {{ showRequirements ? 'Скрыть детали' : 'Показать детали' }}
+                </button>
+              </div>
+              <div class="overflow-hidden rounded-xl border border-sky-100 bg-white shadow-sm">
+                <div class="grid grid-cols-[1fr_auto] gap-4 border-b border-sky-100 bg-sky-50 px-4 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 sm:grid-cols-[1fr_150px_120px]">
+                  <span>Параметр</span><span class="hidden sm:block">Требование</span><span class="text-right">Статус</span>
+                </div>
+                <div v-for="item in requirements" :key="item.name" class="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-slate-100 px-4 py-3 last:border-0 sm:grid-cols-[1fr_150px_120px]">
+                  <div>
+                    <p class="text-sm font-semibold text-slate-800">{{ item.name }}</p>
+                    <p v-if="showRequirements" class="mt-1 text-xs text-slate-500">{{ item.description }}</p>
+                  </div>
+                  <span class="hidden text-sm text-slate-500 sm:block">{{ item.required }}</span>
+                  <span class="justify-self-end rounded-full px-2.5 py-1 text-xs font-semibold" :class="item.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'">{{ item.ok ? 'Готово' : 'Проверить' }}</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500">На этом экране оригинальный установщик проверяет PHP, расширения, MySQL и права на файлы.</p>
+            </section>
+
+            <section v-else-if="currentStep === 4" class="grid gap-5 xl:grid-cols-2">
+              <fieldset class="rounded-xl border border-sky-100 bg-white p-5 shadow-sm">
+                <legend class="px-1 text-sm font-bold text-slate-900">Учётная запись администратора</legend>
+                <div class="mt-2 space-y-4">
+                  <label class="field-label">Имя администратора
+                    <input v-model="form.adminName" class="field-input" type="text" placeholder="Admin User">
+                  </label>
+                  <label class="field-label">Электронная почта
+                    <input v-model="form.adminEmail" class="field-input" type="email" placeholder="admin@example.com">
+                  </label>
+                  <label class="field-label">Логин
+                    <input v-model="form.adminLogin" class="field-input" type="text" placeholder="admin">
+                  </label>
+                  <label class="field-label">Пароль
+                    <input v-model="form.adminPassword" class="field-input" type="password" placeholder="Пароль администратора">
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="rounded-xl border border-sky-100 bg-white p-5 shadow-sm">
+                <legend class="px-1 text-sm font-bold text-slate-900">Адрес установки</legend>
+                <div class="mt-2 space-y-4">
+                  <label class="field-label">Протокол
+                    <select v-model="form.protocol" class="field-input"><option value="https://">https://</option><option value="http://">http://</option></select>
+                  </label>
+                  <label class="field-label">Имя хоста
+                    <input v-model="form.serverHost" class="field-input" type="text" placeholder="example.com">
+                  </label>
+                  <label class="field-label">Путь на сервере
+                    <input v-model="form.serverPath" class="field-input" type="text" placeholder="/glossword">
+                  </label>
+                  <div class="rounded-lg bg-slate-50 p-3">
+                    <p class="text-xs font-semibold text-slate-500">Полный адрес</p>
+                    <p class="mt-1 break-all font-mono text-sm text-sky-900">{{ fullUrl || 'Введите адрес сайта' }}</p>
+                  </div>
+                </div>
+              </fieldset>
+            </section>
+
+            <section v-else-if="currentStep === 5 || currentStep === 6" class="space-y-5">
+              <div class="rounded-xl border border-sky-100 bg-white p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-slate-900">{{ currentStep === 5 ? 'Подготовка базовой установки' : 'Загрузка начальных данных' }}</p>
+                    <p class="mt-1 text-sm text-slate-500">Список действий формируется из демонстрационного каталога модулей.</p>
+                  </div>
+                  <button type="button" class="rounded-lg bg-sky-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-900 disabled:cursor-not-allowed disabled:opacity-50" :disabled="demoRunning" @click="runDemo(currentStep === 5 ? 'install' : 'content')">
+                    {{ demoRunning ? 'Выполняется демо…' : 'Запустить демо' }}
+                  </button>
+                </div>
+                <div class="mt-5">
+                  <div class="mb-2 flex justify-between text-xs font-medium text-slate-600"><span>{{ progressMessage }}</span><span>{{ taskProgress }}%</span></div>
+                  <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                    <div class="h-full rounded-full bg-emerald-600 transition-all duration-500" :style="{ width: `${taskProgress}%` }"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="overflow-hidden rounded-xl border border-sky-100 bg-white shadow-sm">
+                <div class="border-b border-sky-100 bg-sky-50 px-4 py-3">
+                  <h3 class="text-sm font-bold text-slate-900">Действия установки</h3>
+                </div>
+                <ul class="divide-y divide-slate-100">
+                  <li v-for="action in visibleActions" :key="action.id" class="flex items-start gap-3 px-4 py-4">
+                    <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold" :class="actionStatusClass(action.status)">
+                      {{ action.status === 'done' ? '✓' : action.status === 'running' ? '…' : '·' }}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <p class="text-sm font-semibold text-slate-800">{{ action.title }}</p>
+                        <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">{{ action.id }}</span>
+                      </div>
+                      <p class="mt-1 text-xs leading-5 text-slate-500">{{ action.description }}</p>
+                    </div>
+                    <span class="shrink-0 text-xs font-medium text-slate-500">{{ actionStatusLabel(action.status) }}</span>
+                  </li>
+                </ul>
+              </div>
+              <p class="text-xs text-slate-500">Нажатие «Запустить демо» только анимирует статусы на этой странице — серверные запросы не выполняются.</p>
+            </section>
+
+            <section v-else-if="currentStep === 7" class="max-w-3xl">
+              <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8">
+                <div class="flex items-start gap-4">
+                  <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-2xl font-bold text-white">✓</span>
+                  <div>
+                    <h3 class="text-xl font-bold text-emerald-950">Мастер установки завершён</h3>
+                    <p class="mt-2 text-sm leading-6 text-emerald-900">Это демонстрационный экран. Glossword не установлен, а указанные параметры не сохранены.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                <div class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Административная панель</p>
+                  <p class="mt-2 break-all text-sm font-semibold text-sky-800">{{ fullUrl ? `${fullUrl}/gw_login.php` : 'https://example.com/gw_login.php' }}</p>
+                </div>
+                <div class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Сайт</p>
+                  <p class="mt-2 break-all text-sm font-semibold text-sky-800">{{ fullUrl || 'https://example.com' }}</p>
+                </div>
+              </div>
+              <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+                После настоящей установки установщик следует закрыть или удалить. Здесь файл блокировки не создаётся.
+              </div>
+            </section>
+
+            <footer class="mt-9 flex flex-wrap items-center justify-between gap-3 border-t border-sky-100 pt-5">
+              <button v-if="currentStep > 0" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50" @click="previousStep">
+                Назад
+              </button>
+              <span v-else class="text-xs text-slate-500">Установка без подключения к серверу</span>
+              <div class="ml-auto flex flex-wrap gap-2">
+                <button v-if="currentStep === 7" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50" @click="restart">
+                  Начать заново
+                </button>
+                <button v-else type="button" class="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800" @click="nextStep">
+                  {{ currentStep === 0 ? 'Начать установку' : currentStep === 6 ? 'Завершить' : 'Продолжить' }}
+                  <span aria-hidden="true" class="ml-1">→</span>
+                </button>
+              </div>
+            </footer>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <footer class="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-white/70">
+      <span>Glossword · словарь и глоссарий</span>
+      <span>Прототип интерфейса, не предназначен для установки</span>
+    </footer>
+  </div>
+
+  <script src="./actions.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
