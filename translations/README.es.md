@@ -118,8 +118,8 @@ servicio de base de datos `mysql`, junto con phpMyAdmin.
 | Servicio | Contenedor | Dirección | Propósito |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-mysql` | no publicado | MariaDB 11.8; datos en el volumen `glossword_mariadb_data` |
-| `mysql` (macOS) | `glossword-macos-mysql` | no publicado | MariaDB 11.8; datos en el volumen `glossword_macos_mysql_data` |
+| `mysql` | `glossword-db` | no publicado | MariaDB 11.8; datos en el volumen `glossword_mariadb_data` |
+| `mysql` (macOS) | `glossword-macos-db` | no publicado | MariaDB 11.8; datos en el volumen `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, con sesión iniciada como `glossword` |
 
 Credenciales de base de datos creadas por la configuración:

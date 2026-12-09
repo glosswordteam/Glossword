@@ -113,8 +113,8 @@ naudoja `mariadb:11.8`. Duomenų bazei valdyti galima naudoti phpMyAdmin.
 | Paslauga | Konteineris | Adresas | Paskirtis |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-mysql` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_mariadb_data` |
-| `mysql` (macOS) | `glossword-macos-mysql` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_macos_mysql_data` |
+| `mysql` | `glossword-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_mariadb_data` |
+| `mysql` (macOS) | `glossword-macos-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, prisijungta kaip `glossword` |
 
 Konfigūracijoje sukuriami duomenų bazės prisijungimo duomenys:

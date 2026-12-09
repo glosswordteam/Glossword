@@ -118,8 +118,8 @@ for the database service named `mysql`, alongside phpMyAdmin.
 | Service      | Container              | Address                 | Purpose                                   |
 |--------------|------------------------|-------------------------|-------------------------------------------|
 | `php`        | `glossword-php`        | <http://localhost:8082> | Glossword (PHP 8.5 + Apache)              |
-| `mysql`      | `glossword-mysql`      | not published           | MariaDB 11.8; data in volume `glossword_mariadb_data` |
-| `mysql` (macOS) | `glossword-macos-mysql` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
+| `mysql`      | `glossword-db`         | not published           | MariaDB 11.8; data in volume `glossword_mariadb_data` |
+| `mysql` (macOS) | `glossword-macos-db` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, signed in as `glossword`      |
 
 The macOS stack also uses `glossword-macos-php` and

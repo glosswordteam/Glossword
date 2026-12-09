@@ -18,7 +18,7 @@ services:
 
   mysql:
     image: mariadb:11.8
-    container_name: glossword-mysql
+    container_name: glossword-db
     restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: root

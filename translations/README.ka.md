@@ -118,8 +118,8 @@ Docker-ით ლოკალური განვითარება
 | სერვისი | კონტეინერი | მისამართი | დანიშნულება |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-mysql` | გამოქვეყნებული არ არის | MariaDB 11.8; მონაცემები `glossword_mariadb_data` ტომში |
-| `mysql` (macOS) | `glossword-macos-mysql` | გამოქვეყნებული არ არის | MariaDB 11.8; მონაცემები `glossword_macos_mysql_data` ტომში |
+| `mysql` | `glossword-db` | გამოქვეყნებული არ არის | MariaDB 11.8; მონაცემები `glossword_mariadb_data` ტომში |
+| `mysql` (macOS) | `glossword-macos-db` | გამოქვეყნებული არ არის | MariaDB 11.8; მონაცემები `glossword_macos_mysql_data` ტომში |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, შესული `glossword` მომხმარებლით |
 
 კონფიგურაციით შექმნილი მონაცემთა ბაზის ანგარიშის მონაცემები:

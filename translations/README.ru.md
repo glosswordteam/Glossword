@@ -117,8 +117,8 @@ Glossword не создаёт и не требует резервную копи
 | Сервис | Контейнер | Адрес | Назначение |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-mysql` | не опубликован | MariaDB 11.8; данные в томе `glossword_mariadb_data` |
-| `mysql` (macOS) | `glossword-macos-mysql` | не опубликован | MariaDB 11.8; данные в томе `glossword_macos_mysql_data` |
+| `mysql` | `glossword-db` | не опубликован | MariaDB 11.8; данные в томе `glossword_mariadb_data` |
+| `mysql` (macOS) | `glossword-macos-db` | не опубликован | MariaDB 11.8; данные в томе `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, выполнен вход как `glossword` |
 
 Учётные данные базы данных, созданные конфигурацией:
