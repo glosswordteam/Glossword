@@ -22,7 +22,11 @@ $last_source[2] = (int) $last_source[2] + 1;
 $target = $this->g('version');
 $progress_key = 'upgrade_progress';
 $escape = static fn ($value) => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-$fail = static function ($message) {
+// Errors that a retry cannot resolve (for example, a fresh database without
+// tables) must not tell the user to resume from saved progress.
+$resumable = true;
+$fail = static function ($message, $is_resumable = true) use (&$resumable) {
+    $resumable = $is_resumable;
     throw new RuntimeException($message);
 };
 
@@ -85,6 +89,18 @@ try {
             $fail("The $name table must use InnoDB for a resumable upgrade.");
         }
     };
+
+    // The updater migrates an existing installation. A freshly created database
+    // has no Glossword tables: report that clearly instead of failing on the
+    // first query against the settings table.
+    $installed = $query(
+        'SELECT COUNT(*) AS table_count FROM information_schema.TABLES'
+        . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+        [$db->dbprefix('settings')]
+    )->row_array();
+    if ((int) ($installed['table_count'] ?? 0) === 0) {
+        $fail($this->oTkit->_(20091, $db->dbprefix('settings')), false);
+    }
 
     if ($post) {
         $require_innodb('settings');
@@ -201,7 +217,9 @@ try {
     } else {
         $message = $error->getMessage();
     }
-    $message .= ' Reopen the updater to resume from saved progress.';
+    if ($resumable) {
+        $message .= ' Reopen the updater to resume from saved progress.';
+    }
     http_response_code(503);
 }
 

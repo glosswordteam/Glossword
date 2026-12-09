@@ -489,11 +489,34 @@ function gw_get_settings()
 
     $settings = [];
     // The upgrade gate must see the current database state, not cached settings.
-    $settings_rows = $oDb->sqlExec($oSqlQ->getQ('get-settings'));
+    $settings_rows = [];
+    try {
+        $settings_rows = $oDb->sqlExec($oSqlQ->getQ('get-settings'));
+    } catch (mysqli_sql_exception $error) {
+        // A freshly created database has no tables (MySQL error 1146) and a
+        // database that has not been provisioned yet is absent (1049). Both
+        // mean the application is not installed, so fall through to the setup
+        // wizard instead of dying with a fatal database error.
+        if (!in_array($error->getCode(), [1049, 1146], true)) {
+            throw $error;
+        }
+        error_log('Glossword: database is not installed (' . $error->getMessage() . ')');
+    }
 
     /* No system settings found, run installer */
     if (empty($settings_rows)) {
         if (file_exists('gw_install/index.php')) {
+            /*
+             * The installer lock asserts that an installation exists. When the
+             * database has no settings at all that assert is stale, for example
+             * after a container rebuild keeps gw_temp but recreates the
+             * database. Drop the stale lock so the setup wizard can run again.
+             */
+            $lock_file = __DIR__ . '/../gw_temp/install_lock.txt';
+            if (is_file($lock_file)) {
+                @unlink($lock_file);
+            }
+
             $sys['server_proto'] = gw_get_protocol();
             $sys['server_host'] = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
             $sys['server_dir'] = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
