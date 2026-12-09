@@ -158,7 +158,7 @@ $oTpl->addVal('v:top_right', $oL->m('securenote'));
 $oTpl->addVal('href:home', $sys['server_dir'] . '/index.php');
 $oTpl->addVal('url:title_page', $oHtml->a($sys['page_index'], $oL->m('3_tomain')));
 $oTpl->addVal('l:top_of_page', $oL->m('3_top'));
-$oTpl->addVal('v:glossword_version', $sys['version']);
+$oTpl->addVal('v:glossword_version', require __DIR__ . '/version.php');
 /* Current year, used in the copyright notice */
 $oTpl->addVal('v:current_year', date('Y'));
 $oTpl->addVal('v:html_title', $sys['site_name'] . $sys['txt_sep_htmltitle'] . $oL->m('2_login'));

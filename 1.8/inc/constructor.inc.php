@@ -1143,8 +1143,9 @@ $oTpl->addVal( 'v:site_name', $sys['site_name'] );
 $oTpl->addVal( 'v:copyright', $sys['str_branding'] );
 if ( $sys['str_branding'] )
 {
-	$oTpl->addVal( 'v:glossword_version', $sys['version'] );
-	$oTpl->addVal( 'meta:generator', '<meta content="Glossword version ' . $sys['version'] . '" name="generator"  />' );
+	$release_version = require __DIR__ . '/../version.php';
+	$oTpl->addVal( 'v:glossword_version', $release_version );
+	$oTpl->addVal( 'meta:generator', '<meta content="Glossword version ' . $release_version . '" name="generator"  />' );
 }
 $oTpl->addVal( 'l:srch_dict', $oL->m( 'srch_dict' ) );
 $oTpl->addVal( 'l:srch_topic', $oL->m( 'srch_topic' ) );
