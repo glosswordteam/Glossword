@@ -22,6 +22,30 @@ latest-release badge for this purpose: it can show a different branch's release.
 
 ---
 
+## Git and Commit Identity
+
+The Glossword project is committed under a single shared identity, never under a
+personal account:
+
+- **Author and committer must both be** `glosswordteam <team@glossword.biz>`.
+- Do not commit under a personal name or e-mail, and do not use the defaults from
+  your global Git configuration.
+- This checkout stores the identity locally, so it applies automatically:
+  ```sh
+  git config --local user.name glosswordteam
+  git config --local user.email team@glossword.biz
+  ```
+- In automation that must not rely on local config, pass the identity explicitly:
+  ```sh
+  GIT_AUTHOR_NAME=glosswordteam GIT_AUTHOR_EMAIL=team@glossword.biz \
+  GIT_COMMITTER_NAME=glosswordteam GIT_COMMITTER_EMAIL=team@glossword.biz \
+  git commit -m "..."
+  ```
+- Verify a commit with `git log -1 --format='%an <%ae> | %cn <%ce>'`; both sides
+  must read `glosswordteam <team@glossword.biz>`.
+
+---
+
 ## Agent Response Rules
 
 - Respond to the user in Russian unless explicitly asked otherwise.
