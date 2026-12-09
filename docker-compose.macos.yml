@@ -30,7 +30,6 @@ services:
       MARIADB_AUTO_UPGRADE: "1"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./docker/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
     healthcheck:
       test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
       interval: 10s
