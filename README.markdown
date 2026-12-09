@@ -17,7 +17,7 @@ Requirements
 ------------
 
 - PHP 8.5.x, with `mbstring`, `mysqli`, `xml`, and `gd` extensions.
-- MySQL 5.7 or MySQL 8.0.
+- MySQL 5.7 or MySQL 8.0. The local development stack uses MariaDB 11.8.
 - A web server configured to run PHP, plus permission for the installer and
   application to write their configuration and temporary files.
 
@@ -27,7 +27,7 @@ Install
 1. Download and extract the [latest source archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.14.zip).
 2. Upload the contents of its `1.8/` directory to your website's document
    root. Do not expose the repository root as the website.
-3. Create an empty MySQL database and a database user with permission to
+3. Create an empty database and a database user with permission to
    create and update tables in it.
 4. Open `https://your-domain.example/gw_install/index.php` and follow the
    setup wizard. Enter the database details and create the administrator
@@ -76,8 +76,8 @@ Help and customization
 
 For installation help, customization questions, or to report a problem,
 open an [issue](https://github.com/glosswordteam/Glossword/issues). Include
-your Glossword, PHP, and MySQL versions, the steps to reproduce the problem,
-and any relevant error message. Do not post passwords, database
+your Glossword, PHP, and database versions, the steps to reproduce the
+problem, and any relevant error message. Do not post passwords, database
 credentials, or other private information.
 
 See the [1.8.14 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
