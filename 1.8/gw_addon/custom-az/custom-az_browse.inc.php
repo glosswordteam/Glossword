@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Glossword - glossary compiler (http://glossword.biz/)
  * © 2008-2026 Glossword.biz team <team at glossword dot biz>
