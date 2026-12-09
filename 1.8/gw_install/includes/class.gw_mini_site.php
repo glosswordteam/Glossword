@@ -448,26 +448,15 @@ class gw_mini_site
     }
 
     /**
-     * Escape a value without letting mysqli throw on PHP 8.
+     * Escape a MySQL identifier enclosed in backticks.
      *
-     * @param mixed $connection
-     * @param mixed $value
+     * @param mixed $identifier
      *
      * @return string
      */
-    private function _db_escape($connection, $value)
+    private function _db_escape_identifier($identifier)
     {
-        $value = (string) $value;
-
-        if (!($connection instanceof \mysqli)) {
-            return addslashes($value);
-        }
-
-        try {
-            return mysqli_real_escape_string($connection, $value);
-        } catch (\Throwable $e) {
-            return addslashes($value);
-        }
+        return str_replace('`', '``', (string) $identifier);
     }
 
     /**
@@ -620,7 +609,7 @@ class gw_mini_site
 
                 switch ($topic_item['tag']) {
                     case 'parameters':
-                        $topic_parameters = @unserialize($topic_item['value']);
+                        $topic_parameters = json_decode($topic_item['value'], true);
 
                         if (!is_array($topic_parameters)) {
                             $topic_parameters = [];
@@ -691,7 +680,7 @@ class gw_mini_site
 
                 switch ($page_item['tag']) {
                     case 'parameters':
-                        $page_parameters = @unserialize($page_item['value']);
+                        $page_parameters = json_decode($page_item['value'], true);
 
                         if (!is_array($page_parameters)) {
                             $page_parameters = [];

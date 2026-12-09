@@ -54,6 +54,44 @@ class gw_addon_dicts_admin extends gw_addon
     }
 
     /**
+     * Removes a dictionary from the users' lists of assigned dictionaries.
+     *
+     * The list of the current user is changed in the session and saved
+     * when the session closes; other users get UPDATE queries.
+     *
+     * @param int $dict_id Dictionary ID.
+     * @return array SQL queries to run.
+     */
+    private function _get_queries_unassign_dict($dict_id)
+    {
+        $ar_query = [];
+        $ar_sql = $this->oDb->sqlExec($this->oSqlQ->getQ('get-users-settings'));
+        foreach ($ar_sql as $ar_user) {
+            if ((int) $ar_user['id_user'] === (int) $this->oSess->id_user) {
+                continue;
+            }
+            $ar_settings = @unserialize($ar_user['user_settings'], ['allowed_classes' => false]);
+            if (!is_array($ar_settings)
+                || !is_array($ar_settings['dictionaries'] ?? null)
+                || !isset($ar_settings['dictionaries'][$dict_id])) {
+                continue;
+            }
+            unset($ar_settings['dictionaries'][$dict_id]);
+            $ar_query[] = gw_sql_update(
+                ['user_settings' => serialize($ar_settings)],
+                gw_get_tbl_name('users'),
+                '`id_user` = "' . (int) $ar_user['id_user'] . '"'
+            );
+        }
+        $ar_user_dict = $this->oSess->user_get('dictionaries');
+        if (is_array($ar_user_dict) && isset($ar_user_dict[$dict_id])) {
+            unset($ar_user_dict[$dict_id]);
+            $this->oSess->user_set('dictionaries', $ar_user_dict);
+        }
+        return $ar_query;
+    }
+
+    /**
      * HTML-form for a profile
      */
     public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
@@ -158,23 +196,9 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '</tbody></table>';
             $str_form .= '</fieldset>';
 
-            /* System settings */
-            $str_form .= gw_get_form_title_nav($this->oL->m('1138'), '');
-            $oForm->setTag('input', 'onkeyup', 'gwJS.strNormalize(this)');
-            $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-            $str_form .= '<table class="gw2TableFieldset" width="100%">';
-            $str_form .= '<tbody><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr>';
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('sysname') . ':' . $ar_req_msg['tablename'] . '</td>' .
-                '<td class="' . $v_class_2 . '">' . $ar_broken_msg['tablename'] . $oForm->field("input", "arPost[tablename]", textcodetoform($vars['tablename'])) . '</td>' .
-                '</tr>';
-            $str_form .= '</tbody></table>';
-            $str_form .= '</fieldset>';
-            $oForm->setTag('input', 'onkeyup', '');
-
+            /* The database table name is generated on saving */
             $str_form .= $oForm->field("hidden", GW_ACTION, GW_A_ADD);
             $str_form .= $oForm->field("hidden", GW_TARGET, GW_T_DICT);
-            $str_form .= $oForm->field("hidden", "arPost[uid]", $vars['tablename']);
             $oForm->unsetTag('select');
         } else {
             $oForm->setTag('select', 'class', 'input75');
@@ -503,13 +527,11 @@ class gw_addon_dicts_admin extends gw_addon
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_modif') . ':</td>' .
                 '<td class="disabled">' . date_extract_int($vars['date_modified'], "%d %F %Y %H:%i") . '&#160;</td>' .
                 '</tr>';
-            /* 1.8.5 Checking input characters */
-            $oForm->setTag('input', 'onkeyup', 'gwJS.strNormalize(this)');
+            /* The database table name is set by the system and cannot be changed */
             $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('sysname') . ':' . $ar_req_msg['tablename'] . '</td>' .
-                '<td class="' . $v_class_2 . '">' . $ar_broken_msg['tablename'] . $oForm->field("input", "arPost[tablename]", textcodetoform($vars['tablename'])) . '</td>' .
+                '<td class="' . $v_class_1 . '">' . $this->oL->m('sysname') . ':</td>' .
+                '<td class="disabled">' . textcodetoform($vars['tablename']) . '</td>' .
                 '</tr>';
-            $oForm->setTag('input', 'onkeyup', '');
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_dict_as_index]', $vars['is_dict_as_index']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="arPost_is_dict_as_index_">' . $this->oL->m('is_dict_as_index') . '</label></td>' .
@@ -522,7 +544,6 @@ class gw_addon_dicts_admin extends gw_addon
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
             $str_form .= $oForm->field('hidden', GW_TARGET_ID, $this->gw_this['vars'][GW_TARGET_ID]);
         }
-        $str_form .= $oForm->field('hidden', 'arPost[tablename_old]', $vars['tablename']);
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
         $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);

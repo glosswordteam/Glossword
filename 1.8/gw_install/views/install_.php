@@ -81,6 +81,90 @@ $fn_html_cannot_continue = function (bool $is_reload): string {
 if (intval($this->gv['step']) > 1 && ($this->gv['license_accepted'] ?? '') !== '1') {
     $this->gv['step'] = '1';
 }
+/**
+ * Decode state passed between installation steps.
+ *
+ * @param mixed $encoded_state
+ *
+ * @return array|null
+ */
+$fn_decode_install_state = static function ($encoded_state): ?array {
+    if (!is_string($encoded_state)) {
+        return null;
+    }
+
+    $json = base64_decode($encoded_state, true);
+    if (!is_string($json)) {
+        return null;
+    }
+
+    $state = json_decode($json, true);
+
+    return is_array($state) ? $state : null;
+};
+
+/**
+ * Validate and normalize state used by the final installation steps.
+ *
+ * @param mixed $state
+ *
+ * @return array|null
+ */
+$fn_validate_install_state = static function ($state): ?array {
+    if (!is_array($state) || !isset($state['db_settings']) || !is_array($state['db_settings'])) {
+        return null;
+    }
+
+    $db_settings = $state['db_settings'];
+    $required_db_settings = [
+        'db_host',
+        'db_user',
+        'db_pass',
+        'db_prefix',
+        'db_type',
+        'db_name_new',
+        'db_name_existent',
+        'use_db',
+    ];
+    foreach ($required_db_settings as $setting_name) {
+        if (!array_key_exists($setting_name, $db_settings) || !is_string($db_settings[$setting_name])) {
+            return null;
+        }
+    }
+
+    if ($db_settings['db_type'] !== 'mysqli'
+        || !in_array($db_settings['use_db'], ['new', 'existent'], true)
+        || preg_match('/^[a-z0-9_]{0,46}$/i', $db_settings['db_prefix']) !== 1
+        || $db_settings['db_host'] === ''
+        || $db_settings['db_user'] === '') {
+        return null;
+    }
+
+    $db_name_key = $db_settings['use_db'] === 'existent' ? 'db_name_existent' : 'db_name_new';
+    if ($db_settings[$db_name_key] === ''
+        || strlen($db_settings[$db_name_key]) > 64
+        || str_contains($db_settings[$db_name_key], "\0")) {
+        return null;
+    }
+    $db_settings['db_name'] = $db_settings[$db_name_key];
+
+    foreach (['admin_name', 'admin_login', 'admin_pass', 'admin_email', 'server_proto', 'server_host', 'server_dir'] as $setting_name) {
+        if (!array_key_exists($setting_name, $state) || !is_string($state[$setting_name])) {
+            return null;
+        }
+    }
+
+    if (!in_array($state['server_proto'], ['http://', 'https://'], true)
+        || preg_match('/^[a-z0-9._:\[\]-]{1,255}$/i', $state['server_host']) !== 1
+        || strlen($state['server_dir']) > 255
+        || strpbrk($state['server_dir'], "\0\r\n") !== false
+        || str_contains($state['admin_pass'], "\0")) {
+        return null;
+    }
+
+    $state['db_settings'] = $db_settings;
+    return $state;
+};
 
 switch ($this->gv['step']) {
     case 1:
@@ -313,7 +397,7 @@ function INSTALL_select_db_name(id)
                     return;
                 }
 
-                $sql = "CREATE DATABASE `" . $this->_db_escape($db_conn, $this->gv['arp']['db_name_new']) . "`";
+                $sql = "CREATE DATABASE `" . $this->_db_escape_identifier($this->gv['arp']['db_name_new']) . "`";
 
                 if (!$this->_db_query($db_conn, $sql)) {
                     /* Unable to create new database */
@@ -608,7 +692,7 @@ function INSTALL_select_db_name(id)
             '<input type="hidden" name="arg[target]" value="' . $this->gv['target'] . '" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
             ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arp[db_settings]" value="' . base64_encode(
-                serialize($this->gv['arp'])
+                json_encode($this->gv['arp'])
             ) . '" />
 		'
         );
@@ -800,22 +884,33 @@ start_timer_full_path();
 
         $ar_results = [];
 
-        $this->gv['arp']['db_settings'] = unserialize(base64_decode($this->gv['arp']['db_settings']));
-        $this->gv['arp']['db_settings']['db_name'] = ($this->gv['arp']['db_settings']['use_db'] === 'existent') ? $this->gv['arp']['db_settings']['db_name_existent'] : $this->gv['arp']['db_settings']['db_name_new'];
+        $this->gv['arp']['db_settings'] = $fn_decode_install_state($this->gv['arp']['db_settings'] ?? null);
+        $install_state = $fn_validate_install_state($this->gv['arp']);
+        if ($install_state === null) {
+            $this->oTpl->set_tpl(GW2_TPL_WEB_INDEX);
+            $this->oTpl->addVal(
+                'v:text_inside',
+                $this->oHtml->get_note_afterpost($this->oTkit->_(20046), false)
+            );
+            break;
+        }
+
+        $this->gv['arp'] = $install_state;
+        $db_settings = $install_state['db_settings'];
 
         /* Prepare configuration file */
         $str_file = '<' . '?php';
         $str_file .= CRLF . '/* Database settings for Glossword */';
-        $str_file .= CRLF . sprintf("define('GW_DB_HOST', '%s');", $this->gv['arp']['db_settings']['db_host']);
-        $str_file .= CRLF . sprintf("define('GW_DB_DATABASE', '%s');", $this->gv['arp']['db_settings']['db_name']);
-        $str_file .= CRLF . sprintf("define('GW_DB_USER', '%s');", $this->gv['arp']['db_settings']['db_user']);
-        $str_file .= CRLF . sprintf("define('GW_DB_PASSWORD', '%s');", $this->gv['arp']['db_settings']['db_pass']);
-        $str_file .= CRLF . sprintf("\$sys['tbl_prefix'] = '%s';", $this->gv['arp']['db_settings']['db_prefix']);
-        $str_file .= CRLF . sprintf("\$sys['db_type'] = '%s';", $this->gv['arp']['db_settings']['db_type']);
+        $str_file .= CRLF . sprintf("define('GW_DB_HOST', %s);", var_export($db_settings['db_host'], true));
+        $str_file .= CRLF . sprintf("define('GW_DB_DATABASE', %s);", var_export($db_settings['db_name'], true));
+        $str_file .= CRLF . sprintf("define('GW_DB_USER', %s);", var_export($db_settings['db_user'], true));
+        $str_file .= CRLF . sprintf("define('GW_DB_PASSWORD', %s);", var_export($db_settings['db_pass'], true));
+        $str_file .= CRLF . sprintf("\$sys['tbl_prefix'] = %s;", var_export($db_settings['db_prefix'], true));
+        $str_file .= CRLF . sprintf("\$sys['db_type'] = %s;", var_export($db_settings['db_type'], true));
         $str_file .= CRLF . '/* Path names for Glossword */';
-        $str_file .= CRLF . sprintf("\$sys['server_proto'] = '%s';", $this->gv['arp']['server_proto']);
-        $str_file .= CRLF . sprintf("\$sys['server_host'] = '%s';", $this->gv['arp']['server_host']);
-        $str_file .= CRLF . sprintf("\$sys['server_dir'] = '%s';", $this->gv['arp']['server_dir']);
+        $str_file .= CRLF . sprintf("\$sys['server_proto'] = %s;", var_export((string) $this->gv['arp']['server_proto'], true));
+        $str_file .= CRLF . sprintf("\$sys['server_host'] = %s;", var_export((string) $this->gv['arp']['server_host'], true));
+        $str_file .= CRLF . sprintf("\$sys['server_dir'] = %s;", var_export((string) $this->gv['arp']['server_dir'], true));
         $str_file .= CRLF . '/* Path to sources */';
         $str_file .= CRLF . "\$sys['server_url'] = \$sys['server_proto'].\$sys['server_host'].\$sys['server_dir'];";
         $str_file .= CRLF . "\$sys['file_login'] = 'gw_login.php';";
@@ -831,7 +926,7 @@ start_timer_full_path();
         $str_file .= CRLF . "\$sys['path_css_script'] = \$sys['server_dir'];";
         $str_file .= CRLF . "\$sys['page_admin'] = \$sys['server_dir'] .'/'. \$sys['file_admin'];";
         $str_file .= CRLF . "\$sys['page_login'] = \$sys['server_dir'] .'/'. \$sys['file_login'];";
-        $str_file .= CRLF . "\$sys['token'] = '" . substr(md5(uniqid(mt_rand(), true)), 0, 8) . "';";
+        $str_file .= CRLF . "\$sys['token'] = '" . bin2hex(random_bytes(16)) . "';";
         $str_file .= CRLF . "\$sys['is_allow_tech_support'] = 0;";
         $str_file .= CRLF;
 
@@ -1029,7 +1124,7 @@ start_timer_full_path();
             '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
             ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arp" value="' . base64_encode(
-                serialize($this->gv['arp'])
+                json_encode($this->gv['arp'])
             ) . '" />'
         );
 
@@ -1053,7 +1148,12 @@ start_timer_full_path();
 
         $is_return = true;
         $ar_results = [];
-        $this->gv['arp'] = unserialize(base64_decode($this->gv['arp']));
+        $install_state = $fn_validate_install_state($fn_decode_install_state($this->gv['arp']));
+        if ($install_state === null) {
+            $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20046), false));
+            break;
+        }
+        $this->gv['arp'] = $install_state;
 
         /* Connect to database */
         /* Set Database class */
@@ -1192,7 +1292,7 @@ start_timer_full_path();
             '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
             ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arp" value="' . base64_encode(
-                serialize($this->gv['arp'])
+                json_encode($this->gv['arp'])
             ) . '" />'
         );
         $this->oTpl->addVal(
@@ -1223,13 +1323,20 @@ start_timer_full_path();
         $this->oHtml->append_html_title($this->oTkit->_(20074));
         $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
 
-        $this->gv['arp'] = unserialize(base64_decode($this->gv['arp']));
+        $install_state = $fn_validate_install_state($fn_decode_install_state($this->gv['arp']));
+        if ($install_state === null) {
+            $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20046), false));
+            break;
+        }
+        $this->gv['arp'] = $install_state;
 
         /* Link to administrative interface */
         $this->gv['arp']['server_url'] = $this->gv['arp']['server_proto'] . $this->gv['arp']['server_host'] . rtrim(
                 $this->gv['arp']['server_dir'],
                 '/'
             );
+        $login_url = htmlspecialchars($this->gv['arp']['server_url'] . '/gw_login.php', ENT_QUOTES, 'UTF-8');
+        $site_url = htmlspecialchars($this->gv['arp']['server_url'] . '/', ENT_QUOTES, 'UTF-8');
 
         /* Resolve the lock file path for the notice below. */
         $lock_dir = realpath(dirname($this->g('file_lock')));
@@ -1251,11 +1358,11 @@ start_timer_full_path();
 </label>
 <label>
 <em>' . $this->oTkit->_(20068) . '</em>
-<a href="#" onclick="window.open(\'' . $this->gv['arp']['server_url'] . '/gw_login.php\');return false;">' . $this->gv['arp']['server_url'] . '/gw_login.php</a>
+<a href="' . $login_url . '" rel="noopener" target="_blank">' . $login_url . '</a>
 </label>
 <label>
 <em>' . $this->oTkit->_(20073) . '</em>
-<a href="#" onclick="window.open(\'' . $this->gv['arp']['server_url'] . '/\');return false;">' . $this->gv['arp']['server_url'] . '/</a>
+<a href="' . $site_url . '" rel="noopener" target="_blank">' . $site_url . '</a>
 </label>
 <p class="note-afterpost" style="text-align: left;">' . $this->oTkit->_(20079, '<samp>' . $lock_path . '</samp>') . '</p>
 '
@@ -1273,4 +1380,3 @@ start_timer_full_path();
 
 /* */
 $this->oTpl->tmp['d']['if:install'] = true;
-

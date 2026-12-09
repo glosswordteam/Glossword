@@ -56,6 +56,14 @@ if ($this->gw_this['vars']['post'] == '') {
     } else {
         $q1['id_theme'] = $arPost['id_theme'];
     }
+
+    if (!is_string($q1['id_theme']) || !preg_match('/^[a-z0-9_-]{1,64}$/i', $q1['id_theme'])) {
+        $this->str .= '<p class="xr red">' . $this->oL->m('error') . '</p>';
+
+        return;
+    }
+
+    $theme_path = $this->sys['path_temporary'] . '/t/' . $q1['id_theme'];
     $q1['theme_name'] = $oDom->get_attribute('theme_name', 'style', $oDom->arData);
     $q1['theme_author'] = $oDom->get_attribute('theme_author', 'style', $oDom->arData);
     $q1['theme_email'] = $oDom->get_attribute('theme_email', 'style', $oDom->arData);
@@ -94,7 +102,17 @@ if ($this->gw_this['vars']['post'] == '') {
                 $is_error_xml = 0;
             } else {
                 if ($id_group == 'binary') {
-                    $filename = $this->sys['path_temporary'] . '/t/' . $q1['id_theme'] . '/' . $oDom->get_attribute('key', $v2['tag'], $v2);
+                    $file_key = $oDom->get_attribute('key', $v2['tag'], $v2);
+
+                    if (!is_string($file_key)
+                        || !preg_match('/^[a-z0-9][a-z0-9_-]{0,127}\.(?:css|js|gif|jpe?g|png|ico|woff2?|ttf|eot)$/i', $file_key)
+                        || preg_match('/\.(?:php[0-9]*|phtml|phar)(?:\.|$)/i', $file_key)) {
+                        $this->str .= '<li>' . $this->oL->m('error') . '</li>';
+
+                        continue;
+                    }
+
+                    $filename = $theme_path . '/' . $file_key;
                     if ($this->sys['isDebugQ']) {
                         $this->str .= '<li>' . $filename . '</li>';
                     } else {

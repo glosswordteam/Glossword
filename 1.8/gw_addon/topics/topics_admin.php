@@ -437,7 +437,23 @@ class gw_addon_topic_admin extends gw_addon
                     switch ($v2['tag']) {
                         case 'parameters':
                             $q2 = [];
-                            $q1 = unserialize($oDom->get_content($v2));
+                            $q1 = @unserialize(
+                                $oDom->get_content($v2),
+                                ['allowed_classes' => false]
+                            );
+                            $is_valid_parameters = is_array($q1);
+                            if ($is_valid_parameters) {
+                                foreach ($q1 as $parameter_value) {
+                                    if (!is_scalar($parameter_value) && $parameter_value !== null) {
+                                        $is_valid_parameters = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (!$is_valid_parameters) {
+                                $this->str .= '<li>' . $this->oL->m('reason_9') . '</li></ul>';
+                                return;
+                            }
                             $q1['id_topic'] = $q2['id_topic'] = $id_topic;
                             break;
                         case 'entry':
