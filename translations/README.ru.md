@@ -190,15 +190,15 @@ docker compose up -d                 # запустить контейнеры
 docker compose stop                  # остановить контейнеры, сохранив данные
 docker compose logs -f php           # журнал доступа и ошибок Apache
 docker compose exec php bash         # оболочка в PHP-контейнере
-docker compose exec mysql mysql -uglossword -pglossword glossword18   # клиент MySQL
+docker compose exec mysql mariadb -uglossword -pglossword glossword18   # клиент MariaDB
 docker compose up -d --build php     # пересобрать после изменений Dockerfile или docker/php.ini
 ```
 
 Создание резервной копии и восстановление базы данных:
 
 ```sh
-docker compose exec -T mysql mysqldump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mysql -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T mysql mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Начать заново

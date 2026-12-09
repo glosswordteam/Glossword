@@ -9,7 +9,7 @@
  *  Topic    : Tool tip
  *  Language : Spanish
  *  Charset  : UTF-8
- *  Phrases  : 29
+ *  Phrases  : 28
  *  Location : locale/es-utf8/tol.php
  *  Created  : 16 Aug 2008, 17:53
  *  ------------------------------------------------------
@@ -55,7 +55,6 @@ $lang['tip006'] = 'Seleccionar una categoría del catálogo.';
 $lang['tip005'] = 'Seleccionar idioma para la interfaz del diccionario. Para diccionarios multilingües, seleccionar el idioma por defecto del sistema.';
 $lang['tip004'] = 'Seleccionar el directorio donde se almacenan las plantillas HTML.';
 $lang['tip001'] = 'Exportar valores que se añadieron o actualizaron durante un periodo de tiempo especificado.';
-$lang['tip003'] = 'Nombre para la tabla de base de datos. Sólo [0-9 a-z]. No se puede cambiar después.';
 $lang['tip002'] = 'Separar términos con una nueva línea.';
 /**
  * The end of translation file.

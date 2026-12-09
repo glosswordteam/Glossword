@@ -194,15 +194,15 @@ docker compose up -d                 # კონტეინერების �
 docker compose stop                  # გაჩერება მონაცემების შენარჩუნებით
 docker compose logs -f php           # Apache-ის წვდომისა და შეცდომების ჟურნალი
 docker compose exec php bash         # PHP კონტეინერის shell
-docker compose exec mysql mysql -uglossword -pglossword glossword18   # MySQL კლიენტი
+docker compose exec mysql mariadb -uglossword -pglossword glossword18   # MariaDB კლიენტი
 docker compose up -d --build php     # ხელახლა აგება Dockerfile-ის ან docker/php.ini-ის შეცვლის შემდეგ
 ```
 
 მონაცემთა ბაზის სარეზერვო ასლის შექმნა და აღდგენა:
 
 ```sh
-docker compose exec -T mysql mysqldump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mysql -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T mysql mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### თავიდან დაწყება

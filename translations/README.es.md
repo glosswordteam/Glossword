@@ -193,15 +193,15 @@ docker compose up -d                 # iniciar los contenedores
 docker compose stop                  # detenerlos y conservar los datos
 docker compose logs -f php           # registros de acceso y errores de Apache
 docker compose exec php bash         # abrir una shell en el contenedor PHP
-docker compose exec mysql mysql -uglossword -pglossword glossword18   # cliente MySQL
+docker compose exec mysql mariadb -uglossword -pglossword glossword18   # cliente MariaDB
 docker compose up -d --build php     # reconstruir tras cambiar Dockerfile o docker/php.ini
 ```
 
 Crear y restaurar una copia de seguridad de la base de datos:
 
 ```sh
-docker compose exec -T mysql mysqldump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mysql -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T mysql mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Empezar de cero

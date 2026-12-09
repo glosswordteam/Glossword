@@ -186,15 +186,15 @@ docker compose up -d                 # paleisti konteinerius
 docker compose stop                  # sustabdyti konteinerius, išsaugoti duomenis
 docker compose logs -f php           # Apache prieigos ir klaidų žurnalas
 docker compose exec php bash         # atverti apvalkalą PHP konteineryje
-docker compose exec mysql mysql -uglossword -pglossword glossword18   # MySQL klientas
+docker compose exec mysql mariadb -uglossword -pglossword glossword18   # MariaDB klientas
 docker compose up -d --build php     # atkurti pakeitus Dockerfile arba docker/php.ini
 ```
 
 Duomenų bazės atsarginės kopijos kūrimas ir atkūrimas:
 
 ```sh
-docker compose exec -T mysql mysqldump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mysql -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T mysql mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T mysql mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Pradėti iš naujo

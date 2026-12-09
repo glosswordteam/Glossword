@@ -17,21 +17,21 @@ services:
       - default
 
   mysql:
-    image: mysql:5.7
+    image: mariadb:11.8
     container_name: glossword-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: glossword18
-      MYSQL_USER: glossword
-      MYSQL_PASSWORD: glossword
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: glossword18
+      MARIADB_USER: glossword
+      MARIADB_PASSWORD: glossword
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
       timeout: 5s
       interval: 10s
-      retries: 5
+      retries: 10
     networks:
       - default
 
@@ -57,4 +57,4 @@ services:
 
 volumes:
   mysql_data:
-    name: glossword_mysql_data
+    name: glossword_mariadb_data
