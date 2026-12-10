@@ -33,7 +33,9 @@ services:
       interval: 10s
       retries: 10
     networks:
-      - default
+      default:
+        aliases:
+          - mysql
 
   phpmyadmin:
     image: phpmyadmin:5
