@@ -517,13 +517,23 @@ function gw_get_settings()
                 @unlink($lock_file);
             }
 
-            $sys['server_proto'] = gw_get_protocol();
-            $sys['server_host'] = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
-            $sys['server_dir'] = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
-
-            $path_parts = explode('/', $sys['server_dir']);
-            unset($path_parts[count($path_parts) - 1]);
-            $sys['server_dir'] = implode('/', $path_parts);
+            /*
+             * db_config.php normally provides these values already. Only fill
+             * in what is missing and derive the base directory from the
+             * executing script (SCRIPT_NAME), never from REQUEST_URI: with
+             * PATH_INFO routing the latter can be "/index.php/term/1,5.xhtml",
+             * which made the "/gw_install/" segment grow on every redirect.
+             */
+            if (!isset($sys['server_proto'])) {
+                $sys['server_proto'] = gw_get_protocol();
+            }
+            if (!isset($sys['server_host'])) {
+                $sys['server_host'] = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+            }
+            if (!isset($sys['server_dir'])) {
+                $script_dir = str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : ''));
+                $sys['server_dir'] = ($script_dir === '.' || $script_dir === '/') ? '' : rtrim($script_dir, '/');
+            }
 
             gwtk_header($sys['server_proto'] . $sys['server_host'] . $sys['server_dir'] . '/gw_install/index.php');
             return [];
