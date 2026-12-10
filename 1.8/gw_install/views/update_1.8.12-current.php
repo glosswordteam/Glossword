@@ -80,7 +80,12 @@ try {
     $db->db_debug_q = false;
     $table = static fn ($name) => '`' . str_replace('`', '``', $db->dbprefix($name)) . '`';
     $query = static function ($sql, $binds = false, $return_object = true) use ($db, $fail) {
-        return $db->query($sql, $binds, $return_object) ?: $fail('Database operation failed. See the server log and retry.');
+        $result = $db->query($sql, $binds, $return_object);
+        if ($result === false) {
+            error_log('Glossword updater: database error ' . $db->_error_number() . ': ' . $db->_error_message());
+            $fail('Database operation failed. See the server log and retry.');
+        }
+        return $result;
     };
     $require_innodb = static function ($name) use ($query, $db, $fail) {
         $row = $query('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
