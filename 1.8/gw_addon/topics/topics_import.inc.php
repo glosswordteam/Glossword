@@ -35,7 +35,7 @@ if ($this->gw_this['vars']['post'] == '') {
     $strHelp .= '<dd>' . CRLF . '&lt;' . '?xml version="1.0" encoding="UTF-8"' . '?&gt;' .
         '<br />&lt;glossword&gt;' .
         '<br />&lt;topic id="1"&gt;' .
-        '<br />&#160;&lt;parameters&gt;&#8230;&lt;/parameters&gt;' .
+        '<br />&#160;&lt;parameters&gt;{"is_active":1,"topic_icon":""}&lt;/parameters&gt;' .
         '<br />&#160;&lt;entry&gt;' .
         '<br />&#160;&#160;&lt;lang xml:lang="en"&gt;' .
         '<br />&#160;&#160;&#160;&lt;topic_title&gt;&#8230;&lt;/topic_title&gt;' .
@@ -76,7 +76,7 @@ if ($this->gw_this['vars']['post'] == '') {
     $oDom->parse();
     $oDom->strData = '';
     $arXmlLine = $oDom->get_elements_by_tagname('topic');
-    $arQ = $q1 = [];
+    $arQ = [];
     $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics`';
     $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics_phrase`';
     /* */
@@ -84,36 +84,20 @@ if ($this->gw_this['vars']['post'] == '') {
     $this->str .= '<ul class="xt">';
     foreach ($arXmlLine as $k1 => $v1) {
         /* per each topic */
-        if (!isset($v1['children'])) {
-            continue;
-        }
         $id_topic = $oDom->get_attribute('id', $v1['tag'], $v1);
+        $q1 = null;
         /* <entry> */
-        foreach ($v1['children'] as $k2 => $v2) {
+        foreach ($v1['children'] ?? [] as $k2 => $v2) {
             if (!is_array($v2)) {
                 continue;
             }
             switch ($v2['tag']) {
                 case 'parameters':
-                    $q2 = [];
-                    $q1 = @unserialize(
-                        $oDom->get_content($v2),
-                        ['allowed_classes' => false]
-                    );
-                    $is_valid_parameters = is_array($q1);
-                    if ($is_valid_parameters) {
-                        foreach ($q1 as $parameter_value) {
-                            if (!is_scalar($parameter_value) && $parameter_value !== null) {
-                                $is_valid_parameters = false;
-                                break;
-                            }
-                        }
-                    }
-                    if (!$is_valid_parameters) {
+                    $q1 = $this->_decode_topic_parameters($oDom->get_content($v2));
+                    if ($q1 === null) {
                         $this->str .= '<li>' . $this->oL->m('reason_9') . '</li></ul>';
                         return;
                     }
-                    $q1['id_topic'] = $q2['id_topic'] = $id_topic;
                     break;
                 case 'entry':
                     if (!isset($v2['children'])) {
@@ -125,8 +109,9 @@ if ($this->gw_this['vars']['post'] == '') {
                         if (!is_array($v3) || !isset($v3['children'])) {
                             continue;
                         }
+                        $q2 = ['id_topic' => $id_topic];
                         foreach ($v3['children'] as $k4 => $v4) {
-                            if (trim($v4['tag']) == '') {
+                            if (!is_array($v4) || trim($v4['tag']) == '') {
                                 continue;
                             }
                             $q2[$v4['tag']] = $v4['value'];
@@ -138,6 +123,11 @@ if ($this->gw_this['vars']['post'] == '') {
                     break;
             }
         }
+        if ($q1 === null) {
+            $this->str .= '<li>' . $this->oL->m('reason_9') . '</li></ul>';
+            return;
+        }
+        $q1['id_topic'] = $id_topic;
         /* Set the current modification and creation dates */
         if (!isset($q1['date_created'])) {
             $q1['date_created'] = $q1['date_modified'] = $this->sys['time_now_gmt_unix'];

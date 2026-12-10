@@ -47,8 +47,7 @@ if ($this->gw_this['vars']['post'] == '') {
             unset($arV['date_modified']);
         }
         $xml .= CRLF . '<topic id="' . $id_topic . '">';
-        /* Now serialize all parameters. Fast and easy. */
-        $xml .= CRLF . "\t" . '<parameters><![CDATA[' . serialize($arV) . ']]></parameters>';
+        $xml .= CRLF . "\t" . $this->_encode_topic_parameters($arV);
         /* get topic names */
         $xml .= CRLF . "\t" . '<entry>';
         $arSql2 = $this->oDb->sqlExec($this->oSqlQ->getQ('get-topics-lang-adm', $id_topic));
