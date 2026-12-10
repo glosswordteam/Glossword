@@ -58,7 +58,15 @@ function setAll()
 {
     if (!fy.disabled)
     {
-        fy.value = "' . date("Y", $vars['min']) . '";
+        var from_year = "' . date("Y", $vars['min']) . '";
+        var to_year = "' . date("Y", $vars['max']) . '";
+        if (!Array.prototype.some.call(fy.options, function (option) { return option.value === from_year; })) {
+            fy.add(new Option(from_year, from_year));
+        }
+        if (!Array.prototype.some.call(ty.options, function (option) { return option.value === to_year; })) {
+            ty.add(new Option(to_year, to_year));
+        }
+        fy.value = from_year;
         fm.value = "' . date("m", $vars['min']) . '";
         fd.value = "' . date("d", $vars['min']) . '";
         fs.value = "' . date("H", $vars['min']) . ":" . date("i", $vars['min']) . ":" . date("s", $vars['min']) . '";
