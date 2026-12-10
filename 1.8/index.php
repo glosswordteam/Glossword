@@ -23,7 +23,7 @@ define('THIS_SCRIPT', 'index.php');
 define('GW_IS_BROWSE_WEB', 1);
 define('GW_IS_BROWSE_ADMIN', 0);
 /* Redirect to the installer before loading the database configuration. */
-if (!is_file('db_config.php') && !is_file('gw_temp/install_lock.txt') && is_file('gw_install/index.php')) {
+if ((!is_file('db_config.php') || filesize('db_config.php') === 0) && !is_file('gw_temp/install_lock.txt') && is_file('gw_install/index.php')) {
     /*
      * Build a root-relative target from the executing script directory. A
      * bare relative "gw_install/index.php" is resolved by the browser against
