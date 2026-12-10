@@ -177,8 +177,7 @@ INSERT INTO `{prefix}abbr` (`id_abbr`, `is_active`, `id_dict`, `id_group`) VALUE
 (202, 1, 0, 5),
 (203, 1, 0, 5),
 (204, 1, 0, 3),
-(205, 1, 0, 3),
-(206, 1, 0, 1);
+(205, 1, 0, 3);
 
 INSERT INTO `{prefix}abbr_phrase` (`id_abbr_phrase`, `id_abbr`, `id_lang`, `abbr_short`, `abbr_long`) VALUES
 (1, 161, 'en-utf8', 0x707265662e, 0x707265666978),
@@ -713,12 +712,7 @@ INSERT INTO `{prefix}abbr_phrase` (`id_abbr_phrase`, `id_abbr`, `id_lang`, `abbr
 (737, 204, 'es-utf8', 0x632e67c3a96e, 0x636f6dc3ba6e20656e206375616e746f20616c2067c3a96e65726f),
 (736, 204, 'ru-utf8', 0xd0bed0b1d1892ed180d0bed0b4, 0xd0bed0b1d189d0b8d0b920d180d0bed0b4),
 (739, 205, 'ru-utf8', 0xd0bcd0b62ed1802e, 0xd0bcd183d0b6d181d0bad0bed0b920d0b820d0b6d0b5d0bdd181d0bad0b8d0b920d180d0bed0b4),
-(734, 204, 'en-utf8', 0x632e67656e, 0x636f6d6d6f6e2067656e646572),
-(784, 206, 'es-utf8', 0x762e696e74722e, 0x766572626f20696e7472616e73697469766f),
-(783, 206, 'sk-utf8', '', ''),
-(782, 206, 'ru-utf8', 0xd0bdd0b5d0bfd0b5d180d0b5d1852e, 0xd0bdd0b5d0bfd0b5d180d0b5d185d0bed0b4d0bdd18bd0b920d0b3d0bbd0b0d0b3d0bed0bb),
-(781, 206, 'fr-utf8', '', ''),
-(780, 206, 'en-utf8', 0x696e74722e2076657262, 0x696e7472616e7369746976652076657262);
+(734, 204, 'en-utf8', 0x632e67656e, 0x636f6d6d6f6e2067656e646572);
 
 --
 -- Дамп данных таблицы `{prefix}component`
