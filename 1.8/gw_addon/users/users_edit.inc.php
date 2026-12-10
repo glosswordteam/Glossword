@@ -184,7 +184,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $file_location = $this->gw_this['vars']['_files']['file_location'];
     }
     /* */
-    if (!empty($file_location)) {
+    if (!empty($file_location) && ($file_location['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_NO_FILE) {
         $avatar_file = isset($file_location['tmp_name']) ? $file_location['tmp_name'] : '';
         $ar_img_size = $avatar_file ? @getimagesize($avatar_file) : false;
 
