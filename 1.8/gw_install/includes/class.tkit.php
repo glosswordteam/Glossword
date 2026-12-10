@@ -128,9 +128,9 @@ class tkit
             $filename = sprintf($path, $v);
             $a = [];
 
-            /* Serialized version */
+            /* JSON version */
             if (file_exists($filename) && !isset($this->f[$filename])) {
-                $a = @unserialize(file_get_contents($filename));
+                $a = json_decode(file_get_contents($filename), true);
 
                 if (!is_array($a)) {
                     $a = [];
@@ -195,4 +195,3 @@ class tkit
         return $this->_($pid);
     }
 }
-

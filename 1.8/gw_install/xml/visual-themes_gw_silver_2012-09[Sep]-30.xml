@@ -55,7 +55,6 @@
 <head>
 <title>{v:html_title}</title>
 <meta content="{v:content_type}; charset={v:charset}" http-equiv="Content-Type" />
-{meta:generator} 
 {meta:robots} 
 <meta content="{v:meta_description}" name="description" />
 <meta content="{v:meta_keywords}" name="keywords" />
@@ -451,7 +450,6 @@
 <head>
 <title>{v:html_title} - {l:print_version}</title>
 <meta content="{v:content_type}; charset={v:charset}" http-equiv="Content-Type" />
-<meta name="generator" content="Glossword version {v:glossword_version}"  />
 <meta name="description" content="{l:print_version} : {v:meta_description}"  />
 <meta content="{v:meta_keywords}" name="keywords" />
 <meta content="noarchive" name="robots" />
@@ -524,7 +522,6 @@
 <head>
 <title>{v:html_title}</title>
 <meta content="{v:content_type}; charset={v:charset}" http-equiv="Content-Type" />
-{meta:generator} 
 {meta:robots} 
 <meta content="{v:meta_description}" name="description" />
 <meta content="{v:meta_keywords}" name="keywords" />

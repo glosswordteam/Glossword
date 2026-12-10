@@ -479,6 +479,7 @@ function gw_setcookie($name, $value, $expires, $path = '/', $domain = '', $secur
  * Return system settings as key-value array.
  *
  * If settings are missing and installer exists, redirect to installation.
+ * Refuse to start with an incompatible database or during maintenance.
  *
  * @return array
  */
@@ -487,18 +488,52 @@ function gw_get_settings()
     global $oSqlQ, $oDb, $sys;
 
     $settings = [];
-    $settings_rows = $oDb->sqlRun($oSqlQ->getQ('get-settings'), 'st');
+    // The upgrade gate must see the current database state, not cached settings.
+    $settings_rows = [];
+    try {
+        $settings_rows = $oDb->sqlExec($oSqlQ->getQ('get-settings'));
+    } catch (mysqli_sql_exception $error) {
+        // A freshly created database has no tables (MySQL error 1146) and a
+        // database that has not been provisioned yet is absent (1049). Both
+        // mean the application is not installed, so fall through to the setup
+        // wizard instead of dying with a fatal database error.
+        if (!in_array($error->getCode(), [1049, 1146], true)) {
+            throw $error;
+        }
+        error_log('Glossword: database is not installed (' . $error->getMessage() . ')');
+    }
 
     /* No system settings found, run installer */
     if (empty($settings_rows)) {
         if (file_exists('gw_install/index.php')) {
-            $sys['server_proto'] = gw_get_protocol();
-            $sys['server_host'] = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
-            $sys['server_dir'] = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+            /*
+             * The installer lock asserts that an installation exists. When the
+             * database has no settings at all that assert is stale, for example
+             * after a container rebuild keeps gw_temp but recreates the
+             * database. Drop the stale lock so the setup wizard can run again.
+             */
+            $lock_file = __DIR__ . '/../gw_temp/install_lock.txt';
+            if (is_file($lock_file)) {
+                @unlink($lock_file);
+            }
 
-            $path_parts = explode('/', $sys['server_dir']);
-            unset($path_parts[count($path_parts) - 1]);
-            $sys['server_dir'] = implode('/', $path_parts);
+            /*
+             * db_config.php normally provides these values already. Only fill
+             * in what is missing and derive the base directory from the
+             * executing script (SCRIPT_NAME), never from REQUEST_URI: with
+             * PATH_INFO routing the latter can be "/index.php/term/1,5.xhtml",
+             * which made the "/gw_install/" segment grow on every redirect.
+             */
+            if (!isset($sys['server_proto'])) {
+                $sys['server_proto'] = gw_get_protocol();
+            }
+            if (!isset($sys['server_host'])) {
+                $sys['server_host'] = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+            }
+            if (!isset($sys['server_dir'])) {
+                $script_dir = str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : ''));
+                $sys['server_dir'] = ($script_dir === '.' || $script_dir === '/') ? '' : rtrim($script_dir, '/');
+            }
 
             gwtk_header($sys['server_proto'] . $sys['server_host'] . $sys['server_dir'] . '/gw_install/index.php');
             return [];
@@ -511,6 +546,32 @@ function gw_get_settings()
 
     foreach ($settings_rows as $row) {
         $settings[$row['settings_key']] = $row['settings_val'];
+    }
+
+    $release_version = require __DIR__ . '/../version.php';
+    $settings['version'] = trim($settings['version'] ?? '');
+    $installed_version = $settings['version'];
+    $message = match (true) {
+        !preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+\z/', $installed_version) =>
+            'The installed database version could not be determined.',
+        version_compare($installed_version, $release_version, '>') =>
+            'Glossword is temporarily unavailable. Restore compatible release files.',
+        $installed_version !== $release_version =>
+            'Glossword is temporarily unavailable. Run the updater at gw_install/index.php.',
+        isset($settings['upgrade_progress']) || !is_file(__DIR__ . '/../gw_temp/install_lock.txt') =>
+            'Glossword is in maintenance mode.',
+        default => null,
+    };
+    if ($message !== null) {
+        /* Keep version details in the server log, never in the public response. */
+        error_log(
+            'Glossword: request refused. Installed version: ' . $installed_version
+            . '. Files: ' . $release_version . '.'
+        );
+        http_response_code(503);
+        header('Content-Type: text/plain; charset=UTF-8');
+        header('Cache-Control: no-store');
+        exit($message);
     }
 
     return $settings;

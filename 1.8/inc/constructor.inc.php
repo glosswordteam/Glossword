@@ -1141,11 +1141,6 @@ $oTpl->addVal( 'v:site_desc', $sys['site_desc'] );
 $oTpl->addVal( 'v:site_name', $sys['site_name'] );
 /* I request you to retain the copyright notice! */
 $oTpl->addVal( 'v:copyright', $sys['str_branding'] );
-if ( $sys['str_branding'] )
-{
-	$oTpl->addVal( 'v:glossword_version', $sys['version'] );
-	$oTpl->addVal( 'meta:generator', '<meta content="Glossword version ' . $sys['version'] . '" name="generator"  />' );
-}
 $oTpl->addVal( 'l:srch_dict', $oL->m( 'srch_dict' ) );
 $oTpl->addVal( 'l:srch_topic', $oL->m( 'srch_topic' ) );
 $oTpl->AddVal( 'l:select_dict', $oL->m( 'srch_selectdict' ) );

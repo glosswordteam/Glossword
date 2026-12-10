@@ -35,7 +35,10 @@ function gw_image_resize($srcFile, $trgFile, $maxSize, $isDebug = 0)
 {
     global $sys, $oFunc;
 
-    if (!function_exists('imagecreatefrompng')) {
+    if (!function_exists('imagecreatefromgif')
+        || !function_exists('imagecreatefromjpeg')
+        || !function_exists('imagecreatefrompng')
+        || !function_exists('imagejpeg')) {
         return false;
     }
 
@@ -62,6 +65,8 @@ function gw_image_resize($srcFile, $trgFile, $maxSize, $isDebug = 0)
         $srcImage = imagecreatefromjpeg($srcFile);
     } elseif ($imageType == EXT_PNG) {
         $srcImage = imagecreatefrompng($srcFile);
+    } elseif ($imageType == EXT_GIF) {
+        $srcImage = imagecreatefromgif($srcFile);
     } else {
         return false;
     }
@@ -113,4 +118,3 @@ function gw_image_resize($srcFile, $trgFile, $maxSize, $isDebug = 0)
 
     return (bool) $oFunc->file_put_contents($trgFile, $imageContent);
 }
-

@@ -16,16 +16,16 @@ if (!defined('IS_CLASS_CI_DB')) {
     function ci_db($params, $path)
     {
         global $gw2_oDb;
-        include($path . '/DB_driver.php');
-        include($path . '/DB_active_rec.php');
-        include($path . '/DB_forge.php');
+        require_once $path . '/DB_driver.php';
+        require_once $path . '/DB_active_rec.php';
+        require_once $path . '/DB_forge.php';
         if (!class_exists('CI_DB')) {
             eval('class CI_DB extends CI_DB_active_record { }');
         }
         $driver = 'CI_DB_' . $params['dbdriver'] . '_driver';
         $forge = 'CI_DB_' . $params['dbdriver'] . '_forge';
-        include($path . '/' . $params['dbdriver'] . '/' . $params['dbdriver'] . '_driver.php');
-        include($path . '/' . $params['dbdriver'] . '/' . $params['dbdriver'] . '_forge.php');
+        require_once $path . '/' . $params['dbdriver'] . '/' . $params['dbdriver'] . '_driver.php';
+        require_once $path . '/' . $params['dbdriver'] . '/' . $params['dbdriver'] . '_forge.php';
         $gw2_oDb = new $driver($params);
         $gw2_oDb->initialize();
         $gw2_oDb->forge = new $forge;

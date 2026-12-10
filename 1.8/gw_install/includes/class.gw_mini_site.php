@@ -97,6 +97,8 @@ class gw_mini_site
      */
     public function __construct()
     {
+        $version = require __DIR__ . '/../../version.php';
+
         $this->V = new gw_var_store([
                                         'is_debug_time' => 0,
                                         'is_debug_tkit' => 0,
@@ -112,7 +114,7 @@ class gw_mini_site
                                         'path_includes' => 'includes',
                                         'path_db' => 'includes',
                                         'file_index' => 'index.php',
-                                        'version' => '1.8.14',
+                                        'version' => $version,
                                         'site_name' => 'Glossword',
                                         'site_desc' => 'Glossary compiler',
                                         'path_temp_app' => '../gw_temp',
@@ -448,26 +450,15 @@ class gw_mini_site
     }
 
     /**
-     * Escape a value without letting mysqli throw on PHP 8.
+     * Escape a MySQL identifier enclosed in backticks.
      *
-     * @param mixed $connection
-     * @param mixed $value
+     * @param mixed $identifier
      *
      * @return string
      */
-    private function _db_escape($connection, $value)
+    private function _db_escape_identifier($identifier)
     {
-        $value = (string) $value;
-
-        if (!($connection instanceof \mysqli)) {
-            return addslashes($value);
-        }
-
-        try {
-            return mysqli_real_escape_string($connection, $value);
-        } catch (\Throwable $e) {
-            return addslashes($value);
-        }
+        return str_replace('`', '``', (string) $identifier);
     }
 
     /**
@@ -620,7 +611,7 @@ class gw_mini_site
 
                 switch ($topic_item['tag']) {
                     case 'parameters':
-                        $topic_parameters = @unserialize($topic_item['value']);
+                        $topic_parameters = json_decode($topic_item['value'], true);
 
                         if (!is_array($topic_parameters)) {
                             $topic_parameters = [];
@@ -691,7 +682,7 @@ class gw_mini_site
 
                 switch ($page_item['tag']) {
                     case 'parameters':
-                        $page_parameters = @unserialize($page_item['value']);
+                        $page_parameters = json_decode($page_item['value'], true);
 
                         if (!is_array($page_parameters)) {
                             $page_parameters = [];
@@ -761,7 +752,7 @@ class gw_mini_site
      *
      * @param string $filename
      *
-     * @return bool
+     * @return bool Whether all database and file writes succeeded.
      */
     public function import_visual_themes_file($filename)
     {
@@ -789,11 +780,11 @@ class gw_mini_site
         $q1['id_theme'] = str_replace('_', '\\_', $q1['id_theme']);
 
         /* Clear settings for existing theme */
-        $this->oDb->delete('theme', ['id_theme' => $q1['id_theme']]);
-        $this->oDb->delete('theme_settings', ['id_theme' => $q1['id_theme']]);
-
-        /* Insert new */
-        $this->oDb->insert('theme', $q1);
+        if (!$this->oDb->delete('theme', ['id_theme' => $q1['id_theme']])
+            || !$this->oDb->delete('theme_settings', ['id_theme' => $q1['id_theme']])
+            || !$this->oDb->insert('theme', $q1)) {
+            return false;
+        }
 
         foreach ($ar_data['style'][0]['value']['group'] as $ar_v1) {
             $id_group = $ar_v1['attributes']['id'];
@@ -818,22 +809,19 @@ class gw_mini_site
                         case 'binary':
                             $binary_filename = $this->g('path_temp_app') . '/t/' . $theme_dir . '/' . $ar_v3['attributes']['key'];
                             $binary_value = isset($ar_v3['value']) ? (string) $ar_v3['value'] : '';
-                            $this->oFunc->file_put_contents(
-                                $binary_filename,
-                                pack('H' . strlen($binary_value), $binary_value),
-                                'w'
-                            );
+                            $binary_data = hex2bin($binary_value);
+                            if ($binary_data === false
+                                || !$this->oFunc->file_put_contents($binary_filename, $binary_data, 'w')
+                                || ($binary_data !== '' && @file_get_contents($binary_filename) !== $binary_data)) {
+                                return false;
+                            }
                             break;
                     }
                 }
             }
         }
 
-        if (!empty($q2)) {
-            $this->oDb->insert('theme_settings', $q2);
-        }
-
-        return true;
+        return empty($q2) || $this->oDb->insert('theme_settings', $q2);
     }
 
     /**

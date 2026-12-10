@@ -9,7 +9,17 @@ This file provides context and working rules for AI coding assistants contributi
 Glossword is a PHP-based glossary/dictionary compiler.
 
 - **Runtime target:** the latest PHP 8.5.x release line; all new code must run on PHP 8.5.x
-- **Database target:** MySQL 5.7, with a forward path to MySQL 8
+- **Database target:** MariaDB 11.8 (local development stack), compatible with MySQL 8
+
+The application release version is defined in `1.8/version.php`. Installer
+metadata and update scripts must read it rather than duplicate the current
+release number.
+
+The version badge in `README.markdown` must show the release version of the
+branch (for example, `1.8.15` on `1.8.15-dev`). Use a static Shields badge
+and update it in the same change as `1.8/version.php`. Do not use the GitHub
+latest-release badge for this purpose: it can show a different branch's release.
+
 ---
 
 ## Agent Response Rules
@@ -135,7 +145,7 @@ If these areas are changed, there must be a clear reason such as protocol redesi
 
 - Use `gw_get_tbl_name('<table_name>')` instead of `$this->sys['tbl_prefix'].'<table_name>'`.
 - `$this->gw_this['vars']` is already normalized, filtered, and validated; do **not** re-normalize it and do **not** re-apply defaults in business code.
-- SQL queries must be compatible with MySQL 5.7 and written with future MySQL 8 compatibility in mind.
+- SQL queries must be compatible with MariaDB 11.8 and MySQL 8.
 - Inside loops over DB result rows, do **not** add redundant key existence checks for columns that are already selected by the query.
 - Preserve existing public API names, request keys, and protocol-level parameter names unless the task explicitly requires changing them.
 
@@ -162,7 +172,7 @@ Guidelines:
 
 ## Database Conventions
 
-- SQL must be compatible with MySQL 5.7, with a forward path to MySQL 8.
+- SQL must be compatible with MariaDB 11.8 and MySQL 8.
 - Avoid MySQL-8-only syntax unless the task explicitly requires it and compatibility impact is addressed.
 - Reuse the project's existing DB helpers and query style instead of introducing a parallel DB access approach.
 - Keep schema-related assumptions compatible with legacy import/export and dictionary field definitions.

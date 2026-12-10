@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 /* */
 $this->oChecker->SetCfg($this->oXml->get('reqcheck_glossword.xml'));
 $ar_info = $this->oChecker->GetInfo();
+$ar_info['version'] = $this->g('version');
 $ar_results = $this->oChecker->GetResults();
 $points = $this->oChecker->GetPoints();
 

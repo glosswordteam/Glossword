@@ -7,7 +7,7 @@
  *  Project  : Glossword installation
  *  Language : Georgian
  *  Charset  : UTF-8
- *  Phrases  : 84
+ *  Phrases  : 92
  *  Location : locale/georgian-gwinstall-global.php
  *  Created  : 06 Dec 2026
  *  ------------------------------------------------------

@@ -28,9 +28,12 @@ define('GW_IS_BROWSE_ADMIN', 1);
 /* Maximum error control when in admin mode */
 error_reporting(E_ALL);
 /* Admin is available only after installation is complete. */
-if (!is_file('gw_temp/install_lock.txt')) {
+if (!is_file('db_config.php') && !is_file('gw_temp/install_lock.txt')) {
     if (is_file('gw_install/index.php')) {
-        header('Location: gw_install/index.php');
+        /* Root-relative path; REQUEST_URI may contain PATH_INFO routing. */
+        $script_dir = str_replace('\\', '/', dirname(isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : ''));
+        $script_dir = ($script_dir === '.' || $script_dir === '/') ? '' : rtrim($script_dir, '/');
+        header('Location: ' . $script_dir . '/gw_install/index.php', true, 303);
         exit;
     }
     http_response_code(503);
@@ -926,4 +929,3 @@ $str_output = gw_admin_add_csrf_fields($str_output, $oSess->get_csrf_token());
 print $str_output;
 
 #print_r($_POST);
-

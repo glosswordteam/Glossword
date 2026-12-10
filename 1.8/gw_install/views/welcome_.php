@@ -35,6 +35,9 @@ foreach (glob($this->g('path_views') . '/update_1*.php') as $filename) {
     $filename = str_replace([$this->g('path_views') . '/', '.php'], '', $filename);
     list($target, $action) = explode("_", $filename);
     list($version_from, $version_to) = explode("-", $action);
+    if ($version_to === 'current') {
+        $version_to = $this->g('version');
+    }
     list($version_to1, $version_to2, $version_to3) = sscanf($version_to, "%d.%d.%d");
     /* sprintf() is used for re-ordering */
     /* Item: Update from %1 to %2 */

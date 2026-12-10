@@ -10,8 +10,8 @@ Glossword – nemokama, savarankiškai talpinama programa daugiakalbiams
 Žiniatinklio administravimo skydelyje galima tvarkyti terminus, temas ir
 vertimus bei keisti svetainės išvaizdą naudojant vizualines temas.
 
-- Naujausia laida: [1.8.14](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
-- Atsisiųsti išeities kodą: [1.8.14 ZIP archyvas](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.14.zip)
+- Naujausia laida: [1.8.15](https://github.com/glosswordteam/Glossword/releases/tag/1.8.15)
+- Atsisiųsti išeities kodą: [1.8.15 ZIP archyvas](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.15.zip)
 
 Išeities kodo archyve yra visa saugykla. Atskira programa yra kataloge
 `1.8/`; įkelkite šio katalogo **turinį** į savo svetainės dokumentų šakninį
@@ -21,14 +21,14 @@ Reikalavimai
 ------------
 
 - PHP 8.5.x su `mbstring`, `mysqli`, `xml` ir `gd` plėtiniais.
-- MySQL 5.7 arba MySQL 8.0.
+- MariaDB 11.8 (naudojama vietinei plėtrai) arba MySQL 8.0.
 - PHP vykdymui sukonfigūruotas žiniatinklio serveris ir leidimas diegimo
   programai bei programai rašyti konfigūracijos ir laikinuosius failus.
 
 Diegimas
 --------
 
-1. Atsisiųskite ir išskleiskite [naujausios laidos išeities kodo archyvą](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.14.zip).
+1. Atsisiųskite ir išskleiskite [naujausios laidos išeities kodo archyvą](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.15.zip).
 2. Įkelkite katalogo `1.8/` turinį į svetainės dokumentų šakninį katalogą.
    Nepaverskite saugyklos šakninio katalogo vieša svetaine.
 3. Sukurkite tuščią MySQL duomenų bazę ir naudotoją, turintį teisę kurti bei
@@ -42,23 +42,26 @@ Diegimas
 Atnaujinimas
 ------------
 
-Prieš atnaujindami sukurkite duomenų bazės ir visų programos failų atsargines
-kopijas. Atsisiųskite naują laidą, pakeiskite programos failus katalogo
-`1.8/` turiniu ir palikite esamą `db_config.php` bei pasirinktinius failus.
-Atnaujindami duomenų bazę atlikite konkrečiai versijai nurodytus veiksmus.
+Prieš išskleisdami naują laidą, žiniatinklio serveryje įjunkite priežiūros
+režimą. Kol vedlys atrakintas, leiskite juo naudotis tik operatoriui.
+Glossword nekuria atsarginių kopijų ir jų nereikalauja. Atsarginėmis kopijomis
+ir atkūrimu operatorius rūpinasi už programos ribų pasirinktomis priemonėmis.
 
-1.8.14 diegimo vedlys gali tiesiogiai atnaujinti **1.8.12** ir **1.8.13**:
+1.8.15 diegimo vedlys gali tiesiogiai atnaujinti **1.8.12**, **1.8.13** ir
+**1.8.14**. Jis patikrina duomenų bazės schemą ir atlieka tik trūkstamus
+pakeitimus:
 
-1. Įkelkite 1.8.14 failus, išsaugodami `db_config.php` ir savo failus.
+1. Įkelkite 1.8.15 failus, išsaugodami `db_config.php` ir savo failus.
 2. Ištrinkite `gw_temp/install_lock.txt`.
 3. Atidarykite `gw_install/index.php` ir paleiskite
-   **Update from 1.8.12 to 1.8.14**. Kol nėra užrakto failo, svetainė ir
-   administravimo skydelis nukreipiami į diegimo vedlį.
+   **Update from 1.8.12 to 1.8.15**. Kol atnaujinimas nebaigtas, duomenų bazės
+   versija nesikeičia ir programa nepaleidžiama. Atnaujinimui nutrūkus,
+   vėl atidarykite vedlį ir tęskite nuo išsaugoto žingsnio.
 4. Baigę atnaujinti patikrinkite, ar vėl sukurtas
    `gw_temp/install_lock.txt`.
 
 Atnaujinant iš **1.8.12**, vedlys vizualines temas importuoja iš naujo, todėl
-jų pakeitimai perrašomi. Atnaujinant iš **1.8.13**, temos išsaugomos.
+jų pakeitimai perrašomi. Atnaujinant iš **1.8.13** arba **1.8.14**, temos išsaugomos.
 
 Senesnes versijas pirmiausia reikia atnaujinti iki 1.8.12. 1.8.9, 1.8.10 ir
 1.8.11 atnaujinimo scenarijus rasite
@@ -72,7 +75,7 @@ Nukopijuokite reikiamus scenarijus nurodyta tvarka į `gw_install/views/`.
 Prieš kiekvieną atnaujinimą pašalinkite `gw_temp/install_lock.txt`, atidarykite
 `gw_install/index.php` ir paleiskite kitą atnaujinimą. Pasiekę 1.8.12,
 pašalinkite nukopijuotus scenarijus ir paleiskite atnaujinimą iš 1.8.12 į
-1.8.14.
+1.8.15.
 
 Pagalba ir pritaikymas
 ---------------------
@@ -83,14 +86,15 @@ Nurodykite Glossword, PHP ir MySQL versijas, problemos atkūrimo veiksmus ir
 reikšmingus klaidos pranešimus. Neskelbkite slaptažodžių, duomenų bazės
 prisijungimo duomenų ar kitos privačios informacijos.
 
-Šios versijos pakeitimus rasite [1.8.14 laidos pastabose](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14).
+Šios versijos pakeitimus rasite [1.8.15 laidos pastabose](https://github.com/glosswordteam/Glossword/releases/tag/1.8.15).
 
 Vietinė plėtra naudojant Docker
 -------------------------------
 
-Saugykloje yra vietinei plėtrai skirta Docker Compose konfigūracija. Ji
-paleidžia programą iš `1.8/` katalogo su PHP 8.5 ir Apache, MySQL 5.7 bei
-phpMyAdmin.
+Saugykloje yra dvi vietinei plėtrai skirtos Docker Compose konfigūracijos:
+`docker-compose.yml` ir `docker-compose.macos.yml`. Abi paleidžia programą iš
+`1.8/` katalogo su PHP 8.5 ir Apache, o duomenų bazės paslaugai `db`
+naudoja `mariadb:11.8`. Duomenų bazei valdyti galima naudoti phpMyAdmin.
 
 > **Tik plėtrai.** Konfigūracijoje naudojami nekintami slaptažodžiai,
 > phpMyAdmin pasiekiamas neprisijungus, o įrašomuose kataloguose leidžiama
@@ -101,25 +105,23 @@ phpMyAdmin.
 
 - Docker Engine su Compose papildiniu (`docker compose`) arba Docker Desktop.
 - Pagrindiniame kompiuteryje turi būti laisvi prievadai `8082` ir `8182`.
-- Numatytoji konfigūracija reikalauja x86-64 pagrindinio kompiuterio arba
-  emuliacijos: `mysql:5.7` atvaizdas skelbiamas tik `linux/amd64` platformai.
-  „Apple silicon“ („Mac“ su M serijos procesoriais) naudokite macOS Compose
-  konfigūraciją, kurioje naudojama MariaDB 11.8.
+- Numatytoji konfigūracija veikia x86-64 ir „Apple silicon“ platformose.
+  Atskira macOS konfigūracija tebėra prieinama esamoms įdiegtims.
 
 ### Paslaugos
 
 | Paslauga | Konteineris | Adresas | Paskirtis |
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
-| `mysql` | `glossword-mysql` | nepaskelbtas | MySQL 5.7; duomenys tome `glossword_mysql_data` |
-| `mysql` (macOS) | `glossword-macos-mysql` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_macos_mysql_data` |
+| `db` | `glossword-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_mariadb_data` |
+| `db` (macOS) | `glossword-macos-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, prisijungta kaip `glossword` |
 
 Konfigūracijoje sukuriami duomenų bazės prisijungimo duomenys:
 
 | Nustatymas | Reikšmė |
 |---|---|
-| Pagrindinis kompiuteris | `mysql` |
+| Pagrindinis kompiuteris | `db` |
 | Duomenų bazė | `glossword18` |
 | Naudotojas | `glossword` |
 | Slaptažodis | `glossword` |
@@ -155,7 +157,7 @@ PHP failų ir šablonų pakeitimai įsigalioja neatkūrus atvaizdo.
 
    - Pasirinkite **New installation** ir sutikite su licencija.
    - **Duomenų bazės konfigūracija:**
-     - **Database host:** `mysql`. Vedlys siūlo `localhost`, kuris Docker
+     - **Database host:** `db`. Vedlys siūlo `localhost`, kuris Docker
        aplinkoje neveikia.
      - **Database username / password:** `glossword` / `glossword`.
      - **Table prefix:** `gw_`.
@@ -186,15 +188,15 @@ docker compose up -d                 # paleisti konteinerius
 docker compose stop                  # sustabdyti konteinerius, išsaugoti duomenis
 docker compose logs -f php           # Apache prieigos ir klaidų žurnalas
 docker compose exec php bash         # atverti apvalkalą PHP konteineryje
-docker compose exec mysql mysql -uglossword -pglossword glossword18   # MySQL klientas
+docker compose exec db mariadb -uglossword -pglossword glossword18   # MariaDB klientas
 docker compose up -d --build php     # atkurti pakeitus Dockerfile arba docker/php.ini
 ```
 
 Duomenų bazės atsarginės kopijos kūrimas ir atkūrimas:
 
 ```sh
-docker compose exec -T mysql mysqldump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mysql -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Pradėti iš naujo
@@ -213,7 +215,7 @@ Tada dar kartą paleiskite diegimo vedlį, kaip aprašyta skyriuje [Pirmasis pal
 
 | Failas | Paskirtis |
 |---|---|
-| `docker-compose.yml` | Paslaugos, prievadai, prisijungimo duomenys ir MySQL tomas |
+| `docker-compose.yml` | Paslaugos, prievadai, prisijungimo duomenys ir MariaDB tomas |
 | `docker-compose.macos.yml` | „Apple silicon“ konfigūracija su MariaDB 11.8 |
 | `Dockerfile` | PHP atvaizdas: `php:8.5.13-apache` su `mysqli`, `gd`, `mbstring`, `xmlreader` |
 | `entrypoint.sh` | Suteikia rašymo teises `gw_temp/`, `gw_install/temp/` ir `db_config.php`, tada paleidžia Apache |
@@ -222,12 +224,9 @@ Tada dar kartą paleiskite diegimo vedlį, kaip aprašyta skyriuje [Pirmasis pal
 | `docker/config.user.inc.php` | phpMyAdmin nustatymai |
 | `1.8/db_config.php` | Glossword duomenų bazės ir URL nustatymai, kuriuos įrašo vedlys |
 
-Standartinėje konfigūracijoje MySQL naudoja numatytuosius `mysql:5.7`
-atvaizdo nustatymus, kaip ir dauguma prieglobos paslaugų teikėjų.
-Numatytajame `sql_mode` yra `ONLY_FULL_GROUP_BY` ir
-`STRICT_TRANS_TABLES`, todėl užklausos, neveikiančios įprastame produkciniame
-serveryje, neveiks ir vietoje. Neatlaisvinkite `sql_mode`, kad užklausa
-veiktų – pataisykite pačią užklausą.
+MariaDB ir MySQL skiriasi SQL elgsena ir numatytaisiais `sql_mode` nustatymais.
+Jei svarbus suderinamumas su MySQL, pakeitimus tikrinkite ir su MariaDB 11.8,
+ir su MySQL 8.
 
 Norėdami naudoti kitus pagrindinio kompiuterio prievadus, pakeiskite
 naudojamo Compose failo (`docker-compose.yml` arba

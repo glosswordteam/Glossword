@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><glossword>
 <topic id="1">
-	<parameters><![CDATA[a:5:{s:7:"id_user";s:1:"2";s:9:"is_active";s:1:"1";s:8:"int_sort";s:2:"10";s:9:"id_parent";s:1:"0";s:10:"topic_icon";s:0:"";}]]></parameters>
+	<parameters><![CDATA[{"id_user":"2","is_active":"1","int_sort":"10","id_parent":"0","topic_icon":""}]]></parameters>
 	<entry>
 		<lang xml:lang="en">
 			<topic_title><![CDATA[The list of dictionaries]]></topic_title>

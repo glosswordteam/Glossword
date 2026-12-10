@@ -221,7 +221,34 @@ class gw_addon_topic_admin extends gw_addon
         return $oForm->Output($str_form);
     }
 
-    /* */
+    /** Format topic settings as a JSON object in an XML element. */
+    private function _encode_topic_parameters(array $parameters): string
+    {
+        // Escape '>' in JSON strings so they cannot close the CDATA section.
+        $json = json_encode((object) $parameters, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
+
+        return '<parameters><![CDATA[' . $json . ']]></parameters>';
+    }
+
+    /** Decode an XML settings object into a flat map of topic columns. */
+    private function _decode_topic_parameters(string $json): ?array
+    {
+        $parameters = json_decode($json);
+        if (!$parameters instanceof stdClass) {
+            return null;
+        }
+
+        $columns = ['id_user', 'is_active', 'int_sort', 'int_items', 'id_parent', 'date_created', 'date_modified', 'topic_icon'];
+        foreach ($parameters as $column => $value) {
+            if (!in_array($column, $columns, true) || (!is_scalar($value) && $value !== null)) {
+                return null;
+            }
+        }
+
+        return (array) $parameters;
+    }
+
+    /** Export topics as XML with JSON settings. */
     public function export()
     {
         if ($this->gw_this['vars']['post'] == '') {
@@ -250,8 +277,7 @@ class gw_addon_topic_admin extends gw_addon
                     unset($arV['date_modified']);
                 }
                 $xml .= CRLF . '<topic id="' . $id_topic . '">';
-                /* Now serialize all parameters. Fast and easy. */
-                $xml .= CRLF . "\t" . '<parameters><![CDATA[' . serialize($arV) . ']]></parameters>';
+                $xml .= CRLF . "\t" . $this->_encode_topic_parameters($arV);
                 /* get topic names */
                 $xml .= CRLF . "\t" . '<entry>';
                 $arSql2 = $this->oDb->sqlExec($this->oSqlQ->getQ('get-topics-lang-adm', $id_topic));
@@ -366,9 +392,10 @@ class gw_addon_topic_admin extends gw_addon
         return $oForm->Output($str_form);
     }
 
-    /* */
+    /** Import topics from XML with JSON settings. */
     public function import()
     {
+        global $strR;
         $ar_req_fields = [];
         if ($this->gw_this['vars']['post'] == '') {
             $arV = [];
@@ -383,7 +410,7 @@ class gw_addon_topic_admin extends gw_addon
             $strHelp .= '<dd>' . CRLF . '&lt;' . '?xml version="1.0" encoding="UTF-8"' . '?&gt;' .
                 '<br />&lt;glossword&gt;' .
                 '<br />&lt;topic id="1"&gt;' .
-                '<br />&#160;&lt;parameters&gt;&#8230;&lt;/parameters&gt;' .
+                '<br />&#160;&lt;parameters&gt;{"is_active":1,"topic_icon":""}&lt;/parameters&gt;' .
                 '<br />&#160;&lt;entry&gt;' .
                 '<br />&#160;&#160;&lt;lang xml:lang="en"&gt;' .
                 '<br />&#160;&#160;&#160;&lt;topic_title&gt;&#8230;&lt;/topic_title&gt;' .
@@ -418,27 +445,31 @@ class gw_addon_topic_admin extends gw_addon
             $oDom->parse();
             $oDom->strData = '';
             $arXmlLine = $oDom->get_elements_by_tagname('topic');
-            $arQ = $q1 = [];
+            if (!$arXmlLine) {
+                $strR .= $this->str . '<ul class="xt"><li>' . $this->oL->m('reason_9') . '</li></ul>';
+                return;
+            }
+            $arQ = [];
             $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics`';
             $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics_phrase`';
             /* */
             $this->str .= '<ul class="xt">';
             foreach ($arXmlLine as $k1 => $v1) {
                 /* per each topic */
-                if (!isset($v1['children'])) {
-                    continue;
-                }
                 $id_topic = $oDom->get_attribute('id', $v1['tag'], $v1);
+                $q1 = null;
                 /* <entry> */
-                foreach ($v1['children'] as $k2 => $v2) {
+                foreach ($v1['children'] ?? [] as $k2 => $v2) {
                     if (!is_array($v2)) {
                         continue;
                     }
                     switch ($v2['tag']) {
                         case 'parameters':
-                            $q2 = [];
-                            $q1 = unserialize($oDom->get_content($v2));
-                            $q1['id_topic'] = $q2['id_topic'] = $id_topic;
+                            $q1 = $this->_decode_topic_parameters($oDom->get_content($v2));
+                            if ($q1 === null) {
+                                $strR .= $this->str . '<li>' . $this->oL->m('reason_9') . '</li></ul>';
+                                return;
+                            }
                             break;
                         case 'entry':
                             if (!isset($v2['children'])) {
@@ -450,8 +481,9 @@ class gw_addon_topic_admin extends gw_addon
                                 if (!is_array($v3) || !isset($v3['children'])) {
                                     continue;
                                 }
+                                $q2 = ['id_topic' => $id_topic];
                                 foreach ($v3['children'] as $k4 => $v4) {
-                                    if (trim($v4['tag']) == '') {
+                                    if (!is_array($v4) || trim($v4['tag']) == '') {
                                         continue;
                                     }
                                     $q2[$v4['tag']] = $v4['value'];
@@ -462,6 +494,11 @@ class gw_addon_topic_admin extends gw_addon
                             break;
                     }
                 }
+                if ($q1 === null) {
+                    $strR .= $this->str . '<li>' . $this->oL->m('reason_9') . '</li></ul>';
+                    return;
+                }
+                $q1['id_topic'] = $id_topic;
                 if (!isset($q1['date_created'])) {
                     $q1['date_created'] = $q1['date_modified'] = $this->sys['time_now_gmt_unix'];
                 }
@@ -478,7 +515,6 @@ class gw_addon_topic_admin extends gw_addon
                 $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ']);
             }
         }
-        global $strR;
         $strR .= $this->str;
     }
 

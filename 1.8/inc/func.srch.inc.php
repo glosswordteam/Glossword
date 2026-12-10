@@ -247,7 +247,7 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 				/* Search by fields */
 				foreach ($a_search_params['in'] as $inK => $inV)
 				{
-					$tmp['arIn'][] = $inV;
+					$tmp['arIn'][] = (int) $inV;
 				}
 				$sql_term_match = 'AND m.term_match IN (' . implode( ', ', $tmp['arIn'] ) . ') AND t.is_active != "3"';
 				$sql_term_match_all = 'WHERE t.is_active != "3"';

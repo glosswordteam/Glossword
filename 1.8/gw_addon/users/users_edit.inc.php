@@ -184,45 +184,45 @@ if ($this->gw_this['vars']['post'] == '') {
         $file_location = $this->gw_this['vars']['_files']['file_location'];
     }
     /* */
-    if (!empty($file_location)) {
+    if (!empty($file_location) && ($file_location['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_NO_FILE) {
         $avatar_file = isset($file_location['tmp_name']) ? $file_location['tmp_name'] : '';
-        if ($avatar_file) {
-            $ar_img_size = getimagesize($avatar_file);
+        $ar_img_size = $avatar_file ? @getimagesize($avatar_file) : false;
 
-            switch ($ar_img_size[2]) {
-                case IMAGETYPE_GIF:
-                case IMAGETYPE_JPEG:
-                case IMAGETYPE_PNG:
-                    $bSuccess = true;
-                    break;
-                default:
+        if ($bSuccess && (!$ar_img_size || !isset($ar_img_size[2]) || !in_array($ar_img_size[2], [IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_PNG], true))) {
+            $bSuccess = false;
+        } elseif ($bSuccess && is_uploaded_file($avatar_file)) {
+            $file_target = bin2hex(random_bytes(16)) . '.jpg';
+            $avatar_path = $this->sys['path_temporary'] . '/a/' . $file_target;
+
+            /* Create the avatar directory before moving the uploaded file. */
+            $this->oFunc->file_put_contents($avatar_path, '');
+            if (move_uploaded_file($avatar_file, $avatar_path)) {
+                include_once($this->sys['path_include'] . '/func.img.inc.php');
+
+                if (!gw_image_resize($avatar_path, $avatar_path, $this->sys['avatar_max_x'], 0)) {
+                    @unlink($avatar_path);
                     $bSuccess = false;
-                    break;
-            }
+                } else {
+                    $ar_img_size = getimagesize($avatar_path);
 
-            if ($bSuccess) {
-                $file_target = urlencode($this->sys['time_now'] . '_' . $file_location['name']);
-                /* Create directory */
-                $this->oFunc->file_put_contents($this->sys['path_temporary'] . '/a/' . $file_target, '');
-                if (is_uploaded_file($avatar_file)
-                    && move_uploaded_file($avatar_file, $this->sys['path_temporary'] . '/a/' . $file_target)
-                ) {
-                    /* remove old avatar, image could not exist */
-                    if (isset($ar_user['user_settings']['avatar_img']) && $ar_user['user_settings']['avatar_img'] != '') {
-                        @unlink($sys['path_temporary'] . '/a/' . $ar_user['user_settings']['avatar_img']);
+                    if (!$ar_img_size) {
+                        @unlink($avatar_path);
+                        $bSuccess = false;
+                    } else {
+                        /* Remove old avatar after the new image is safely stored. */
+                        if (isset($ar_user['user_settings']['avatar_img']) && $ar_user['user_settings']['avatar_img'] != '') {
+                            @unlink($this->sys['path_temporary'] . '/a/' . $ar_user['user_settings']['avatar_img']);
+                        }
+                        $arPost['user_settings']['avatar_img_x'] = $ar_img_size[0];
+                        $arPost['user_settings']['avatar_img_y'] = $ar_img_size[1];
+                        $arPost['user_settings']['avatar_img'] = $file_target;
                     }
-                    /* resize image: source path, target path, max x, lib, debug */
-                    if (($ar_img_size[0] > $this->sys['avatar_max_x'])
-                        || ($ar_img_size[1] > $this->sys['avatar_max_y'])) {
-                        include_once($this->sys['path_include'] . '/func.img.inc.php');
-                        gw_image_resize($this->sys['path_temporary'] . '/a/' . $file_target, $this->sys['path_temporary'] . '/a/' . $file_target, $this->sys['avatar_max_x'], 0);
-                        $ar_img_size = getimagesize($this->sys['path_temporary'] . '/a/' . $file_target);
-                    }
-                    $arPost['user_settings']['avatar_img_x'] = $ar_img_size[0];
-                    $arPost['user_settings']['avatar_img_y'] = $ar_img_size[1];
-                    $arPost['user_settings']['avatar_img'] = $file_target;
                 }
+            } else {
+                $bSuccess = false;
             }
+        } elseif ($bSuccess) {
+            $bSuccess = false;
         }
     } // $file_location
 

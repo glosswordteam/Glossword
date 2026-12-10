@@ -5,13 +5,17 @@
 Glossword
 =========
 
+[![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white&style=flat-square)](#requirements)
+[![Glossword 1.8.15](https://img.shields.io/badge/version-1.8.15-blue?style=flat-square)](1.8/version.php)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white&style=flat-square)](docker-compose.yml)
+
 Glossword is a free, self-hosted application for creating and publishing
 multilingual dictionaries, glossaries, and encyclopedias. Its web-based
 administration panel lets you manage terms, topics, and translations, and
 customize the site's appearance with visual themes.
 
-- Latest release: [1.8.14](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
-- Download source: [1.8.14 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.14.zip)
+- Latest release: [1.8.15](https://github.com/glosswordteam/Glossword/releases/tag/1.8.15)
+- Download source: [1.8.15 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.15.zip)
 
 The source archive contains the full repository. The standalone application
 is in `1.8/`; upload the **contents** of that directory to your website's
@@ -21,17 +25,17 @@ Requirements
 ------------
 
 - PHP 8.5.x, with `mbstring`, `mysqli`, `xml`, and `gd` extensions.
-- MySQL 5.7 or MySQL 8.0.
+- MariaDB 11.8 (used by the local development stack) or MySQL 8.0.
 - A web server configured to run PHP, plus permission for the installer and
   application to write their configuration and temporary files.
 
 Install
 -------
 
-1. Download and extract the [latest source archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.14.zip).
+1. Download and extract the [latest source archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.15.zip).
 2. Upload the contents of its `1.8/` directory to your website's document
    root. Do not expose the repository root as the website.
-3. Create an empty MySQL database and a database user with permission to
+3. Create an empty database and a database user with permission to
    create and update tables in it.
 4. Open `https://your-domain.example/gw_install/index.php` and follow the
    setup wizard. Enter the database details and create the administrator
@@ -42,25 +46,28 @@ Install
 Update
 ------
 
-Before updating, back up both the database and all application files.
-Download the new release, replace the application files with the contents
-of its `1.8/` directory, and keep your existing `db_config.php` and any
-custom files. Follow the version-specific steps below to run the database
-update.
+Before unpacking the release, put the site in maintenance mode at the web
+server. Keep the installer accessible only to the operator while it is
+unlocked. Glossword does not create or require a backup. The operator manages
+backups and recovery outside the application using tools of their choice.
 
-The 1.8.14 setup wizard updates **1.8.12** and **1.8.13** directly:
+The 1.8.15 setup wizard updates **1.8.12**, **1.8.13**, and **1.8.14**
+directly. It checks the database schema and applies only any missing changes,
+so existing installations can update straight to 1.8.15:
 
-1. Upload the 1.8.14 files, preserving `db_config.php` and your custom files.
+1. Upload the 1.8.15 files, preserving `db_config.php` and your custom files.
 2. Delete `gw_temp/install_lock.txt`.
-3. Open `gw_install/index.php` and run **Update from 1.8.12 to 1.8.14**.
-   The site and administration panel redirect to the setup wizard while the
-   lock file is absent.
+3. Open `gw_install/index.php` and run **Update from 1.8.12 to 1.8.15**.
+   Continue until the updater reports completion. If interrupted, reopen
+   the same updater and continue from its saved progress. Until completion,
+   the database version stays unchanged and the application refuses to start.
 4. When the update completes, confirm that `gw_temp/install_lock.txt` has
-   been created again.
+   been created again, then disable web server maintenance mode. To roll
+   back a partially applied upgrade, restore both the database and files.
 
 When updating from **1.8.12**, the updater imports visual themes again, so
-custom changes to those themes are overwritten. When updating from
-**1.8.13**, themes are kept.
+custom changes to those themes are overwritten. When updating from **1.8.13**
+or **1.8.14**, themes are kept.
 
 Older versions need an intermediate update to 1.8.12 first. The 1.8.9,
 1.8.10, and 1.8.11 update scripts are available in the
@@ -73,26 +80,27 @@ Older versions need an intermediate update to 1.8.12 first. The 1.8.9,
 Copy the required scripts, in order, into `gw_install/views/`. For each
 update, remove `gw_temp/install_lock.txt`, open `gw_install/index.php`, and
 run the next update. Remove the copied scripts after reaching 1.8.12, then
-run the 1.8.12 to 1.8.14 update.
+run the 1.8.12 to 1.8.15 update.
 
 Help and customization
 ----------------------
 
 For installation help, customization questions, or to report a problem,
 open an [issue](https://github.com/glosswordteam/Glossword/issues). Include
-your Glossword, PHP, and MySQL versions, the steps to reproduce the problem,
-and any relevant error message. Do not post passwords, database
+your Glossword, PHP, and database versions, the steps to reproduce the
+problem, and any relevant error message. Do not post passwords, database
 credentials, or other private information.
 
-See the [1.8.14 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.14)
+See the [1.8.15 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.15)
 for changes in this version.
 
 Local development with Docker
 -----------------------------
 
-The repository includes a Docker Compose stack for local development.
-It runs the application from the `1.8/` directory on PHP 8.5 with Apache,
-with MySQL 5.7 and phpMyAdmin.
+The repository includes two Docker Compose configurations for local
+development: `docker-compose.yml` and `docker-compose.macos.yml`. Both run
+the application from `1.8/` on PHP 8.5 with Apache and use `mariadb:11.8`
+for the database service named `db`, alongside phpMyAdmin.
 
 > **Development only.** The stack uses fixed passwords, opens phpMyAdmin
 > without a login and makes the writable directories world-writable. Do not
@@ -102,25 +110,27 @@ with MySQL 5.7 and phpMyAdmin.
 
 - Docker Engine with the Compose plugin (`docker compose`), or Docker Desktop.
 - Free ports `8082` and `8182` on the host.
-- An x86-64 host or emulation for the default stack: the `mysql:5.7` image
-  is published for `linux/amd64` only. For Apple silicon Macs with M-series
-  processors, use the included macOS Compose configuration instead; it uses
-  MariaDB 11.8.
+- The default stack supports both x86-64 and Apple silicon. The macOS Compose
+  configuration is also available for installations already using it.
 
 ### Services
 
 | Service      | Container              | Address                 | Purpose                                   |
 |--------------|------------------------|-------------------------|-------------------------------------------|
 | `php`        | `glossword-php`        | <http://localhost:8082> | Glossword (PHP 8.5 + Apache)              |
-| `mysql`      | `glossword-mysql`      | not published           | MySQL 5.7; data in volume `glossword_mysql_data` |
-| `mysql` (macOS) | `glossword-macos-mysql` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
+| `db`         | `glossword-db`         | not published           | MariaDB 11.8; data in volume `glossword_mariadb_data` |
+| `db` (macOS) | `glossword-macos-db` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, signed in as `glossword`      |
+
+The macOS stack also uses `glossword-macos-php` and
+`glossword-macos-phpmyadmin` as container names. Run only one stack at a
+time: both use the same host ports and application files.
 
 Database credentials created by the stack:
 
 | Setting       | Value         |
 |---------------|---------------|
-| Host          | `mysql`       |
+| Host          | `db`          |
 | Database      | `glossword18` |
 | User          | `glossword`   |
 | Password      | `glossword`   |
@@ -139,7 +149,7 @@ changes to PHP files and templates take effect without rebuilding the image.
    docker compose up -d --build
    ```
 
-   Apple silicon (M-series Macs):
+   Alternative macOS stack (with a separate database volume):
 
    ```sh
    docker compose -f docker-compose.macos.yml up -d --build
@@ -155,7 +165,7 @@ changes to PHP files and templates take effect without rebuilding the image.
 
    - Choose **New installation** and accept the license.
    - **Database configuration:**
-     - **Database host:** `mysql`. The wizard suggests `localhost`, which
+     - **Database host:** `db`. The wizard suggests `localhost`, which
        does not work in Docker.
      - **Database username / password:** `glossword` / `glossword`.
      - **Table prefix:** `gw_`.
@@ -175,7 +185,9 @@ changes to PHP files and templates take effect without rebuilding the image.
    <http://localhost:8082/gw_login.php> for the administration panel.
 
 When using `docker-compose.macos.yml`, add `-f docker-compose.macos.yml`
-after `docker compose` in the commands below as well.
+after `docker compose` in the commands below as well. In `exec` commands,
+also use the `mariadb` client instead of `mysql`, and `mariadb-dump` instead
+of `mysqldump`.
 
 ### Everyday commands
 
@@ -186,15 +198,15 @@ docker compose up -d                 # start the stack
 docker compose stop                  # stop the containers, keep the data
 docker compose logs -f php           # Apache access and error log
 docker compose exec php bash         # shell in the PHP container
-docker compose exec mysql mysql -uglossword -pglossword glossword18   # MySQL client
+docker compose exec db mariadb -uglossword -pglossword glossword18   # MariaDB client
 docker compose up -d --build php     # rebuild after changing Dockerfile or docker/php.ini
 ```
 
 Back up and restore the database:
 
 ```sh
-docker compose exec -T mysql mysqldump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
-docker compose exec -T mysql mysql -uglossword -pglossword glossword18 < backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --single-transaction --routines --events --triggers --hex-blob glossword18 > backup.sql
+docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
 ### Starting over
@@ -213,7 +225,7 @@ Then run the setup wizard again as described in [First start](#first-start).
 
 | File                          | Purpose                                                                 |
 |-------------------------------|-------------------------------------------------------------------------|
-| `docker-compose.yml`          | Services, ports, credentials and the MySQL volume                       |
+| `docker-compose.yml`          | Services, ports, credentials and the MariaDB volume                     |
 | `docker-compose.macos.yml`    | Apple silicon stack using MariaDB 11.8                                   |
 | `Dockerfile`                  | PHP image: `php:8.5.13-apache` with `mysqli`, `gd`, `mbstring`, `xmlreader` |
 | `entrypoint.sh`               | Makes `gw_temp/`, `gw_install/temp/` and `db_config.php` writable, then starts Apache |
@@ -222,11 +234,9 @@ Then run the setup wizard again as described in [First start](#first-start).
 | `docker/config.user.inc.php`  | phpMyAdmin settings                                                     |
 | `1.8/db_config.php`           | Glossword database and URL settings, written by the setup wizard        |
 
-In the standard stack, MySQL runs with the default settings of the
-`mysql:5.7` image, as most hosting providers do. The default `sql_mode`
-includes `ONLY_FULL_GROUP_BY` and `STRICT_TRANS_TABLES`, so queries that
-fail on a typical production server also fail locally. Do not relax
-`sql_mode` to make a query work; fix the query instead.
+MariaDB and MySQL have different SQL behavior and default `sql_mode`
+settings. Test changes against MariaDB 11.8 and MySQL 8 as well when MySQL
+compatibility matters.
 
 To use other host ports, change the `ports` entries in the Compose file you
 use (`docker-compose.yml` or `docker-compose.macos.yml`).
