@@ -6,7 +6,7 @@ Glossword
 =========
 
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white&style=flat-square)](#requirements)
-[![Glossword 1.8.15](https://img.shields.io/badge/version-1.8.15-blue?style=flat-square)](1.8/version.php)
+[![Glossword 1.8.16](https://img.shields.io/badge/version-1.8.16-blue?style=flat-square)](1.8/version.php)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white&style=flat-square)](docker-compose.yml)
 
 Glossword is a free, self-hosted application for creating and publishing

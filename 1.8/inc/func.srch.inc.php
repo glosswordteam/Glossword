@@ -633,10 +633,14 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 		gw_search_cleanup();
 	}
 # header('Content-Type: text/html; charset=UTF-8');
-	/* Select an existent query */
-	$arSql = $oDb->sqlExec( $oSqlQ->getQ( 'srch-result-id', $id_srch ) );
+	/* Fetch saved results and their localized preview labels in one query. */
+	$locale = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
+	$preview_abbr_sql = $oSqlQ->getQ('preview-abbr-select', gw_text_sql($locale));
+	$arSql = $oDb->sqlExec($oSqlQ->getQ('srch-result-id', $preview_abbr_sql, $id_srch));
 	$strA = array ( 'found' => 0, 'found_total' => 0, 'q' => '', 'cur_id_dict' => 0, 'hits' => 0, 'time' => 0 );
 	$arSql = isset( $arSql[0] ) ? $arSql[0] : array ( 'srch_settings' => 'a:0:{}' );
+	$preview_abbr = gw_decode_preview_abbr($arSql['preview_abbr'] ?? null);
+	unset($arSql['preview_abbr']);
 	/* insert all settings into the common array */
 	$arSql = array_merge( $arSql, unserialize( $arSql['srch_settings'] ) );
 	$arSql = array_merge( $strA, $arSql );
@@ -792,7 +796,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 		$arTplVars['srch']['v:chk_srch_in_term_incomplete'] = ' checked="checked"';
 	}
 	/* make preview */
-	$arA = gw_sql2defnpreview( $arResults );
+	$arA = gw_sql2defnpreview($arResults, $preview_abbr);
 	/* */
 	$oHtml->setTag( 'a', 'style', 'text-decoration:underline' );
 	/* Resort dictionaries in alphabetic order */

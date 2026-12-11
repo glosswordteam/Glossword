@@ -123,13 +123,15 @@ function gw_get_theme($themeName)
 /**
  * Construct HTML-code for the list of terms.
  *
- * @param   string  $str        XML-code, (from database)
- * @return  array   Fields content structure
+ * @param array $arSql Term rows with definitions from the database.
+ * @param array $preview_abbr Short abbreviation labels indexed by ID.
+ * @return array Fields content structure.
  */
-function gw_sql2defnpreview($arSql)
+function gw_sql2defnpreview($arSql, array $preview_abbr = [])
 {
 	global $oFunc, $oHtml, $oL, $ar_theme;
 	global $sys, $arFields, $arDictParam, $gw_this;
+	$label_markers = ["\x02", "\x03"];
 
 	$oDom = new gw_domxml;
 	$arPreview = [];
@@ -230,7 +232,7 @@ function gw_sql2defnpreview($arSql)
                     break;
                 case 'trns':
                     foreach ($arPre[$field_name] as $preview_index => $preview_group) {
-                        $preview_values = gw_collect_trns_preview_values($preview_group);
+                        $preview_values = gw_collect_trns_preview_values($preview_group, $preview_abbr);
                         $preview_text = gw_build_abbr_preview_text($preview_values, $ar_theme);
 
                         if ($preview_index == 0) {
@@ -319,7 +321,7 @@ function gw_sql2defnpreview($arSql)
 		/* Prepare tooltip, text inside <a title="..."> */
 		if (isset($arDictParam['is_show_tooltip_defn']) && $arDictParam['is_show_tooltip_defn'])
 		{
-			$arA[$k]['defn_tooltip'] = strip_tags($arA[$k]['defn']);
+			$arA[$k]['defn_tooltip'] = strip_tags(str_replace($label_markers, '', $arA[$k]['defn']));
 			$arA[$k]['defn_tooltip'] = preg_replace('/&#[x0-9a-f]+;/', ' ', $arA[$k]['defn_tooltip']);
 			$arA[$k]['defn_tooltip'] = preg_replace('/&[a-z]+;/', ' ', $arA[$k]['defn_tooltip']);
 			$arA[$k]['defn_tooltip'] = mb_substr(trim($arA[$k]['defn_tooltip']), 0, 128);
@@ -378,12 +380,15 @@ function gw_sql2defnpreview($arSql)
 		}
 		$oHtml->setTag('a', 'title', '');
 		/* Chunk long definitions */
-		$int_defn_length = mb_strlen($arA[$k]['defn']);
+		$int_defn_length = mb_strlen(str_replace($label_markers, '', $arA[$k]['defn']));
 		if ($int_defn_length > $sys['int_max_char_defn'] )
 		{
-			$arA[$k]['defn'] = $oFunc->mb_wordwrap_first($arA[$k]['defn'], $sys['int_max_char_defn'], $sys['txt_magic_splitter'], 0);
+			$arA[$k]['defn'] = $oFunc->mb_wordwrap_first($arA[$k]['defn'], $sys['int_max_char_defn'], $sys['txt_magic_splitter'], 0, $label_markers);
 #			$arA[$k]['defn'] = $arA[$k]['defn'];
 			$int_s = mb_strpos($arA[$k]['defn'], $sys['txt_magic_splitter']);
+			if ($int_s !== false && substr_count($arA[$k]['defn'], $label_markers[0]) > substr_count($arA[$k]['defn'], $label_markers[1])) {
+				$arA[$k]['defn'] = str_replace($sys['txt_magic_splitter'], $label_markers[1] . $sys['txt_magic_splitter'], $arA[$k]['defn']);
+			}
 			$arA[$k]['kb'] = $oFunc->number_format($arV[1]['int_bytes'] / 1024, 1, $oL->languagelist(LOCALE_LANG_RULES)) .'&#160;'. $oL->m('kb');
 			/* $sys['txt_magic_splitter'] is not found */
 			if ($int_s === false)
@@ -419,20 +424,37 @@ function gw_sql2defnpreview($arSql)
 				$oHtml->setTag('a', 'class', '');
 			}
 		}
+		$arA[$k]['defn'] = str_replace($label_markers, ['<span class="trns-preview-label">', '</span>'], $arA[$k]['defn']);
 		unset($arV[1]);
 		unset($arPreview[$k]);
 	}
 	return $arA;
 }
 
+/** Decode the short labels selected with list or search metadata. */
+function gw_decode_preview_abbr(?string $encoded_labels): array
+{
+    if ($encoded_labels === null) {
+        return [];
+    }
+
+    // Hex protects the labels from legacy unescaping before JSON is decoded.
+    $labels = json_decode($encoded_labels, true) ?? [];
+    foreach ($labels as &$label) {
+        $label = gw_db_legacy_decode(hex2bin($label));
+    }
+    return $labels;
+}
+
 /**
- * Collect preview values for translation field with language ids.
+ * Collect translation previews with localized short labels when available.
  *
  * @param array $preview_group
+ * @param array $preview_abbr Short abbreviation labels indexed by ID.
  *
  * @return array
  */
-function gw_collect_trns_preview_values(array $preview_group)
+function gw_collect_trns_preview_values(array $preview_group, array $preview_abbr = [])
 {
     $preview_values = [];
 
@@ -445,7 +467,12 @@ function gw_collect_trns_preview_values(array $preview_group)
         }
 
         if ($lang_id !== '') {
-            $preview_values[] = $lang_id . '  ' . $preview_value;
+            $label = $preview_abbr[ltrim($lang_id, '0')] ?? '';
+            $label = $label !== ''
+                ? htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)
+                : $lang_id;
+            // Delay HTML markup until after the preview has been shortened.
+            $preview_values[] = "\x02" . $label . "\x03  " . $preview_value;
         } else {
             $preview_values[] = $preview_value;
         }
@@ -1944,5 +1971,3 @@ function gw_Xml2Array($xmlString)
 
     return $parsedAr;
 }
-
-

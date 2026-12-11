@@ -565,6 +565,29 @@ fieldset.admform legend.xt {
 	font-size: 0.8rem;
 }
 
+.theme-variable-form fieldset.admform { min-inline-size: 0; }
+.theme-variable-form .gw2TableFieldset { display: block; }
+.theme-variable-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: .25rem 1rem;
+}
+.theme-variable-grid > tr {
+	display: grid;
+	grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+	align-items: center;
+}
+.theme-variable-grid .td1 { overflow-wrap: anywhere; }
+/* Override the legacy form helper's inline width for long values. */
+.theme-variable-grid input[type="text"] {
+	box-sizing: border-box;
+	max-width: 100%;
+	width: min(22ch, 100%) !important;
+}
+.theme-variable-grid input[name="arPost[txt_virtual_keyboard]"] {
+	width: min(64ch, 100%) !important;
+}
+
 /* */
 .debugwindow { text-align:left; color:#000; background:#FFF; font-size:0.9em; margin:0 }
 .note-afterpost {
@@ -598,5 +621,3 @@ fieldset.admform legend.xt {
 
 
 @media print { .non-print { display:none; } }
-
-

@@ -318,8 +318,8 @@ class gw_functions
         return implode($d, $arr);
     }
 
-    /* Special for chunking long strings. Returns the first line only. */
-    public function mb_wordwrap_first($str, $len, $d = "\n", $isBinary = 0)
+    /** Return the first wrapped line, optionally excluding inline markers from its measured length. */
+    public function mb_wordwrap_first($str, $len, $d = "\n", $isBinary = 0, array $inline_markers = [])
     {
         global $sys;
         $arr = [];
@@ -335,7 +335,7 @@ class gw_functions
         $cur_length = 0;
         $ar_words = explode(' ', $str . ' ', 100);
         foreach ($ar_words as $k => $v) {
-            $cur_length += mb_strlen(' ' . $v);
+            $cur_length += 1 + mb_strlen(str_replace($inline_markers, '', $v));
             if ($cur_length >= $len) {
                 return $str_temp . $d;
             }
@@ -799,4 +799,3 @@ class gw_functions
 
 /* automatic initialization */
 $oFunc = new gw_functions;
-

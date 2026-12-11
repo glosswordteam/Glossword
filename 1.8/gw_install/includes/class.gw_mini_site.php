@@ -116,7 +116,7 @@ class gw_mini_site
                                         'file_index' => 'index.php',
                                         'version' => $version,
                                         'site_name' => 'Glossword',
-                                        'site_desc' => 'Glossary compiler',
+                                        'site_desc' => 'Create, publish, and browse dictionaries and glossaries.',
                                         'path_temp_app' => '../gw_temp',
                                         'file_lock' => '../gw_temp/install_lock.txt',
                                     ]);

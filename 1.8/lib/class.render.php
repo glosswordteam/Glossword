@@ -435,7 +435,7 @@ class gw_render extends gw_htmlforms
 		}
 		return $tmp['strxml'];
 	}
-	/* HTML-code for abbreviations */
+	/** Render abbreviations with a tooltip only when displaying their short form. */
 	public function make_html_abbr ($fieldname, $ar = [], $tag = 'abbr')
 	{
 		global $oDb, $oSqlQ;
@@ -498,7 +498,9 @@ class gw_render extends gw_htmlforms
 				if (isset($tmp['abbr0'][$tmp['attributes'][$chK]])
 					&& isset($tmp['abbr1'][$tmp['attributes'][$chK]]))
 				{
-					$tmp['str_title'] = ' title="' . ($tmp['abbr1'][$tmp['attributes'][$chK]]) . '"';
+					if (empty($arDictParam['is_abbr_long'])) {
+						$tmp['str_title'] = ' title="' . ($tmp['abbr1'][$tmp['attributes'][$chK]]) . '"';
+					}
 					$tmp['str_acronym'] = ($tmp['abbr0'][$tmp['attributes'][$chK]]);
 				}
 				elseif ($tmp['attributes'][$chK] != '')
