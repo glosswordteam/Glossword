@@ -93,6 +93,7 @@ $lang['select_off'] = 'Atžymėti viską';
 $lang['select_on'] = 'Pažymėti viską';
 $lang['page_link_dict'] = 'Nuoroda į žodyną';
 $lang['page_fav'] = 'Pridėti prie mėgstamiausių';
+$lang['page_fav_help'] = 'Norėdami išsaugoti šio termino žymelę, paspauskite Ctrl+D (Command+D „Mac“ kompiuteryje) arba naudokite naršyklės meniu.';
 $lang['page_link_term'] = 'Nuoroda į terminą';
 $lang['abbr'] = 'Santrumpa';
 $lang['phone'] = 'Telefono nr.';

@@ -162,6 +162,7 @@ if ($this->gw_this['vars']['post'] == '') {
         'is_filter_specials',
         'is_filter_stopwords',
         'is_show_az',
+        'is_show_aazz',
         'is_sens_num',
         'is_sens_alp',
         'is_sens_chr',
@@ -179,6 +180,9 @@ if ($this->gw_this['vars']['post'] == '') {
     ];
     foreach ($arOnOff as $k => $v) {
         $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
+    }
+    if (empty($arPost['is_show_az'])) {
+        $arPost['is_show_aazz'] = 0;
     }
     /* */
     if (isset($ar_req_fields) && sizeof($arBroken) == 0) // no errors
@@ -283,4 +287,3 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= postQuery($arQ, $str_url . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
     }
 }
-

@@ -114,6 +114,7 @@ if ($this->gw_this['vars']['post'] == '') {
             'is_filter_specials'       => 0,
             'is_filter_stopwords'      => 0,
             'is_show_az'               => 1,
+            'is_show_aazz'             => 1,
             'is_sens_num'              => 1,
             'is_sens_alp'              => 1,
             'is_sens_chr'              => 1,
@@ -172,4 +173,3 @@ if ($this->gw_this['vars']['post'] == '') {
         );
     }
 }
-

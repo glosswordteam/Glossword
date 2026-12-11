@@ -94,6 +94,7 @@ class gw_addon_dicts_admin extends gw_addon
     /**
      * HTML-form for a profile
      */
+    /** Render dictionary settings, including dependent alphabetic toolbar options. */
     public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         global $topic_mode, $arFields, $gw_this;
@@ -348,9 +349,18 @@ class gw_addon_dicts_admin extends gw_addon
             $oForm->setTag('input', 'class', '');
             $oForm->setTag('input', 'dir', '');
             $oForm->setTag('input', 'size', '');
+            $oForm->setTag('checkbox', 'onchange', "const secondRow = this.form.elements['arPost[is_show_aazz]']; if (!this.checked) { secondRow.checked = false; } secondRow.disabled = !this.checked;");
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_az]', $vars['is_show_az']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="arPost_is_show_az_">' . $this->oL->m('allow_letters') . '</label></td>' .
+                '</tr>';
+            $show_alphabet = !empty($vars['is_show_az']);
+            if (!$show_alphabet) {
+                $oForm->setTag('checkbox', 'disabled', 'disabled');
+            }
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_aazz]', $show_alphabet && $vars['is_show_aazz']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="arPost_is_show_aazz_">' . $this->oL->m('allow_letters_second_row') . '</label></td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_full]', $vars['is_show_full']) . '</td>' .
@@ -601,4 +611,3 @@ $oAddonAdm = new gw_addon_dicts_admin;
 $oAddonAdm->alpha();
 /* Do not load old components */
 $pathAction = '';
-

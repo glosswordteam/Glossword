@@ -1022,6 +1022,8 @@ function gw_get_dict_param($dictId)
             }
 
             unset($dictItem['dict_settings']);
+            // Older dictionaries have no second-row preference.
+            $dictItem['is_show_aazz'] ??= 1;
 
             return gw_apply_uri_for_dict_param($dictItem, $dictId);
         }
@@ -1701,7 +1703,7 @@ function getLettersArray($id_dict, $w = '')
 /**
  * Builds HTML for alphabetic index links.
  *
- * Supports 1-, 2- and 3-level alphabetic navigation.
+ * Supports 1-, 2- and 3-level alphabetic navigation. Omits level 2 when fewer than two links are available.
  *
  * @param array $letters Letters tree
  * @param string $dictId Dictionary ID, used in links only
@@ -1836,7 +1838,7 @@ function getLetterHtml($letters, $dictId, $w1 = '', $w2 = '', $w3 = '')
         } else {
             // 00-ZZ
             if ((string)$key1 == trim($w1)) {
-                if (!is_array($value1)) {
+                if (!is_array($value1) || count($value1) < 2) {
                     continue;
                 }
 

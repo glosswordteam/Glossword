@@ -109,6 +109,7 @@ $lang['select_off'] = 'Uncheck all';
 $lang['select_on'] = 'Check all';
 $lang['page_link_dict'] = 'Link to the dictionary';
 $lang['page_fav'] = 'Add to favorites';
+$lang['page_fav_help'] = 'To bookmark this term, press Ctrl+D (Command+D on Mac) or use your browser menu.';
 $lang['page_link_term'] = 'Link to the term';
 $lang['abbr'] = 'Abbreviation';
 $lang['phone'] = 'Phone number';

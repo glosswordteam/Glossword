@@ -348,8 +348,9 @@ switch ( $gw_this['vars']['layout'] )
 			}
 			if ( $arDictParam['is_show_az'] ) // show or hide letters toolbar
 			{
-				/* $w1 already selected */
-				$oTpl->addVal( 'v:aazz', getLetterHtml( $ar0z, $arDictParam['uri'], $gw_this['vars']['w1'], $gw_this['vars']['w2'] . ' ' ) );
+				if ($arDictParam['is_show_aazz']) {
+					$oTpl->addVal('v:aazz', getLetterHtml($ar0z, $arDictParam['uri'], $gw_this['vars']['w1'], $gw_this['vars']['w2'] . ' '));
+				}
 				/* 3rd toolbar */
 				if ( $gw_this['vars']['w2'] != '' )
 				{
@@ -545,7 +546,9 @@ switch ( $gw_this['vars']['layout'] )
 				{
 					/* show or hide letters toolbar */
 					$oTpl->addVal( 'v:az', getLetterHtml( $ar0z, $arDictParam['uri'], $listA['term_1'] ) );
-					$oTpl->addVal( 'v:aazz', getLetterHtml( $ar0z, $arDictParam['uri'], $listA['term_1'], $listA['term_2'] . ' ' ) );
+					if ($arDictParam['is_show_aazz']) {
+						$oTpl->addVal('v:aazz', getLetterHtml($ar0z, $arDictParam['uri'], $listA['term_1'], $listA['term_2'] . ' '));
+					}
 					$oTpl->addVal( 'v:aaazzz', getLetterHtml( $ar0z, $arDictParam['uri'], $listA['term_1'], $listA['term_2'] . ' ', $listA['term_3'] ) );
 				}
 				/* Not on use */
@@ -586,51 +589,27 @@ switch ( $gw_this['vars']['layout'] )
 					$oHtml->setTag( 'a', 'onclick', '' );
 					$arTermActions[] = $gw_this['url_page_refresh'];
 				}
-				/* Send the page */
-				if ( $arDictParam['is_show_page_send'] )
-				{
-					$oHtml->setVar( 'is_mod_rewrite', 0 );
-					$gw_this['href_page_send'] = $oHtml->url_normalize(
-									$sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_CUSTOMPAGE . '&id=1'
-									. '&uid=sendpage'
-									. '&arPost[title]=' . urlencode( strip_tags( $listA['term'] . ' - ' . $arDictParam['title'] ) )
-									. '&arPost[url]=' . urlencode( $sys['server_url'] . '/?a=term&amp;d=' . $arDictParam['id'] . '&amp;t=' . $listA['tid'] )
+				/* Share a public term URL without session or display parameters. */
+				if (!empty($arDictParam['is_show_page_send'])) {
+					$share_html = clone $oHtml;
+					$share_html->is_append_sid = 0;
+					$share_html->ar_url_append = [];
+					$share_html->unsetTag('a');
+					$share_html->setTag('a', 'onclick', 'return gw_share_term(this, event)');
+					$share_html->setTag('a', 'data-copy-label', htmlspecialchars($oL->m('share_copy_link'), ENT_QUOTES, 'UTF-8'));
+					$arTermActions[] = $share_html->a(
+						$sys['page_index'] . '?' . GW_ACTION . '=' . GW_T_TERM . '&d=' . $arDictParam['uri'] . '&t=' . $listA['uri'],
+						$oL->m('1275')
 					);
-					$oHtml->setVar( 'is_mod_rewrite', $sys['is_mod_rewrite'] );
-					$oHtml->setTag( 'a', 'onclick', "self.location='" . $gw_this['href_page_send'] . "';return false" );
-					$gw_this['url_page_send'] = $oHtml->a( '#', $oL->m( '1275' ) );
-					$oHtml->setTag( 'a', 'onclick', '' );
-					$arTermActions[] = $gw_this['url_page_send'];
 				}
 				/* Add to favorites */
-				if ( $arDictParam['is_show_add_to_favorites'] )
-				{
-					$gw_str['javascripts'] .= '
-				function gw_addBookmark(url, title)
-				{
-					if ((typeof window.sidebar == "object") && (typeof window.sidebar.addPanel == "function"))
-					{
-						window.sidebar.addPanel(gw_site_name + " - " +  title, url, "");
-					}
-					else if (typeof window.external == "object")
-					{
-						window.external.AddFavorite(url, gw_site_name + " - " +  title);
-					}
-					else
-					{
-						alert("CTRL+D");
-					}
-				}
-				';
-					$gw_this['href_add_to_favorites'] = $sys['server_url'] . '?a=' . GW_A_SEARCH . '&amp;d=' . $arDictParam['uri'] . '&amp;q=' . $gw_this['term_linked'];
-					$oHtml->setTag( 'a', 'onclick', 'return gw_addBookmark(\'' . strip_tags( $gw_this['href_add_to_favorites'] ) . "','" . addslashes( strip_tags( $listA['term'] . ' - ' . $arDictParam['title'] ) ) . "')" );
-					$oHtml->setTag( 'a', 'title', addslashes( strip_tags( $sys['site_name'] . ' - ' . $listA['term'] . ' - ' . $arDictParam['title'] ) ) );
-					#$oHtml->setTag('a', 'rel', 'sidebar');
-					$gw_this['url_add_to_favorites'] = $oHtml->a( '#', $oL->m( 'page_fav' ) );
-					$oHtml->setTag( 'a', 'onclick', '' );
-					$oHtml->setTag( 'a', 'title', '' );
-					#$oHtml->setTag('a', 'rel', '');
-					$arTermActions[] = $gw_this['url_add_to_favorites'];
+				if (!empty($arDictParam['is_show_add_to_favorites'])) {
+					$bookmark_help = htmlspecialchars($oL->m('page_fav_help'), ENT_QUOTES, 'UTF-8');
+					$oHtml->setTag('a', 'data-bookmark-help', $bookmark_help);
+					$oHtml->setTag('a', 'onclick', "window.alert(this.getAttribute('data-bookmark-help')); return false");
+					$arTermActions[] = $oHtml->a('#', $oL->m('page_fav'));
+					$oHtml->setTag('a', 'onclick', '');
+					$oHtml->setTag('a', 'data-bookmark-help', '');
 				}
 				/* Add to search */
 				if ( $arDictParam['is_show_add_to_search'] )
@@ -670,14 +649,14 @@ switch ( $gw_this['vars']['layout'] )
 		break;
 	case GW_A_SEARCH: /* Search mode */
 		{
-			/* 8 Oct 2010: List terms on empty search query instead of displayed "Terms not found" page. */
-			if ( $gw_this['vars']['q'] == '' && $gw_this['vars']['d'] > 0 )
+			$gw_this['vars']['q'] = trim(mb_substr( $gw_this['vars']['q'], 0, 255 ) );
+			/* List terms on an empty search in any nonempty dictionary scope. */
+			if ($gw_this['vars']['q'] === '' && $gw_this['vars']['id_srch'] === '' && !empty($gw_this['arDictListSrch']))
 			{
 				$gw_this['vars']['q'] = '*?';
 			}
 
 			$str_dict_name = $oL->m( '2_page__srch' );
-			$gw_this['vars']['q'] = trim(mb_substr( $gw_this['vars']['q'], 0, 255 ) );
 			/* */
 			$gw_this['arSrchResults'] = array ( );
 			$gw_this['arSrchResults']['id_d'] = 0;
@@ -759,7 +738,7 @@ switch ( $gw_this['vars']['layout'] )
 			{
 				$oTpl->addVal( 'l:pages', $oL->m( 'L_pages' ) . ':' );
 				$oTpl->addVal('v:nav_pages',
-                              gw_get_pagination($intSumPages, $gw_this['vars']['p'], $sys['page_index'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&id_srch=' . $id_srch . '&d=' . $arDictParam['id'] . '&visualtheme=' . $gw_this['vars']['visualtheme'] . '&p=' )
+                              gw_get_pagination($intSumPages, $gw_this['vars']['p'], $sys['page_index'] . '?' . GW_ACTION . '=' . $gw_this['vars'][GW_ACTION] . '&id_srch=' . $id_srch . '&d=' . $arDictParam['id'] . '&p=' )
 				);
 			}
 			/* */
@@ -1212,7 +1191,9 @@ foreach ($arTplVars['srch'] as $key => $value) {
     $oTpl->AddVal($key, $value);
 }
 
-$oTpl->set_tpl($gw_this['id_tpl_page']);
+$show_second_row = !empty($arDictParam['is_show_az']) && !empty($arDictParam['is_show_aazz']) && $oTpl->getVal('v:aazz');
+$excluded_templates = $show_second_row ? [] : ['tpl_aazz'];
+$oTpl->set_tpl($gw_this['id_tpl_page'], '', $excluded_templates);
 
 /* Parse dynamic blocks */
 foreach ($oTpl->tmp['d'] as $id_dynamic => $dynamic_data) {

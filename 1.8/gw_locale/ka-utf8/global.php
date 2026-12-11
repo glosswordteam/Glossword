@@ -122,6 +122,7 @@ $lang['select_off'] = 'მონიშვნის მოხსნა';
 $lang['select_on'] = 'ყველას მონიშვნა';
 $lang['page_link_dict'] = 'ბმული ლექსიკონზე';
 $lang['page_fav'] = 'რჩეულებში დამატება';
+$lang['page_fav_help'] = 'ამ ტერმინის სანიშნედ შესანახად დააჭირეთ Ctrl+D-ს (Mac-ზე Command+D) ან გამოიყენეთ ბრაუზერის მენიუ.';
 $lang['page_link_term'] = 'ბმული ტერმინზე';
 $lang['abbr'] = 'აბრევიატურა';
 $lang['phone'] = 'ტელეფონის ნომერი';

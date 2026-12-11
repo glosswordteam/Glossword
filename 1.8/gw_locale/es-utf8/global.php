@@ -109,6 +109,7 @@ $lang['select_off'] = 'Desmarcar todos';
 $lang['select_on'] = 'Marcar todos';
 $lang['page_link_dict'] = 'Enlace del diccionario';
 $lang['page_fav'] = 'Agregar a favoritos';
+$lang['page_fav_help'] = 'Para guardar este término como marcador, pulsa Ctrl+D (Command+D en Mac) o usa el menú del navegador.';
 $lang['page_link_term'] = 'Enlace del término';
 $lang['abbr'] = 'Abreviatura';
 $lang['phone'] = 'Número de teléfono';

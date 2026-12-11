@@ -27,6 +27,28 @@ function nw(href) {
 	window.open(href);
 }
 
+function gw_share_term(link, event) {
+	if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+		return true;
+	}
+	const url = link.href;
+	const promptCopy = () => window.prompt(link.getAttribute('data-copy-label'), url);
+	const copy = () => {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			return navigator.clipboard.writeText(url).catch(promptCopy);
+		}
+		promptCopy();
+	};
+	if (navigator.share) {
+		navigator.share({ title: document.title, url }).catch(error => {
+			if (error.name !== 'AbortError') return copy();
+		});
+	} else {
+		copy();
+	}
+	return false;
+}
+
 /* Cookies */
 function set_cookie(name, value, expires) {
 	if (!expires) {
