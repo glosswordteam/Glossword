@@ -9,7 +9,7 @@ services:
     environment:
       GW_DB_HOST: db
     ports:
-      - "8082:80"
+      - "8082:8080"
     volumes:
       - ./1.8:/var/www/html
       - ./docker/000-default.conf:/etc/apache2/sites-available/000-default.conf:ro
