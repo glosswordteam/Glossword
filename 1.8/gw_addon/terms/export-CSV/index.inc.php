@@ -230,7 +230,7 @@ if ($this->gw_this['vars']['w1'] == '2') {
     if (!$isPostError) /* single check is ok */ {
         $i = 0;
         $q = [];
-        $sqlWhereDate = 'is_active != 3 AND date_modified >= ' . $arPost['min'] . ' AND date_modified <= ' . $arPost['max'];
+        $sqlWhereDate = 'id_status != 3 AND date_modified >= ' . $arPost['min'] . ' AND date_modified <= ' . $arPost['max'];
         $mode = 'w';
         if ($arPost['split_m'] == GW_A_LIST) {
             $int_split = $arPost['split1'];

@@ -215,33 +215,38 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 				break;
 			case 0:
 				/* Search in definitions only */
-				$sql_term_match = 'AND m.term_match != "1" AND t.is_active != "3"';
-				$sql_term_match_all = 'WHERE t.is_active != "3"';
+				$sql_term_match = 'AND m.term_match != "1" AND t.id_status != "3"';
+				$sql_term_match_all = 'WHERE t.id_status != "3"';
 				break;
 			case 100:
 				/* Search in unapproved */
 #				$sql_table_match = ', `'.$arDictParam['tablename'].'` AS dict';
-				$sql_term_match = 'AND m.term_match = "1" AND t.is_active = "0" AND t.id = m.term_id';
-				$sql_term_match_all = 'WHERE t.is_active = "0"';
+				$sql_term_match = 'AND m.term_match = "1" AND t.id_status = "0" AND t.id = m.term_id';
+				$sql_term_match_all = 'WHERE t.id_status = "0"';
 				break;
 			case 101:
-				/* Search in incomplete */
+				/* Search in terms waiting for review */
 #				$sql_table_match = ', `'.$arDictParam['tablename'].'` AS dict';
-				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.is_complete = "0"';
-				$sql_term_match_all = 'WHERE t.is_complete = "0" AND t.is_active != "3"';
+				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.id_status = "2"';
+				$sql_term_match_all = 'WHERE t.id_status = "2"';
 				break;
 			case 102:
 				/* Search in removed terms */
 				/* Allow definitions */
 				#$sql_table_match = ', `'.$arDictParam['tablename'].'` AS dict';
-				$sql_term_match = 'AND t.id = m.term_id AND t.is_active = "3"';
-				$sql_term_match_all = 'WHERE t.is_active = "3"';
+				$sql_term_match = 'AND t.id = m.term_id AND t.id_status = "3"';
+				$sql_term_match_all = 'WHERE t.id_status = "3"';
 				break;
 			case 103:
-				/* Search in published (approved) terms only */
+				/* Search in published terms */
 				#$sql_table_match = ', `'.$arDictParam['tablename'].'` AS dict';
-				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.is_active = "1"';
-				$sql_term_match_all = 'WHERE t.is_active = "1"';
+				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.id_status = "1"';
+				$sql_term_match_all = 'WHERE t.id_status = "1"';
+				break;
+			case 104:
+				/* Search in approved terms */
+				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.id_status = "4"';
+				$sql_term_match_all = 'WHERE t.id_status = "4"';
 				break;
 			default:
 				/* Search by fields */
@@ -249,8 +254,8 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 				{
 					$tmp['arIn'][] = (int) $inV;
 				}
-				$sql_term_match = 'AND m.term_match IN (' . implode( ', ', $tmp['arIn'] ) . ') AND t.is_active != "3"';
-				$sql_term_match_all = 'WHERE t.is_active != "3"';
+				$sql_term_match = 'AND m.term_match IN (' . implode( ', ', $tmp['arIn'] ) . ') AND t.id_status != "3"';
+				$sql_term_match_all = 'WHERE t.id_status != "3"';
 				break;
 		}
 
@@ -336,7 +341,7 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
                         $sql_word_srch = "k.word_text LIKE '" . $sql_like . "' ESCAPE '\\\\'";
                         $sql_table_match = ', `' . $tmp['arDictParam'][$id_dict]['tablename'] . '` as t';
 						/* 1.8.7: Exclude removed terms */
-						$sql_term_match .= ' AND t.is_active != "3" ';
+						$sql_term_match .= ' AND t.id_status != "3" ';
 
 						/* Main search query */
 						if ( $a_search_params['adv'] == 'phrase' )
@@ -771,6 +776,9 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	$arTplVars['srch']['v:chk_srch_in_both'] = '';
 	$arTplVars['srch']['v:chk_srch_in_term_unapproved'] = '';
 	$arTplVars['srch']['v:chk_srch_in_term_incomplete'] = '';
+	$arTplVars['srch']['v:chk_srch_in_term_removed'] = '';
+	$arTplVars['srch']['v:chk_srch_in_term_approved'] = '';
+	$arTplVars['srch']['v:chk_srch_in_term_status_approved'] = '';
 	if ( $arSql['in'] == -1 )
 	{
 		$arTplVars['srch']['v:chk_srch_in_both'] = ' checked="checked"';
@@ -785,11 +793,23 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	}
 	elseif ( $arSql['in'] == 100 )
 	{
-		$arTplVars['srch']['v:chk_srch_in_term_unapproved'] = ' checked="checked"';
+		$arTplVars['srch']['v:chk_srch_in_term_unapproved'] = ' selected="selected"';
 	}
 	elseif ( $arSql['in'] == 101 )
 	{
-		$arTplVars['srch']['v:chk_srch_in_term_incomplete'] = ' checked="checked"';
+		$arTplVars['srch']['v:chk_srch_in_term_incomplete'] = ' selected="selected"';
+	}
+	elseif ( $arSql['in'] == 102 )
+	{
+		$arTplVars['srch']['v:chk_srch_in_term_removed'] = ' selected="selected"';
+	}
+	elseif ( $arSql['in'] == 103 )
+	{
+		$arTplVars['srch']['v:chk_srch_in_term_approved'] = ' selected="selected"';
+	}
+	elseif ( $arSql['in'] == 104 )
+	{
+		$arTplVars['srch']['v:chk_srch_in_term_status_approved'] = ' selected="selected"';
 	}
 	/* make preview */
 	$arA = gw_sql2defnpreview($arResults, $preview_abbr);
@@ -852,11 +872,14 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 
 		/* Collect data for template */
 		$oTpl->tmp['d']['search_item'][$k1]['v:term_number'] = (($p - 1) * $arDictParam['page_limit_search']) + $k1 + 1;
-		$oTpl->tmp['d']['search_item'][$k1]['v:color_odd_even'] = ($cnt % 2 ) ? $ar_theme['color_2'] : $ar_theme['color_1'];
+
 		$oTpl->tmp['d']['search_item'][$k1]['v:id_term'] = $v1['t_id'];
 		if ( GW_IS_BROWSE_ADMIN )
 		{
-			$oTpl->tmp['d']['search_item'][$k1]['v:status'] = $v1['is_active'] ? '' : '<span class="badge badge-secondary">' . $oL->m( 'not_published' ) . '</span>';
+			$id_status = isset($v1['id_status']) ? (int) $v1['id_status'] : (int) $v1['is_active'];
+			$oTpl->tmp['d']['search_item'][$k1]['v:status'] = function_exists('gw_term_status_badge')
+				? gw_term_status_badge($id_status)
+				: '';
 			/* Term is removed */
 			if ( $v1['is_active'] == 3 )
 			{

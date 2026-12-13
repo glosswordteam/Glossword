@@ -224,8 +224,11 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
     $qT['term_2'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_2']));
     $qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
     /* */
-    $qT['is_active'] = $oDom->get_attribute('is_active', 'term', $arPre['term']);
-    $qT['is_complete'] = $oDom->get_attribute('is_complete', 'term', $arPre['term']);
+    $id_status = $oDom->get_attribute('id_status', 'term', $arPre['term']);
+    if ($id_status === '') {
+        $id_status = $oDom->get_attribute('is_active', 'term', $arPre['term']);
+    }
+    $qT['id_status'] = ($id_status === '') ? 1 : (int) $id_status;
 #prn_r($qT, __LINE__.__FILE__);
 #exit;
     if ($isDelete || $isTermExist) {

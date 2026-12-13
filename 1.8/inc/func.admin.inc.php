@@ -178,8 +178,8 @@ function gw_sys_dict_get_stats($is_reset = false)
     }
 
     $sql = 'SELECT
-                SUM(CASE WHEN is_active = 1 AND date_created <= ' . $time_now_gmt_unix . ' THEN 1 ELSE 0 END) AS int_terms,
-                SUM(CASE WHEN is_active != 3 AND date_created <= ' . $time_now_gmt_unix . ' THEN 1 ELSE 0 END) AS int_terms_total,
+                SUM(CASE WHEN id_status = 1 AND date_created <= ' . $time_now_gmt_unix . ' THEN 1 ELSE 0 END) AS int_terms,
+                SUM(CASE WHEN id_status != 3 AND date_created <= ' . $time_now_gmt_unix . ' THEN 1 ELSE 0 END) AS int_terms_total,
                 COALESCE(SUM(int_bytes), 0) AS int_bytes
             FROM `' . $table_name . '`';
 
@@ -873,6 +873,137 @@ function gw_admin_reject_request()
  * @param int $timestamp Modification time of the files.
  * @return string ZIP archive.
  */
+/**
+ * Editorial status colors and search filters.
+ *
+ * @return array<int, array{code:string,color:string,text:string,badge:string,search:int}>
+ */
+/**
+ * Status id posted by a bulk search-result button, or null.
+ *
+ * @param array $ar_post
+ *
+ * @return int|null
+ */
+function gw_term_mass_status($ar_post)
+{
+    $actions = [
+        'selected_term_status_0' => 0,
+        'selected_term_status_2' => 2,
+        'selected_term_status_4' => 4,
+        'selected_term_status_1' => 1,
+        'selected_term_off' => 0,
+        'selected_term_on' => 1,
+    ];
+    foreach ($actions as $key => $id_status) {
+        if (isset($ar_post[$key])) {
+            return $id_status;
+        }
+    }
+    return null;
+}
+
+function gw_term_status_map()
+{
+    return [
+        0 => ['code' => 'draft', 'color' => '#6c757d', 'text' => '#fff', 'badge' => 'badge-draft', 'search' => 100],
+        2 => ['code' => 'in_review', 'color' => '#ffc107', 'text' => '#212529', 'badge' => 'badge-review', 'search' => 101],
+        4 => ['code' => 'approved', 'color' => '#17a2b8', 'text' => '#fff', 'badge' => 'badge-approved', 'search' => 104],
+        1 => ['code' => 'published', 'color' => '#28a745', 'text' => '#fff', 'badge' => 'badge-published', 'search' => 103],
+        3 => ['code' => 'removed', 'color' => '#dc3545', 'text' => '#fff', 'badge' => 'badge-removed', 'search' => 102],
+    ];
+}
+
+/**
+ * Count terms by status.
+ *
+ * @param string $table_name
+ *
+ * @return array<int, int>
+ */
+function gw_term_status_counts($table_name)
+{
+    global $oDb;
+
+    $counts = [0 => 0, 2 => 0, 4 => 0, 1 => 0, 3 => 0];
+    if (!is_string($table_name) || !preg_match('/\A[A-Za-z0-9_]+\z/', $table_name)) {
+        return $counts;
+    }
+    $rows = $oDb->sqlExec(
+        'SELECT `id_status`, COUNT(*) AS n FROM `' . $table_name . '` GROUP BY `id_status`'
+    );
+    if (!is_array($rows)) {
+        return $counts;
+    }
+    foreach ($rows as $row) {
+        $id_status = (int) $row['id_status'];
+        if (isset($counts[$id_status])) {
+            $counts[$id_status] = (int) $row['n'];
+        }
+    }
+    return $counts;
+}
+
+/**
+ * Colored status badge for a term list row.
+ *
+ * @param int $id_status
+ *
+ * @return string
+ */
+function gw_term_status_badge($id_status)
+{
+    global $oL;
+
+    $map = gw_term_status_map();
+    $id_status = (int) $id_status;
+    if (!isset($map[$id_status])) {
+        return '';
+    }
+    $item = $map[$id_status];
+    $label = htmlspecialchars($oL->m('status_' . $item['code']), ENT_QUOTES, 'UTF-8');
+    return '<span class="badge badge-status ' . $item['badge'] . '">' . $label . '</span>';
+}
+
+/**
+ * Stacked progress bar and status counters for one dictionary.
+ *
+ * @param array<int, int> $counts
+ * @param int $dict_id
+ *
+ * @return string
+ */
+function gw_term_status_progress($counts, $dict_id)
+{
+    global $oL, $oFunc, $sys;
+
+    $map = gw_term_status_map();
+    $chain = [0, 2, 4, 1];
+    $sum = 0;
+    foreach ($chain as $id_status) {
+        $sum += (int) ($counts[$id_status] ?? 0);
+    }
+    $bar = '<span class="term-status-bar">';
+    $links = '';
+    foreach ($chain as $id_status) {
+        $item = $map[$id_status];
+        $n = (int) ($counts[$id_status] ?? 0);
+        $label = htmlspecialchars($oL->m('status_' . $item['code']), ENT_QUOTES, 'UTF-8');
+        $pct = $sum > 0 ? (int) round($n * 100 / $sum) : 0;
+        if ($pct > 0) {
+            $bar .= '<span style="width:' . $pct . '%;background:' . $item['color'] . '" title="' . $label . ': ' . $n . '"></span>';
+        }
+        $href = $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH
+            . '&id=' . (int) $dict_id . '&q=*&srch[in]=' . $item['search'] . '&t=dicts';
+        $links .= '<a class="term-status-count" href="' . $href . '" title="' . $label . '">'
+            . '<i style="background:' . $item['color'] . '"></i>'
+            . $oFunc->number_format($n, 0, $oL->languagelist(LOCALE_LANG_RULES))
+            . '</a>';
+    }
+    $bar .= '</span>';
+    return '<div class="term-status-progress">' . $bar . '<span class="term-status-counts">' . $links . '</span></div>';
+}
+
 function gw_zip_build(array $ar_files, $timestamp)
 {
     $ar_date = getdate((int) $timestamp);

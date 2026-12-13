@@ -36,6 +36,10 @@ class gw_htmlforms extends gwForms
     public $arAbbr        = [];
     /** @var array Translations loaded from the database */
     public $arTrns        = [];
+    /** @var array<int, string> Term status labels for the term fieldset */
+    public $ar_status_options = [];
+    /** @var int Selected term status */
+    public $id_status = 1;
     public $is_abbr_short = 0; // [ 0 - abbreviation | 1 - abbr.   ]
 
     // available functions
@@ -174,21 +178,39 @@ class gw_htmlforms extends gwForms
 		$tmp['strform'] = '';
 		$tmp['strform'] .= '<tr><td style="text-align:'.$this->Gsys['css_align_left'].'">';
 
-		/* Inactive or scheduled for deletion */
-		$is_active = $this->objDom->get_attribute('is_active', '', $this->arEl[$fieldname]);
-
 		$tmp['strform'] .= '<fieldset class="admform">';
 		$tmp['strform'] .= '<legend class="xt gray">'.$this->oL->m('term').'</legend>';
 
 		$tmp['strform'] .= '<table width="100%" class="gw2TableFieldset" cellpadding="0" cellspacing="0">';
-		$tmp['strform'] .= '<tbody><tr>';
-		$tmp['strform'] .= '<td class="td1" style="width:13%">' . $this->field('checkbox', 'arPre['.$fieldname.'][0][attributes][is_active]', $is_active) . '</td>';
-		$tmp['strform'] .= '<td class="td2'.($is_active==3?' red':'').'"><label for="'. $this->text_field2id('arPre['.$fieldname.'][0][attributes][is_active]').'">' . $this->oL->m('1320') . '</label></td>';
-		$tmp['strform'] .= '</tr><tr>';
-		$tmp['strform'] .= '<td class="td1">' . $this->field('checkbox', 'arPre['.$fieldname.'][0][attributes][is_complete]', $this->objDom->get_attribute('is_complete', '', $this->arEl[$fieldname])) . '</td>';
-		$tmp['strform'] .= '<td class="td2"><label for="'. $this->text_field2id('arPre['.$fieldname.'][0][attributes][is_complete]').'">' . $this->oL->m('1267') . '</label>'.
-								' <acronym title="'. sprintf($this->oL->m('1308'), '?') .'">?</acronym></td>';
-		$tmp['strform'] .= '</tr></tbody></table>';
+		$tmp['strform'] .= '<tbody>';
+		if ($this->ar_status_options !== []) {
+			$current_status = (int) $this->id_status;
+			if (!isset($this->ar_status_options[$current_status]) && isset($this->ar_status_options[1])) {
+				$current_status = 1;
+			}
+			$radios = '<style>'
+				. '.term-status-options{display:inline-flex;align-items:center;gap:.7em;vertical-align:middle}'
+				. '.term-status-option{display:inline-flex;align-items:center;box-sizing:border-box;height:1.7em;line-height:1;white-space:nowrap;border:1px solid transparent;border-radius:3px;padding:0 8px}'
+				. '.term-status-option input{margin:0 .25em 0 0;vertical-align:middle}'
+				. '.term-status-option label{margin:0;padding:0;line-height:1;font-weight:normal}'
+				. '.term-status-option:has(input:checked){background:#e7f6ea;border-color:#2e7d32}'
+				. '</style><span class="term-status-options">';
+			foreach ($this->ar_status_options as $id_status => $label) {
+				$id_status = (int) $id_status;
+				$field_id = 'arPost_id_status_' . $id_status;
+				$checked = ($id_status === $current_status) ? ' checked="checked"' : '';
+				$radios .= '<span class="term-status-option">'
+					. '<input type="radio" name="arPost[id_status]" id="' . $field_id . '" value="' . $id_status . '"' . $checked . ' />'
+					. '<label for="' . $field_id . '">' . htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8') . '</label>'
+					. '</span>';
+			}
+			$radios .= '</span>';
+			$tmp['strform'] .= '<tr>';
+			$tmp['strform'] .= '<td class="td1" style="width:13%">' . $this->oL->m('status') . '</td>';
+			$tmp['strform'] .= '<td class="td2" style="white-space:nowrap">' . $radios . '</td>';
+			$tmp['strform'] .= '</tr>';
+		}
+		$tmp['strform'] .= '</tbody></table>';
 		
 		$this->setTag('input', 'maxlength', '255');
 		$this->setTag('input', 'size', '40');

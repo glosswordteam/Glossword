@@ -329,8 +329,12 @@ class gw_addon_feedback extends gw_addon
                 $ar_query = [];
                 if ($vars['defn'] && $vars['term']) {
                     $q1['id'] = $this->oDb->NextId($this->arDictParam['tablename'], 'id');
-                    $q1['is_active'] = '0';
-                    $q1['is_complete'] = '0';
+                    $review_rows = $this->oDb->sqlExec(
+                        'SELECT `id_status` FROM `' . TBL_STATUSES . '` WHERE `status_code` = \'in_review\' LIMIT 1'
+                    );
+                    $q1['id_status'] = (is_array($review_rows) && isset($review_rows[0]['id_status']))
+                        ? (int) $review_rows[0]['id_status']
+                        : 2;
                     $q1['date_created'] = $this->sys['time_now_gmt_unix'];
                     $q1['date_modified'] = $this->sys['time_now_gmt_unix'];
                     $q1['term'] = $q1['term_uri'] = $vars['term'];

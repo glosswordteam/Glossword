@@ -53,7 +53,7 @@ class gw_addon_recount_dict extends gw_addon
 
             // Count active terms (created before now).
             $sql = 'SELECT COUNT(*) AS n FROM `' . $dictParam['tablename'] . '`
-                    WHERE `is_active` = "1" AND `date_created` <= ' . (int)$this->sys['time_now_db'];
+                    WHERE `id_status` = "1" AND `date_created` <= ' . (int)$this->sys['time_now_db'];
             $result = $this->oDb->sqlExec($sql);
             $dictStats['int_terms'] = isset($result[0]['n']) ? (int)$result[0]['n'] : 0;
 

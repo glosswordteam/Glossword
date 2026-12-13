@@ -903,17 +903,28 @@ class gw_mini_site
                 break;
 
             default:
-                /* Check for locked installation */
-                if (is_file($this->g('file_lock'))) {
+                /* Check for locked installation. An unfinished update stays reachable. */
+                if (is_file($this->g('file_lock')) && ($this->gv['target'] ?? '') !== 'update') {
                     $lock_dir = realpath(dirname($this->g('file_lock')));
                     $real_filename = $lock_dir
                         ? $lock_dir . '/' . basename($this->g('file_lock'))
                         : $this->g('file_lock');
 
                     $real_filename = str_replace('\\', '/', $real_filename);
+                    $update_link = $this->oHtmlTags->a_href(
+                        [
+                            $this->g('file_index'),
+                            'arg[target]' => 'update',
+                            'arg[action]' => '1.8.12-current',
+                            'arg[il]' => $this->gv['il'],
+                        ],
+                        [],
+                        $this->oTkit->_(20085)
+                    );
 
                     print '<div style="padding:1em;font: 100% sans-serif;">'
                         . $this->oTkit->_(20017, '<samp>' . $real_filename . '</samp>')
+                        . '<p>' . $update_link . '</p>'
                         . '</div>';
                     exit;
                 }

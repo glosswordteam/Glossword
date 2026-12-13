@@ -159,7 +159,7 @@
 </tr>
 
 <tr>
-<td><input class="input" name="q" style="font-size:100%;width:97%" type="text" value="{v:q}" /></td>
+<td><input class="input srch-q" name="q" type="text" value="{v:q}" /></td>
 </tr>
 
 <tr>
@@ -169,10 +169,11 @@
 
 <option value="1" {v:chk_srch_in_term}>{l:search_term}</option>
 <option value="0" {v:chk_srch_in_defn}>{l:search_defn}</option>
-<option value="103" {v:chk_srch_in_term_approved}>{l:search_approved_term}</option>
-<option value="100" {v:chk_srch_in_term_unapproved}>{l:search_unapproved_term}</option>
-<option value="101" {v:chk_srch_in_term_incomplete}>{l:search_incomplete_term}</option> 
-<option value="102" {v:chk_srch_in_term_removed}>{l:search_removed_term}</option> 
+<option value="100" {v:chk_srch_in_term_unapproved}>{l:status_draft}</option>
+<option value="101" {v:chk_srch_in_term_incomplete}>{l:status_in_review}</option>
+<option value="104" {v:chk_srch_in_term_status_approved}>{l:status_approved}</option>
+<option value="103" {v:chk_srch_in_term_approved}>{l:status_published}</option>
+<option value="102" {v:chk_srch_in_term_removed}>{l:status_removed}</option> 
 
 </select>
 </td>
@@ -183,7 +184,7 @@
 
 <input name="{sid_name}" type="hidden" value="{sid}" />
 <input name="a" type="hidden" value="{A_SEARCH}" />
-<input class="submitok" name="post" style="margin:0 auto" type="submit" value="{l:search_submit}" />
+<input class="submitok srch-submit" name="post" type="submit" value="{l:search_submit}" />
 
 </td>
 </tr>
@@ -261,13 +262,13 @@
 <a href="{href:home}"><img alt="" height="31" src="{v:path_css}/logo.png" width="120" /></a>
 </td>
 
-<td class="actions-third" style="width:40%;padding-left:10px">
+<td class="actions-third adm-nav-links">
  {url:browse_dicts}
  {url:browse_users}
  {url:add_term} 
 </td>
 
-<td class="actions-third" style="text-align:{v:css_align_right};padding-right:10px">
+<td class="actions-third adm-nav-user">
 {v:top_right}</td>
 </tr>
 </tbody>
@@ -277,23 +278,23 @@
 <table border="0" cellpadding="2" cellspacing="0" width="100%">
 <tbody>
 <tr>
-<td style="vertical-align:top;width:10%;background:{color_1}">
+<td class="adm-side">
 
-<div class="hr4" style="width:150px"></div>
+<div class="hr4 adm-side-rule"></div>
 
 {d if:term_add}
 
-<form accept-charset="{v:charset}" action="{v:form_action}" enctype="application/x-www-form-urlencoded" id="srchform" method="get" style="margin:0">
+<form accept-charset="{v:charset}" action="{v:form_action}" enctype="application/x-www-form-urlencoded" id="srchform" class="srch-form" method="get">
 
 <table border="0" cellpadding="0" cellspacing="0" class="admmenu" width="100%">
 <tbody>
 <tr>
-<td class="admcomponents" onclick="return toggle_collapse('search')" style="text-align:{v:css_align_left}" title="{l:search_to_edit}">
+<td class="admcomponents" onclick="return toggle_collapse('search')" title="{l:search_to_edit}">
 <img alt="" height="21" id="ci-search" src="{v:path_img}/collapse_on.png" width="9" />{l:search_submit}
 </td>
 </tr>
 <tr>
-<td id="co-search" style="background:{color_2};text-align:{v:css_align_left}">
+<td id="co-search" class="adm-search-panel">
 
 <table border="0" cellpadding="3" cellspacing="0" width="100%">
 <tbody>
@@ -301,7 +302,7 @@
 <td>{block:SearchSelect}</td>
 </tr>
 <tr>
-<td><input class="input" name="q" style="font-size:100%;width:97%" type="text" value="{v:q}" /></td>
+<td><input class="input srch-q" name="q" type="text" value="{v:q}" /></td>
 </tr>
 <tr>
 <td>
@@ -309,10 +310,11 @@
 
 <option value="1" {v:chk_srch_in_term}>{l:search_term}</option>
 <option value="0" {v:chk_srch_in_defn}>{l:search_defn}</option>
-<option value="103" {v:chk_srch_in_term_approved}>{l:search_approved_term}</option>
-<option value="100" {v:chk_srch_in_term_unapproved}>{l:search_unapproved_term}</option>
-<option value="101" {v:chk_srch_in_term_incomplete}>{l:search_incomplete_term}</option> 
-<option value="102" {v:chk_srch_in_term_removed}>{l:search_removed_term}</option> 
+<option value="100" {v:chk_srch_in_term_unapproved}>{l:status_draft}</option>
+<option value="101" {v:chk_srch_in_term_incomplete}>{l:status_in_review}</option>
+<option value="104" {v:chk_srch_in_term_status_approved}>{l:status_approved}</option>
+<option value="103" {v:chk_srch_in_term_approved}>{l:status_published}</option>
+<option value="102" {v:chk_srch_in_term_removed}>{l:status_removed}</option> 
 </select>
 </td>
 </tr>
@@ -320,7 +322,7 @@
 <td class="center">
 <input name="{sid_name}" type="hidden" value="{sid}" />
 <input name="a" type="hidden" value="{A_SEARCH}" />
-<input class="submitok" name="post" style="margin:0 auto" type="submit" value="{l:search_submit}" />
+<input class="submitok srch-submit" name="post" type="submit" value="{l:search_submit}" />
 </td>
 </tr>
 </tbody>
@@ -343,7 +345,7 @@
 <td class="dragme">&#160;</td>
 
 
-<td style="vertical-align:top">
+<td class="srch-main">
 
 <h1>{v:current_action}</h1>
 {v:note_afterpost} 
@@ -353,7 +355,7 @@
 <table border="0" cellpadding="0" cellspacing="0" width="{v:table_width}">
 <tbody>
 <tr class="gray">
-<td style="text-align:{v:css_align_left}">
+<td>
        <div class="xu">
        {l:found}: <strong class="red">{v:q}</strong><br />
        {l:search_matches}: <strong>{v:found}</strong>
@@ -366,41 +368,44 @@
 <form accept-charset="{v:charset}" action="{v:form_action}" enctype="application/x-www-form-urlencoded" id="term-browse" method="post">
 
 {d if:found}
-<div class="actions-third gray" style="display:flex;flex-direction:column;border:1px solid {color_4};border-radius:8px;margin:8px 0">
+<div class="srch-toolbar actions-third gray">
 <input id="term-is-all-confirm" type="hidden" value="{l:1372}" />
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:10px 12px">
-<label style="font:14px/1.4 'Segoe UI',Arial,sans-serif;white-space:nowrap"><input id="term-select-page" onclick="term_check(this.checked)" style="vertical-align:middle;" type="checkbox" value="1" />&#160;{l:term_select_page}</label>
-<span style="height:26px;border-left:1px solid {color_4}"></span>
-<label style="font:14px/1.4 'Segoe UI',Arial,sans-serif;white-space:nowrap"><input id="term-is-all" name="arPost[is_all]" onclick="term_select_dictionary(this)" style="vertical-align:middle;" type="checkbox" value="1" />&#160;{l:term_select_dictionary} (<span id="term-dictionary-count">{v:dict_terms_total}</span>)</label>
-<div style="margin-left:auto;display:flex;align-items:center;gap:12px;white-space:nowrap;font:14px/1.4 'Segoe UI',Arial,sans-serif">
+<div class="srch-toolbar-row">
+<label class="srch-toolbar-label"><input id="term-select-page" onclick="term_check(this.checked)" type="checkbox" value="1" />&#160;{l:term_select_page}</label>
+<span class="srch-toolbar-sep"></span>
+<label class="srch-toolbar-label"><input id="term-is-all" name="arPost[is_all]" onclick="term_select_dictionary(this)" type="checkbox" value="1" />&#160;{l:term_select_dictionary} (<span id="term-dictionary-count">{v:dict_terms_total}</span>)</label>
+<div class="srch-toolbar-pages">
 <span>{v:page_range}</span><span>{v:nav_pages}</span>
 </div>
 </div>
-<div id="term-selection-row" style="display:none;align-items:center;flex-wrap:wrap;gap:10px;padding:9px 12px;border-top:1px solid {color_4};background:{color_1}">
-<strong style="font:14px/1.4 'Segoe UI',Arial,sans-serif"><span id="term-selected-count">0</span>&#160;{l:term_selected}</strong>
+<div id="term-selection-row" class="srch-selection">
+<strong class="srch-toolbar-label"><span id="term-selected-count">0</span>&#160;{l:term_selected}</strong>
 <button class="submitcancel" onclick="term_clear_selection();return false" type="button">{l:term_clear_selection}</button>
-<span id="term-all-dictionary" style="display:none;font:14px/1.4 'Segoe UI',Arial,sans-serif">{l:term_all_terms_in}&#160;<strong>{v:dict_title}</strong></span>
-<span style="flex:1"></span>
-<input class="submitok" disabled="disabled" name="arPost[selected_term_on]" type="submit" value="{l:term_publish}" />
-<input class="submitok" disabled="disabled" name="arPost[selected_term_off]" type="submit" value="{l:term_unpublish}" />
-<div style="width:220px">{block:TermMoveSelect}</div>
-<input class="submitdel" disabled="disabled" name="arPost[selected_term_remove]" style="cursor:pointer" type="submit" value="{l:3_remove}" />
+<span id="term-all-dictionary" class="srch-all-dict">{l:term_all_terms_in}&#160;<strong>{v:dict_title}</strong></span>
+<span class="srch-toolbar-spacer"></span>
+<input class="submitok" disabled="disabled" name="arPost[selected_term_status_0]" type="submit" value="{l:status_draft}" />
+<input class="submitok" disabled="disabled" name="arPost[selected_term_status_2]" type="submit" value="{l:status_in_review}" />
+<input class="submitok" disabled="disabled" name="arPost[selected_term_status_4]" type="submit" value="{l:status_approved}" />
+<input class="submitok" disabled="disabled" name="arPost[selected_term_status_1]" type="submit" value="{l:status_published}" />
+<div class="srch-move">{block:TermMoveSelect}</div>
+<input class="submitdel" disabled="disabled" name="arPost[selected_term_remove]" type="submit" value="{l:3_remove}" />
 </div>
 </div>
 {/d}
 <div class="termlist">
 {d search_item}
 
-<div style="display:table;width:100%;table-layout:fixed;background:{v:color_odd_even};border-bottom:1px solid #dfe5eb;padding:12px 16px;box-sizing:border-box">
-<label class="xt" for="id-term-{v:id_term}" style="display:table-cell;width:22px;vertical-align:top;padding-top:2px">{v:checkbox}</label>
-<div class="xt" style="display:table-cell;width:42px;vertical-align:top;padding:1px 10px 0 0;text-align:right">{v:term_number}</div>
-<div style="display:table-cell;vertical-align:top">
-<div style="display:table;width:100%">
-<div style="display:table-cell;vertical-align:top">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px"><strong class="xw">{v:term}</strong><span class="xt">{v:status}</span></div>
-<label class="defnpreview" for="id-term-{v:id_term}" style="display:block;margin:8px 0 0">{v:defn}</label>
+<div class="srch-row">
+<label class="xt srch-check" for="id-term-{v:id_term}">{v:checkbox}</label>
+<div class="xt srch-num">{v:term_number}</div>
+<div class="srch-status">{v:status}</div>
+<div class="srch-body">
+<div class="srch-body-table">
+<div class="srch-term">
+<div><strong class="xw">{v:term}</strong></div>
+<label class="defnpreview srch-defn" for="id-term-{v:id_term}">{v:defn}</label>
 </div>
-<div style="display:table-cell;width:150px;vertical-align:top;text-align:right;white-space:nowrap;padding-left:12px">
+<div class="srch-actions">
 {url:term_edit} {url:term_remove}
 </div>
 </div>
@@ -411,7 +416,7 @@
 
 {d if:found}
 
-<div class="actions-third gray" style="text-align:center;padding:7px">{v:nav_pages}</div>
+<div class="actions-third gray srch-pager">{v:nav_pages}</div>
 
 
 

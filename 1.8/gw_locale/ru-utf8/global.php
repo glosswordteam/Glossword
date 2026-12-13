@@ -208,7 +208,9 @@ $lang['term'] = 'Термин';
  * The end of translation file.
  */
 
-$lang["status_published"] = "Опубликован";
 $lang["status_draft"] = "Черновик";
-$lang["status_archived"] = "Архив";
+$lang["status_in_review"] = "На проверке";
+$lang["status_approved"] = "Утверждено";
+$lang["status_published"] = "Опубликовано";
+$lang["status_removed"] = "Удалено";
 

@@ -339,7 +339,7 @@ if ($this->gw_this['vars']['w1'] == '2') {
         /* Export data */
         if (($arPost['sd_mode'] == 'sd') || ($arPost['sd_mode'] == 'd')) {
             for ($i = 0; $i < $cntFiles; $i++) {
-                $sqlWhereDate = 'is_active != 3 AND date_modified >= ' . $arPost['min'] . ' AND date_modified <= ' . $arPost['max'];
+                $sqlWhereDate = 'id_status != 3 AND date_modified >= ' . $arPost['min'] . ' AND date_modified <= ' . $arPost['max'];
                 $limit = $oDb->prn_limit($arDictParam['int_terms'], $i + 1, $int_split);
                 $filename = sprintf($fileS, ($i + 1), $cntFiles);
                 $strQ = '';

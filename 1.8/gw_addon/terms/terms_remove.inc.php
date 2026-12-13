@@ -71,12 +71,12 @@ if (!$this->oSess->is('is-terms')) {
 if (isset($this->gw_this['vars']['arPost']['is_all'])) {
     if (isset($this->gw_this['vars']['arPost']['is_save_history'])) {
         /* Mark as deleted */
-        $ar_query[] = 'UPDATE `' . $dict_table . '` SET `is_active` = 3 WHERE 1 = 1' . $sql_where;
+        $ar_query[] = 'UPDATE `' . $dict_table . '` SET `id_status` = 3 WHERE 1 = 1' . $sql_where;
 
         /* Place into the removal schedule */
         $ar_query[] = 'UPDATE `'
             . $this->sys['tbl_prefix']
-            . 'history_terms` SET `is_active` = 3 WHERE `id_dict` = '
+            . 'history_terms` SET `id_status` = 3 WHERE `id_dict` = '
             . $dict_id
             . $sql_where;
     } else {
@@ -114,7 +114,7 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
 
     foreach ($ar_term_ids as $id_term) {
         if (isset($this->gw_this['vars']['arPost']['is_save_history'])) {
-            $ar_query[] = 'UPDATE `' . $dict_table . '` SET `is_active` = 3 WHERE `id` = ' . $id_term . $sql_where;
+            $ar_query[] = 'UPDATE `' . $dict_table . '` SET `id_status` = 3 WHERE `id` = ' . $id_term . $sql_where;
 
             /* See `maintenance_clear_history_terms.php` for old term removal */
             /* -- Change history -- */
@@ -129,7 +129,7 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
                 /* Place into the removal schedule and set current user */
                 $ar_query[] = 'UPDATE `'
                     . $this->sys['tbl_prefix']
-                    . 'history_terms` SET `is_active` = 3, `id_user` = '
+                    . 'history_terms` SET `id_status` = 3, `id_user` = '
                     . $current_user_id
                     . ' WHERE `id` = '
                     . $history_id

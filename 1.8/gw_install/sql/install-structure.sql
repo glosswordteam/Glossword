@@ -183,8 +183,6 @@ CREATE TABLE IF NOT EXISTS `{prefix}history_terms` (
   `id_user` int(10) unsigned NOT NULL DEFAULT '0',
   `id_dict` int(10) unsigned NOT NULL DEFAULT '0',
   `id_term` int(10) unsigned NOT NULL DEFAULT '0',
-  `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
-  `is_complete` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `id_status` tinyint(3) unsigned NOT NULL DEFAULT '1',
   `date_modified` int(10) unsigned NOT NULL DEFAULT '0',
   `date_created` int(10) unsigned NOT NULL DEFAULT '0',
@@ -576,4 +574,12 @@ CREATE TABLE IF NOT EXISTS `{prefix}status_history` (
   KEY `status` (`id_status`,`date_changed`),
   KEY `user` (`id_user`,`date_changed`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
+INSERT INTO `{prefix}statuses` (`id_status`, `status_code`, `is_public`, `is_system`, `int_sort`, `color`) VALUES
+(0, 'draft', 0, 1, 10, '#6c757d'),
+(2, 'in_review', 0, 1, 20, '#ffc107'),
+(4, 'approved', 0, 1, 30, '#17a2b8'),
+(1, 'published', 1, 1, 40, '#28a745'),
+(3, 'removed', 0, 1, 90, '#dc3545');
 

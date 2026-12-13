@@ -168,24 +168,11 @@ foreach ($arDictMap as $tp => $arTopicDicts) {
             $this->str .= '</td>';
 
             /* The number of terms */
-            $this->str .= '<td class="actions-third" style="width:20%;text-align:' . $this->sys['css_align_right'] . '">';
-            if ($arV['int_terms']) {
-                $this->str .= $this->oHtml->a($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&id=' . $arV['id'] . '&q=*&srch[in]=103&t=dicts', '<span class="green">' . $this->oFunc->number_format($arV['int_terms'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</span>', $this->oL->m('1320'));
-            } else {
-                $this->str .= '<del title="' . $this->oL->m('1320') . '">0</del>';
-            }
-            $this->str .= ' / ';
-            if ($arV['int_terms_total'] - $arV['int_terms']) {
-                $this->str .= $this->oHtml->a($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&id=' . $arV['id'] . '&q=*&srch[in]=100&t=dicts', '<span class="red">' . $this->oFunc->number_format($arV['int_terms_total'] - $arV['int_terms'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</span>', $this->oL->m('srch_7'));
-            } else {
-                $this->str .= '<del title="' . $this->oL->m('srch_7') . '">0</del>';
-            }
-            $this->str .= ' / ';
-            if ($arV['int_terms_total']) {
-                $this->str .= $this->oHtml->a($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&id=' . $arV['id'] . '&q=*&srch[in]=1&t=dicts', $this->oFunc->number_format($arV['int_terms_total'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)), $this->oL->m('total'));
-            } else {
-                $this->str .= '<del title="' . $this->oL->m('total') . '">0</del>';
-            }
+            $this->str .= '<td class="actions-third" style="width:28%;text-align:' . $this->sys['css_align_left'] . '">';
+            $this->str .= gw_term_status_progress(
+                gw_term_status_counts($arV['tablename']),
+                (int) $arV['id']
+            );
             $this->str .= '</td>';
             /* Interface language */
             $this->str .= '<td class="xq" style="width:15%;text-align:center"><span class="gray">' . ($arV['lang'] ? $languagelist[$arV['lang']] : $languagelist[$this->sys['locale_name']]) . "</span></td>";

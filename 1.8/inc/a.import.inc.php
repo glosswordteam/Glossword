@@ -363,13 +363,14 @@ function gw_import_xml()
 						$qT['term_uri'] = $qT['id'].'-';
 					}
 					/* */
-					$is_active_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
-					$qT['is_active'] = ($is_active_attr === '') ? 1 : intval($is_active_attr);
-					$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? $qT['is_active'] : 0;
-					$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
-					$qT['is_complete'] = ($is_complete_attr === '') ? 1 : intval($is_complete_attr);
 					$id_status_attr = $oDom->get_attribute('id_status', $v2['tag'], $v2);
+					if ($id_status_attr === '') {
+						$id_status_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
+					}
 					$qT['id_status'] = ($id_status_attr === '') ? 1 : intval($id_status_attr);
+					if (empty($gw_this['vars']['arPost']['is_active'])) {
+						$qT['id_status'] = 0;
+					}
 #prn_r( $qT );
 					$str_term_filtered = $oCase->nc($str_term_filtered);
 					$str_term_filtered = gw_text_wildcards($str_term_filtered);
@@ -1099,8 +1100,7 @@ function gw_import_csv()
 			}
 		}
 		/* */
-		$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? 1 : 0;
-		$qT['is_complete'] = 1;
+		$qT['id_status'] = empty($gw_this['vars']['arPost']['is_active']) ? 0 : 1;
 		$qT['id_user'] = $oSess->user_get('id_user');
 		$qT['defn'] = text_parse_csv_column_input($arData[$uid]['defn']);
 		$qT['int_bytes'] = strlen($qT['defn']);

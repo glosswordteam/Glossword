@@ -208,7 +208,9 @@ $lang['term'] = 'Term';
  * The end of translation file.
  */
 
-$lang["status_published"] = "Published";
 $lang["status_draft"] = "Draft";
-$lang["status_archived"] = "Archived";
+$lang["status_in_review"] = "In review";
+$lang["status_approved"] = "Approved";
+$lang["status_published"] = "Published";
+$lang["status_removed"] = "Removed";
 

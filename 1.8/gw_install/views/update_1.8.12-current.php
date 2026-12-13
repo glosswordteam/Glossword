@@ -87,11 +87,34 @@ try {
         }
         return $result;
     };
-    $require_innodb = static function ($name) use ($query, $db, $fail) {
-        $row = $query('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
-            [$db->dbprefix($name)])->row_array();
-        if (($row['ENGINE'] ?? null) !== 'InnoDB') {
-            $fail("The $name table must use InnoDB for a resumable upgrade.");
+    // DDL commits implicitly. Convert on a separate connection so the settings lock is kept.
+    $ensure_innodb = function ($name) use ($params, $db, $table, $fail) {
+        $bare = $db->dbprefix($name);
+        $ddl = $this->_init_db($params);
+        try {
+            $engine = static function ($connection) use ($bare) {
+                $result = $connection->query(
+                    'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+                    [$bare]
+                );
+                if ($result === false || $result === true) {
+                    return null;
+                }
+                return $result->row_array()['ENGINE'] ?? null;
+            };
+            $current = $engine($ddl);
+            if (strcasecmp((string) $current, 'InnoDB') === 0) {
+                return;
+            }
+            if ($current === null) {
+                $fail("The $name table was not found.");
+            }
+            $converted = $ddl->query('ALTER TABLE ' . $table($name) . ' ENGINE=InnoDB', false, false);
+            if ($converted === false || strcasecmp((string) $engine($ddl), 'InnoDB') !== 0) {
+                $fail("The $name table could not be converted to InnoDB.");
+            }
+        } finally {
+            $ddl->close();
         }
     };
 
@@ -108,7 +131,7 @@ try {
     }
 
     if ($post) {
-        $require_innodb('settings');
+        $ensure_innodb('settings');
         $query('SET SESSION innodb_lock_wait_timeout = 2');
         $query('START TRANSACTION', false, false);
         $in_transaction = true;
@@ -131,11 +154,16 @@ try {
         }
     }
     $theme_files = array_map('basename', $themes);
-    if ($row && ($source === $target || ($progress['source'] ?? null) !== $source
-        || ($progress['target'] ?? null) !== $target || ($progress['theme_files'] ?? null) !== $theme_files
-        || !is_int($progress['next'] ?? null)
-        || $progress['next'] < 0 || $progress['next'] > count($themes) + 2)) {
-        $fail('Saved upgrade progress does not match this database and release. Restore the matching files or a backup.');
+    // Steps are idempotent. Progress from another release is discarded and the update starts again.
+    $progress_matches = is_array($progress)
+        && ($progress['source'] ?? null) === $source
+        && ($progress['target'] ?? null) === $target
+        && ($progress['theme_files'] ?? null) === $theme_files
+        && is_int($progress['next'] ?? null)
+        && $progress['next'] >= 0
+        && $progress['next'] <= count($themes) + 2;
+    if (!$progress_matches) {
+        $progress = null;
     }
 
     $password_column = static function ($connection) use ($table, $fail) {
@@ -151,11 +179,182 @@ try {
         $row = $result ? $result->row_array() : [];
         return ($row['Field'] ?? '') === 'flag_code';
     };
+    $column_exists = static function ($connection, $quoted_table, $column) {
+        $result = $connection->query('SHOW COLUMNS FROM ' . $quoted_table . " LIKE '" . $column . "'");
+        if ($result === false || $result === true) {
+            return false;
+        }
+        $row = $result->row_array();
+        return ($row['Field'] ?? '') === $column;
+    };
+    $quoted_table_name = static function ($name) use ($fail) {
+        $name = str_replace('\\_', '_', $name);
+        if (!preg_match('/\A[A-Za-z0-9_]+\z/', $name)) {
+            $fail('A dictionary table name is not valid.');
+        }
+        return '`' . str_replace('`', '``', $name) . '`';
+    };
+    $apply_status_schema = static function ($connection) use ($table, $fail, $column_exists, $quoted_table_name) {
+        $run = static function ($sql, $binds = false) use ($connection, $fail) {
+            $result = $connection->query($sql, $binds);
+            if ($result === false) {
+                $fail('Database operation failed. See the server log and retry.');
+            }
+            return $result;
+        };
+        $rename = static function ($quoted) use ($run, $column_exists, $connection) {
+            $has_active = $column_exists($connection, $quoted, 'is_active');
+            $has_status = $column_exists($connection, $quoted, 'id_status');
+            if ($has_active && $has_status) {
+                $run('ALTER TABLE ' . $quoted . ' DROP COLUMN `id_status`');
+            }
+            if ($has_active) {
+                $run(
+                    'ALTER TABLE ' . $quoted
+                    . ' CHANGE `is_active` `id_status` tinyint(3) unsigned NOT NULL DEFAULT 1'
+                );
+            }
+            if ($column_exists($connection, $quoted, 'is_complete')) {
+                if ($column_exists($connection, $quoted, 'id_status')) {
+                    // is_active 0/1/3 stay draft/published/deleted. 3 is reserved and is not reassigned.
+                    // is_complete = 0 becomes in_review, except deleted rows. Approved (4) has no legacy source.
+                    $run(
+                        'UPDATE ' . $quoted
+                        . ' SET `id_status` = 2 WHERE `is_complete` = 0 AND `id_status` <> 3'
+                    );
+                }
+                $run('ALTER TABLE ' . $quoted . ' DROP COLUMN `is_complete`');
+            }
+        };
+        $run("CREATE TABLE IF NOT EXISTS " . $table('statuses') . " (
+            `id_status` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
+            `status_code` varchar(32) NOT NULL,
+            `is_public` tinyint(1) unsigned NOT NULL DEFAULT '0',
+            `is_system` tinyint(1) unsigned NOT NULL DEFAULT '0',
+            `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
+            `color` varchar(7) DEFAULT NULL,
+            PRIMARY KEY (`id_status`),
+            UNIQUE KEY `status_code` (`status_code`),
+            KEY `is_public` (`is_public`,`int_sort`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $run("CREATE TABLE IF NOT EXISTS " . $table('status_history') . " (
+            `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+            `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
+            `id_term` int(10) unsigned NOT NULL DEFAULT '0',
+            `id_status` tinyint(3) unsigned NOT NULL DEFAULT '0',
+            `id_user` int(10) unsigned NOT NULL DEFAULT '0',
+            `date_changed` int(10) unsigned NOT NULL DEFAULT '0',
+            `comment` text,
+            PRIMARY KEY (`id`),
+            KEY `term` (`id_dict`,`id_term`,`date_changed`),
+            KEY `status` (`id_status`,`date_changed`),
+            KEY `user` (`id_user`,`date_changed`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $run("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO')");
+        $run('DELETE FROM ' . $table('statuses'));
+        $run("INSERT INTO " . $table('statuses') . " (`id_status`, `status_code`, `is_public`, `is_system`, `int_sort`, `color`) VALUES
+            (0, 'draft', 0, 1, 10, '#6c757d'),
+            (2, 'in_review', 0, 1, 20, '#ffc107'),
+            (4, 'approved', 0, 1, 30, '#17a2b8'),
+            (1, 'published', 1, 1, 40, '#28a745'),
+            (3, 'removed', 0, 1, 90, '#dc3545')");
+        $rename($table('history_terms'));
+        $dicts = $run('SELECT tablename FROM ' . $table('dict'))->result_array();
+        foreach ($dicts as $d) {
+            $tn = (string) ($d['tablename'] ?? '');
+            if ($tn === '') {
+                continue;
+            }
+            $rename($quoted_table_name($tn));
+        }
+    };
+    $status_schema_ready = static function ($connection) use ($table, $column_exists, $db) {
+        $tables = $connection->query(
+            'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (?, ?)',
+            [$db->dbprefix('statuses'), $db->dbprefix('status_history')]
+        );
+        if ($tables === false || $tables === true) {
+            return false;
+        }
+        $found_tables = [];
+        foreach ($tables->result_array() as $row) {
+            $found_tables[$row['TABLE_NAME']] = true;
+        }
+        if (!isset($found_tables[$db->dbprefix('statuses')], $found_tables[$db->dbprefix('status_history')])) {
+            return false;
+        }
+        if (
+            !$column_exists($connection, $table('history_terms'), 'id_status')
+            || $column_exists($connection, $table('history_terms'), 'is_active')
+            || $column_exists($connection, $table('history_terms'), 'is_complete')
+        ) {
+            return false;
+        }
+        $codes = $connection->query(
+            'SELECT id_status, status_code FROM ' . $table('statuses')
+            . " WHERE status_code IN ('draft', 'in_review', 'approved', 'published', 'removed')"
+        );
+        if ($codes === false || $codes === true) {
+            return false;
+        }
+        $found_codes = [];
+        foreach ($codes->result_array() as $row) {
+            $found_codes[$row['status_code']] = (int) $row['id_status'];
+        }
+        if (
+            ($found_codes['draft'] ?? -1) !== 0
+            || ($found_codes['in_review'] ?? -1) !== 2
+            || ($found_codes['approved'] ?? -1) !== 4
+            || ($found_codes['published'] ?? -1) !== 1
+            || ($found_codes['removed'] ?? -1) !== 3
+        ) {
+            return false;
+        }
+        $dicts = $connection->query('SELECT tablename FROM ' . $table('dict'));
+        if ($dicts === false || $dicts === true) {
+            return false;
+        }
+        foreach ($dicts->result_array() as $d) {
+            $tn = str_replace('\\_', '_', (string) ($d['tablename'] ?? ''));
+            if ($tn === '' || !preg_match('/\A[A-Za-z0-9_]+\z/', $tn)) {
+                continue;
+            }
+            $quoted = '`' . str_replace('`', '``', $tn) . '`';
+            if (
+                !$column_exists($connection, $quoted, 'id_status')
+                || $column_exists($connection, $quoted, 'is_active')
+                || $column_exists($connection, $quoted, 'is_complete')
+            ) {
+                return false;
+            }
+        }
+        return true;
+    };
 
-    $complete = $source === $target;
+    $status_ready = $status_schema_ready($db);
+    // A database already marked current still needs this step when the status
+    // schema was added after that version was recorded.
+    $complete = $source === $target && $status_ready;
     $message = $complete ? $this->oTkit->_(20016) : '';
+    if (!$complete && $source === $target) {
+        $message = 'The database version is current, but term storage still needs the status migration. Continue to finish it.';
+    }
     if ($post && !$complete) {
-        if ($progress === null) {
+        if ($source === $target) {
+            $ddl = $this->_init_db($params);
+            try {
+                $apply_status_schema($ddl);
+                if (!$status_schema_ready($ddl)) {
+                    $fail('Term status tables were not created.');
+                }
+            } finally {
+                $ddl->close();
+            }
+            $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
+            $progress = null;
+            $complete = true;
+            $message = 'Status tables and id_status columns added.';
+        } elseif ($progress === null) {
             $progress = ['source' => $source, 'target' => $target, 'theme_files' => $theme_files, 'next' => 0];
             $message = $this->oTkit->_(20087);
         } elseif ($progress['next'] === 0) {
@@ -186,8 +385,8 @@ try {
             $progress['next']++;
             $message = $this->oTkit->_(20089);
         } elseif ($progress['next'] <= count($themes)) {
-            $require_innodb('theme');
-            $require_innodb('theme_settings');
+            $ensure_innodb('theme');
+            $ensure_innodb('theme_settings');
             if (!$this->import_visual_themes_file($themes[$progress['next'] - 1])) {
                 $fail('Visual theme import failed. Fix the problem and retry the same step.');
             }
@@ -198,68 +397,19 @@ try {
             // Create status tables and add id_status column to term storage.
             $ddl = $this->_init_db($params);
             try {
-                // statuses table
-                $ddl->query("CREATE TABLE IF NOT EXISTS " . $table('statuses') . " (
-                    `id_status` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
-                    `status_code` varchar(32) NOT NULL,
-                    `is_public` tinyint(1) unsigned NOT NULL DEFAULT '0',
-                    `is_system` tinyint(1) unsigned NOT NULL DEFAULT '0',
-                    `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
-                    `color` varchar(7) DEFAULT NULL,
-                    PRIMARY KEY (`id_status`),
-                    UNIQUE KEY `status_code` (`status_code`),
-                    KEY `is_public` (`is_public`,`int_sort`)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-                // status_history table
-                $ddl->query("CREATE TABLE IF NOT EXISTS " . $table('status_history') . " (
-                    `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-                    `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
-                    `id_term` int(10) unsigned NOT NULL DEFAULT '0',
-                    `id_status` tinyint(3) unsigned NOT NULL DEFAULT '0',
-                    `id_user` int(10) unsigned NOT NULL DEFAULT '0',
-                    `date_changed` int(10) unsigned NOT NULL DEFAULT '0',
-                    `comment` text,
-                    PRIMARY KEY (`id`),
-                    KEY `term` (`id_dict`,`id_term`,`date_changed`),
-                    KEY `status` (`id_status`,`date_changed`),
-                    KEY `user` (`id_user`,`date_changed`)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-                // Default statuses if empty
-                $cnt = $ddl->query("SELECT COUNT(*) AS c FROM " . $table('statuses'))->row_array();
-                if ((int)($cnt['c'] ?? 0) === 0) {
-                    $ddl->query("INSERT INTO " . $table('statuses') . " (`id_status`, `status_code`, `is_public`, `is_system`, `int_sort`, `color`) VALUES
-                        (1, 'published', 1, 1, 10, '#28a745'),
-                        (2, 'draft', 0, 1, 20, '#ffc107'),
-                        (3, 'archived', 0, 1, 30, '#6c757d')");
-                }
-
-                // Add id_status to history_terms if missing
-                $col = $ddl->query("SHOW COLUMNS FROM " . $table('history_terms') . " LIKE 'id_status'")->row_array();
-                if (empty($col)) {
-                    $ddl->query("ALTER TABLE " . $table('history_terms') . " ADD `id_status` tinyint(3) unsigned NOT NULL DEFAULT '1' AFTER `is_complete`");
-                    $ddl->query("UPDATE " . $table('history_terms') . " SET id_status = CASE is_active WHEN 1 THEN 1 WHEN 0 THEN 2 WHEN 3 THEN 3 ELSE 1 END");
-                }
-
-                // Add id_status to every dictionary term table
-                $dicts = $ddl->query("SELECT tablename FROM " . $table('dict'))->result_array();
-                foreach ($dicts as $d) {
-                    $tn = $d['tablename'];
-                    if ($tn === '') continue;
-                    $full = '`' . str_replace('`', '``', $tn) . '`';
-                    $col = $ddl->query("SHOW COLUMNS FROM $full LIKE 'id_status'")->row_array();
-                    if (empty($col)) {
-                        $ddl->query("ALTER TABLE $full ADD `id_status` tinyint(3) unsigned NOT NULL DEFAULT '1' AFTER `is_complete`");
-                        // Map old is_active: 1=published, 0=draft, 3=archived
-                        $ddl->query("UPDATE $full SET id_status = CASE is_active WHEN 1 THEN 1 WHEN 0 THEN 2 WHEN 3 THEN 3 ELSE 1 END");
-                    }
+                $apply_status_schema($ddl);
+                if (!$status_schema_ready($ddl)) {
+                    $fail('Term status tables were not created.');
                 }
             } finally {
                 $ddl->close();
             }
             $progress['next']++;
             $message = 'Status tables and id_status columns added.';
+        } elseif (!$status_ready) {
+            // A previous run can sit past this step with the status schema still missing.
+            $progress['next'] = count($themes) + 1;
+            $message = 'Term storage still needs the status migration.';
         } else {
             // This reviewed transition does not change the dictionary data format.
             // Future conversions must finish and verify all batches before this commit.
@@ -269,7 +419,7 @@ try {
             if (!$has_abbr_flag_column($db)) {
                 $fail('The abbr flag_code column did not pass final verification.');
             }
-            $require_innodb('abbr');
+            $ensure_innodb('abbr');
             include_once __DIR__ . '/../../inc/func.flags.inc.php';
             foreach (gw_get_default_lang_flags() as $id_abbr => $flag_code) {
                 $query(
@@ -303,6 +453,8 @@ try {
             $fail('The database is updated, but the installer could not be locked. Check directory permissions and retry.');
         }
         $message = $this->oTkit->_(20016);
+    } elseif ($complete && is_file($this->g('file_lock'))) {
+        $show_form = false;
     } else {
         $show_form = true;
     }

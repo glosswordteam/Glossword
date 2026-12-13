@@ -205,11 +205,6 @@ class gw_addon_terms_admin extends gw_addon
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('charset', 'UTF-8');
         $arDictParam['is_htmled'] = $this->oSess->user_get('is_htmled');
-        /* Do not allow to edit a term which is scheduled for deletion */
-        if ($vars['is_active'] == 3) {
-            $oForm->isButtonSubmit = 0;
-            $arDictParam['is_htmled'] = 0;
-        }
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
             $oForm->Set('isButtonDel', 1);
             $oForm->Set('submitdelname', 'remove');
@@ -220,6 +215,9 @@ class gw_addon_terms_admin extends gw_addon
         $oForm->Set('oL', $this->oL); /* Language object */
         $oForm->Set('objDom', $oDom);
         $oForm->Set('arDictParam', $this->arDictParam);
+        $current_status = isset($vars['id_status']) ? (int) $vars['id_status'] : 1;
+        $oForm->Set('ar_status_options', $this->_term_status_options($current_status));
+        $oForm->Set('id_status', $current_status);
         if ($this->sys['is_upload']) {
             $oForm->Set('enctype', 'multipart/form-data');
         }
@@ -401,28 +399,6 @@ document.addEventListener("DOMContentLoaded", function () {
             '<td class="td1" style="width:13%">' . $oForm->field('checkbox', 'arPost[is_parse_url]', $vars['is_parse_url']) . '</td>' .
             '<td class="td2"><label for="' . $oForm->text_field2id('arPost[is_parse_url]') . '">' . $this->oL->m('1118') . '</label></td>' .
             '</tr>';
-        // Status selector
-        $current_status = isset($vars['id_status']) ? (int) $vars['id_status'] : 1;
-        $sql_statuses = 'SELECT `id_status`, `status_code` FROM `' . TBL_STATUSES . '` ORDER BY `int_sort`, `id_status`';
-        $ar_statuses = $this->oDb->sqlExec($sql_statuses);
-        $ar_status_options = [];
-        if (is_array($ar_statuses)) {
-            foreach ($ar_statuses as $st) {
-                $label = $this->oL->m('status_' . $st['status_code']);
-                if ($label === 'status_' . $st['status_code']) {
-                    $label = $st['status_code'];
-                }
-                $ar_status_options[$st['id_status']] = $label;
-            }
-        }
-        if (empty($ar_status_options)) {
-            $ar_status_options[1] = 'published';
-        }
-        $str_form .= '<tr>' .
-            '<td class="td1" style="width:13%">' . $this->oL->m('status') . '</td>' .
-            '<td class="td2">' . $oForm->field('select', 'arPost[id_status]', $current_status, 0, $ar_status_options) . '</td>' .
-            '</tr>';
-
         if ($is_return_search) {
             $str_form .= '<tr>' .
                 '<td class="td1">' . $oForm->field('hidden', 'arPost[after_return_search]', 1) . '</td>' .
@@ -513,6 +489,61 @@ document.addEventListener("DOMContentLoaded", function () {
                 $strR .= '<p class="xt">' . $this->gw_this['vars'][GW_TARGET] . ': ' . $this->gw_this['vars'][GW_ACTION] . '</p>';
             }
         }
+    }
+
+    /**
+     * Status labels for the term form, keyed by id_status.
+     *
+     * The editorial chain is draft, in review, approved, published.
+     * Removed stays available only when the term is already removed.
+     *
+     * @param int $current_id
+     *
+     * @return array<int, string>
+     */
+    private function _term_status_options($current_id = 0)
+    {
+        $current_id = (int) $current_id;
+        $rows = $this->oDb->sqlExec(
+            'SELECT `id_status`, `status_code` FROM `' . TBL_STATUSES . '`'
+            . ' WHERE `status_code` != \'removed\' OR `id_status` = ' . $current_id
+            . ' ORDER BY `int_sort`, `id_status`'
+        );
+        $options = [];
+        if (is_array($rows)) {
+            foreach ($rows as $row) {
+                $label = $this->oL->m('status_' . $row['status_code']);
+                if ($label === 'status_' . $row['status_code']) {
+                    $label = $row['status_code'];
+                }
+                $options[(int) $row['id_status']] = $label;
+            }
+        }
+        if ($options === []) {
+            $options[0] = 'draft';
+            $options[1] = 'published';
+        }
+        return $options;
+    }
+
+    /**
+     * Apply the posted status to the term payload.
+     *
+     * @param array $ar_pre
+     * @param array $ar_post
+     *
+     * @return array
+     */
+    private function _term_apply_status($ar_pre, $ar_post)
+    {
+        $id_status = isset($ar_post['id_status']) ? (int) $ar_post['id_status'] : 1;
+        $options = $this->_term_status_options($id_status);
+        if (!isset($options[$id_status])) {
+            $id_status = 1;
+        }
+        $ar_pre['id_status'] = $id_status;
+        $ar_pre['term'][0]['attributes']['id_status'] = $id_status;
+        return $ar_pre;
     }
 }
 
