@@ -532,6 +532,9 @@ table.gw2TableFieldset td.td2, table.gw2TableFieldset td.disabled {
 	vertical-align: top;
 	text-align: {v:css_align_left};
 }
+table.gw2TableFieldset tr.dict-readonly-row > td {
+	vertical-align: baseline;
+}
 table.gw2TableFieldset td.tdinput,
 table.gw2TableFieldset td.td1 .input,
 table.gw2TableFieldset td.td1 .input0,

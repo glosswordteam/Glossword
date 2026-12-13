@@ -292,6 +292,7 @@ function gw_import_xml()
 		$str .= '<br />';
 		return;
 	}
+	[$lang_ids] = gw_get_xml_lang_maps((int) $arDictParam['id'], (string) $arDictParam['lang']);
 	/* For each raw <line> */
 	foreach ($ar_lines_raw as $k_raw => $v_raw)
 	{
@@ -477,7 +478,7 @@ function gw_import_xml()
 					$qT['defn'] = str_replace('</glossword>', '', $qT['defn']);
 					$qT['defn'] = str_replace('<glossword>', '', $qT['defn']);
 					$qT['defn'] = preg_replace("/<glossword(.*?)>/", '', $qT['defn']);
-					$qT['defn'] = trim($qT['defn']);
+					$qT['defn'] = gw_replace_xml_lang_labels(trim($qT['defn']), $lang_ids, false);
 
 					/* Fix htmlspecial characters */
 					$qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
