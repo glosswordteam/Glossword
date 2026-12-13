@@ -369,6 +369,8 @@ function gw_import_xml()
 					$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? $qT['is_active'] : 0;
 					$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
 					$qT['is_complete'] = ($is_complete_attr === '') ? 1 : intval($is_complete_attr);
+					$id_status_attr = $oDom->get_attribute('id_status', $v2['tag'], $v2);
+					$qT['id_status'] = ($id_status_attr === '') ? 1 : intval($id_status_attr);
 #prn_r( $qT );
 					$str_term_filtered = $oCase->nc($str_term_filtered);
 					$str_term_filtered = gw_text_wildcards($str_term_filtered);
@@ -560,6 +562,17 @@ function gw_import_xml()
 			$qT['keywords'] = serialize($ar_keywords);
 			unset($qT['id']);
 			$arQ[] = gw_sql_insert($qT, $sys['tbl_prefix'].'history_terms', 1);
+
+			/* Status history */
+			$arStatusHist = [
+				'id_dict' => $arDictParam['id'],
+				'id_term' => $qT['id_term'],
+				'id_status' => isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
+				'id_user' => $oSess->user_get('id_user'),
+				'date_changed' => $sys['time_now_gmt_unix'],
+				'comment' => ''
+			];
+			$arQ[] = gw_sql_insert($arStatusHist, TBL_STATUS_HISTORY, 1);
 		}
 		++$gw_this['vars']['int_items_passed'];
 

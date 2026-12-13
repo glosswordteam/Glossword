@@ -423,6 +423,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $arParsed['date_created'] = $arTermParam['date_created'];
         $arParsed['date_modified'] = $arTermParam['date_modified'];
         $arParsed['is_active'] = $arTermParam['is_active'];
+        $arParsed['id_status'] = isset($arTermParam['id_status']) ? (int) $arTermParam['id_status'] : 1;
 
         /* Convert XML data into structured array */
         $arParsed = gw_array_merge_clobber($arParsed, gw_Xml2Array($arTermParam['defn']));
@@ -470,6 +471,9 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPre['term'][0]['tag'] = 'term';
         $arPre['term'][0]['attributes']['is_active'] = isset($arPre['term'][0]['attributes']['is_active']) ? 1 : 0;
         $arPre['term'][0]['attributes']['is_complete'] = isset($arPre['term'][0]['attributes']['is_complete']) ? 1 : 0;
+        $id_status = isset($arPost['id_status']) ? (int) $arPost['id_status'] : (isset($arPre['id_status']) ? (int) $arPre['id_status'] : 1);
+        $arPre['term'][0]['attributes']['id_status'] = $id_status;
+        $arPre['id_status'] = $id_status;
         /* */
         $tmp['cssTrClass'] = 'xt';
         $oRender = new gw_render;

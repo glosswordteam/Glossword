@@ -97,6 +97,7 @@ if ($this->gw_this['vars']['post'] == '') {
     }
     /* 1.8.6 */
     $arParsed['is_active'] = 1;
+    $arParsed['id_status'] = 1;
 #	$arParsed['is_active'] = $this->oDom->get_attribute('is_active', '', $arParsed['term']);
     /* */
     $arParsed['date_created'] = $arParsed['date_modified'] = $this->sys['time_now_gmt_unix'];
@@ -117,6 +118,9 @@ if ($this->gw_this['vars']['post'] == '') {
     $arPre['is_parse_url'] = isset($arPost['is_parse_url']) ? 1 : 0;
     $arPre['term'][0]['attributes']['is_complete'] = isset($arPre['term'][0]['attributes']['is_complete']) ? 1 : 0;
     $arPre['term'][0]['attributes']['is_active'] = isset($arPre['term'][0]['attributes']['is_active']) ? 1 : 0;
+    $id_status = isset($arPost['id_status']) ? (int) $arPost['id_status'] : 1;
+    $arPre['term'][0]['attributes']['id_status'] = $id_status;
+    $arPre['id_status'] = $id_status;
     $isPostError = 0;
     $queryA = [];
 

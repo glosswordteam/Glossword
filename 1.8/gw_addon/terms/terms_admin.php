@@ -395,6 +395,28 @@ function switch2preview(id)
             '<td class="td1" style="width:13%">' . $oForm->field('checkbox', 'arPost[is_parse_url]', $vars['is_parse_url']) . '</td>' .
             '<td class="td2"><label for="' . $oForm->text_field2id('arPost[is_parse_url]') . '">' . $this->oL->m('1118') . '</label></td>' .
             '</tr>';
+        // Status selector
+        $current_status = isset($vars['id_status']) ? (int) $vars['id_status'] : 1;
+        $sql_statuses = 'SELECT `id_status`, `status_code` FROM `' . TBL_STATUSES . '` ORDER BY `int_sort`, `id_status`';
+        $ar_statuses = $this->oDb->sqlExec($sql_statuses);
+        $ar_status_options = [];
+        if (is_array($ar_statuses)) {
+            foreach ($ar_statuses as $st) {
+                $label = $this->oL->m('status_' . $st['status_code']);
+                if ($label === 'status_' . $st['status_code']) {
+                    $label = $st['status_code'];
+                }
+                $ar_status_options[$st['id_status']] = $label;
+            }
+        }
+        if (empty($ar_status_options)) {
+            $ar_status_options[1] = 'published';
+        }
+        $str_form .= '<tr>' .
+            '<td class="td1" style="width:13%">' . $this->oL->m('status') . '</td>' .
+            '<td class="td2">' . $oForm->field('select', 'arPost[id_status]', $current_status, 0, $ar_status_options) . '</td>' .
+            '</tr>';
+
         if ($is_return_search) {
             $str_form .= '<tr>' .
                 '<td class="td1">' . $oForm->field('hidden', 'arPost[after_return_search]', 1) . '</td>' .

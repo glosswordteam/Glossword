@@ -205,3 +205,8 @@ $lang['term'] = 'Term';
 /**
  * The end of translation file.
  */
+
+$lang["status_published"] = "Published";
+$lang["status_draft"] = "Draft";
+$lang["status_archived"] = "Archived";
+
