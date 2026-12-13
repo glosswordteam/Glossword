@@ -134,7 +134,7 @@ try {
     if ($row && ($source === $target || ($progress['source'] ?? null) !== $source
         || ($progress['target'] ?? null) !== $target || ($progress['theme_files'] ?? null) !== $theme_files
         || !is_int($progress['next'] ?? null)
-        || $progress['next'] < 0 || $progress['next'] > count($themes) + 1)) {
+        || $progress['next'] < 0 || $progress['next'] > count($themes) + 2)) {
         $fail('Saved upgrade progress does not match this database and release. Restore the matching files or a backup.');
     }
 
@@ -179,6 +179,72 @@ try {
             $message = $this->oTkit->_(20010) . ': ' . $this->oTkit->_(20011)
                 . ' (' . $progress['next'] . '/' . count($themes) . ').';
             $progress['next']++;
+        } elseif ($progress['next'] == count($themes) + 1) {
+            // Create status tables and add id_status column to term storage.
+            $ddl = $this->_init_db($params);
+            try {
+                // statuses table
+                $ddl->query("CREATE TABLE IF NOT EXISTS " . $table('statuses') . " (
+                    `id_status` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
+                    `status_code` varchar(32) NOT NULL,
+                    `is_public` tinyint(1) unsigned NOT NULL DEFAULT '0',
+                    `is_system` tinyint(1) unsigned NOT NULL DEFAULT '0',
+                    `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
+                    `color` varchar(7) DEFAULT NULL,
+                    PRIMARY KEY (`id_status`),
+                    UNIQUE KEY `status_code` (`status_code`),
+                    KEY `is_public` (`is_public`,`int_sort`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+                // status_history table
+                $ddl->query("CREATE TABLE IF NOT EXISTS " . $table('status_history') . " (
+                    `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+                    `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
+                    `id_term` int(10) unsigned NOT NULL DEFAULT '0',
+                    `id_status` tinyint(3) unsigned NOT NULL DEFAULT '0',
+                    `id_user` int(10) unsigned NOT NULL DEFAULT '0',
+                    `date_changed` int(10) unsigned NOT NULL DEFAULT '0',
+                    `comment` text,
+                    PRIMARY KEY (`id`),
+                    KEY `term` (`id_dict`,`id_term`,`date_changed`),
+                    KEY `status` (`id_status`,`date_changed`),
+                    KEY `user` (`id_user`,`date_changed`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+                // Default statuses if empty
+                $cnt = $ddl->query("SELECT COUNT(*) AS c FROM " . $table('statuses'))->row_array();
+                if ((int)($cnt['c'] ?? 0) === 0) {
+                    $ddl->query("INSERT INTO " . $table('statuses') . " (`id_status`, `status_code`, `is_public`, `is_system`, `int_sort`, `color`) VALUES
+                        (1, 'published', 1, 1, 10, '#28a745'),
+                        (2, 'draft', 0, 1, 20, '#ffc107'),
+                        (3, 'archived', 0, 1, 30, '#6c757d')");
+                }
+
+                // Add id_status to history_terms if missing
+                $col = $ddl->query("SHOW COLUMNS FROM " . $table('history_terms') . " LIKE 'id_status'")->row_array();
+                if (empty($col)) {
+                    $ddl->query("ALTER TABLE " . $table('history_terms') . " ADD `id_status` tinyint(3) unsigned NOT NULL DEFAULT '1' AFTER `is_complete`");
+                    $ddl->query("UPDATE " . $table('history_terms') . " SET id_status = CASE is_active WHEN 1 THEN 1 WHEN 0 THEN 2 WHEN 3 THEN 3 ELSE 1 END");
+                }
+
+                // Add id_status to every dictionary term table
+                $dicts = $ddl->query("SELECT tablename FROM " . $table('dict'))->result_array();
+                foreach ($dicts as $d) {
+                    $tn = $d['tablename'];
+                    if ($tn === '') continue;
+                    $full = '`' . str_replace('`', '``', $tn) . '`';
+                    $col = $ddl->query("SHOW COLUMNS FROM $full LIKE 'id_status'")->row_array();
+                    if (empty($col)) {
+                        $ddl->query("ALTER TABLE $full ADD `id_status` tinyint(3) unsigned NOT NULL DEFAULT '1' AFTER `is_complete`");
+                        // Map old is_active: 1=published, 0=draft, 3=archived
+                        $ddl->query("UPDATE $full SET id_status = CASE is_active WHEN 1 THEN 1 WHEN 0 THEN 2 WHEN 3 THEN 3 ELSE 1 END");
+                    }
+                }
+            } finally {
+                $ddl->close();
+            }
+            $progress['next']++;
+            $message = 'Status tables and id_status columns added.';
         } else {
             // This reviewed transition does not change the dictionary data format.
             // Future conversions must finish and verify all batches before this commit.
