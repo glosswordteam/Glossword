@@ -166,8 +166,7 @@ function gw_sql2defnpreview($arSql, array $preview_abbr = [])
 			'id_user' => $arV['id_user'],
 			'id_dict' => $gw_this['vars'][GW_ID_DICT],
 			'int_bytes' => $arV['int_bytes'],
-			'is_active' => $arV['is_active'],
-			'is_complete' => $arV['is_complete']
+			'is_active' => $arV['is_active']
 		);
 		/* */
 		$arPre = gw_array_merge_clobber($arPre, gw_Xml2Array('<term>'. $arV['term'].'</term>'. $arV['defn']));
@@ -304,8 +303,6 @@ function gw_sql2defnpreview($arSql, array $preview_abbr = [])
     $int_timer = 0;
     $strip_markers = array_merge($label_markers, array_keys($flag_tokens));
     foreach ($arPreview as $k => $arV) {
-		$str_incomplete = $arV[1]['is_complete'] ? '' : '?&#160;';
-
 		$arA[$k]['term'] = $arV[1]['term'];
 		$arA[$k]['term_uri'] = $arV[1]['term_uri'];
 		$arA[$k]['t_id'] = $arV[1]['id_term'];
@@ -313,7 +310,7 @@ function gw_sql2defnpreview($arSql, array $preview_abbr = [])
 		$arA[$k]['id_user'] = $arV[1]['id_user'];
 		$arA[$k]['kb'] = $arV[1]['int_bytes'];
 		$arA[$k]['is_active'] = $arV[1]['is_active'];
-		$arA[$k]['is_complete'] = $arV[1]['is_complete'];
+		$arA[$k]['id_status'] = (int) $arV[1]['is_active'];
 		$arA[$k]['defn_tooltip'] = $arA[$k]['defn'] = '';
 		
 		/* remove some fields from definition preview */
@@ -374,11 +371,11 @@ function gw_sql2defnpreview($arSql, array $preview_abbr = [])
 		$arA[$k]['term_text'] = $arV[1]['term'];
 		if (trim($arA[$k]['defn']) != '')
 		{
-			$arA[$k]['term'] = $str_incomplete . $oHtml->a( $href_term, $arA[$k]['term'] );
+			$arA[$k]['term'] = $oHtml->a( $href_term, $arA[$k]['term'] );
 		}
 		else
 		{
-		  $arA[$k]['term'] = $str_incomplete . $arA[$k]['term'];
+		  $arA[$k]['term'] = $arA[$k]['term'];
 		}
 		$oHtml->setTag('a', 'title', '');
 		/* Chunk long definitions */
@@ -1093,7 +1090,7 @@ function gw_get_term_param_default()
 {
     return [
         'is_active' => '0',
-        'is_complete' => '0',
+
         'term' => '',
         'term_uri' => '',
         'term_1' => ' ',
@@ -1479,7 +1476,7 @@ function getTermParam2($tid = '', $name = '')
 {
 	global $gw_this, $oL, $arDictParam, $oDb, $oSqlQ, $oSess, $sys;
 	$arFound = $arFoundInit = array(
-		'is_active' => '0', 'is_complete' => '0', 
+		'is_active' => '0',
 		'term' => '', 'term_uri' => '',
 		'term_1' => ' ', 'term_2' => ' ', 'term_3' => ' ', 
 		'defn' => '', 'tid' => '', 'term_order' => '',

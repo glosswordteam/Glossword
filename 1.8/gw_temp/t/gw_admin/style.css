@@ -82,5 +82,14 @@ input[type=submit]:hover, input[type=reset]:hover, input[type=button]:hover {
 
 fieldset.fields { padding:3px; margin:0px; border: 1px solid #CCC; }
 fieldset.fields legend { padding:2px; margin:0px; color:#555; font: 70% sans-serif; }
+.srch-toolbar,
+.srch-toolbar-sep,
+.srch-selection { border-color: {color_4}; }
+.srch-selection { background: {color_1}; }
+.srch-row:nth-child(odd) { background: {color_1}; }
+.srch-row:nth-child(even) { background: {color_2}; }
+.adm-nav-user { text-align: {v:css_align_right}; }
+.adm-side { background: {color_1}; }
+.adm-search-panel { background: {color_2}; text-align: {v:css_align_left}; }
 
 

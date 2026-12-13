@@ -224,8 +224,11 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
     $qT['term_2'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_2']));
     $qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
     /* */
-    $qT['is_active'] = $oDom->get_attribute('is_active', 'term', $arPre['term']);
-    $qT['is_complete'] = $oDom->get_attribute('is_complete', 'term', $arPre['term']);
+    $id_status = $oDom->get_attribute('id_status', 'term', $arPre['term']);
+    if ($id_status === '') {
+        $id_status = $oDom->get_attribute('is_active', 'term', $arPre['term']);
+    }
+    $qT['id_status'] = ($id_status === '') ? 1 : (int) $id_status;
 #prn_r($qT, __LINE__.__FILE__);
 #exit;
     if ($isDelete || $isTermExist) {
@@ -347,6 +350,53 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
             $queryA[] = gw_sql_insert($qT, $arDictParam['tablename'], 1);
         }
 
+        /* Record the canonical status transition (initial state for a new term,
+           real change for an overwrite) inside the same query batch. The
+           helper skips no-op transitions and leaves non-positive IDs alone.
+           The previous status is read from the canonical term storage rather
+           than the `history_terms` revision table, which is dictionary-scoped
+           here but otherwise pruned and not authoritative. */
+        $id_status_prev = null;
+        $canonical_prev_row = null;
+        if (is_array($arSql ?? null)) {
+            foreach ($arSql as $ar_row) {
+                if (isset($ar_row['id']) && (int) $ar_row['id'] === (int) $id_old) {
+                    if (isset($ar_row['id_status'])) {
+                        $id_status_prev = (int) $ar_row['id_status'];
+                        $canonical_prev_row = $ar_row;
+                    }
+                    break;
+                }
+            }
+        }
+        /* When callers forced the overwrite path (terms_edit passes
+           $isDelete=1 to bypass the existence check), the canonical row was
+           not loaded above. Fetch it directly so the audit row can still
+           detect a no-op status transition. */
+        $is_canonical_update = ($isDelete || $isTermExist) && $is_overwrite;
+        if ($is_canonical_update && $canonical_prev_row === null && (int) $id_old > 0) {
+            $ar_prev_lookup = $oDb->sqlExec(
+                'SELECT `id`, `id_status` FROM `' . $arDictParam['tablename']
+                . '` WHERE `id` = "' . (int) $id_old . '" LIMIT 1'
+            );
+            if (is_array($ar_prev_lookup) && isset($ar_prev_lookup[0]['id_status'])) {
+                $id_status_prev = (int) $ar_prev_lookup[0]['id_status'];
+                $canonical_prev_row = $ar_prev_lookup[0];
+            }
+        }
+        $history_sql = gw_record_status_history(
+            (int) $arDictParam['id'],
+            (int) $id_old,
+            isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
+            (int) $oSess->user_get('id_user'),
+            (int) $sys['time_now_gmt_unix'],
+            $is_canonical_update ? 'edit' : 'add',
+            $id_status_prev
+        );
+        if ($history_sql !== '' && (!$is_canonical_update || $canonical_prev_row !== null)) {
+            $queryA[] = $history_sql;
+        }
+
         /* 23 Nov 2007: history of changes */
         $qT['id_term'] = $id_old;
         $qT['id_dict'] = $arDictParam['id'];
@@ -361,6 +411,68 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
         $arQuery[] = 'CHECK TABLE `' . $arDictParam['tablename'] . '`';
     } /* is_query allowed */
     return $queryA;
+}
+
+/**
+ * Build an INSERT query for the `status_history` audit log.
+ *
+ * Records only real transitions (where the new status differs from the
+ * previous one) and the initial status of a newly created term. Used by
+ * single edit, mass update, delete, rollback, XML/CSV import and feedback
+ * flows. No triggers are added; all writes go through this helper so that
+ * the existing database user keeps working without elevated privileges.
+ *
+ * @param int    $id_dict        Dictionary ID.
+ * @param int    $id_term        Term ID.
+ * @param int    $id_status      Status ID being recorded.
+ * @param int    $id_user        Actor user ID; 0 for system/unknown.
+ * @param int    $date_changed   Unix timestamp; 0 means "now".
+ * @param string $comment        Optional human-readable note.
+ * @param int|null $id_status_prev Previous status ID; pass null for new terms.
+ *
+ * @return string Empty string when nothing should be recorded, INSERT otherwise.
+ */
+function gw_record_status_history(
+    $id_dict,
+    $id_term,
+    $id_status,
+    $id_user = 0,
+    $date_changed = 0,
+    $comment = '',
+    $id_status_prev = null
+)
+{
+    global $sys;
+
+    $id_dict   = (int) $id_dict;
+    $id_term   = (int) $id_term;
+    $id_status = (int) $id_status;
+
+    if ($id_dict <= 0 || $id_term <= 0 || $id_status < 0) {
+        return '';
+    }
+
+    /* Skip no-op transitions when caller already knows the previous status */
+    if ($id_status_prev !== null && (int) $id_status_prev === $id_status) {
+        return '';
+    }
+
+    $id_user      = (int) $id_user;
+    $date_changed = (int) $date_changed;
+    if ($date_changed <= 0 && isset($sys['time_now_gmt_unix'])) {
+        $date_changed = (int) $sys['time_now_gmt_unix'];
+    }
+
+    $row = [
+        'id_dict'      => $id_dict,
+        'id_term'      => $id_term,
+        'id_status'    => $id_status,
+        'id_user'      => $id_user,
+        'date_changed' => $date_changed,
+        'comment'      => (string) $comment,
+    ];
+
+    return gw_sql_insert($row, gw_get_tbl_name('status_history'), 1);
 }
 
 
@@ -1272,5 +1384,3 @@ function gw_get_tbl_name($table_key)
 
     return $tbl_prefix . $table_key;
 }
-
-

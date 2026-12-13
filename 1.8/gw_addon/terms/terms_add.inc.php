@@ -73,7 +73,7 @@ if ($this->gw_this['vars']['post'] == '') {
     $arParsed['term'][0]['attributes']['t2'] = '';
     $arParsed['term'][0]['attributes']['t3'] = '';
     $arParsed['term'][0]['attributes']['is_active'] = 1;
-    $arParsed['term'][0]['attributes']['is_complete'] = 1;
+
     $arParsed['trsp'][0]['value'] = '';
     $arParsed['abbr'][0][0]['value'] = '';
     $arParsed['abbr'][0][0]['attributes']['lang'] = '';
@@ -97,6 +97,7 @@ if ($this->gw_this['vars']['post'] == '') {
     }
     /* 1.8.6 */
     $arParsed['is_active'] = 1;
+    $arParsed['id_status'] = 1;
 #	$arParsed['is_active'] = $this->oDom->get_attribute('is_active', '', $arParsed['term']);
     /* */
     $arParsed['date_created'] = $arParsed['date_modified'] = $this->sys['time_now_gmt_unix'];
@@ -115,8 +116,8 @@ if ($this->gw_this['vars']['post'] == '') {
     $arPre['term'][0]['tag'] = 'term';
     $arPost['after'] = GW_AFTER_TERM_ADD;
     $arPre['is_parse_url'] = isset($arPost['is_parse_url']) ? 1 : 0;
-    $arPre['term'][0]['attributes']['is_complete'] = isset($arPre['term'][0]['attributes']['is_complete']) ? 1 : 0;
-    $arPre['term'][0]['attributes']['is_active'] = isset($arPre['term'][0]['attributes']['is_active']) ? 1 : 0;
+
+    $arPre = $this->_term_apply_status($arPre, $arPost);
     $isPostError = 0;
     $queryA = [];
 

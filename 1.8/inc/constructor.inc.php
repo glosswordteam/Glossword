@@ -469,9 +469,7 @@ switch ( $gw_this['vars']['layout'] )
 			$listA['term'] = str_replace( '<stress>', $ar_pairs_src[0], $listA['term'] );
 			$listA['term'] = str_replace( '</stress>', $ar_pairs_src[1], $listA['term'] );
 
-			$str_incomplete = $listA['is_complete'] ? '' : '?&#160;';
-			// --------------------------------------------------
-			$oTpl->addVal( 'v:term', $str_incomplete . $listA['term'] );
+			$oTpl->addVal( 'v:term', $listA['term'] );
 			$oTpl->addVal( 'v:id_term', $listA['tid'] );
 			$oTpl->varXref = $sys['page_index'] . '?' . GW_ACTION . '=term&amp;' . GW_ID_DICT . '=' . $arDictParam['id'] . '&amp;q=';
 			$oTpl->layout = $gw_this['vars']['layout'];

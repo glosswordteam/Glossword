@@ -108,7 +108,7 @@ function gw_backup()
     switch ($gw_this['vars']['w2']) {
         case 1:
             /* Clean-up the history of changes */
-            $sql = 'DELETE FROM `' . $sys['tbl_prefix'] . 'history_terms` WHERE `is_active` = "3"';
+            $sql = 'DELETE FROM `' . $sys['tbl_prefix'] . 'history_terms` WHERE `id_status` = "3"';
             $oDb->sqlExec($sql);
 
             /* See also class.uninstall.php */
