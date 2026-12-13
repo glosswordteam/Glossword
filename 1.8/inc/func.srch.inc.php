@@ -57,7 +57,7 @@ function gw_get_stopwords($dict_params)
 
 
 /**
- * Main function for searching terms.
+ * Search terms and redirect web phrase searches with a single match to the term page.
  *
  * @param    string  $q Search query string
  * @param    array   $ar_dict_ids Dictionary IDs
@@ -579,25 +579,21 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 		$oDb->sqlExec( $sql );
 	}
 
-	/* Only one term found, redirect to that term */
-	if ( GW_IS_BROWSE_WEB
-			&& $a_search_params['adv'] == 'phrase'
-			&& isset( $tmp['arCache']['srch_settings']['results'] )
-			&& ($tmp['arCache']['found'] == 1 || !empty( $arSql ))
-	)
-	{
-		$tmp['arCache']['srch_settings'] = unserialize( $tmp['arCache']['srch_settings'] );
-		foreach ($tmp['arCache']['srch_settings']['results'] as $id_dict => $id_term)
-		{
-			gwtk_header( $sys['server_proto'] . $sys['server_host'] .
-					$oHtml->url_normalize(
-							$sys['page_index'] . '?' .
-							GW_ACTION . '=' . GW_T_TERM . '&' .
-							GW_ID_DICT . '=' . $arDictParam['uri'] . '&' .
-							GW_TARGET . '=' . urlencode( $id_term_redirect )
-					), $sys['is_delay_redirect'], __FILE__, __LINE__
-			);
-		}
+	/* Use the collected results; srch_settings has already been serialized. */
+	if (GW_IS_BROWSE_WEB && $a_search_params['adv'] === 'phrase' && $tmp['arCache']['found'] === 1) {
+		$id_dict = array_key_first($tmp['arResults']);
+		$term_target = $id_term_redirect ?: $tmp['arResults'][$id_dict];
+		gwtk_header(
+			$sys['server_proto'] . $sys['server_host'] . $oHtml->url_normalize(
+				$sys['page_index'] . '?' .
+				GW_ACTION . '=' . GW_T_TERM . '&' .
+				GW_ID_DICT . '=' . $tmp['arDictParam'][$id_dict]['uri'] . '&' .
+				GW_TARGET . '=' . urlencode($term_target)
+			),
+			$sys['is_delay_redirect'],
+			__FILE__,
+			__LINE__
+		);
 	}
 	$tmp['redirect_url'][] = 'id_srch=' . $tmp['arCache']['id_srch'];
 	$tmp['redirect_url'][] = GW_ACTION . '=' . GW_A_SEARCH;
@@ -633,10 +629,14 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 		gw_search_cleanup();
 	}
 # header('Content-Type: text/html; charset=UTF-8');
-	/* Select an existent query */
-	$arSql = $oDb->sqlExec( $oSqlQ->getQ( 'srch-result-id', $id_srch ) );
+	/* Fetch saved results and their localized preview labels in one query. */
+	$locale = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
+	$preview_abbr_sql = $oSqlQ->getQ('preview-abbr-select', gw_text_sql($locale));
+	$arSql = $oDb->sqlExec($oSqlQ->getQ('srch-result-id', $preview_abbr_sql, $id_srch));
 	$strA = array ( 'found' => 0, 'found_total' => 0, 'q' => '', 'cur_id_dict' => 0, 'hits' => 0, 'time' => 0 );
 	$arSql = isset( $arSql[0] ) ? $arSql[0] : array ( 'srch_settings' => 'a:0:{}' );
+	$preview_abbr = gw_decode_preview_abbr($arSql['preview_abbr'] ?? null);
+	unset($arSql['preview_abbr']);
 	/* insert all settings into the common array */
 	$arSql = array_merge( $arSql, unserialize( $arSql['srch_settings'] ) );
 	$arSql = array_merge( $strA, $arSql );
@@ -792,7 +792,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 		$arTplVars['srch']['v:chk_srch_in_term_incomplete'] = ' checked="checked"';
 	}
 	/* make preview */
-	$arA = gw_sql2defnpreview( $arResults );
+	$arA = gw_sql2defnpreview($arResults, $preview_abbr);
 	/* */
 	$oHtml->setTag( 'a', 'style', 'text-decoration:underline' );
 	/* Resort dictionaries in alphabetic order */
@@ -918,7 +918,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 								. '&tid=' . $v1['t_id'], $oL->m( '3_remove' ) );
 			}
 		}
-		$oTpl->tmp['d']['search_item'][$k1]['v:defn'] = text_highlight( $v1['defn'], $arSql['q'], 'UTF-8' );
+		$oTpl->tmp['d']['search_item'][$k1]['v:defn'] = gw_highlight_search_preview($v1['defn'], $arSql['q']);
 		$cnt++;
 	}
 	$oTpl->addVal( 'v:cnt_term_start', (($p - 1) * $arDictParam['page_limit_search']) + 1 );
@@ -970,4 +970,44 @@ function gw_search_cleanup ()
 					$sys['time_now_gmt_unix'] - ($sys['max_days_searchlog'] * 24) * 3600 );
 	$oDb->sqlExec( $sql );
 	$oDb->sqlExec( 'CHECK TABLE `' . $sys['tbl_prefix'] . 'stat_search`' );
+}
+
+/**
+ * Highlight search terms in a definition preview while keeping translation labels and flags intact.
+ *
+ * @param string $defn Rendered preview HTML from gw_sql2defnpreview().
+ * @param string $query User search query string.
+ *
+ * @return string Highlighted HTML preview.
+ */
+function gw_highlight_search_preview(string $defn, string $query): string
+{
+	if (!str_contains($defn, 'trns-preview-label')) {
+		return text_highlight($defn, $query, 'UTF-8');
+	}
+
+	$tokens = [];
+	$digits = ["\x02", "\x03", "\x04", "\x05"];
+	$masked = preg_replace_callback(
+		'/<span class="trns-preview-label">(?:<img class="trns-flag[^"]*"[^>]*\/>)?[^<]*<\/span>/u',
+		static function (array $match) use (&$tokens, $digits): string {
+			$index = count($tokens);
+			$encoded = '';
+			$value = $index;
+			do {
+				$encoded = $digits[$value & 3] . $encoded;
+				$value >>= 2;
+			} while ($value > 0);
+			$placeholder = "\x06" . $encoded . "\x07";
+			$tokens[$placeholder] = $match[0];
+			return $placeholder;
+		},
+		$defn
+	);
+
+	$highlighted = text_highlight((string) $masked, $query, 'UTF-8');
+
+	return empty($tokens)
+		? $highlighted
+		: str_replace(array_keys($tokens), array_values($tokens), $highlighted);
 }

@@ -662,7 +662,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 	{
 		return $this->make_see($fieldname, $ar);
 	}
-	//
+	/** Render a cross-reference field in the definition grid. */
 	public function make_see($fieldname, $ar = [])
 	{
 		global $oFunc;
@@ -702,13 +702,13 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		}
 		$tmp['intFormHeight'] = $oFunc->getFormHeight( $tmp['str'] );
 		$link_field_name = 'arPre['.$fieldname.']['.$ar['elK'].'][0][attributes][is_link]';
-		$tmp['strform'] .= '<tr class="term-see-row term-see-' . $fieldname . '"><td colspan="4">';
+		$tmp['strform'] .= '<tr class="term-mosaic-field term-see-row term-see-' . $fieldname . '"><td colspan="4">';
 		$tmp['strform'] .= '<div class="term-see-heading"><span class="term-see-title">' .
 			$this->oL->m($fieldname) . '</span>' .
 			'<span class="term-link-option">' .
 			$this->field('checkbox', $link_field_name, $tmp['isLink']) .
 			'<label for="' . $this->text_field2id($link_field_name) . '">' .
-			$this->oL->m('term_link_reciprocally') . '</label></span></div>';
+			$this->oL->m('term_enable_links') . '</label></span></div>';
 		$tmp['strform'] .= '<div class="term-see-controls">';
 		$tmp['strform'] .= $this->field('textarea',
 								'arPre['.$fieldname.']['.$ar['elK'].'][0][value]',
@@ -733,7 +733,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 	{
 		return $this->make_set_textarea($fieldname, $ar);
 	}
-	//
+	/** Render a multiline field, placing Source in the definition grid. */
 	public function make_set_textarea($fieldname, $ar = [])
 	{
 		global $oFunc;
@@ -757,7 +757,8 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			$tmp['str'] .= CRLF;
 		}
 		$tmp['intFormHeight'] = $oFunc->getFormHeight( $tmp['str'] );
-		$tmp['strform'] .= CRLF . '<tr class="term-source-row term-source-' . $fieldname . '"><td colspan="4">';
+		$row_class = $fieldname === 'src' ? 'term-mosaic-field ' : '';
+		$tmp['strform'] .= CRLF . '<tr class="' . $row_class . 'term-source-row term-source-' . $fieldname . '"><td colspan="4">';
 		$tmp['strform'] .= '<div class="term-source-heading">' . $this->oL->m($fieldname) . '</div>';
 		$tmp['strform'] .= $this->field('textarea',
 								'arPre['.$fieldname.']['.$ar['elK'].'][0][value]',
@@ -768,7 +769,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		$tmp['strform'] .= '</td></tr>';
 		return $tmp['strform'];
 	}
-	//
+	/** Render multiline usage examples in a single grid cell. */
 	public function make_set_array2textarea($fieldname, $ar = [])
 	{
 		global $oFunc; /* getFormHeight */
@@ -803,11 +804,10 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		}
 		//
 		$tmp['intFormHeight'] = $oFunc->getFormHeight( $tmp['str'] );
-		$tmp['strform'] .= CRLF . '<tr style="vertical-align:top">';
-		$tmp['strform'] .= sprintf('<td style="text-align:%s" class="%s">%s:%s</td>',
-							$this->Gsys['css_align_right'], $this->Gtmp['cssTrClass'], $this->oL->m($fieldname), ''
-						   );
-		$tmp['strform'] .= '<td colspan="2">';
+		$input_name = 'arPre['.$fieldname.']['.$ar['elK'].'][value]';
+		$tmp['strform'] .= CRLF . '<tr class="term-mosaic-field"><td colspan="4">';
+		$tmp['strform'] .= '<div class="term-source-heading"><label for="' .
+			$this->text_field2id($input_name) . '">' . $this->oL->m($fieldname) . '</label></div>';
 		//
 		// enable HTML-editor events
 		if ($this->arDictParam['is_htmled'] == 1)
@@ -831,7 +831,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			$tmp['strform'] .= $oFieldExt->get_html($fieldname, $ar['elK']);
 		}
 		$tmp['strform'] .= $this->field('textarea',
-								'arPre['.$fieldname.']['.$ar['elK'].'][value]',
+								$input_name,
 								gw_fix_db_to_field($tmp['str']),
 								(intval($tmp['intFormHeight'] / 2) + 1)
 							);
@@ -841,5 +841,3 @@ $tmp['strform'] .= '/*]]>*/</script>';
 	}
 
 } // end of class
-
-

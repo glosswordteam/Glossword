@@ -125,7 +125,7 @@ $sys['is_ext_fields'] = 1;
 $sys['id_custom_page_on'] = 5;
 
 /* I request you to retain the copyright notice! Ask for copyright removal. */
-$sys['str_branding'] = 'Powered&#160;by <a href="http://glossword.biz/" onclick="window.open(this);return false" title="Freeware dictionary/glossary PHP-script">Glossword</a>&#160;';
+$sys['str_branding'] = 'Powered&#160;by <a href="https://glossword.biz/" onclick="window.open(this);return false" title="Freeware dictionary/glossary PHP-script">Glossword</a>&#160;';
 
 include_once($sys['path_include'] . '/functions.php');
 include_once($sys['path_gwlib'] . '/class.func.php');
@@ -135,4 +135,3 @@ if (isset($sys['is_prepend']) && $sys['is_prepend']) {
     include_once($sys['path_include'] . '/lib.prepend.php');
 }
 $sys['file_lock'] = 'gw_temp/gw_install.lock';
-

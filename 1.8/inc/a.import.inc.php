@@ -29,8 +29,6 @@ if (!defined('IN_GW')) {
 			<antonym><![CDATA[antonym]]></antonym>
 			<see><![CDATA[see]]></see>
 			<src><![CDATA[src]]></src>
-			<address><![CDATA[address]]></address>
-			<phone><![CDATA[phone]]></phone>
 		</defn>
 	</line>
  */
@@ -292,6 +290,7 @@ function gw_import_xml()
 		$str .= '<br />';
 		return;
 	}
+	[$lang_ids] = gw_get_xml_lang_maps((int) $arDictParam['id'], (string) $arDictParam['lang']);
 	/* For each raw <line> */
 	foreach ($ar_lines_raw as $k_raw => $v_raw)
 	{
@@ -479,7 +478,7 @@ function gw_import_xml()
 					$qT['defn'] = str_replace('</glossword>', '', $qT['defn']);
 					$qT['defn'] = str_replace('<glossword>', '', $qT['defn']);
 					$qT['defn'] = preg_replace("/<glossword(.*?)>/", '', $qT['defn']);
-					$qT['defn'] = trim($qT['defn']);
+					$qT['defn'] = gw_replace_xml_lang_labels(trim($qT['defn']), $lang_ids, false);
 
 					/* Fix htmlspecial characters */
 					$qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
@@ -1497,7 +1496,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		if ($vars['format'] == '') { $vars['format'] = 'csv'; }
 
 		$this->str .= getFormImport($vars, 0, 0, []);
-		$arHelpMap['XML'] = gw_htmlspecialchars_ltgt('<line><term t1="T" t2="E" is_active="1" id="1"><![CDATA[term]]></term><defn><trsp><![CDATA[trsp]]></trsp> <abbr><![CDATA[abbr]]></abbr> <trns><![CDATA[trns]]></trns><![CDATA[defn]]> <usg><![CDATA[usg]]></usg> <syn><![CDATA[syn]]></syn> <antonym><![CDATA[antonym]]></antonym> <see><![CDATA[see]]></see> <src><![CDATA[src]]></src> <address><![CDATA[address]]></address> <phone><![CDATA[phone]]></phone></defn></line>');
+		$arHelpMap['XML'] = gw_htmlspecialchars_ltgt('<line><term t1="T" t2="E" is_active="1" id="1"><![CDATA[term]]></term><defn><trsp><![CDATA[trsp]]></trsp> <abbr><![CDATA[abbr]]></abbr> <trns><![CDATA[trns]]></trns><![CDATA[defn]]> <usg><![CDATA[usg]]></usg> <syn><![CDATA[syn]]></syn> <antonym><![CDATA[antonym]]></antonym> <see><![CDATA[see]]></see> <src><![CDATA[src]]></src></defn></line>');
 		if (function_exists('xslt_create'))
 		{
 			$arHelpMap['validate'] = 'tip011';

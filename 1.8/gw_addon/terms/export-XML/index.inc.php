@@ -220,6 +220,7 @@ if ($this->gw_this['vars']['w1'] == '2') {
         $this->str .= '<ul class="xt">';
         /* Export in progress */
         $oHtml->setTag('a', 'target', '_blank');
+        [$lang_ids, $lang_labels] = gw_get_xml_lang_maps((int) $arDictParam['id'], (string) $arDictParam['lang']);
         for ($i = 0; $i < $cntFiles; $i++) {
             $limit = $oDb->prn_limit($arDictParam['int_terms'], $i + 1, $int_split);
             $filename = sprintf($fileS, ($i + 1), $cntFiles);
@@ -246,7 +247,9 @@ if ($this->gw_this['vars']['w1'] == '2') {
                     );
                 }
                 if ((($arPost['td_mode'] == 'td') || ($arPost['td_mode'] == 'd')) && ($v['defn'] != '')) {
-                    $strQ .= trim($v['defn']);
+                    $defn = gw_replace_xml_lang_labels(trim($v['defn']), $lang_ids, false);
+                    $defn = gw_replace_xml_lang_labels($defn, $lang_labels, true);
+                    $strQ .= gw_normalize_usage_xml($defn);
                 }
                 $strQ .= '</line>' . CRLF;
             }

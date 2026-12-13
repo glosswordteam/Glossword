@@ -12,3 +12,6 @@ $lang['custom'] = 'Kiti';
 $lang['id_group'] = 'Grupė';
 $lang['abbr_long'] = 'Ilga forma';
 $lang['abbr_short'] = 'Trumpa forma';
+$lang['flag_code'] = 'Vėliava';
+$lang['flag_code_help'] = 'Šalies vėliava, rodoma prie vertimo kalbos svetainėje. Palikite tuščią kalboms be šalies (bus rodoma neutrali piktograma).';
+$lang['flag_none'] = '— Be šalies (neutrali piktograma)';

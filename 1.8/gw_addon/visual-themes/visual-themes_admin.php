@@ -156,6 +156,7 @@ class gw_addon_visual_themes_admin extends gw_addon
     /* */
 
 
+    /** Render variable groups with uniform inputs. */
     public function get_form_theme($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         $str_hidden = '';
@@ -214,13 +215,56 @@ function switch2edit(id)
             }
         }
 
-        $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-        $str_form .= '<table class="gw2TableFieldset gray" width="100%">';
-        $str_form .= '<tbody>';
+        $section_titles = [];
+        if ((string) $this->gw_this['vars']['w1'] === '2') {
+            $section_patterns = [
+                'Layout and pagination' => '/^(columns|split_pagenumbers)$/',
+                'Navigation' => '/^str_navb?_/',
+                'Transcription' => '/_trsp$/',
+                'Abbreviations' => '/_abbr(_preview)?$/',
+                'Translations and definitions' => '/(_trns|_defn)$/',
+                'Cross-references and links' => '/(_see_syn$|^txt_linkmarker(_ext)?$)/',
+                'Virtual keyboard' => '/^txt_virtual_keyboard$/',
+            ];
+            $sections = array_fill_keys([...array_keys($section_patterns), 'Other variables'], []);
+            foreach ($vars as $variable) {
+                $section = 'Other variables';
+                foreach ($section_patterns as $title => $pattern) {
+                    if (preg_match($pattern, $variable['settings_key'])) {
+                        $section = $title;
+                        break;
+                    }
+                }
+                $sections[$section][] = $variable;
+            }
+            $vars = [];
+            foreach ($sections as $title => $rows) {
+                if ($rows !== []) {
+                    $section_titles[count($vars)] = $title;
+                    array_push($vars, ...$rows);
+                }
+            }
+        }
+
+        $table_start = '<table class="gw2TableFieldset gray" width="100%"><tbody>';
+        $value_cell_width = ' style="width:75%"';
+        if ($section_titles === []) {
+            $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>' . $table_start;
+        } else {
+            $str_form .= '<div class="theme-variable-form">';
+            $value_cell_width = '';
+        }
 
         $oForm->setTag('input', 'size', '25');
         $oForm->setTag('input', 'dir', 'ltr');
         foreach ($vars as $k => $arV) {
+            if (isset($section_titles[$k])) {
+                if ($k !== 0) {
+                    $str_form .= '</tbody></table></fieldset>';
+                }
+                $str_form .= '<fieldset class="admform"><legend class="xt"><strong>' . $section_titles[$k]
+                    . '</strong></legend><table class="gw2TableFieldset gray" width="100%"><tbody class="theme-variable-grid">';
+            }
             $arV['settings_value'] = preg_replace('/ $/', '&#32;', $arV['settings_value']);
 #			$arV['settings_value'] = preg_replace('/{(\w)/', '{%\\1', $arV['settings_value']);
 #			$arV['settings_value'] = preg_replace('/(\w)}/', '\\1%}', $arV['settings_value']);
@@ -250,7 +294,7 @@ function switch2edit(id)
                         '<td class="' . $v_class_1 . '"' . $bg_tag . '><label for="' . $oForm->text_field2id(
                             'arPost[' . $arV['settings_key'] . ']'
                         ) . '">' . $arV['settings_key'] . ':</label></td>' .
-                        '<td style="width:75%" class="' . $v_class_2 . '">' . $oForm->field(
+                        '<td' . $value_cell_width . ' class="' . $v_class_2 . '">' . $oForm->field(
                             'checkbox',
                             'arPost[' . $arV['settings_key'] . ']',
                             gw_htmlspecialchars_ltgt(
@@ -260,11 +304,17 @@ function switch2edit(id)
                         '</tr>';
                 } else {
                     /* input field otherwise */
+                    $field_name = 'arPost[' . $arV['settings_key'] . ']';
+                    $field_label = $arV['settings_key'] . ':';
+                    if ($section_titles !== []) {
+                        $field_label = '<label for="' . htmlspecialchars($oForm->text_field2id($field_name), ENT_QUOTES, 'UTF-8') . '">'
+                            . htmlspecialchars($field_label, ENT_QUOTES, 'UTF-8') . '</label>';
+                    }
                     $str_form .= '<tr>' .
-                        '<td class="' . $v_class_1 . '"' . $bg_tag . '>' . $arV['settings_key'] . ':</td>' .
-                        '<td style="width:75%" class="' . $v_class_2 . '">' . $oForm->field(
+                        '<td class="' . $v_class_1 . '"' . $bg_tag . '>' . $field_label . '</td>' .
+                        '<td' . $value_cell_width . ' class="' . $v_class_2 . '">' . $oForm->field(
                             'input',
-                            'arPost[' . $arV['settings_key'] . ']',
+                            $field_name,
                             gw_htmlspecialchars_ltgt(
                                 $arV['settings_value']
                             )
@@ -349,8 +399,10 @@ function switch2edit(id)
                     '</tr>';
             }
         }
-        $str_form .= '</tbody></table>';
-        $str_form .= '</fieldset>';
+        $str_form .= '</tbody></table></fieldset>';
+        if ($section_titles !== []) {
+            $str_form .= '</div>';
+        }
 
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);

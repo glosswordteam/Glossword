@@ -10,4 +10,4 @@
  * (at your option) any later version.
  * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
  */
-return '1.8.15';
+return '1.8.16';

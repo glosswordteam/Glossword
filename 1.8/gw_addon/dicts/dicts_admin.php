@@ -94,6 +94,7 @@ class gw_addon_dicts_admin extends gw_addon
     /**
      * HTML-form for a profile
      */
+    /** Render editable dictionary settings, excluding legacy contact fields. */
     public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         global $topic_mode, $arFields, $gw_this;
@@ -348,9 +349,18 @@ class gw_addon_dicts_admin extends gw_addon
             $oForm->setTag('input', 'class', '');
             $oForm->setTag('input', 'dir', '');
             $oForm->setTag('input', 'size', '');
+            $oForm->setTag('checkbox', 'onchange', "const secondRow = this.form.elements['arPost[is_show_aazz]']; if (!this.checked) { secondRow.checked = false; } secondRow.disabled = !this.checked;");
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_az]', $vars['is_show_az']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="arPost_is_show_az_">' . $this->oL->m('allow_letters') . '</label></td>' .
+                '</tr>';
+            $show_alphabet = !empty($vars['is_show_az']);
+            if (!$show_alphabet) {
+                $oForm->setTag('checkbox', 'disabled', 'disabled');
+            }
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_aazz]', $show_alphabet && $vars['is_show_aazz']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="arPost_is_show_aazz_">' . $this->oL->m('allow_letters_second_row') . '</label></td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_full]', $vars['is_show_full']) . '</td>' .
@@ -462,6 +472,9 @@ class gw_addon_dicts_admin extends gw_addon
             unset($arFields[1], $arFields[-1], $arFields[-2], $arFields[-3], $arFields[-4], $arFields[-5]);
             $arFieldsStr = [];
             foreach ($arFields as $k => $v) {
+                if (in_array($v[0], ['phone', 'address'], true)) {
+                    continue;
+                }
                 $fieldname = 'is_' . $v[0];
                 $vars[$fieldname] = isset($vars[$fieldname]) ? $vars[$fieldname] : 0;
                 $arFieldsStr[] = '<table cellspacing="0" cellpadding="0" border="0" width="100%">' .
@@ -523,12 +536,12 @@ class gw_addon_dicts_admin extends gw_addon
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_created') . ':</td>' .
                 '<td class="' . $v_class_2 . '">' . htmlFormSelectDate("arPost[date_created]", date("YmdHis", $vars['date_created'])) . '</td>' .
                 '</tr>';
-            $str_form .= '<tr>' .
+            $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_modif') . ':</td>' .
                 '<td class="disabled">' . date_extract_int($vars['date_modified'], "%d %F %Y %H:%i") . '&#160;</td>' .
                 '</tr>';
             /* The database table name is set by the system and cannot be changed */
-            $str_form .= '<tr>' .
+            $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('sysname') . ':</td>' .
                 '<td class="disabled">' . textcodetoform($vars['tablename']) . '</td>' .
                 '</tr>';
@@ -601,4 +614,3 @@ $oAddonAdm = new gw_addon_dicts_admin;
 $oAddonAdm->alpha();
 /* Do not load old components */
 $pathAction = '';
-

@@ -27,6 +27,9 @@ $lang['custom'] = 'Custom';
 $lang['id_group'] = 'Group';
 $lang['abbr_long'] = 'Long form';
 $lang['abbr_short'] = 'Short form';
+$lang['flag_code'] = 'Flag';
+$lang['flag_code_help'] = 'Country flag shown next to translation languages on the frontend. Leave empty for languages without a country (a neutral icon will be displayed).';
+$lang['flag_none'] = '— No country (neutral icon)';
 /**
  * The end of translation file.
  */

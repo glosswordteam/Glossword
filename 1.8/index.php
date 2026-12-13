@@ -313,22 +313,12 @@ if ($gw_this['vars']['visualtheme'] == '') {
             $gw_this['vars']['visualtheme'] = $gw_this['cookie']['gw_visualtheme'];
         }
     }
-} else {
-    if (isset($gw_this['vars']['is']['save_visualtheme'])
-        && $gw_this['vars']['is']['save_visualtheme']) {
-        /* Save custom theme, set cookie */
-        gw_set_cookie('gw_visualtheme', $gw_this['vars']['visualtheme'], 0);
-        gw_set_cookie('gw_is_save_visualtheme', 1, 0);
-        $gw_this['cookie']['gw_visualtheme'] = $gw_this['vars']['visualtheme'];
-        $gw_this['cookie']['gw_is_save_visualtheme'] = 1;
-    } else {
-        if ($gw_this['vars']['srch'] == '') {
-            gw_set_cookie('gw_visualtheme', '', 0);
-            gw_set_cookie('gw_is_save_visualtheme', '', 0);
-            $gw_this['cookie']['gw_visualtheme'] = '';
-            $gw_this['cookie']['gw_is_save_visualtheme'] = '';
-        }
-    }
+} elseif (!empty($gw_this['vars']['is']['save_visualtheme'])) {
+    /* A theme preview must not overwrite the saved selection. */
+    gw_set_cookie('gw_visualtheme', $gw_this['vars']['visualtheme'], 0);
+    gw_set_cookie('gw_is_save_visualtheme', 1, 0);
+    $gw_this['cookie']['gw_visualtheme'] = $gw_this['vars']['visualtheme'];
+    $gw_this['cookie']['gw_is_save_visualtheme'] = 1;
 }
 
 $gw_this['vars']['is']['save_visualtheme'] =
