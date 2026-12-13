@@ -204,6 +204,11 @@ $lang['web_stat'] = 'Estadísticas';
 $lang['web_m_top10'] = 'Top 10';
 $lang['web_m_fb'] = 'Contactar';
 $lang['term'] = 'Término';
+$lang['status_draft'] = 'Borrador';
+$lang['status_in_review'] = 'En revisión';
+$lang['status_approved'] = 'Aprobado';
+$lang['status_published'] = 'Publicado';
+$lang['status_removed'] = 'Eliminado';
 /**
  * The end of translation file.
  */

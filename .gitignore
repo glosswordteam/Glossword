@@ -9,6 +9,7 @@ kilo.jsonc
 !/1.8/gw_install/temp/index.html
 /docs/
 .kilo/
+/tmp/
 
 # macOS system files
 .DS_Store

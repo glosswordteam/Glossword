@@ -825,7 +825,7 @@ class gw_mini_site
     }
 
     /**
-     * Verify or refresh only the bundled `gw_admin` term search templates and assets.
+     * Verify or refresh only the bundled `gw_admin` header, search templates, and assets.
      *
      * @param bool $write Apply changes rather than checking for drift.
      * @return bool True when the selected templates and assets match.
@@ -835,7 +835,7 @@ class gw_mini_site
         $xml_path = __DIR__ . '/../xml/visual-themes_gw_admin_2012-09[Sep]-30.xml';
         $target_keys = [
             'binary' => ['admin.css', 'scripts.js', 'style.css'],
-            'settings' => ['tpl_index_adm', 'tpl_search_results_adm'],
+            'settings' => ['tpl_header_adm', 'tpl_index_adm', 'tpl_search_results_adm'],
         ];
 
         if (!is_file($xml_path)) {

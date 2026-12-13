@@ -538,7 +538,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordmap` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
--- Структура таблицы `{prefix}statuses`
+-- Table structure for `{prefix}statuses`
 --
 
 DROP TABLE IF EXISTS `{prefix}statuses`;
@@ -557,7 +557,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}status_history`
+-- Table structure for `{prefix}status_history`
 --
 
 DROP TABLE IF EXISTS `{prefix}status_history`;

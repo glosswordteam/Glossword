@@ -217,6 +217,11 @@ $lang['web_stat'] = 'სტატისტიკა';
 $lang['web_m_top10'] = '10 საუკეთესო';
 $lang['web_m_fb'] = 'დაგვიკავშირდით';
 $lang['term'] = 'ტერმინი';
+$lang['status_draft'] = 'მონახაზი';
+$lang['status_in_review'] = 'შემოწმებაზე';
+$lang['status_approved'] = 'დამტკიცებული';
+$lang['status_published'] = 'გამოქვეყნებული';
+$lang['status_removed'] = 'წაშლილი';
 /**
  * The end of translation file.
  */

@@ -14,8 +14,8 @@ multilingual dictionaries, glossaries, and encyclopedias. Its web-based
 administration panel lets you manage terms, topics, and translations, and
 customize the site's appearance with visual themes.
 
-- Latest release: [1.8.15](https://github.com/glosswordteam/Glossword/releases/tag/1.8.15)
-- Download source: [1.8.15 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.15.zip)
+- Latest release: [1.8.16](https://github.com/glosswordteam/Glossword/releases/tag/1.8.16)
+- Download source: [1.8.16 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.16.zip)
 
 The source archive contains the full repository. The standalone application
 is in `1.8/`; upload the **contents** of that directory to your website's
@@ -32,7 +32,7 @@ Requirements
 Install
 -------
 
-1. Download and extract the [latest source archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.15.zip).
+1. Download and extract the [latest source archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.16.zip).
 2. Upload the contents of its `1.8/` directory to your website's document
    root. Do not expose the repository root as the website.
 3. Create an empty database and a database user with permission to
@@ -51,23 +51,25 @@ server. Keep the installer accessible only to the operator while it is
 unlocked. Glossword does not create or require a backup. The operator manages
 backups and recovery outside the application using tools of their choice.
 
-The 1.8.15 setup wizard updates **1.8.12**, **1.8.13**, and **1.8.14**
-directly. It checks the database schema and applies only any missing changes,
-so existing installations can update straight to 1.8.15:
+The 1.8.16 setup wizard updates **1.8.12**, **1.8.13**, **1.8.14**, and
+**1.8.15** directly. It checks the database schema and applies only any missing
+changes, so existing installations can update straight to 1.8.16:
 
-1. Upload the 1.8.15 files, preserving `db_config.php` and your custom files.
+1. Upload the 1.8.16 files, preserving `db_config.php` and your custom files.
 2. Delete `gw_temp/install_lock.txt`.
-3. Open `gw_install/index.php` and run **Update from 1.8.12 to 1.8.15**.
-   Continue until the updater reports completion. If interrupted, reopen
-   the same updater and continue from its saved progress. Until completion,
-   the database version stays unchanged and the application refuses to start.
+3. Open `gw_install/index.php` and run **Update from 1.8.12 to 1.8.16**.
+   Sign in with an administrator account when prompted and continue until the
+   updater reports completion. If interrupted, reopen the same updater and
+   continue from its saved progress. Until completion, the database version
+   stays unchanged and the application refuses to start.
 4. When the update completes, confirm that `gw_temp/install_lock.txt` has
    been created again, then disable web server maintenance mode. To roll
    back a partially applied upgrade, restore both the database and files.
 
 When updating from **1.8.12**, the updater imports visual themes again, so
-custom changes to those themes are overwritten. When updating from **1.8.13**
-or **1.8.14**, themes are kept.
+custom changes to those themes are overwritten. When updating from **1.8.13**,
+**1.8.14**, or **1.8.15**, public themes are kept and only the updated
+`gw_admin` templates and assets are refreshed.
 
 Older versions need an intermediate update to 1.8.12 first. The 1.8.9,
 1.8.10, and 1.8.11 update scripts are available in the
@@ -80,7 +82,7 @@ Older versions need an intermediate update to 1.8.12 first. The 1.8.9,
 Copy the required scripts, in order, into `gw_install/views/`. For each
 update, remove `gw_temp/install_lock.txt`, open `gw_install/index.php`, and
 run the next update. Remove the copied scripts after reaching 1.8.12, then
-run the 1.8.12 to 1.8.15 update.
+run the 1.8.12 to 1.8.16 update.
 
 Help and customization
 ----------------------
@@ -91,7 +93,7 @@ your Glossword, PHP, and database versions, the steps to reproduce the
 problem, and any relevant error message. Do not post passwords, database
 credentials, or other private information.
 
-See the [1.8.15 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.15)
+See the [1.8.16 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.16)
 for changes in this version.
 
 Local development with Docker

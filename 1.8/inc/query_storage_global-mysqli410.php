@@ -408,7 +408,6 @@ $tmp['ar_queries'] = [
 						AND k.word_id = m.word_id
 						AND t.id = m.term_id
 						AND k.word_text IN (%s)
-						AND t.id_status = "1"
 						GROUP BY m.term_id
 					',
     'get-term-by-name-adm'        => 'SELECT t.id as tid, id_user, t.id_status AS is_active,  t.term_1, t.term_2, term_3, t.term, t.term_uri, t.defn, t.date_created, t.date_modified

@@ -132,6 +132,7 @@ function gw_dict_merge($vars)
             $q2['id_term'] = $q2['term_id'];
             unset($q2['dict_id'], $q2['term_id']);
             $arQ[] = gw_sql_update($q2, $sys['tbl_prefix'] . 'history_terms', sprintf('`id_term` = "%d" AND `id_dict` = "%d"', $id_term_prev, $id_dict));
+            $arQ[] = gw_sql_update($q2, gw_get_tbl_name('status_history'), sprintf('`id_term` = "%d" AND `id_dict` = "%d"', $id_term_prev, $id_dict));
             foreach ($arQ as $kQ => $vQ) {
                 $oDb->sqlExec($vQ);
             }

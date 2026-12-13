@@ -42,6 +42,7 @@ $show_form = false;
 $progress = null;
 $themes = [];
 $source = '';
+$t = $this->oTkit;
 $message = '';
 $form_open = '<form accept-charset="utf-8" action="' . $escape($this->g('file_index'))
     . '" id="form-install" method="post">';
@@ -52,17 +53,17 @@ $token_field = static fn ($value) => '<input type="hidden" name="upgrade_token" 
 
 try {
     if ($target !== implode('.', $last_source)) {
-        $fail('No reviewed database upgrade is available for this release.');
+        $fail($t->_(20092));
     }
 
     $file_config = __DIR__ . '/../../db_config.php';
     if (!is_readable($file_config)) {
-        $fail('Existing installation configuration was not found.');
+        $fail($t->_(20093));
     }
     include $file_config;
     if (!defined('GW_DB_HOST') || !defined('GW_DB_USER') || !defined('GW_DB_DATABASE')
         || !defined('GW_DB_PASSWORD') || !isset($sys['tbl_prefix'], $sys['db_type'])) {
-        $fail('Existing installation configuration is incomplete.');
+        $fail($t->_(20094));
     }
     $params = [
         'db_host' => GW_DB_HOST,
@@ -81,27 +82,40 @@ try {
         'cookie_httponly' => 1,
         'cookie_samesite' => 'Strict',
     ])) {
-        $fail('Could not open the updater session.');
+        $fail($t->_(20095));
     }
     $token = $_SESSION['gw_upgrade_token'] ??= bin2hex(random_bytes(32));
     if ($post && (!is_string($_POST['upgrade_token'] ?? null) || !hash_equals($token, $_POST['upgrade_token']))) {
         session_write_close();
         http_response_code(403);
-        $this->oTpl->addVal('v:text_inside', '<p>Invalid update request. Reopen the updater and try again.</p>');
+        $this->oTpl->addVal('v:text_inside', '<p>' . $escape($t->_(20096)) . '</p>');
         return;
     }
 
     $db = $this->oDb = $this->_init_db($params);
     $db->db_debug_q = false;
     $table = static fn ($name) => '`' . str_replace('`', '``', $db->dbprefix($name)) . '`';
-    $query = static function ($sql, $binds = false, $return_object = true) use ($db, $fail) {
+    $query = static function ($sql, $binds = false, $return_object = true) use ($db, $fail, $t) {
         $result = $db->query($sql, $binds, $return_object);
         if ($result === false) {
             error_log('Glossword updater: database error ' . $db->_error_number() . ': ' . $db->_error_message());
-            $fail('Database operation failed. See the server log and retry.');
+            $fail($t->_(20097));
         }
         return $result;
     };
+
+    // The updater migrates an existing installation. A freshly created database
+    // has no Glossword tables: report that clearly before querying users or settings.
+    foreach (['settings', 'users'] as $required_table) {
+        $installed = $query(
+            'SELECT COUNT(*) AS table_count FROM information_schema.TABLES'
+            . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+            [$db->dbprefix($required_table)]
+        )->row_array();
+        if ((int) ($installed['table_count'] ?? 0) === 0) {
+            $fail($this->oTkit->_(20091, $db->dbprefix($required_table)), false);
+        }
+    }
 
     // The main login is unavailable during maintenance. Recheck the account on every upgrade request.
     $account_query = 'SELECT id_user, password, user_perm FROM ' . $table('users') . ' WHERE is_active = 1 AND id_user > 1';
@@ -140,7 +154,7 @@ try {
                 $verifier = new gw_session_1_9();
                 if ($user && $verifier->user_password_verify($password, $user['password']) && $is_admin($user)) {
                     if (!session_regenerate_id(true)) {
-                        $fail('Could not renew the updater session.');
+                        $fail($t->_(20098));
                     }
                     $_SESSION['gw_upgrade_admin'] = [
                         'id_user' => (int) $user['id_user'],
@@ -160,7 +174,7 @@ try {
         }
         $this->oTpl->addVal('v:text_before', $form_open);
         $this->oTpl->addVal('v:text_inside', $form_route . $token_field($token)
-            . ($post ? '<p>Administrator authorization was not verified.</p>' : '')
+            . ($post ? '<p>' . $escape($t->_(20099)) . '</p>' : '')
             . '<p><label>' . $escape($this->oTkit->_(20057))
             . ' <input name="upgrade_username" autocomplete="username" required></label></p>'
             . '<p><label>' . $escape($this->oTkit->_(20058))
@@ -173,7 +187,7 @@ try {
     $post = $post && !$auth_attempt;
 
     // DDL commits implicitly. Convert on a separate connection so the settings lock is kept.
-    $ensure_innodb = function ($name) use ($params, $db, $table, $fail) {
+    $ensure_innodb = function ($name) use ($params, $db, $table, $fail, $t) {
         $bare = $db->dbprefix($name);
         $ddl = $this->_init_db($params);
         try {
@@ -192,28 +206,16 @@ try {
                 return;
             }
             if ($current === null) {
-                $fail("The $name table was not found.");
+                $fail($t->_(20100, $name));
             }
             $converted = $ddl->query('ALTER TABLE ' . $table($name) . ' ENGINE=InnoDB', false, false);
             if ($converted === false || strcasecmp((string) $engine($ddl), 'InnoDB') !== 0) {
-                $fail("The $name table could not be converted to InnoDB.");
+                $fail($t->_(20101, $name));
             }
         } finally {
             $ddl->close();
         }
     };
-
-    // The updater migrates an existing installation. A freshly created database
-    // has no Glossword tables: report that clearly instead of failing on the
-    // first query against the settings table.
-    $installed = $query(
-        'SELECT COUNT(*) AS table_count FROM information_schema.TABLES'
-        . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
-        [$db->dbprefix('settings')]
-    )->row_array();
-    if ((int) ($installed['table_count'] ?? 0) === 0) {
-        $fail($this->oTkit->_(20091, $db->dbprefix('settings')), false);
-    }
 
     if ($post) {
         $ensure_innodb('settings');
@@ -227,7 +229,7 @@ try {
         . ($post ? ' FOR UPDATE' : ''), ['version'])->row_array();
     $source = trim($row['settings_val'] ?? '');
     if (!in_array($source, $sources, true) && $source !== $target) {
-        $fail('The installed database version is missing or is not supported by this updater.');
+        $fail($t->_(20102));
     }
 
     $row = $query('SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key])->row_array();
@@ -236,7 +238,7 @@ try {
     if (version_compare($source, '1.8.13', '<')) {
         $themes = glob(__DIR__ . '/../xml/visual-themes_*.xml') ?: [];
         if (!$themes) {
-            $fail('The release archive is missing the visual theme files.');
+            $fail($t->_(20103));
         }
     }
     $theme_files = array_map('basename', $themes);
@@ -252,11 +254,11 @@ try {
         $progress = null;
     }
 
-    $password_column = static function ($connection) use ($table, $fail) {
+    $password_column = static function ($connection) use ($table, $fail, $t) {
         $result = $connection->query('SHOW COLUMNS FROM ' . $table('users') . " LIKE 'password'");
         $row = $result ? $result->row_array() : [];
         if (!preg_match('/\A(?:var)?char\((\d+)\)\z/i', $row['Type'] ?? '', $matches)) {
-            $fail('Could not verify the users password column.');
+            $fail($t->_(20104));
         }
         return (int) $matches[1];
     };
@@ -273,18 +275,18 @@ try {
         $row = $result->row_array();
         return ($row['Field'] ?? '') === $column;
     };
-    $quoted_table_name = static function ($name) use ($fail) {
+    $quoted_table_name = static function ($name) use ($fail, $t) {
         $name = str_replace('\\_', '_', $name);
         if (!preg_match('/\A[A-Za-z0-9_]+\z/', $name)) {
-            $fail('A dictionary table name is not valid.');
+            $fail($t->_(20105));
         }
         return '`' . str_replace('`', '``', $name) . '`';
     };
-    $apply_status_schema = static function ($connection) use ($table, $fail, $column_exists, $quoted_table_name) {
-        $run = static function ($sql, $binds = false) use ($connection, $fail) {
+    $apply_status_schema = static function ($connection) use ($table, $fail, $t, $column_exists, $quoted_table_name) {
+        $run = static function ($sql, $binds = false) use ($connection, $fail, $t) {
             $result = $connection->query($sql, $binds);
             if ($result === false) {
-                $fail('Database operation failed. See the server log and retry.');
+                $fail($t->_(20097));
             }
             return $result;
         };
@@ -419,14 +421,14 @@ try {
 
     $status_ready = $status_schema_ready($db);
     $complete = $source === $target && $status_ready && $this->refresh_gw_admin_search_theme();
-    $refresh_admin_search_theme = function () use ($fail): void {
+    $refresh_admin_search_theme = function () use ($fail, $t): void {
         if (!$this->refresh_gw_admin_search_theme(true)) {
-            $fail('Bundled admin search templates and assets could not be refreshed.');
+            $fail($t->_(20106));
         }
     };
     $message = $complete ? $this->oTkit->_(20016) : '';
     if (!$complete && $source === $target) {
-        $message = 'The database version is current, but the upgrade still needs to finish.';
+        $message = $t->_(20107);
     }
     if ($post && !$complete) {
         if ($source === $target) {
@@ -435,7 +437,7 @@ try {
                 try {
                     $apply_status_schema($ddl);
                     if (!$status_schema_ready($ddl)) {
-                        $fail('Term status tables were not created.');
+                        $fail($t->_(20108));
                     }
                 } finally {
                     $ddl->close();
@@ -456,7 +458,7 @@ try {
                         'password' => ['name' => 'password', 'type' => 'varchar', 'constraint' => 255, 'null' => false],
                     ]);
                     if ($password_column($ddl) < 255) {
-                        $fail('The users password column could not be widened.');
+                        $fail($t->_(20109));
                     }
                 }
                 if (!$has_abbr_flag_column($ddl)) {
@@ -466,7 +468,7 @@ try {
                         false
                     );
                     if (!$has_abbr_flag_column($ddl)) {
-                        $fail('The abbr flag_code column could not be added.');
+                        $fail($t->_(20110));
                     }
                 }
             } finally {
@@ -477,7 +479,7 @@ try {
         } elseif ($progress['next'] <= count($themes)) {
             $ensure_innodb('theme');
             if (!$this->import_visual_themes_file($themes[$progress['next'] - 1])) {
-                $fail('Visual theme import failed. Fix the problem and retry the same step.');
+                $fail($t->_(20111));
             }
             $message = $this->oTkit->_(20010) . ': ' . $this->oTkit->_(20011)
                 . ' (' . $progress['next'] . '/' . count($themes) . ').';
@@ -488,25 +490,25 @@ try {
             try {
                 $apply_status_schema($ddl);
                 if (!$status_schema_ready($ddl)) {
-                    $fail('Term status tables were not created.');
+                    $fail($t->_(20108));
                 }
             } finally {
                 $ddl->close();
             }
             $progress['next']++;
-            $message = 'Status tables and id_status columns added.';
+            $message = $t->_(20112);
         } elseif (!$status_ready) {
             // A previous run can sit past this step with the status schema still missing.
             $progress['next'] = count($themes) + 1;
-            $message = 'Term storage still needs the status migration.';
+            $message = $t->_(20113);
         } else {
             // This reviewed transition does not change the dictionary data format.
             // Future conversions must finish and verify all batches before this commit.
             if ($password_column($db) < 255) {
-                $fail('The users password column did not pass final verification.');
+                $fail($t->_(20114));
             }
             if (!$has_abbr_flag_column($db)) {
-                $fail('The abbr flag_code column did not pass final verification.');
+                $fail($t->_(20115));
             }
             $refresh_admin_search_theme();
             $ensure_innodb('abbr');
@@ -522,7 +524,7 @@ try {
             $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
             $query('UPDATE ' . $table('settings') . ' SET settings_val = ? WHERE settings_key = ?', [$target, 'version']);
             if ($db->affected_rows() !== 1) {
-                $fail('Could not record the new database version.');
+                $fail($t->_(20090));
             }
             $complete = true;
         }
@@ -540,7 +542,7 @@ try {
     if ($post && $complete) {
         // A retry after a failed lock-file write only closes the installer; it does not rerun work.
         if (!is_file($this->g('file_lock')) && !@touch($this->g('file_lock'))) {
-            $fail('The database is updated, but the installer could not be locked. Check directory permissions and retry.');
+            $fail($t->_(20116));
         }
         $message = $this->oTkit->_(20016);
     } elseif ($complete && is_file($this->g('file_lock'))) {
@@ -557,12 +559,12 @@ try {
     }
     if ($error instanceof mysqli_sql_exception || get_class($error) !== RuntimeException::class) {
         error_log('Glossword updater: ' . $error->getMessage());
-        $message = 'Update failed. See the server log, fix the problem and retry.';
+        $message = $t->_(20117);
     } else {
         $message = $error->getMessage();
     }
     if ($resumable) {
-        $message .= ' Reopen the updater to resume from saved progress.';
+        $message .= ' ' . $t->_(20118);
     }
     http_response_code(503);
 }

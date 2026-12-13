@@ -52,6 +52,8 @@ $ar_tables = [
     'wordlist',
     'wordmap',
     'history_terms',
+    'statuses',
+    'status_history',
     'custom_az',
     'custom_az_profiles',
     'virtual_keyboard',

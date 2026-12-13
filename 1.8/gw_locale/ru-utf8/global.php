@@ -204,13 +204,12 @@ $lang['web_stat'] = 'Статистика';
 $lang['web_m_top10'] = '10 самых';
 $lang['web_m_fb'] = 'Обратная связь';
 $lang['term'] = 'Термин';
+$lang['status_draft'] = 'Черновик';
+$lang['status_in_review'] = 'На проверке';
+$lang['status_approved'] = 'Утверждено';
+$lang['status_published'] = 'Опубликовано';
+$lang['status_removed'] = 'Удалено';
 /**
  * The end of translation file.
  */
-
-$lang["status_draft"] = "Черновик";
-$lang["status_in_review"] = "На проверке";
-$lang["status_approved"] = "Утверждено";
-$lang["status_published"] = "Опубликовано";
-$lang["status_removed"] = "Удалено";
 

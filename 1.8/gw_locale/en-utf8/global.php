@@ -204,13 +204,12 @@ $lang['web_stat'] = 'Statistics';
 $lang['web_m_top10'] = 'Top 10';
 $lang['web_m_fb'] = 'Feedback';
 $lang['term'] = 'Term';
+$lang['status_draft'] = 'Draft';
+$lang['status_in_review'] = 'In review';
+$lang['status_approved'] = 'Approved';
+$lang['status_published'] = 'Published';
+$lang['status_removed'] = 'Removed';
 /**
  * The end of translation file.
  */
-
-$lang["status_draft"] = "Draft";
-$lang["status_in_review"] = "In review";
-$lang["status_approved"] = "Approved";
-$lang["status_published"] = "Published";
-$lang["status_removed"] = "Removed";
 

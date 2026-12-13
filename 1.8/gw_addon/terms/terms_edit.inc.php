@@ -79,6 +79,11 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
             $q1['dict_id'] = $arDictParam['id'];
             $ar_q[] = gw_sql_update($q1, TBL_WORDMAP, sprintf('term_id = "%d" AND dict_id = "%d"', $id_term_prev, $arDictParamSource['id']));
             $ar_q[] = gw_sql_update($q1, TBL_MAP_USER_TERM, sprintf('term_id = "%d" AND dict_id = "%d"', $id_term_prev, $arDictParamSource['id']));
+            $ar_q[] = gw_sql_update(
+                ['id_term' => $arV['id'], 'id_dict' => $arDictParam['id']],
+                gw_get_tbl_name('status_history'),
+                sprintf('`id_term` = "%d" AND `id_dict` = "%d"', $id_term_prev, $arDictParamSource['id'])
+            );
             $ar_q[] = $this->oSqlQ->getQ('del-by-id', $arDictParamSource['tablename'], $id_term_prev);
             $id_term++;
             if ($this->sys['isDebugQ']) {
@@ -175,6 +180,11 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
             $q1['dict_id'] = $arDictParam['id'];
             $ar_q[] = gw_sql_update($q1, TBL_WORDMAP, sprintf('term_id = "%d" AND dict_id = "%d"', $id_term_prev, $arDictParamSource['id']));
             $ar_q[] = gw_sql_update($q1, TBL_MAP_USER_TERM, sprintf('term_id = "%d" AND dict_id = "%d"', $id_term_prev, $arDictParamSource['id']));
+            $ar_q[] = gw_sql_update(
+                ['id_term' => $arV['id'], 'id_dict' => $arDictParam['id']],
+                gw_get_tbl_name('status_history'),
+                sprintf('`id_term` = "%d" AND `id_dict` = "%d"', $id_term_prev, $arDictParamSource['id'])
+            );
             $ar_q[] = $this->oSqlQ->getQ('del-by-id', $arDictParamSource['tablename'], $id_term_prev);
             $id_term++;
             if ($this->sys['isDebugQ']) {
