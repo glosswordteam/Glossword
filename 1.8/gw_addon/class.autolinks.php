@@ -28,7 +28,12 @@ class gw_autolinks
     public $str_splitter         = ' = ';
     public $str_abbreviation_tag = 'acronym';
     /* for <html> or [bbcode] tags */
-    public $regexp_no = ['html' => '<[div|span|p](?:[^>]|\n)*>', 'bbcode' => '\[(?:[^\]]|\n)*\]'];
+    public $regexp_no = [
+        'html' => <<<'REGEXP'
+<!--.*?-->|</?[a-zA-Z][a-zA-Z0-9:-]*(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>
+REGEXP,
+        'bbcode' => '\[[^\]]*\]',
+    ];
     public $regexp_id = 'html';
 
     /* */
@@ -66,32 +71,51 @@ class gw_autolinks
         krsort($this->arLinks);
     }
 
-    /* */
+    /** Apply autolinks to text without changing markup or existing links. */
     public function autolink($t)
     {
-        /* Autolinks */
-        $regexp_l = "([^=][ \"\',\.;\(\[\]\/\n]|^)";
-        $regexp_r = "([ \"\'\,\.\-\!\?\&<\/;:\)\]\[]|\'s|s|ed|es|$)";
-        /* Parse HTML or BBcode */
-        $ar_preg_no = preg_split("/" . $this->regexp_no[$this->regexp_id] . "/", $t);
-        foreach ($ar_preg_no as $k1 => $v1) {
-            /* skip empty lines */
-            if (trim($v1) == '') {
-                unset($ar_preg_no[$k1]);
-                continue;
-            }
-            /* copy line */
-            $new_v1 = $v1;
-            foreach ($this->arLinks as $k2 => $v2) {
-                $k2 = substr($k2, 3);
-                if (preg_match_all("/" . $regexp_l . "($k2)" . $regexp_r . "/u", $new_v1, $ar_preg)) {
-                    foreach ($ar_preg[2] as $k3 => $v3) {
-                        #$new_v1 = str_replace($ar_preg[1][$k3].$k2.$ar_preg[3][$k3], $ar_preg[1][$k3].$v2.$ar_preg[3][$k3], $new_v1);
-                        $t = str_replace($ar_preg[1][$k3] . $k2 . $ar_preg[3][$k3], $ar_preg[1][$k3] . $v2 . $ar_preg[3][$k3], $t);
-                    }
-                }
+        $links = [];
+        foreach ($this->arLinks as $key => $replacement) {
+            $term = substr($key, strpos($key, ' ') + 1);
+            if ($term !== '') {
+                $links[$term] = $replacement;
             }
         }
-        return $t;
+        if (!$links) {
+            return $t;
+        }
+
+        $parts = preg_split('~(' . $this->regexp_no[$this->regexp_id] . ')~s', $t, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($parts === false) {
+            return $t;
+        }
+
+        $terms = array_map(static fn ($term) => preg_quote((string) $term, '~'), array_keys($links));
+        $regexp_l = "(?<![^ \"',.;(\[\]/\n])";
+        $regexp_r = "(?=[ \"',.\-!?&</;:)\]\[]|s|ed|es|$)";
+        $pattern = '~' . $regexp_l . '(?:' . implode('|', $terms) . ')' . $regexp_r . '~u';
+        $protected_tag = null;
+
+        foreach ($parts as $index => $part) {
+            if ($index % 2 !== 0) {
+                if (
+                    $this->regexp_id === 'html'
+                    && preg_match('~^<(/?)(a|abbr|acronym)(?=[\s/>])~i', $part, $tag)
+                ) {
+                    $name = strtolower($tag[2]);
+                    if ($tag[1] === '/' && $name === $protected_tag) {
+                        $protected_tag = null;
+                    } elseif ($tag[1] === '' && $protected_tag === null) {
+                        $protected_tag = $name;
+                    }
+                }
+                continue;
+            }
+            if ($protected_tag === null && $part !== '') {
+                $parts[$index] = preg_replace_callback($pattern, static fn ($match) => $links[$match[0]], $part) ?? $part;
+            }
+        }
+
+        return implode('', $parts);
     }
 }

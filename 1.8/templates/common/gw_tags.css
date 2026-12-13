@@ -618,6 +618,25 @@ fieldset.admform legend.xt {
 	background-color: #738b8c;
 }
 
+.gwsee a.href-see {
+	display: inline-block;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 0.1em 0.55em;
+	border: 1px solid #b9d8da;
+	border-radius: 0.4em;
+	background: #eaf5f5;
+	color: #245457;
+	font-weight: 600;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.gwsee a.href-see:hover,
+.gwsee a.href-see:focus-visible {
+	background: #d7eded;
+	color: #173f42;
+	text-decoration: none;
+}
 
 
 @media print { .non-print { display:none; } }
