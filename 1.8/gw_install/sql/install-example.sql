@@ -1053,10 +1053,3 @@ INSERT INTO `{prefix}statuses` (`id_status`, `status_code`, `is_public`, `is_sys
 (2, 'draft', 0, 1, 20, '#ffc107'),
 (3, 'archived', 0, 1, 30, '#6c757d');
 
-INSERT INTO `{prefix}statuses_phrase` (`id_status`, `id_lang`, `status_title`, `status_descr`) VALUES
-(1, 'en-utf8', 'Published', 'Visible on the public site'),
-(1, 'ru-utf8', 'Опубликован', 'Виден на публичной части'),
-(2, 'en-utf8', 'Draft', 'Work in progress, not public'),
-(2, 'ru-utf8', 'Черновик', 'В работе, не публичный'),
-(3, 'en-utf8', 'Archived', 'Hidden, kept for history'),
-(3, 'ru-utf8', 'Архив', 'Скрыт, сохранён для истории');

@@ -558,23 +558,6 @@ CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}statuses_phrase`
---
-
-DROP TABLE IF EXISTS `{prefix}statuses_phrase`;
-CREATE TABLE IF NOT EXISTS `{prefix}statuses_phrase` (
-  `id_status_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `id_status` tinyint(3) unsigned NOT NULL DEFAULT '0',
-  `id_lang` varchar(32) NOT NULL DEFAULT 'en-utf8',
-  `status_title` varchar(255) NOT NULL DEFAULT '',
-  `status_descr` text,
-  PRIMARY KEY (`id_status_phrase`),
-  UNIQUE KEY `status_lang` (`id_status`,`id_lang`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
 -- Структура таблицы `{prefix}status_history`
 --
 
