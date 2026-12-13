@@ -366,6 +366,11 @@ function gw_import_xml()
 					$id_status_attr = $oDom->get_attribute('id_status', $v2['tag'], $v2);
 					if ($id_status_attr === '') {
 						$id_status_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
+						$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
+						$legacy_status = ($id_status_attr === '') ? 1 : (int) $id_status_attr;
+						if ($is_complete_attr !== '' && (int) $is_complete_attr === 0 && $legacy_status !== 3) {
+							$id_status_attr = 2;
+						}
 					}
 					$qT['id_status'] = ($id_status_attr === '') ? 1 : intval($id_status_attr);
 					if (empty($gw_this['vars']['arPost']['is_active'])) {
