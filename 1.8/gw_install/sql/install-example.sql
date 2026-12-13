@@ -5,6 +5,7 @@ CREATE TABLE `{prefix}dict_example` (
  `id_user` int(10) unsigned NOT NULL default '2',
  `is_active` tinyint(1) unsigned NOT NULL default '1',
  `is_complete` tinyint(1) unsigned NOT NULL default '1',
+ `id_status` tinyint(3) unsigned NOT NULL default '1',
  `date_modified` int(10) unsigned NOT NULL default '0',
  `date_created` int(10) unsigned NOT NULL default '0',
  `int_bytes` mediumint(8) unsigned NOT NULL default '0',

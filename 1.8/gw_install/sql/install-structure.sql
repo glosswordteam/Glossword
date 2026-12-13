@@ -184,6 +184,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}history_terms` (
   `id_term` int(10) unsigned NOT NULL DEFAULT '0',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `is_complete` tinyint(1) unsigned NOT NULL DEFAULT '1',
+  `id_status` tinyint(3) unsigned NOT NULL DEFAULT '1',
   `date_modified` int(10) unsigned NOT NULL DEFAULT '0',
   `date_created` int(10) unsigned NOT NULL DEFAULT '0',
   `int_bytes` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -536,3 +537,48 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordmap` (
   KEY `word_id` (`word_id`),
   KEY `term_id` (`term_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `{prefix}statuses`
+--
+
+DROP TABLE IF EXISTS `{prefix}statuses`;
+CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
+  `id_status` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
+  `status_code` varchar(32) NOT NULL,
+  `is_public` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
+  `color` varchar(7) DEFAULT NULL,
+  PRIMARY KEY (`id_status`),
+  UNIQUE KEY `status_code` (`status_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `{prefix}status_history`
+--
+
+DROP TABLE IF EXISTS `{prefix}status_history`;
+CREATE TABLE IF NOT EXISTS `{prefix}status_history` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
+  `id_term` int(10) unsigned NOT NULL DEFAULT '0',
+  `id_status` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `id_user` int(10) unsigned NOT NULL DEFAULT '0',
+  `date_changed` int(10) unsigned NOT NULL DEFAULT '0',
+  `comment` text,
+  PRIMARY KEY (`id`),
+  KEY `term` (`id_dict`,`id_term`),
+  KEY `date_changed` (`date_changed`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Default statuses
+INSERT INTO `{prefix}statuses` (`id_status`, `status_code`, `is_public`, `int_sort`, `color`) VALUES
+(1, 'published', 1, 10, '#28a745'),
+(2, 'draft', 0, 20, '#ffc107'),
+(3, 'archived', 0, 30, '#6c757d');
+
