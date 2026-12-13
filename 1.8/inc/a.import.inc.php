@@ -562,17 +562,6 @@ function gw_import_xml()
 			$qT['keywords'] = serialize($ar_keywords);
 			unset($qT['id']);
 			$arQ[] = gw_sql_insert($qT, $sys['tbl_prefix'].'history_terms', 1);
-
-			/* Status history */
-			$arStatusHist = [
-				'id_dict' => $arDictParam['id'],
-				'id_term' => $qT['id_term'],
-				'id_status' => isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
-				'id_user' => $oSess->user_get('id_user'),
-				'date_changed' => $sys['time_now_gmt_unix'],
-				'comment' => ''
-			];
-			$arQ[] = gw_sql_insert($arStatusHist, TBL_STATUS_HISTORY, 1);
 		}
 		++$gw_this['vars']['int_items_passed'];
 
