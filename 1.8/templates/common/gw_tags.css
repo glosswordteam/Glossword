@@ -15,6 +15,14 @@ a.plain, a:visited.plain, a:hover.plain { text-decoration: underline; border: no
 ol.defnblock { margin-left: 1.5em; }
 /* Show the full text of definitions instead of preview */
 .defnpreview .defnblock, .defnpreview .defnnote { font-size: 106%; }
+.defnnote-modified { padding-block-start: 0.5em; }
+
+.gwusg > dl > dt {
+	margin-inline-start: 0.75em;
+	border-inline-start: 2px solid #b9d8da;
+	padding-inline-start: 0.75em;
+	font-style: italic;
+}
 
 .highlight { color: #000; background: #FE9; }
 .imgLeft { float: left; }
@@ -182,7 +190,7 @@ table.term-definition-fields .term-language-value input {
 	padding: 2px 5px;
 	font: 120% "Segoe UI", Arial, sans-serif;
 }
-table.term-definition-fields .term-see-controls textarea,
+table.term-definition-fields .term-mosaic-field textarea,
 table.term-definition-fields .term-source-row textarea {
 	box-sizing: border-box;
 	height: 3em;
@@ -221,8 +229,7 @@ table.term-definition-fields .term-definition-preview input.btn {
 	right: 0;
 	float: none !important;
 }
-table.term-definition-fields > tbody > tr.term-see-syn,
-table.term-definition-fields > tbody > tr.term-see-see {
+table.term-definition-fields > tbody > tr.term-mosaic-field {
 	grid-column: span 1;
 	min-width: 0;
 }
@@ -234,6 +241,7 @@ table.term-definition-fields > tbody > tr.term-language-trns {
 }
 table.term-definition-fields .term-see-heading {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
 	gap: 8px;
@@ -245,7 +253,6 @@ table.term-definition-fields .term-link-option {
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	white-space: nowrap;
 }
 table.term-definition-fields .term-link-option label {
 	cursor: pointer;
@@ -621,7 +628,9 @@ fieldset.admform legend.xt {
 	background-color: #738b8c;
 }
 
-.gwsee a.href-see {
+.gwsee a.href-see,
+.gwsyn a.href-syn,
+.gwantonym a.href-antonym {
 	display: inline-block;
 	box-sizing: border-box;
 	max-width: 100%;
@@ -635,11 +644,40 @@ fieldset.admform legend.xt {
 	overflow-wrap: anywhere;
 }
 .gwsee a.href-see:hover,
-.gwsee a.href-see:focus-visible {
+.gwsee a.href-see:focus-visible,
+.gwsyn a.href-syn:hover,
+.gwsyn a.href-syn:focus-visible,
+.gwantonym a.href-antonym:hover,
+.gwantonym a.href-antonym:focus-visible {
 	background: #d7eded;
 	color: #173f42;
 	text-decoration: none;
 }
 
+/* Translation language flags */
+.trns-flag {
+	display: inline-block;
+	width: 1.15em;
+	height: 0.85em;
+	margin-inline-end: 0.35em;
+	vertical-align: -0.1em;
+	border-radius: 1px;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+	object-fit: cover;
+}
+.trns-flag-neutral {
+	box-shadow: none;
+	object-fit: contain;
+}
+.abbr-flag-control {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+}
+.abbr-flag-preview {
+	flex: 0 0 auto;
+	margin-inline-end: 0;
+}
 
 @media print { .non-print { display:none; } }

@@ -37,6 +37,7 @@ include_once($sys['path_include'] . '/class.gw_htmlforms.php'); /* extends gw_fo
 include_once($sys['path_include'] . '/func.browse.inc.php');
 include_once($sys['path_include'] . '/func.catalog.inc.php');
 include_once($sys['path_include'] . '/func.crypt.inc.php');
+include_once($sys['path_include'] . '/func.flags.inc.php');
 include_once($sys['path_include'] . '/func.shuffle.php');
 include_once($sys['path_include'] . '/func.sql.inc.php');
 include_once($sys['path_include'] . '/func.srch.inc.php');

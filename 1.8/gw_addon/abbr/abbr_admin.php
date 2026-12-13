@@ -122,6 +122,9 @@ class gw_addon_abbr_admin extends gw_addon
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
         }
         $ar_req = array_flip($ar_req);
+        if (is_array($vars)) {
+            $vars['flag_code'] = gw_normalize_flag_code((string) ($vars['flag_code'] ?? ''));
+        }
         /* mark fields as "Required" and display error message */
         foreach ((is_array($vars) ? $vars : []) as $k => $v) {
             $ar_req_msg[$k] = $ar_broken_msg[$k] = '';
@@ -170,6 +173,19 @@ class gw_addon_abbr_admin extends gw_addon
             '<td class="' . $v_class_1 . '">' . $this->oL->m('id_group') . $ar_req_msg['id_group'] . '</td>' .
             '<td class="' . $v_class_2 . '">' . $ar_broken_msg['id_group'] . $oForm->field('select', 'arPost[id_group]', $vars['id_group'], 0, $this->ar_groups) . '</td>' .
             '</tr>';
+
+        $ar_flags = gw_get_flag_options($this->oL->m('flag_none'), $vars['flag_code']);
+        $flag_select_id = $oForm->text_field2id('arPost[flag_code]');
+        $flag_preview_html = str_replace(
+            '<img ',
+            '<img id="abbr_flag_preview" ',
+            gw_render_trns_flag($vars['flag_code'], 'abbr-flag-preview')
+        );
+        $str_form .= '<tr>' .
+            '<td class="' . $v_class_1 . '"><label for="' . htmlspecialchars($flag_select_id, ENT_QUOTES, 'UTF-8') . '">' . $this->oL->m('flag_code') . '</label></td>' .
+            '<td class="' . $v_class_2 . '"><span class="abbr-flag-control">' . $flag_preview_html . $oForm->field('select', 'arPost[flag_code]', $vars['flag_code'], 0, $ar_flags) . '</span></td>' .
+            '</tr>';
+
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $this->oL->m('lang') . $ar_req_msg['id_lang'] . '</td>' .
             '<td class="' . $v_class_2 . '">' . $ar_broken_msg['id_lang'] . $oForm->field('select', 'arPost[id_lang]', $vars['id_lang'], 0, $this->gw_this['vars']['ar_languages']) . '</td>' .
@@ -200,6 +216,19 @@ class gw_addon_abbr_admin extends gw_addon
         $str_form .= $oForm->field('hidden', 'w3', $vars['id_abbr']);
         $str_form .= $oForm->field('hidden', 'p', $this->gw_this['vars']['p']);
         $str_form .= $str_hidden;
+        $flags_url_base = json_encode(gw_get_flags_url_base(), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+        $flag_select_id_js = json_encode($flag_select_id, JSON_HEX_TAG);
+        $str_form .= PHP_EOL . '<script type="text/javascript">/*<![CDATA[*/'
+            . '(function(){var sel=document.getElementById(' . $flag_select_id_js . ');'
+            . 'var img=document.getElementById("abbr_flag_preview");'
+            . 'if(!sel||!img){return;}'
+            . 'var base=' . $flags_url_base . ';'
+            . 'sel.addEventListener("change",function(){'
+            . 'var code=sel.value||"default";'
+            . 'img.src=base+"/"+code+".svg";'
+            . 'img.classList.toggle("trns-flag-neutral",!sel.value);'
+            . '});})();'
+            . '/*]]>*/</script>';
         return $oForm->Output($str_form);
     }
 
@@ -209,11 +238,15 @@ class gw_addon_abbr_admin extends gw_addon
         global $strR;
 
         $strR .= $this->_get_nav();
+        $is_languages_group = ((int) $this->gw_this['vars']['w2'] === 4);
 
         $strR .= '<table class="tbl-browse gray" cellspacing="1" cellpadding="0" border="0" width="100%">';
         $strR .= '<thead><tr style="color:' . $this->ar_theme['color_1'] . ';background:' . $this->ar_theme['color_6'] . '">';
         $strR .= '<th style="width:1%">N</th>';
         $strR .= '<th style="width:1%">ID</th>';
+        if ($is_languages_group) {
+            $strR .= '<th style="width:1%">' . $this->oL->m('flag_code') . '</th>';
+        }
         $strR .= '<th>' . $this->oL->m('abbr_short') . '</th>';
         $strR .= '<th style="width:46%">' . $this->oL->m('abbr_long') . '</th>';
         $strR .= '<th style="width:22%">' . $this->oL->m('action') . '</th>';
@@ -297,6 +330,13 @@ class gw_addon_abbr_admin extends gw_addon
             $strR .= '<tr id="abbr' . $arV['id_abbr'] . '" style="background:' . $bgcolor . '">';
             $strR .= '<td class="xt n" style="text-align:' . $this->sys['css_align_right'] . '">' . $cnt_row . '</td>';
             $strR .= '<td class="xt">' . sprintf('%03d', $arV['id_abbr']) . '</td>';
+            if ($is_languages_group) {
+                $flag_code = gw_normalize_flag_code((string) $arV['flag_code']);
+                $flag_label = $flag_code !== ''
+                    ? htmlspecialchars(strtoupper($flag_code), ENT_QUOTES, 'UTF-8')
+                    : '<span class="gray">—</span>';
+                $strR .= '<td class="xt nobr" style="text-align:center">' . gw_render_trns_flag($flag_code) . $flag_label . '</td>';
+            }
             $strR .= '<td class="xu"><table><tbody><tr><td>';
 
             $strR .= $this->oHtml->a($href_edit, $arV['abbr_short'], '', '', $this->oL->m('3_edit'));
@@ -394,6 +434,7 @@ class gw_addon_abbr_admin extends gw_addon
             $arPost =& $this->gw_this['vars']['arPost'];
             $arPost['abbr_short'] = trim($arPost['abbr_short']);
             $arPost['abbr_long'] = trim($arPost['abbr_long']);
+            $arPost['flag_code'] = gw_normalize_flag_code((string) ($arPost['flag_code'] ?? ''));
             /* Fix on/off options */
             $arIsV = ['is_active'];
             foreach ($arIsV as $k => $v) {
@@ -407,11 +448,13 @@ class gw_addon_abbr_admin extends gw_addon
                 $q2['is_active'] = $q1['is_active'];
                 $q2['id_group'] = $q1['id_group'];
                 $q2['id_dict'] = $q1['id_dict'];
+                $q2['flag_code'] = $q1['flag_code'];
                 $ar_query[] = gw_sql_update($q2, gw_get_tbl_name('abbr'), 'id_abbr = "' . $q1['id_abbr'] . '"');
                 unset($q1['is_active']);
                 unset($q1['id_abbr']);
                 unset($q1['id_group']);
                 unset($q1['id_dict']);
+                unset($q1['flag_code']);
                 $ar_query[] = gw_sql_update($q1, gw_get_tbl_name('abbr_phrase'), 'id_abbr_phrase = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"');
                 $this->str .= postQuery(
                     $ar_query,
@@ -453,11 +496,13 @@ class gw_addon_abbr_admin extends gw_addon
             }
             $arPost['id_dict'] = 0;
             $arPost['is_active'] = 1;
+            $arPost['flag_code'] = '';
             $this->str .= $this->get_form_abbr($arPost, 0, 0, $ar_req_fields);
 
             $arHelpMap = [
-                'id_abbr' => 'id_abbr_help',
-                'dict'    => 'id_dict_help',
+                'id_abbr'   => 'id_abbr_help',
+                'flag_code' => 'flag_code_help',
+                'dict'      => 'id_dict_help',
             ];
             $strHelp = '';
             $strHelp .= '<dl>';
@@ -469,6 +514,7 @@ class gw_addon_abbr_admin extends gw_addon
             $this->str .= '<br />' . kTbHelp($this->oL->m('2_tip'), $strHelp);
         } else {
             $arPost =& $this->gw_this['vars']['arPost'];
+            $arPost['flag_code'] = gw_normalize_flag_code((string) ($arPost['flag_code'] ?? ''));
             /* Fix on/off options */
             $arIsV = ['is_active'];
             foreach ($arIsV as $k => $v) {
@@ -491,10 +537,12 @@ class gw_addon_abbr_admin extends gw_addon
                 $q2['is_active'] = $q1['is_active'];
                 $q2['id_group'] = $q1['id_group'];
                 $q2['id_dict'] = $q1['id_dict'];
+                $q2['flag_code'] = $q1['flag_code'];
                 $ar_query[] = gw_sql_replace($q2, gw_get_tbl_name('abbr'));
                 unset($q1['is_active']);
                 unset($q1['id_group']);
                 unset($q1['id_dict']);
+                unset($q1['flag_code']);
                 $ar_query[] = gw_sql_replace($q1, gw_get_tbl_name('abbr_phrase'));
                 $ar_languages = $this->gw_this['vars']['ar_languages'];
                 /* Add empty values for other languages */

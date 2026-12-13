@@ -29,8 +29,6 @@ if (!defined('IN_GW')) {
 			<antonym><![CDATA[antonym]]></antonym>
 			<see><![CDATA[see]]></see>
 			<src><![CDATA[src]]></src>
-			<address><![CDATA[address]]></address>
-			<phone><![CDATA[phone]]></phone>
 		</defn>
 	</line>
  */
@@ -1485,7 +1483,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		if ($vars['format'] == '') { $vars['format'] = 'csv'; }
 
 		$this->str .= getFormImport($vars, 0, 0, []);
-		$arHelpMap['XML'] = gw_htmlspecialchars_ltgt('<line><term t1="T" t2="E" is_active="1" id="1"><![CDATA[term]]></term><defn><trsp><![CDATA[trsp]]></trsp> <abbr><![CDATA[abbr]]></abbr> <trns><![CDATA[trns]]></trns><![CDATA[defn]]> <usg><![CDATA[usg]]></usg> <syn><![CDATA[syn]]></syn> <antonym><![CDATA[antonym]]></antonym> <see><![CDATA[see]]></see> <src><![CDATA[src]]></src> <address><![CDATA[address]]></address> <phone><![CDATA[phone]]></phone></defn></line>');
+		$arHelpMap['XML'] = gw_htmlspecialchars_ltgt('<line><term t1="T" t2="E" is_active="1" id="1"><![CDATA[term]]></term><defn><trsp><![CDATA[trsp]]></trsp> <abbr><![CDATA[abbr]]></abbr> <trns><![CDATA[trns]]></trns><![CDATA[defn]]> <usg><![CDATA[usg]]></usg> <syn><![CDATA[syn]]></syn> <antonym><![CDATA[antonym]]></antonym> <see><![CDATA[see]]></see> <src><![CDATA[src]]></src></defn></line>');
 		if (function_exists('xslt_create'))
 		{
 			$arHelpMap['validate'] = 'tip011';

@@ -27,6 +27,9 @@ $lang['custom'] = 'Personalizadas';
 $lang['id_group'] = 'Grupo';
 $lang['abbr_long'] = 'Forma larga';
 $lang['abbr_short'] = 'Forma corta';
+$lang['flag_code'] = 'Bandera';
+$lang['flag_code_help'] = 'Bandera de país mostrada junto al idioma de traducción en el sitio. Déjelo vacío para idiomas sin país (se mostrará un icono neutral).';
+$lang['flag_none'] = '— Sin país (icono neutral)';
 /**
  * The end of translation file.
  */

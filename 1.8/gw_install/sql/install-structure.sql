@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}abbr` (
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `id_dict` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `id_group` tinyint(3) unsigned NOT NULL DEFAULT '1',
+  `flag_code` varchar(16) NOT NULL DEFAULT '',
   PRIMARY KEY (`id_abbr`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 

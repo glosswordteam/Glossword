@@ -94,7 +94,7 @@ class gw_addon_dicts_admin extends gw_addon
     /**
      * HTML-form for a profile
      */
-    /** Render dictionary settings, including dependent alphabetic toolbar options. */
+    /** Render editable dictionary settings, excluding legacy contact fields. */
     public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         global $topic_mode, $arFields, $gw_this;
@@ -472,6 +472,9 @@ class gw_addon_dicts_admin extends gw_addon
             unset($arFields[1], $arFields[-1], $arFields[-2], $arFields[-3], $arFields[-4], $arFields[-5]);
             $arFieldsStr = [];
             foreach ($arFields as $k => $v) {
+                if (in_array($v[0], ['phone', 'address'], true)) {
+                    continue;
+                }
                 $fieldname = 'is_' . $v[0];
                 $vars[$fieldname] = isset($vars[$fieldname]) ? $vars[$fieldname] : 0;
                 $arFieldsStr[] = '<table cellspacing="0" cellpadding="0" border="0" width="100%">' .

@@ -599,7 +599,8 @@ switch ( $gw_this['vars']['layout'] )
 					$share_html->setTag('a', 'data-copy-label', htmlspecialchars($oL->m('share_copy_link'), ENT_QUOTES, 'UTF-8'));
 					$arTermActions[] = $share_html->a(
 						$sys['page_index'] . '?' . GW_ACTION . '=' . GW_T_TERM . '&d=' . $arDictParam['uri'] . '&t=' . $listA['uri'],
-						$oL->m('1275')
+						$oL->m('1275'),
+						$oL->m('share_tooltip')
 					);
 				}
 				/* Add to favorites */
@@ -607,8 +608,9 @@ switch ( $gw_this['vars']['layout'] )
 					$bookmark_help = htmlspecialchars($oL->m('page_fav_help'), ENT_QUOTES, 'UTF-8');
 					$oHtml->setTag('a', 'data-bookmark-help', $bookmark_help);
 					$oHtml->setTag('a', 'onclick', "window.alert(this.getAttribute('data-bookmark-help')); return false");
-					$arTermActions[] = $oHtml->a('#', $oL->m('page_fav'));
+					$arTermActions[] = $oHtml->a('#', $oL->m('page_fav'), $oL->m('page_fav_tooltip'));
 					$oHtml->setTag('a', 'onclick', '');
+					$oHtml->setTag('a', 'title', '');
 					$oHtml->setTag('a', 'data-bookmark-help', '');
 				}
 				/* Add to search */

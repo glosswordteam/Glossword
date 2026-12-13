@@ -248,7 +248,8 @@ if ($this->gw_this['vars']['w1'] == '2') {
                 }
                 if ((($arPost['td_mode'] == 'td') || ($arPost['td_mode'] == 'd')) && ($v['defn'] != '')) {
                     $defn = gw_replace_xml_lang_labels(trim($v['defn']), $lang_ids, false);
-                    $strQ .= gw_replace_xml_lang_labels($defn, $lang_labels, true);
+                    $defn = gw_replace_xml_lang_labels($defn, $lang_labels, true);
+                    $strQ .= gw_normalize_usage_xml($defn);
                 }
                 $strQ .= '</line>' . CRLF;
             }

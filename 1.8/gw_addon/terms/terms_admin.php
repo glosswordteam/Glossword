@@ -183,7 +183,7 @@ class gw_addon_terms_admin extends gw_addon
         return $oForm->Output($str_form);
     }
 
-    /* */
+    /** Render the term form with an initial HTML preview when the editor is enabled. */
     public function get_form_term($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         global $arDictParam, $arFields, $arTermParam;
@@ -350,6 +350,12 @@ function switch2preview(id)
 	gw_getElementById("term-edit-button-" + key).style.display = "inline-flex";
 	gw_getElementById("term-definition-label-" + key).innerHTML = gw_term_html_preview_label;
 }
+document.addEventListener("DOMContentLoaded", function () {
+	var previews = document.querySelectorAll(".term-definition-preview[id^=d_]");
+	for (var index = 0; index < previews.length; index++) {
+		switch2preview(previews[index].id.slice(2));
+	}
+});
 /*]]>*/</script>';
         $str_form .= '<table class="gw2TableFieldset term-root-fields" width="100%"><tbody>';
         $oForm->Set('arFields', $arFields);

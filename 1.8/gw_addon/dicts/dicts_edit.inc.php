@@ -154,8 +154,6 @@ if ($this->gw_this['vars']['post'] == '') {
         'is_audio',
         'is_antonym',
         'is_see',
-        'is_phone',
-        'is_address',
         'is_show_full',
         'is_dict_as_index',
         'is_show_tooltip_defn',
@@ -215,6 +213,8 @@ if ($this->gw_this['vars']['post'] == '') {
             'recent_terms_display' => $arPost['recent_terms_display'],
             'ar_filter_stopwords'  => isset($arPost['ar_filter_stopwords']) ? array_flip($arPost['ar_filter_stopwords']) : [],
             'ar_filter_specials'   => isset($arPost['ar_filter_specials']) ? array_flip($arPost['ar_filter_specials']) : [],
+            'is_phone'             => $arDictParam['is_phone'] ?? 0,
+            'is_address'           => $arDictParam['is_address'] ?? 0,
         ];
         foreach ($arOnOff as $k => $v) {
             $arDictNewSettings[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;

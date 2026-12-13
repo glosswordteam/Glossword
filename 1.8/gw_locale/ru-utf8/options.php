@@ -66,6 +66,7 @@ $lang['1280'] = 'Все буквы регистро-независимы (А = �
 $lang['1279'] = 'Обновить изображение';
 $lang['1278'] = 'E-mail друга';
 $lang['1275'] = 'Поделиться';
+$lang['share_tooltip'] = 'Поделиться или скопировать ссылку на этот термин.';
 $lang['share_copy_link'] = 'Скопируйте ссылку на термин:';
 $lang['share_open_term'] = 'Чтобы поделиться термином, откройте его и нажмите «Поделиться».';
 $lang['1274'] = 'Сортировка';
@@ -179,7 +180,7 @@ $lang['term_preview_html'] = 'Просмотр HTML';
 $lang['term_edit_html'] = 'Редактировать HTML';
 $lang['term_add_definition'] = 'Добавить определение';
 $lang['term_add_row'] = 'Добавить строку';
-$lang['term_link_reciprocally'] = 'Создать обратную ссылку';
+$lang['term_enable_links'] = 'Сделать ссылками';
 $lang['term_synonyms_placeholder'] = 'Синонимы через запятую...';
 $lang['term_see_also_placeholder'] = 'Термины через запятую...';
 $lang['term_source_placeholder'] = 'Источник, публикация, руководство или URL...';

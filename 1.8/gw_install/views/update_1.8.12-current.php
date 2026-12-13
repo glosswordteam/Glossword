@@ -16,7 +16,7 @@ if (!defined('IN_GW')) {
 
 // Only approve the next patch after the last reviewed source. Bumping the file
 // version alone must never approve a transition with unknown data changes.
-$sources = ['1.8.12', '1.8.13', '1.8.14'];
+$sources = ['1.8.12', '1.8.13', '1.8.14', '1.8.15'];
 $last_source = explode('.', end($sources));
 $last_source[2] = (int) $last_source[2] + 1;
 $target = $this->g('version');
@@ -146,6 +146,11 @@ try {
         }
         return (int) $matches[1];
     };
+    $has_abbr_flag_column = static function ($connection) use ($table) {
+        $result = $connection->query('SHOW COLUMNS FROM ' . $table('abbr') . " LIKE 'flag_code'");
+        $row = $result ? $result->row_array() : [];
+        return ($row['Field'] ?? '') === 'flag_code';
+    };
 
     $complete = $source === $target;
     $message = $complete ? $this->oTkit->_(20016) : '';
@@ -163,6 +168,16 @@ try {
                     ]);
                     if ($password_column($ddl) < 255) {
                         $fail('The users password column could not be widened.');
+                    }
+                }
+                if (!$has_abbr_flag_column($ddl)) {
+                    $ddl->query(
+                        'ALTER TABLE ' . $table('abbr') . " ADD COLUMN `flag_code` varchar(16) NOT NULL DEFAULT ''",
+                        false,
+                        false
+                    );
+                    if (!$has_abbr_flag_column($ddl)) {
+                        $fail('The abbr flag_code column could not be added.');
                     }
                 }
             } finally {
@@ -184,6 +199,19 @@ try {
             // Future conversions must finish and verify all batches before this commit.
             if ($password_column($db) < 255) {
                 $fail('The users password column did not pass final verification.');
+            }
+            if (!$has_abbr_flag_column($db)) {
+                $fail('The abbr flag_code column did not pass final verification.');
+            }
+            $require_innodb('abbr');
+            include_once __DIR__ . '/../../inc/func.flags.inc.php';
+            foreach (gw_get_default_lang_flags() as $id_abbr => $flag_code) {
+                $query(
+                    'UPDATE ' . $table('abbr')
+                    . " SET `flag_code` = ? WHERE `id_abbr` = ? AND `id_group` = 4 AND `flag_code` = ''",
+                    [$flag_code, $id_abbr],
+                    false
+                );
             }
             $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
             $query('UPDATE ' . $table('settings') . ' SET settings_val = ? WHERE settings_key = ?', [$target, 'version']);

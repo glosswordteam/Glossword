@@ -543,6 +543,36 @@ function text_hex2bin($s)
     return pack("H" . strlen($s), $s);
 }
 
+/** Split usage examples on any textarea line ending, ignoring blank lines. */
+function gw_split_usage_lines(string $value): array
+{
+    return array_filter(preg_split('/\r\n|\n|\r/', $value), static fn ($line) => trim($line) !== '');
+}
+
+/** Expand legacy multiline usage elements without rewriting other definition content. */
+function gw_normalize_usage_xml(string $xml): string
+{
+    return preg_replace_callback(
+        '~<usg>(<!\[CDATA\[.*?\]\]>|.*?)</usg>|<!\[CDATA\[.*?\]\]>(*SKIP)(*F)~s',
+        static function (array $match): string {
+            $value = $match[1];
+            if (!str_contains($value, "\n") && !str_contains($value, "\r")) {
+                return $match[0];
+            }
+            $is_cdata = str_starts_with($value, '<![CDATA[') && str_ends_with($value, ']]>');
+            if ($is_cdata) {
+                $value = substr($value, 9, -3);
+            }
+            $result = '';
+            foreach (gw_split_usage_lines($value) as $line) {
+                $result .= '<usg>' . ($is_cdata ? '<![CDATA[' . $line . ']]>' : $line) . '</usg>';
+            }
+            return $result;
+        },
+        $xml,
+    ) ?? $xml;
+}
+
 /** Load multilingual import aliases and export labels in the dictionary's default locale. */
 function gw_get_xml_lang_maps(int $id_dict, string $dict_locale): array
 {
@@ -1809,6 +1839,3 @@ function htmlFormSelectDate($name, $val)
     }
     return $str;
 }
-
-
-

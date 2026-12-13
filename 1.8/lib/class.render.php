@@ -283,6 +283,7 @@ class gw_render extends gw_htmlforms
 		}
 		return $tmp['strxml'];
 	}
+	/** Render definitions and their optional metadata. */
 	public function make_html_defn($fieldname, $ar = [])
 	{
 		$tmp['strhtml'] = $tmp['br'] = '';
@@ -351,7 +352,7 @@ class gw_render extends gw_htmlforms
 		/* Modification date */
 		if ($this->arDictParam['is_show_date_modified'])
 		{
-			$tmp['strhtml'] .= '<div class="defnnote">';
+			$tmp['strhtml'] .= '<div class="defnnote defnnote-modified">';
 			$tmp['strhtml'] .= sprintf('<span class="gray">%s:</span> %s', $this->oL->m('date_modif'), date_extract_int($this->Gtmp['date_modified'], "%d %F %Y") );
 			$tmp['strhtml'] .= '</div>';
 		}
@@ -465,6 +466,7 @@ class gw_render extends gw_htmlforms
 		}
 		/* Color by default */
 		$ar_abbr_groups = array('' => 1);
+		$ar_abbr_flags = [];
         foreach ($arSql as $arV) {
 			$id_abbr = sprintf('%03d', $arV['id_abbr']);
 			if ($arDictParam['is_abbr_long'])
@@ -478,6 +480,7 @@ class gw_render extends gw_htmlforms
 				$tmp['abbr0'][$id_abbr] = $arV['abbr_short'];
 			}
 			$ar_abbr_groups[$id_abbr] = $arV['id_group'];
+			$ar_abbr_flags[$id_abbr] = $arV['flag_code'];
 		}
 		$arSql = [];
 		// do auto fill
@@ -495,30 +498,39 @@ class gw_render extends gw_htmlforms
 			
 			if (isset($tmp['attributes'][$chK]))
 			{
-				if (isset($tmp['abbr0'][$tmp['attributes'][$chK]])
-					&& isset($tmp['abbr1'][$tmp['attributes'][$chK]]))
+				$lang_attr = $tmp['attributes'][$chK];
+				if (isset($tmp['abbr0'][$lang_attr])
+					&& isset($tmp['abbr1'][$lang_attr]))
 				{
 					if (empty($arDictParam['is_abbr_long'])) {
-						$tmp['str_title'] = ' title="' . ($tmp['abbr1'][$tmp['attributes'][$chK]]) . '"';
+						$tmp['str_title'] = ' title="' . ($tmp['abbr1'][$lang_attr]) . '"';
 					}
-					$tmp['str_acronym'] = ($tmp['abbr0'][$tmp['attributes'][$chK]]);
+					$tmp['str_acronym'] = ($tmp['abbr0'][$lang_attr]);
 				}
-				elseif ($tmp['attributes'][$chK] != '')
+				elseif ($lang_attr != '')
 				{
 					/* show codes which are not exist in database */
 					$tmp['str_title'] = '';
-					$tmp['str_acronym'] = $tmp['attributes'][$chK];
+					$tmp['str_acronym'] = $lang_attr;
 				}
 				/* */
-				if (($tmp['str'] != '') || $tmp['attributes'][$chK] != '--')
+				if (($tmp['str'] != '') || $lang_attr != '--')
 				{
 					$tagname = 'tag_'.$tag;
 					$class_name = $tag.'-1';
-					if ( isset($ar_abbr_groups[$tmp['attributes'][$chK]]) )
+					if ( isset($ar_abbr_groups[$lang_attr]) )
 					{
-						$class_name = $tag.'-'.$ar_abbr_groups[$tmp['attributes'][$chK]];
+						$class_name = $tag.'-'.$ar_abbr_groups[$lang_attr];
 					}
-					$tmp['ar_compiled'][$i] = ($tmp['str_title'] != '') ? '<'.$this->$tagname.$tmp['str_title'].'>' : '';
+					$str_flag = '';
+					if ($tag === 'trns' && defined('GW_IS_BROWSE_WEB') && GW_IS_BROWSE_WEB
+						&& $lang_attr !== '' && $lang_attr !== '--'
+					) {
+						$flag_key = ctype_digit($lang_attr) ? sprintf('%03d', (int) $lang_attr) : $lang_attr;
+						$str_flag = gw_render_trns_flag($ar_abbr_flags[$flag_key] ?? '');
+					}
+					$tmp['ar_compiled'][$i] = $str_flag;
+					$tmp['ar_compiled'][$i] .= ($tmp['str_title'] != '') ? '<'.$this->$tagname.$tmp['str_title'].'>' : '';
 					$tmp['ar_compiled'][$i] .= $tmp['str_acronym'];
 					$tmp['ar_compiled'][$i] .= ($tmp['str_title'] != '') ? '</'.$this->$tagname.'>' : '';
 					$tmp['ar_compiled'][$i] .= ($tmp['str'] != '') ? $postlang_name. '<span class="'.$class_name.'">' . $tmp['str'] . '</span>' : '';
@@ -572,7 +584,17 @@ class gw_render extends gw_htmlforms
 	{
 		return $this->make_html_set_textarea($fieldname, $ar, 'phone');
 	}
-	//
+	/** Split plain See also lists without splitting notes, URLs, or markup. */
+	private function _split_see_list(string $value): array
+	{
+		if (!str_contains($value, ',') || str_contains($value, '<') || str_contains($value, '://')) {
+			return [$value];
+		}
+		$parts = preg_split('/\[\[.*?\]\](*SKIP)(*F)|,/', $value);
+		return array_values(array_filter(array_map('trim', $parts), static fn ($part) => $part !== ''));
+	}
+
+	/** Serialize typed cross-references, including comma-separated See also terms. */
 	public function make_xml_see($fieldname, $ar = [], $tag = 'see')
 	{
 		$tmp['strxml'] = $tmp['str'] = '';
@@ -587,13 +609,15 @@ class gw_render extends gw_htmlforms
 		{
 			/* */
 			$elV['value'] = gw_fix_input_to_db($elV['value']);
-			$tmp['isLink'] = 0;
-			if (isset($elV['attributes']['is_link']))
-			{
-				$tmp['isLink'] = 1;
+			$entries = [];
+			foreach (preg_split('/\r\n|\r|\n/', $elV['value']) as $line) {
+				$parts = $tag === 'see' ? $this->_split_see_list($line) : [$line];
+				$is_link = isset($elV['attributes']['is_link']) || count($parts) > 1;
+				foreach ($parts as $part) {
+					$entries[] = [$part, $is_link];
+				}
 			}
-			$elV = explode(CRLF, $elV['value']);
-			foreach ($elV as $k => $v)
+			foreach ($entries as [$v, $is_link])
 			{
 				$tmp['str_text'] = '';
 				/* */
@@ -606,11 +630,11 @@ class gw_render extends gw_htmlforms
 					/* See also `is_parse_url` in `t.term.inc.php` */
 					if (preg_match('/(http|https|news|ftp|aim|callto|e2dk):\/\/\w+/', $v))
 					{
-						$tmp['isLink'] = 0;
+						$is_link = false;
 					}
 					$tmp['str_text'] = isset($pregV[2][0]) ? $pregV[2][0] : '';
 					$tmp['strxml'] .= '<'.$tag;
-					$tmp['strxml'] .= ($tmp['isLink'] ? ' link="'. strip_tags($v) . '"' : '');
+					$tmp['strxml'] .= ($is_link ? ' link="'. strip_tags($v) . '"' : '');
 					$tmp['strxml'] .= (($tmp['str_text'] != '') ? ' text="'. $tmp['str_text'] .'"' : '');
 					$tmp['strxml'] .= '><![CDATA[';
 					$tmp['strxml'] .= $v;
@@ -630,15 +654,34 @@ class gw_render extends gw_htmlforms
 	{
 		return $this->make_xml_see($fieldname, $ar, 'antonym');
 	}
-	/* */
+	/** Render cross-references with the theme separator, including legacy comma-separated lists. */
 	public function make_html_see($fieldname, $ar = [], $tag = 'see')
 	{
 		global $oHtml;
 		$tmp['strxml'] = $tmp['str'] = '';
 		$tmp['arEl'] = isset($this->arEl[$fieldname][$ar['elK']]) ? $this->arEl[$fieldname][$ar['elK']] : [];
+		if ($tag === 'see') {
+			$entries = [];
+			foreach ($tmp['arEl'] as $entry) {
+				$parts = $this->_split_see_list($entry['value']);
+				if (count($parts) < 2) {
+					$entries[] = $entry;
+					continue;
+				}
+				foreach ($parts as $index => $part) {
+					$attributes = $entry['attributes'] ?? [];
+					$attributes['is_link'] = 1;
+					if ($index !== array_key_last($parts)) {
+						unset($attributes['text']);
+					}
+					$entries[] = ['value' => $part, 'attributes' => $attributes];
+				}
+			}
+			$tmp['arEl'] = $entries;
+		}
 
 		$prepend_name = $this->ar_theme['prepend_see_syn'];
-		$split_name = $this->ar_theme['split_see_syn'];
+		$split_name = $this->ar_theme['split_see_syn'] ?? $this->split_see;
 		$append_name = $this->ar_theme['append_see_syn'];
 		//
 		// do auto fill
@@ -657,11 +700,15 @@ class gw_render extends gw_htmlforms
 			if ($v != '')
 			{
 				$i++;
-				$delimeter = ($i == 1) ? '' : $this->split_see;
-				$urlXref = GW_IS_BROWSE_WEB ? $oHtml->url_normalize($this->Gtmp['xref'] . urlencode(gw_text_parse_href($v))) : chmGetFilename(strip_tags($v));
-				$v = ($tmp['is_link'] ? '<a rel="nofollow" class="href-'.$tag.'" href="' . $urlXref . '" title="'.$this->oL->m($tag) . ' ' . gw_text_parse_href($v).'">' . $this->ar_theme['txt_linkmarker'] . $v . '</a>' : $v);
+				$delimiter = ($i == 1) ? '' : $split_name;
+				if ($tmp['is_link']) {
+					$term = gw_text_parse_href($v);
+					$urlXref = GW_IS_BROWSE_WEB ? $oHtml->url_normalize($this->Gtmp['xref'] . urlencode($term)) : chmGetFilename(strip_tags($v));
+					$title = htmlspecialchars($this->oL->m($tag) . ' ' . $term, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+					$v = '<a rel="nofollow" class="href-'.$tag.'" href="' . $urlXref . '" title="' . $title . '">' . $this->ar_theme['txt_linkmarker'] . $v . '</a>';
+				}
 				$v .= (($tmp['str_text'] != '') ? ' '.$tmp['str_text'] : '');
-				$tmp['strxml'] .= $delimeter . $v;
+				$tmp['strxml'] .= $delimiter . $v;
 			}
 		}
 		if ($tmp['strxml'] != '')
@@ -731,7 +778,7 @@ class gw_render extends gw_htmlforms
 		}
 		return $tmp['str'];
 	}
-	//
+	/** Serialize each line of a usage textarea as a separate XML element. */
 	public function make_xml_set_array2textarea($fieldname, $ar, $tag)
 	{
 		/* */
@@ -741,7 +788,7 @@ class gw_render extends gw_htmlforms
 		{
 			if (isset($elV['value']) && (intval($ar['elK']) == intval($elK)))
 			{
-				$elV = explode(CRLF, $elV['value']);
+				$elV = $tag === 'usg' ? gw_split_usage_lines($elV['value']) : explode(CRLF, $elV['value']);
 				foreach ($elV as $k => $v)
 				{
 					if ($v != '')
@@ -764,6 +811,7 @@ class gw_render extends gw_htmlforms
 		return $tmp['str'];
 	}
 
+	/** Render multiline values with a visible field label. */
 	public function make_html_set_array2textarea($fieldname, $ar, $tag)
 	{
 		/* */
@@ -796,8 +844,8 @@ class gw_render extends gw_htmlforms
 				}
 				elseif (intval($ar['elK']) == intval($elK)) // multiarray
 				{
-					$tmp['str'] .= '&#160;'; // IE: required for correct rendering <li>
-					$tmp['str'] .= '<div class="gw'.$fieldname.'" title="'.$this->oL->m($tag).'">';
+					$label = htmlspecialchars($this->oL->m($tag), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+					$tmp['str'] .= '<div class="gw'.$fieldname.'"><span class="gray">'.$label.':</span>';
 					foreach ($elV as $k => $v)
 					{
 						$tmp['ar_compiled'][$i] = $v['value'];

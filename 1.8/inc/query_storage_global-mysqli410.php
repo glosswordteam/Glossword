@@ -149,7 +149,7 @@ $tmp['ar_queries'] = [
 						AND g.id_group IN (%s)
 						ORDER BY g.id_group, g.int_sort
 					',
-    'get-abbr-code'               => 'SELECT a.id_group, a.id_abbr, b.abbr_short, b.abbr_long
+    'get-abbr-code'               => 'SELECT a.id_group, a.id_abbr, a.flag_code, b.abbr_short, b.abbr_long
 						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a, `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b
 						WHERE a.id_abbr = b.id_abbr
 						AND a.is_active = "1"
@@ -445,7 +445,7 @@ $tmp['ar_queries'] = [
 						AND term_3 = "%s"
 						AND date_created <= %s
 					',
-    'preview-abbr-select'         => 'SELECT JSON_OBJECTAGG(a.id_abbr, HEX(b.abbr_short))
+    'preview-abbr-select'         => 'SELECT JSON_OBJECTAGG(a.id_abbr, JSON_ARRAY(HEX(b.abbr_short), a.flag_code))
                          FROM `' . gw_get_tbl_name('abbr') . '` AS a
                          JOIN `' . gw_get_tbl_name('abbr_phrase') . '` AS b ON b.id_abbr = a.id_abbr
                          WHERE a.is_active = "1" AND b.id_lang = "%s"
