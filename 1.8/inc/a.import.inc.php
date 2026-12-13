@@ -324,6 +324,7 @@ function gw_import_xml()
 		$arXmlLine = $arXmlLine[0];
 		$qT = $arTermMap = $arQ = [];
 		$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
+		$id_status_import_prev = null;
 		$ar_keywords_raw = $ar_keywords = [];
 		if (!isset($arXmlLine['children'])) { continue; }
 		foreach ($arXmlLine['children'] as $k2 => $v2)
@@ -373,7 +374,8 @@ function gw_import_xml()
 						}
 					}
 					$qT['id_status'] = ($id_status_attr === '') ? 1 : intval($id_status_attr);
-					if (empty($gw_this['vars']['arPost']['is_active'])) {
+					// Import without publishing must not change an already non-public status.
+					if ($qT['id_status'] === 1 && empty($gw_this['vars']['arPost']['is_active'])) {
 						$qT['id_status'] = 0;
 					}
 #prn_r( $qT );
@@ -420,12 +422,14 @@ function gw_import_xml()
 									2) to prevent SQL-table defragmentation
 								*/
 								$id_term_old = $arV['id'];
+								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 								$is_term_exists = 1;
 								break;
 							}
 							/* Strict search returns only the same term */
 							if ($is_strict_search)
 							{
+								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 								$is_term_exists = 1;
 								break;
 							}
@@ -436,6 +440,7 @@ function gw_import_xml()
 							/* Keywords from imported Term ID and from existent Term ID are the same */
 							if (implode('', $ar_keywords[1]) == implode('', $ar_kw_existent_term))
 							{
+								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 								$is_term_exists = 1;
 								break;
 							}
@@ -567,6 +572,21 @@ function gw_import_xml()
 			$qT['keywords'] = serialize($ar_keywords);
 			unset($qT['id']);
 			$arQ[] = gw_sql_insert($qT, $sys['tbl_prefix'].'history_terms', 1);
+
+			/* Record status transition for the audit log (XML import).
+			   Skipped automatically when the new status equals the previous one. */
+			$history_sql = gw_record_status_history(
+				(int) $arDictParam['id'],
+				(int) $qT['id_term'],
+				isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
+				(int) $oSess->user_get('id_user'),
+				(int) $sys['time_now_gmt_unix'],
+				'import_xml',
+				$id_status_import_prev
+			);
+			if ($history_sql !== '') {
+				$arQ[] = $history_sql;
+			}
 		}
 		++$gw_this['vars']['int_items_passed'];
 
@@ -580,7 +600,10 @@ function gw_import_xml()
 			/* Post queries */
 			foreach ($arQ as $qk => $qv)
 			{
-				$oDb->sqlExec($qv);
+				if (!$oDb->sqlExec($qv)) {
+					$arStatus[] = 'A database error interrupted writing the term.';
+					break;
+				}
 			}
 		}
 		/* Limit execution time */
@@ -986,6 +1009,7 @@ function gw_import_csv()
 
 		$qT = $arTermMap = $arQ = [];
 		$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
+		$id_status_import_prev = null;
 		$qT['id'] = $arData[$uid]['id'];
 		/* The ID is an integer, 0 when the CSV column is empty */
 		if (!$qT['id'])
@@ -1026,12 +1050,14 @@ function gw_import_csv()
 				if ($arV['id'] == $qT['id'])
 				{
 					$id_term_old = $arV['id'];
+					$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 					$is_term_exists = 1;
 					break;
 				}
 				/* Strict search returns only the same term */
 				if ($is_strict_search)
 				{
+					$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 					$is_term_exists = 1;
 					break;
 				}
@@ -1044,6 +1070,7 @@ function gw_import_csv()
 				sort($ar_kw_existent_term);
 				if (implode('', $ar_keywords[$uid][1]) == implode('', $ar_kw_existent_term))
 				{
+					$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 					$is_term_exists = 1;
 					break;
 				}
@@ -1120,6 +1147,21 @@ function gw_import_csv()
 			$qT['keywords'] = serialize($ar_keywords);
 			unset($qT['id']);
 			$arQ[] = gw_sql_insert($qT, $sys['tbl_prefix'].'history_terms', 1);
+
+			/* Record status transition for the audit log (CSV import).
+			   Skipped automatically when the new status equals the previous one. */
+			$history_sql = gw_record_status_history(
+				(int) $arDictParam['id'],
+				(int) $qT['id_term'],
+				isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
+				(int) $oSess->user_get('id_user'),
+				(int) $sys['time_now_gmt_unix'],
+				'import_csv',
+				$id_status_import_prev
+			);
+			if ($history_sql !== '') {
+				$arQ[] = $history_sql;
+			}
 		}
 		else
 		{
@@ -1138,7 +1180,10 @@ function gw_import_csv()
 			/* Post queries */
 			foreach ($arQ as $qk => $qv)
 			{
-				$oDb->sqlExec($qv);
+				if (!$oDb->sqlExec($qv)) {
+					$arStatus[] = 'A database error interrupted writing the term.';
+					break;
+				}
 			}
 		}
 		unset($ar_keywords[$uid]);

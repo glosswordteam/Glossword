@@ -825,6 +825,110 @@ class gw_mini_site
     }
 
     /**
+     * Verify or refresh only the bundled `gw_admin` term search templates and assets.
+     *
+     * @param bool $write Apply changes rather than checking for drift.
+     * @return bool True when the selected templates and assets match.
+     */
+    public function refresh_gw_admin_search_theme(bool $write = false): bool
+    {
+        $xml_path = __DIR__ . '/../xml/visual-themes_gw_admin_2012-09[Sep]-30.xml';
+        $target_keys = [
+            'binary' => ['admin.css', 'scripts.js', 'style.css'],
+            'settings' => ['tpl_index_adm', 'tpl_search_results_adm'],
+        ];
+
+        if (!is_file($xml_path)) {
+            return false;
+        }
+        $ar_data = $this->_get_xml_import_data($xml_path, false);
+        if ($ar_data === false
+            || !isset($ar_data['style'][0]['value']['group'])
+            || !is_array($ar_data['style'][0]['value']['group'])
+        ) {
+            return false;
+        }
+        $found = ['binary' => [], 'settings' => []];
+        foreach ($ar_data['style'][0]['value']['group'] as $ar_group) {
+            $group = $ar_group['attributes']['id'] ?? '';
+            if (!isset($target_keys[$group])) {
+                continue;
+            }
+            foreach ($ar_group['value'] as $ar_block) {
+                foreach ($ar_block as $ar_setting) {
+                    $key = (string) ($ar_setting['attributes']['key'] ?? '');
+                    if (!in_array($key, $target_keys[$group], true)) {
+                        continue;
+                    }
+                    $value = (string) ($ar_setting['value'] ?? '');
+                    if ($value === '') {
+                        return false;
+                    }
+                    $value = $group === 'binary' ? hex2bin($value)
+                        : str_replace(['&lt;![CDATA[', ']]&gt;'], ['<![CDATA[', ']]>'], $value);
+                    if ($value === false) {
+                        return false;
+                    }
+                    $found[$group][$key] = $value;
+                }
+            }
+        }
+        foreach ($target_keys as $group => $keys) {
+            if (count($found[$group]) !== count($keys)) {
+                return false;
+            }
+        }
+        foreach ($found['settings'] as $key => $value) {
+            $where = [
+                'id_theme' => 'gw\_admin',
+                'settings_key' => str_replace('_', '\_', $key),
+            ];
+            $result = $this->oDb->get_where('theme_settings', $where);
+            if (!$result) {
+                return false;
+            }
+            $rows = $result->result_array();
+            $matches = $rows !== [];
+            foreach ($rows as $row) {
+                $matches = $matches && $row['settings_value'] === $value;
+            }
+            if ($matches) {
+                continue;
+            }
+            if (!$write) {
+                return false;
+            }
+            $setting = [
+                'settings_value' => $value,
+                'date_modified' => $this->g('time_gmt'),
+                'date_compiled' => 0,
+                'code' => '',
+                'code_i' => '',
+            ];
+            if (!($rows === [] ? $this->oDb->insert('theme_settings', $where + $setting)
+                : $this->oDb->update('theme_settings', $setting, $where))) {
+                return false;
+            }
+        }
+        $base_dir = $this->g('path_temp_app') . '/t/gw_admin';
+        if (!is_dir($base_dir) && (!$write || (!@mkdir($base_dir, 0777, true) && !is_dir($base_dir)))) {
+            return false;
+        }
+        foreach ($found['binary'] as $key => $value) {
+            $filename = $base_dir . '/' . $key;
+            $existing = @file_get_contents($filename);
+            if ($existing === $value) {
+                continue;
+            }
+            if (!$write || !$this->oFunc->file_put_contents($filename, $value, 'w')
+                || @file_get_contents($filename) !== $value) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Import custom alphabetic order profile from XML file.
      *
      * @param string $filename
@@ -904,7 +1008,7 @@ class gw_mini_site
 
             default:
                 /* Check for locked installation. An unfinished update stays reachable. */
-                if (is_file($this->g('file_lock')) && ($this->gv['target'] ?? '') !== 'update') {
+                if (is_file($this->g('file_lock')) && $this->current_function !== 'update_1.8.12-current') {
                     $lock_dir = realpath(dirname($this->g('file_lock')));
                     $real_filename = $lock_dir
                         ? $lock_dir . '/' . basename($this->g('file_lock'))

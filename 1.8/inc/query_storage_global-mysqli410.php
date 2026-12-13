@@ -552,7 +552,7 @@ $tmp['ar_queries'] = [
 						SET hits = "%d", q = "%s"
 						WHERE id_srch = "%s"
 					',
-    'get-term-exists'             => 'SELECT t.id, t.term, t.term_uri, t.id_user
+    'get-term-exists'             => 'SELECT t.id, t.term, t.term_uri, t.id_user, t.id_status
 						FROM `%s` AS k, ' . TBL_WORDMAP . ' AS m, `%s` AS t
 						WHERE m.dict_id = "%d"
 						AND m.term_match = "%d"
@@ -562,7 +562,7 @@ $tmp['ar_queries'] = [
 						AND %s
 						GROUP BY m.term_id
 					',
-    'get-term-exists-spec'        => 'SELECT t.id, t.term, t.term_uri
+    'get-term-exists-spec'        => 'SELECT t.id, t.term, t.term_uri, t.id_status
 						FROM `%s` AS t
 						WHERE (t.term = "%s" OR t.id = "%d")
 						AND t.id_status != "3"

@@ -45,6 +45,7 @@ if ($dict_id <= 0 || $dict_table === '' || !preg_match('/^[a-zA-Z0-9_]+$/', $dic
 }
 
 $ar_query = [];
+$status_queries = [];
 
 /**
  * Builds queries that remove keywords and user assignments of the terms selected by `$sql_terms`.
@@ -69,6 +70,16 @@ if (!$this->oSess->is('is-terms')) {
 # prn_r($this->gw_this['vars']['arPost']);
 
 if (isset($this->gw_this['vars']['arPost']['is_all'])) {
+    $current_terms = $this->oDb->sqlExec('SELECT `id`, `id_status` FROM `' . $dict_table . '` WHERE 1 = 1' . $sql_where);
+    foreach ((array) $current_terms as $row) {
+        $status_query = gw_record_status_history(
+            $dict_id, (int) $row['id'], 3, $current_user_id, (int) $this->sys['time_now_gmt_unix'],
+            isset($ar_post['is_save_history']) ? 'remove_all' : 'remove_all_physical', (int) $row['id_status']
+        );
+        if ($status_query !== '') {
+            $status_queries[] = $status_query;
+        }
+    }
     if (isset($this->gw_this['vars']['arPost']['is_save_history'])) {
         /* Mark as deleted */
         $ar_query[] = 'UPDATE `' . $dict_table . '` SET `id_status` = 3 WHERE 1 = 1' . $sql_where;
@@ -79,6 +90,7 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
             . 'history_terms` SET `id_status` = 3 WHERE `id_dict` = '
             . $dict_id
             . $sql_where;
+
     } else {
         /* Remove now */
         if ($sql_where === '') {
@@ -113,15 +125,28 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
     $ar_term_ids = array_filter($ar_term_ids);
 
     foreach ($ar_term_ids as $id_term) {
+        $current_terms = $this->oDb->sqlExec(
+            'SELECT `id_status` FROM `' . $dict_table . '` WHERE `id` = ' . $id_term . $sql_where
+        );
+        if (empty($current_terms[0])) {
+            continue;
+        }
+        $status_query = gw_record_status_history(
+            $dict_id, $id_term, 3, $current_user_id, (int) $this->sys['time_now_gmt_unix'],
+            isset($ar_post['is_save_history']) ? 'remove' : 'remove_physical', (int) $current_terms[0]['id_status']
+        );
+        if ($status_query !== '') {
+            $status_queries[] = $status_query;
+        }
         if (isset($this->gw_this['vars']['arPost']['is_save_history'])) {
             $ar_query[] = 'UPDATE `' . $dict_table . '` SET `id_status` = 3 WHERE `id` = ' . $id_term . $sql_where;
 
             /* See `maintenance_clear_history_terms.php` for old term removal */
             /* -- Change history -- */
             /* Select the latest history record for the current term */
-            $ar_current = $this->oDb->sqlExec(
-                $this->oSqlQ->getQ('get-history-by-term_id', $id_term, 'LIMIT 1')
-            );
+            $ar_current = $this->oDb->sqlExec('SELECT `id` FROM `' . gw_get_tbl_name('history_terms')
+                . '` WHERE `id_term` = ' . $id_term . ' AND `id_dict` = ' . $dict_id
+                . ' ORDER BY `date_modified` DESC LIMIT 1');
 
             if (!empty($ar_current[0])) {
                 $history_id = (int)$ar_current[0]['id'];
@@ -135,6 +160,7 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
                     . $history_id
                     . $sql_where;
             }
+
         } else {
             /* Remove now */
             $ar_query = array_merge(
@@ -142,10 +168,12 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
                 $get_term_cleanup_queries('SELECT `id` FROM `' . $dict_table . '` WHERE `id` = ' . $id_term . $sql_where)
             );
             $ar_query[] = 'DELETE FROM `' . $dict_table . '` WHERE `id` = ' . $id_term . $sql_where;
-            $ar_query[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'history_terms` WHERE `id_term` = ' . $id_term . $sql_where;
+            $ar_query[] = 'DELETE FROM `' . gw_get_tbl_name('history_terms') . '` WHERE `id_term` = ' . $id_term
+                . ' AND `id_dict` = ' . $dict_id . $sql_where;
         }
     }
 }
+$ar_query = array_merge($ar_query, $status_queries);
 
 $ar_dict_update = [];
 $ar_dict_update['date_modified'] = (int)$this->sys['time_now_gmt_unix'];
@@ -162,4 +190,3 @@ $this->str .= gw_tmp_clear($dict_id);
 /* Redirect to the next page */
 $str_url = gw_after_redirect_url($ar_post['after']);
 $this->str .= postQuery($ar_query, $str_url, $this->sys['isDebugQ'], 0);
-

@@ -31,7 +31,33 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
     if ($mass_status !== null) {
         $sql = 'UPDATE `%s` SET `id_status` = "' . $mass_status . '"' . $sql_where;
         $ar_query[] = sprintf($sql, $arDictParam['tablename']);
-        $ar_query[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'history_terms` SET `id_status` = "' . $mass_status . '"' . $sql_where;
+        $ar_query[] = 'UPDATE `' . gw_get_tbl_name('history_terms') . '` SET `id_status` = ' . $mass_status
+            . ' WHERE `id_dict` = ' . (int) $arDictParam['id']
+            . ($sql_where !== '' ? ' AND `id_user` = ' . (int) $this->oSess->user_get('id_user') : '');
+
+        /* Record per-term status transitions for the audit log.
+           Skip rows whose status did not actually change. */
+        $ar_sql_current = $this->oDb->sqlExec(
+            sprintf('SELECT `id`, `id_status` FROM `%s`' . $sql_where, $arDictParam['tablename'])
+        );
+        if (is_array($ar_sql_current)) {
+            $user_id_now = (int) $this->oSess->user_get('id_user');
+            $time_now = (int) $this->sys['time_now_gmt_unix'];
+            foreach ($ar_sql_current as $ar_row) {
+                $history_sql = gw_record_status_history(
+                    (int) $arDictParam['id'],
+                    (int) $ar_row['id'],
+                    (int) $mass_status,
+                    $user_id_now,
+                    $time_now,
+                    'mass_all',
+                    (int) $ar_row['id_status']
+                );
+                if ($history_sql !== '') {
+                    $ar_query[] = $history_sql;
+                }
+            }
+        }
     } elseif (isset($this->gw_this['vars']['arPost']['selected_term_move'])) {
         $arDictParamSource = gw_get_dict_param($this->gw_this['vars']['arPost']['id_source']);
         /* Move all terms */
@@ -88,13 +114,42 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
                 $mass_status,
                 implode(',', $term_ids)
             );
-            foreach ($term_ids as $id_term) {
-                $arCurrent = $this->oDb->sqlExec($this->oSqlQ->getQ('get-history-by-term_id', $id_term, 'LIMIT 1'));
+            $user_id_now = (int) $this->oSess->user_get('id_user');
+            $time_now = (int) $this->sys['time_now_gmt_unix'];
+            /* Read the previous status from the canonical term storage, not
+               from `history_terms`. The revision table may have been pruned,
+               is dictionary-scoped only through a missing WHERE clause, and
+               its latest row can drift from the live `id_status` value. */
+            $arPrevRows = $this->oDb->sqlExec(
+                sprintf(
+                    'SELECT `id`, `id_status` FROM `%s` WHERE `id` IN (%s)' . $sql_where,
+                    $arDictParam['tablename'],
+                    implode(',', $term_ids)
+                )
+            );
+            $arPrev = [];
+            if (is_array($arPrevRows)) {
+                foreach ($arPrevRows as $ar_row) {
+                    if (isset($ar_row['id'])) {
+                        $arPrev[(int) $ar_row['id']] = isset($ar_row['id_status']) ? (int) $ar_row['id_status'] : null;
+                    }
+                }
+            }
+            foreach ($arPrev as $id_term => $previous_status) {
+                $arCurrent = $this->oDb->sqlExec('SELECT `id` FROM `' . gw_get_tbl_name('history_terms')
+                    . '` WHERE `id_term` = ' . $id_term . ' AND `id_dict` = ' . (int) $arDictParam['id']
+                    . ' ORDER BY `date_modified` DESC LIMIT 1');
                 if (!empty($arCurrent)) {
                     $arCurrent = $arCurrent[0];
                     $ar_query[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'history_terms` SET `id_status` = "'
                         . $mass_status . '", `id_user` = "' . $this->oSess->user_get('id_user')
                         . '" WHERE `id` = "' . $arCurrent['id'] . '"' . $sql_where;
+                }
+                $history_sql = gw_record_status_history(
+                    (int) $arDictParam['id'], $id_term, $mass_status, $user_id_now, $time_now, 'mass_selected', $previous_status
+                );
+                if ($history_sql !== '') {
+                    $ar_query[] = $history_sql;
                 }
             }
         }
@@ -248,12 +303,19 @@ if ($this->gw_this['vars']['w1'] == 'viewhistory') {
     $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) . ': ' . $this->oL->m(1294);
 
     $arH = $this->oDb->sqlExec($this->oSqlQ->getQ('get-history-to-rollback', $this->gw_this['vars']['w2']));
-    $arH = $arH[0];
+    $arH = $arH[0] ?? [];
+    if (!$arH || (int) $arH['id_dict'] !== (int) $arDictParam['id']
+        || (int) $arH['id_term'] !== (int) $arTermParam['tid']) {
+        return;
+    }
     $id_dict = $arH['id_dict'];
     $arKeywords = unserialize($arH['keywords']);
     $cnt = 0;
     $arSql = $this->oDb->sqlExec($this->oSqlQ->getQ('get-term-by-id-adm', $arDictParam['tablename'], $arH['id_term']));
-    $arSql = $arSql[0];
+    $arSql = $arSql[0] ?? [];
+    if (!$arSql) {
+        return;
+    }
     $arQ = [];
     /* Debug mode for rollback */
 #$this->sys['isDebugQ'] = 1;
@@ -266,8 +328,24 @@ if ($this->gw_this['vars']['w1'] == 'viewhistory') {
     /* Replace User ID */
     $arQ[] = gw_sql_update(['user_id' => $arH['id_user']], $this->sys['tbl_prefix'] . 'map_user_to_term', 'term_id = ' . $arTermParam['tid'] . ' AND dict_id = ' . $id_dict);
     /* Replace Term */
+    $id_status_rollback_prev = isset($arSql['id_status']) ? (int) $arSql['id_status'] : null;
+    $id_term_rollback = isset($arH['id_term']) ? (int) $arH['id_term'] : (int) $arTermParam['tid'];
+    $id_status_rollback_new = isset($arH['id_status']) ? (int) $arH['id_status'] : 1;
     unset($arH['keywords'], $arH['id_user'], $arH['id_term'], $arH['id_dict'], $arH['id']);
     $arQ[] = gw_sql_update($arH, $arDictParam['tablename'], 'id = ' . $arTermParam['tid']);
+    /* Record rollback as a status transition when status actually changes. */
+    $history_sql = gw_record_status_history(
+        $id_dict,
+        $id_term_rollback,
+        $id_status_rollback_new,
+        $this->oSess->user_get('id_user'),
+        $this->sys['time_now_gmt_unix'],
+        'rollback',
+        $id_status_rollback_prev
+    );
+    if ($history_sql !== '') {
+        $arQ[] = $history_sql;
+    }
     /* Replace search keywords */
     gw_add_keywords($id_dict, $arTermParam['tid'], $arKeywords, $arTermParam['tid'], 1, $arTermParam['date_created']);
     /* Redirect to... */
@@ -431,6 +509,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= $this->oL->m('reason_13');
     }
 } else {
+    $arPre = $this->_term_apply_status($arPre, $arPost);
     $oDom = new gw_domxml;
     $oDom->setCustomArray($arPre);
     $isPostError = 0;
@@ -456,8 +535,6 @@ if ($this->gw_this['vars']['post'] == '') {
     if (!$isPostError) {
         /* Changes for custom DOM model */
         $arPre['term'][0]['tag'] = 'term';
-
-        $arPre = $this->_term_apply_status($arPre, $arPost);
         /* */
         $tmp['cssTrClass'] = 'xt';
         $oRender = new gw_render;
@@ -473,6 +550,11 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPre['parameters']['action'] = GW_A_UPDATE;
         /* */
         $queryA = $q = [];
+
+        /* Status transitions for the audit log are recorded inside
+           `gwAddTerm()` so a single shared path covers single add, edit and
+           restore without emitting anything when the form validation or the
+           existence check refuses the change. */
         $arPre['is_specialchars'] = 1;
         $arPre['is_overwrite'] = 1;
         /* Convert date */

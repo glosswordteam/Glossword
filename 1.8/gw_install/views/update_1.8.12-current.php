@@ -43,6 +43,12 @@ $progress = null;
 $themes = [];
 $source = '';
 $message = '';
+$form_open = '<form accept-charset="utf-8" action="' . $escape($this->g('file_index'))
+    . '" id="form-install" method="post">';
+$form_route = '<input type="hidden" name="arg[target]" value="update">'
+    . '<input type="hidden" name="arg[action]" value="1.8.12-current">'
+    . '<input type="hidden" name="arg[il]" value="' . $escape($this->gv['il']) . '">';
+$token_field = static fn ($value) => '<input type="hidden" name="upgrade_token" value="' . $escape($value) . '">';
 
 try {
     if ($target !== implode('.', $last_source)) {
@@ -67,13 +73,22 @@ try {
         'db_type' => str_replace('410', '', $sys['db_type']),
     ];
 
-    if (!session_start(['use_strict_mode' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict'])) {
+    session_name('GWUPGRADE');
+    if (!session_start([
+        'use_strict_mode' => 1,
+        'use_only_cookies' => 1,
+        'cookie_secure' => gw_get_protocol() === 'https://',
+        'cookie_httponly' => 1,
+        'cookie_samesite' => 'Strict',
+    ])) {
         $fail('Could not open the updater session.');
     }
     $token = $_SESSION['gw_upgrade_token'] ??= bin2hex(random_bytes(32));
-    session_write_close();
     if ($post && (!is_string($_POST['upgrade_token'] ?? null) || !hash_equals($token, $_POST['upgrade_token']))) {
-        $fail('Invalid update request. Reopen the updater and try again.');
+        session_write_close();
+        http_response_code(403);
+        $this->oTpl->addVal('v:text_inside', '<p>Invalid update request. Reopen the updater and try again.</p>');
+        return;
     }
 
     $db = $this->oDb = $this->_init_db($params);
@@ -87,6 +102,76 @@ try {
         }
         return $result;
     };
+
+    // The main login is unavailable during maintenance. Recheck the account on every upgrade request.
+    $account_query = 'SELECT id_user, password, user_perm FROM ' . $table('users') . ' WHERE is_active = 1 AND id_user > 1';
+    $is_admin = static function (array $user): bool {
+        $permissions = @unserialize($user['user_perm'], ['allowed_classes' => false]);
+        if (!is_array($permissions)) {
+            return false;
+        }
+        $permissions = array_change_key_case($permissions, CASE_UPPER);
+        return !empty($permissions['IS-SYS-SETTINGS']) && !empty($permissions['IS-SYS-MNT']);
+    };
+    $authorization = $_SESSION['gw_upgrade_admin'] ?? [];
+    $authorized = false;
+    if (isset($authorization['id_user'], $authorization['expires'], $authorization['password_key'])
+        && $authorization['expires'] >= time()) {
+        $user = $query($account_query . ' AND id_user = ?', [$authorization['id_user']])->row_array();
+        $authorized = $user && $is_admin($user)
+            && hash_equals($authorization['password_key'], hash('sha256', $user['password']));
+    }
+    $auth_attempt = $post && isset($_POST['upgrade_login']);
+    if (!$authorized) {
+        unset($_SESSION['gw_upgrade_admin']);
+        if ($auth_attempt) {
+            $login = $_POST['upgrade_username'] ?? '';
+            $password = $_POST['upgrade_password'] ?? '';
+            if (is_string($login) && $login !== '' && strlen($login) <= 128
+                && is_string($password) && $password !== '' && strlen($password) <= 4096) {
+                require_once __DIR__ . '/../../inc/func.sql.inc.php';
+                require_once __DIR__ . '/../../lib/class.session-1.9.php';
+                // The user editor stores escaped names; the installer writes them as entered.
+                $stored_login = strtr($login, gw_db_legacy_chars());
+                $user = $query(
+                    $account_query . ' AND login IN (?, ?) ORDER BY (login = ?) DESC, id_user LIMIT 1',
+                    [$stored_login, $login, $stored_login]
+                )->row_array();
+                $verifier = new gw_session_1_9();
+                if ($user && $verifier->user_password_verify($password, $user['password']) && $is_admin($user)) {
+                    if (!session_regenerate_id(true)) {
+                        $fail('Could not renew the updater session.');
+                    }
+                    $_SESSION['gw_upgrade_admin'] = [
+                        'id_user' => (int) $user['id_user'],
+                        'expires' => time() + 3600,
+                        'password_key' => hash('sha256', $user['password']),
+                    ];
+                    $token = $_SESSION['gw_upgrade_token'] = bin2hex(random_bytes(32));
+                    $authorized = true;
+                }
+            }
+        }
+    }
+    session_write_close();
+    if (!$authorized) {
+        if ($post) {
+            http_response_code(403);
+        }
+        $this->oTpl->addVal('v:text_before', $form_open);
+        $this->oTpl->addVal('v:text_inside', $form_route . $token_field($token)
+            . ($post ? '<p>Administrator authorization was not verified.</p>' : '')
+            . '<p><label>' . $escape($this->oTkit->_(20057))
+            . ' <input name="upgrade_username" autocomplete="username" required></label></p>'
+            . '<p><label>' . $escape($this->oTkit->_(20058))
+            . ' <input type="password" name="upgrade_password" autocomplete="current-password" required></label></p>');
+        $this->oTpl->addVal('v:text_after', '<div class="center"><button type="submit" class="submitok"'
+            . ' name="upgrade_login" value="1">' . $escape($this->oTkit->_(20085)) . '</button></div></form>');
+        return;
+    }
+    // Signing in and confirming migration are separate steps.
+    $post = $post && !$auth_attempt;
+
     // DDL commits implicitly. Convert on a separate connection so the settings lock is kept.
     $ensure_innodb = function ($name) use ($params, $db, $table, $fail) {
         $bare = $db->dbprefix($name);
@@ -132,6 +217,7 @@ try {
 
     if ($post) {
         $ensure_innodb('settings');
+        $ensure_innodb('theme_settings');
         $query('SET SESSION innodb_lock_wait_timeout = 2');
         $query('START TRANSACTION', false, false);
         $in_transaction = true;
@@ -332,28 +418,32 @@ try {
     };
 
     $status_ready = $status_schema_ready($db);
-    // A database already marked current still needs this step when the status
-    // schema was added after that version was recorded.
-    $complete = $source === $target && $status_ready;
+    $complete = $source === $target && $status_ready && $this->refresh_gw_admin_search_theme();
+    $refresh_admin_search_theme = function () use ($fail): void {
+        if (!$this->refresh_gw_admin_search_theme(true)) {
+            $fail('Bundled admin search templates and assets could not be refreshed.');
+        }
+    };
     $message = $complete ? $this->oTkit->_(20016) : '';
     if (!$complete && $source === $target) {
-        $message = 'The database version is current, but term storage still needs the status migration. Continue to finish it.';
+        $message = 'The database version is current, but the upgrade still needs to finish.';
     }
     if ($post && !$complete) {
         if ($source === $target) {
-            $ddl = $this->_init_db($params);
-            try {
-                $apply_status_schema($ddl);
-                if (!$status_schema_ready($ddl)) {
-                    $fail('Term status tables were not created.');
+            if (!$status_ready) {
+                $ddl = $this->_init_db($params);
+                try {
+                    $apply_status_schema($ddl);
+                    if (!$status_schema_ready($ddl)) {
+                        $fail('Term status tables were not created.');
+                    }
+                } finally {
+                    $ddl->close();
                 }
-            } finally {
-                $ddl->close();
             }
+            $refresh_admin_search_theme();
             $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
-            $progress = null;
             $complete = true;
-            $message = 'Status tables and id_status columns added.';
         } elseif ($progress === null) {
             $progress = ['source' => $source, 'target' => $target, 'theme_files' => $theme_files, 'next' => 0];
             $message = $this->oTkit->_(20087);
@@ -386,7 +476,6 @@ try {
             $message = $this->oTkit->_(20089);
         } elseif ($progress['next'] <= count($themes)) {
             $ensure_innodb('theme');
-            $ensure_innodb('theme_settings');
             if (!$this->import_visual_themes_file($themes[$progress['next'] - 1])) {
                 $fail('Visual theme import failed. Fix the problem and retry the same step.');
             }
@@ -419,6 +508,7 @@ try {
             if (!$has_abbr_flag_column($db)) {
                 $fail('The abbr flag_code column did not pass final verification.');
             }
+            $refresh_admin_search_theme();
             $ensure_innodb('abbr');
             include_once __DIR__ . '/../../inc/func.flags.inc.php';
             foreach (gw_get_default_lang_flags() as $id_abbr => $flag_code) {
@@ -459,6 +549,9 @@ try {
         $show_form = true;
     }
 } catch (Throwable $error) {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     if ($in_transaction) {
         $db->close(); // Disconnecting rolls back any uncommitted database changes.
     }
@@ -479,15 +572,8 @@ if ($show_form) {
     $label = $complete
         ? $this->oTkit->_(20086)
         : ($progress === null ? $this->oTkit->_(20084) : $this->oTkit->_(20085));
-    $this->oTpl->addVal(
-        'v:text_before',
-        '<form accept-charset="utf-8" action="' . $escape($this->g('file_index'))
-        . '" enctype="application/x-www-form-urlencoded" id="form-install" method="post">'
-    );
-    $content .= '<input type="hidden" name="arg[target]" value="update">'
-        . '<input type="hidden" name="arg[action]" value="1.8.12-current">'
-        . '<input type="hidden" name="arg[il]" value="' . $escape($this->gv['il']) . '">'
-        . '<input type="hidden" name="upgrade_token" value="' . $escape($token) . '">';
+    $this->oTpl->addVal('v:text_before', $form_open);
+    $content .= $form_route . $token_field($token);
     if (!$complete && $progress === null) {
         $versions = '<strong>' . implode('</strong>, <strong>', $sources) . '</strong>';
         $content .= '<p>' . $this->oTkit->_(20009, $versions) . '</p>';

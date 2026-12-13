@@ -345,10 +345,26 @@ class gw_addon_feedback extends gw_addon
                     $q2['term_id'] = $q1['id'];
                     $q2['dict_id'] = $this->arDictParam['id'];
                     $ar_query[] = gw_sql_replace($q2, TBL_MAP_USER_TERM);
+
+                    /* Record the initial status of the suggested term. */
+                    $history_sql = gw_record_status_history(
+                        (int) $this->arDictParam['id'],
+                        (int) $q1['id'],
+                        (int) $q1['id_status'],
+                        0,
+                        (int) $this->sys['time_now_gmt_unix'],
+                        'feedback'
+                    );
+                    if ($history_sql !== '') {
+                        $ar_query[] = $history_sql;
+                    }
                 }
                 /* Post queries */
                 foreach ($ar_query as $qk => $qv) {
-                    $this->oDb->sqlExec($qv);
+                    if (!$this->oDb->sqlExec($qv)) {
+                        $this->str .= '<p>Could not save the suggested term.</p>';
+                        return;
+                    }
                 }
                 $this->str .= $this->str_after;
             }
