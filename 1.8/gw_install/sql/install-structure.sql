@@ -538,8 +538,6 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordmap` (
   KEY `term_id` (`term_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
--- --------------------------------------------------------
-
 --
 -- Структура таблицы `{prefix}statuses`
 --
@@ -549,10 +547,29 @@ CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
   `id_status` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `status_code` varchar(32) NOT NULL,
   `is_public` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `is_system` tinyint(1) unsigned NOT NULL DEFAULT '0',
   `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
   `color` varchar(7) DEFAULT NULL,
   PRIMARY KEY (`id_status`),
-  UNIQUE KEY `status_code` (`status_code`)
+  UNIQUE KEY `status_code` (`status_code`),
+  KEY `is_public` (`is_public`,`int_sort`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `{prefix}statuses_phrase`
+--
+
+DROP TABLE IF EXISTS `{prefix}statuses_phrase`;
+CREATE TABLE IF NOT EXISTS `{prefix}statuses_phrase` (
+  `id_status_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `id_status` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `id_lang` varchar(32) NOT NULL DEFAULT 'en-utf8',
+  `status_title` varchar(255) NOT NULL DEFAULT '',
+  `status_descr` text,
+  PRIMARY KEY (`id_status_phrase`),
+  UNIQUE KEY `status_lang` (`id_status`,`id_lang`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -571,14 +588,8 @@ CREATE TABLE IF NOT EXISTS `{prefix}status_history` (
   `date_changed` int(10) unsigned NOT NULL DEFAULT '0',
   `comment` text,
   PRIMARY KEY (`id`),
-  KEY `term` (`id_dict`,`id_term`),
-  KEY `date_changed` (`date_changed`)
+  KEY `term` (`id_dict`,`id_term`,`date_changed`),
+  KEY `status` (`id_status`,`date_changed`),
+  KEY `user` (`id_user`,`date_changed`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
--- Default statuses
-INSERT INTO `{prefix}statuses` (`id_status`, `status_code`, `is_public`, `int_sort`, `color`) VALUES
-(1, 'published', 1, 10, '#28a745'),
-(2, 'draft', 0, 20, '#ffc107'),
-(3, 'archived', 0, 30, '#6c757d');
 

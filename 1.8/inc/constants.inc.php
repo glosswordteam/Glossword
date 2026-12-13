@@ -62,6 +62,7 @@ define('TBL_WORDLIST', $sys['tbl_prefix'] . 'wordlist');
 define('TBL_WORDMAP', $sys['tbl_prefix'] . 'wordmap');
 define('TBL_STATUSES', $sys['tbl_prefix'] . 'statuses');
 define('TBL_STATUS_HISTORY', $sys['tbl_prefix'] . 'status_history');
+define('TBL_STATUSES_PHRASE', $sys['tbl_prefix'] . 'statuses_phrase');
 
 // --------------------------------------------------------
 // Critical system constants. DO NOT EDIT.
