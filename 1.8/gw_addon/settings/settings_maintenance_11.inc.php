@@ -95,8 +95,9 @@ if ($is_post || ($request_method === 'GET' && $handle !== '')) {
 }
 
 $this->str .= gw_get_form_title_nav($this->oL->m('maintenance_sessions'));
-$this->str .= '<table class="tbl-browse" cellspacing="1" cellpadding="0" width="100%">'
+$this->str .= '<table class="tbl-browse gray" cellspacing="1" cellpadding="0" border="0" width="100%">'
     . '<thead><tr style="color:' . $this->ar_theme['color_1'] . ';background:' . $this->ar_theme['color_6'] . '">'
+    . '<th scope="col" style="width:1%">N</th>'
     . '<th scope="col">' . $this->oL->m('login') . '</th>'
     . '<th scope="col">' . $this->oL->m('maintenance_session_ip') . '</th>'
     . '<th scope="col">' . $this->oL->m('maintenance_session_user_agent') . '</th>'
@@ -105,10 +106,11 @@ $this->str .= '<table class="tbl-browse" cellspacing="1" cellpadding="0" width="
     . '<th scope="col">' . $this->oL->m('action') . '</th></tr></thead><tbody>';
 
 if (!$sessions) {
-    $this->str .= '<tr><td colspan="6" class="center">' . $this->oL->m('1297') . '</td></tr>';
+    $this->str .= '<tr><td colspan="7" class="center">' . $this->oL->m('1297') . '</td></tr>';
 }
 
 $time_offset = $this->oSess->user_get_time_seconds();
+$row_number = 1;
 $activity_units = [
     [365 * 86400, 365 * 86400, 'maintenance_activity_years'],
     [30 * 86400, 30 * 86400, 'maintenance_activity_months'],
@@ -135,7 +137,10 @@ foreach ($sessions as $session) {
     /* The admin request refreshes its own session when it closes. */
     $remaining = $is_current ? $this->oSess->int_timeout : max(0, $session['date_changed'] - $active_since);
     $time_left = sprintf('%02d:%02d:%02d', intdiv($remaining, 3600), intdiv($remaining % 3600, 60), $remaining % 60);
-    $this->str .= '<tr><td class="xu">' . $this->oHtml->a($user_url, $login) . '</td>'
+    $row_color = $row_number % 2 ? $this->ar_theme['color_1'] : $this->ar_theme['color_2'];
+    $this->str .= '<tr style="background:' . $row_color . '">'
+        . '<td class="xt n" style="text-align:' . $this->sys['css_align_right'] . '">' . $row_number . '</td>'
+        . '<td class="xu">' . $this->oHtml->a($user_url, $login) . '</td>'
         . '<td class="xt">' . $ip . '</td>'
         . '<td class="xt" style="overflow-wrap:anywhere">' . $user_agent . '</td>'
         . '<td class="xt" title="' . htmlspecialchars($activity_date, ENT_QUOTES, 'UTF-8') . '">'
@@ -149,9 +154,10 @@ foreach ($sessions as $session) {
             'w1' => 11,
             'remove' => $removal_handle($session['id_sess']),
         ]);
-        $this->str .= '<a class="submitdel" href="' . htmlspecialchars($this->oSess->url($confirm_url), ENT_QUOTES, 'UTF-8') . '">'
+        $this->str .= '<a href="' . htmlspecialchars($this->oSess->url($confirm_url), ENT_QUOTES, 'UTF-8') . '">'
             . $remove_label . '</a>';
     }
     $this->str .= '</td></tr>';
+    $row_number++;
 }
 $this->str .= '</tbody></table>';
