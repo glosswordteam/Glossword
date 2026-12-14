@@ -234,6 +234,7 @@ $lang['ed_xref'] = 'ტერმინის ბმულის ჩასმა'
 $lang['not_published'] = 'გამოუქვეყნებელი';
 $lang['sitemap_enable'] = 'XML საიტის რუკის ჩართვა';
 $lang['sitemap_url_note'] = 'საიტის რუკის URL robots.txt-ისთვის (Sitemap: …) და საძიებო სისტემების ხელსაწყოებისთვის:';
+$lang['tip_is_multiple'] = 'თუ გამორთულია, შესვლისას მომხმარებლის ყველა სესია წაიშლება.';
 /**
  * The end of translation file.
  */

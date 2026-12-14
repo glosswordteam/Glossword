@@ -237,6 +237,7 @@ $lang['ed_xref'] = 'Poner un enlace a un término';
 $lang['not_published'] = 'No publicado';
 $lang['sitemap_enable'] = 'Habilitar el mapa del sitio XML';
 $lang['sitemap_url_note'] = 'URL del mapa del sitio para robots.txt (Sitemap: …) y para las herramientas de los buscadores:';
+$lang['tip_is_multiple'] = 'Si está desactivado, todas las sesiones del usuario se eliminan al iniciar sesión.';
 /**
  * The end of translation file.
  */

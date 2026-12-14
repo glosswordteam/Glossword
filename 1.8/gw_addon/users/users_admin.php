@@ -330,7 +330,7 @@ class gw_addon_users_admin extends gw_addon
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_multiple]', $vars['is_multiple']) . '</td>' .
-                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_multiple]') . '">' . $this->oL->m('1361') . '</label></td>' .
+                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_multiple]') . '">' . $this->oL->m('1361') . '</label><div class="gray">' . $this->oL->m('tip_is_multiple') . '</div></td>' .
                 '</tr>';
         }
 

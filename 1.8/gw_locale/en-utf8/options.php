@@ -237,6 +237,7 @@ $lang['ed_xref'] = 'place link to a term';
 $lang['not_published'] = 'Not published';
 $lang['sitemap_enable'] = 'Enable XML sitemap';
 $lang['sitemap_url_note'] = 'Sitemap URL for robots.txt (Sitemap: …) and for search engine tools:';
+$lang['tip_is_multiple'] = 'If disabled, all sessions of the user are deleted on login.';
 /**
  * The end of translation file.
  */

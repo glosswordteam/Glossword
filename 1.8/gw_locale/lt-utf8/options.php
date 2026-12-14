@@ -223,3 +223,4 @@ $lang['term_source_placeholder'] = 'Šaltinio leidinys, vadovas arba URL...';
 $lang['not_published'] = 'Nepaskelbta';
 $lang['sitemap_enable'] = 'Įjungti XML svetainės žemėlapį';
 $lang['sitemap_url_note'] = 'Svetainės žemėlapio URL, skirtas robots.txt (Sitemap: …) ir paieškos sistemų įrankiams:';
+$lang['tip_is_multiple'] = 'Jei išjungta, prisijungiant pašalinamos visos naudotojo sesijos.';
