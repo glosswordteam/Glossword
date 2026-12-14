@@ -3,9 +3,9 @@ a:hover { text-decoration: underline; cursor: pointer; }
 select { font: 77% "courier new",verdana,sans-serif }
 select.input75, select.input50, select.input { cursor: pointer; }
 
-.btn  { float: left; cursor: pointer; font: 9pt "arial unicode ms", arial, sans-serif; height: 22px; color:#000; background:#ECE9D8; border:1px #ECE9D8 solid; padding: 0px; }
-.btnO { float: left; cursor: pointer; font: 9pt "arial unicode ms", arial, sans-serif; height:22px; color:#000; background:#FFF; border:1px #316AC5 solid; padding: 0px; }
-.btnD { float: left; font: 9pt "arial unicode ms", arial, sans-serif; height: 22px; color:#000; background:#EEE; border:1px #316AC5 solid; position: relative; }
+.btn  { float: left; cursor: pointer; font: 9.9pt "arial unicode ms", arial, sans-serif; height: 22px; color:#000; background:#ECE9D8; border:1px #ECE9D8 solid; padding: 0px; }
+.btnO { float: left; cursor: pointer; font: 9.9pt "arial unicode ms", arial, sans-serif; height:22px; color:#000; background:#FFF; border:1px #316AC5 solid; padding: 0px; }
+.btnD { float: left; font: 9.9pt "arial unicode ms", arial, sans-serif; height: 22px; color:#000; background:#EEE; border:1px #316AC5 solid; position: relative; }
 
 .toolbar { color: #000; background: #ECE9D8; border: 1px outset; }
 
@@ -307,7 +307,7 @@ div.actions-secondary {
 }
 .badge.badge-status {
 	padding: 0.35em 0.65em;
-	font: 400 14px/1 "Segoe UI", Arial, sans-serif;
+	font: 400 15.4px/1 "Segoe UI", Arial, sans-serif;
 	text-align: center;
 	white-space: nowrap;
 	vertical-align: baseline;
@@ -360,7 +360,7 @@ div.actions-secondary {
 .srch-toolbar-label,
 .srch-toolbar-pages,
 .srch-all-dict {
-	font: 14px/1.4 "Segoe UI", Arial, sans-serif;
+	font: 15.4px/1.4 "Segoe UI", Arial, sans-serif;
 	white-space: nowrap;
 }
 .srch-toolbar-label input {
@@ -488,7 +488,7 @@ div.actions-secondary {
 }
 .term-status-count {
 	white-space: nowrap;
-	font-size: 12px;
+	font-size: 13.2px;
 }
 .term-status-count i {
 	display: inline-block;
@@ -496,4 +496,23 @@ div.actions-secondary {
 	height: 8px;
 	margin-right: 3px;
 	border-radius: 2px;
+}
+
+fieldset.admform legend.xt {
+	font-size: 0.88rem;
+}
+.term-add-definition {
+	font: 9.9pt "arial unicode ms", Arial, sans-serif;
+}
+.term-definitions input.submitdel,
+.term-definitions input.submitok,
+.term-definitions input.submitcancel {
+	font-size: 0.88rem;
+}
+.term-definitions .term-add-definition,
+.term-definitions .term-add-language-row {
+	font-size: 0.88rem;
+}
+.term-editor-shell .term-editor-toolbar input.btn {
+	font: 9.9pt "arial unicode ms", Arial, sans-serif;
 }

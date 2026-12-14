@@ -1,5 +1,5 @@
 body { padding: 0; margin: 0; color: {color_black}; background: {color_white}; cursor: default; }
-.{v:visualtheme} { text-align: {v:css_align_left}; font-size: 100%; }
+.{v:visualtheme} { text-align: {v:css_align_left}; font-size: 110%; }
 .{v:visualtheme} .xq { font: 66% "Segoe UI",arial,sans-serif; }
 .{v:visualtheme} .xw { font: 140% verdana,sans-serif; letter-spacing: -1px; }
 .{v:visualtheme} .xr { font: bold 91% verdana,arial,sans-serif; }
