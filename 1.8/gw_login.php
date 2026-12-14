@@ -186,6 +186,8 @@ $oTpl->addVal('v:css_align_left', $sys['css_align_left']);
 $ar_theme = gw_get_theme($gw_this['vars']['visualtheme']);
 $oTpl->addVal('v:visualtheme', str_replace('_', '-', $gw_this['vars']['visualtheme']));
 $oTpl->addVal('v:css_rev', (string) filemtime($sys['path_tpl'] . '/common/gw_tags.css'));
+$admin_css = $sys['path_temporary'] . '/t/' . $gw_this['vars']['visualtheme'] . '/admin.css';
+$oTpl->addVal('v:admin_css_rev', (string) (@filemtime($admin_css) ?: 0));
 
 $tmp['ar_req'] = ['user_name', 'user_pass'];
 /* */

@@ -322,11 +322,11 @@ div.actions-secondary {
 	background-color: #ffc107;
 }
 .badge-approved {
-	color: #212529;
+	color: #fff;
 	background-color: #17a2b8;
 }
 .badge-published {
-	color: #212529;
+	color: #fff;
 	background-color: #28a745;
 }
 .badge-removed {
