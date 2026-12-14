@@ -78,28 +78,21 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) .
             ': ' . $label;
 
-        $msg = htmlspecialchars($arSql['login'] . ' ' . $arSql['user_email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
-
-        $oConfirm = new gwConfirmWindow;
-        $oConfirm->action = $this->sys['page_admin'];
-        $oConfirm->submitok = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
-        $oConfirm->submitcancel = $this->oL->m('3_cancel');
-        $oConfirm->formbgcolor = $this->ar_theme['color_2'];
-        $oConfirm->formbordercolor = $this->ar_theme['color_4'];
-        $oConfirm->formbordercolorL = $this->ar_theme['color_1'];
-        $oConfirm->setQuestion('<p class="xr"><span class="red"><strong>' . $this->oL->m('9_remove') .
-            '</strong></span></p><p class="xt"><span class="gray">' . $label .
-            ': </span>&quot;' . $msg . '&quot;</p>');
-        $oConfirm->tAlign = 'center';
-        $oConfirm->formwidth = '400';
-        $oConfirm->setField('hidden', 'w1', $target_user_id);
+        $o_confirm = gwConfirmWindow::for_removal(
+            $this->sys['page_admin'],
+            $label,
+            $arSql['login'] . ' ' . $arSql['user_email'],
+            $this->oL,
+            $this->ar_theme
+        );
+        $o_confirm->setField('hidden', 'w1', $target_user_id);
         if ($remove_sessions) {
-            $oConfirm->setField('hidden', 'remove', 'sessions');
+            $o_confirm->setField('hidden', 'remove', 'sessions');
         }
-        $oConfirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
-        $oConfirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $oConfirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
-        $this->str .= $oConfirm->Form();
+        $o_confirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
+        $o_confirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
+        $o_confirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
+        $this->str .= $o_confirm->Form();
 
         return;
     }

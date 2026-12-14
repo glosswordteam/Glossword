@@ -56,6 +56,25 @@ class gwConfirmWindow
     /** @var string */
     public $submitclass = 'submitdel';
 
+    /** Build the shared removal prompt, before adding route-specific fields. */
+    public static function for_removal(string $action, string $label, string $subject, gwtk $locale, array $theme): self
+    {
+        $confirm = new self;
+        $confirm->action = htmlspecialchars($action, ENT_QUOTES, 'UTF-8');
+        $confirm->submitok = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+        $confirm->submitcancel = htmlspecialchars($locale->m('3_cancel'), ENT_QUOTES, 'UTF-8');
+        $confirm->formbgcolor = $theme['color_2'];
+        $confirm->formbordercolor = $theme['color_4'];
+        $confirm->formbordercolorL = $theme['color_1'];
+
+        $subject = htmlspecialchars(trim($subject), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+        $confirm->setQuestion('<p class="xr"><span class="red"><strong>' . $locale->m('9_remove')
+            . '</strong></span></p><p class="xt"><span class="gray">' . $label
+            . ': </span>&quot;' . $subject . '&quot;</p>');
+
+        return $confirm;
+    }
+
     /**
      * Construct <input> tag and append to internal fields buffer.
      *
