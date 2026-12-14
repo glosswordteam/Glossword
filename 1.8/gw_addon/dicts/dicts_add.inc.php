@@ -98,7 +98,6 @@ if ($this->gw_this['vars']['post'] == '') {
             'is_address'               => '0',
             'is_show_full'             => '0',
             'is_dict_as_index'         => '0',
-            'is_show_tooltip_defn'     => '0',
             'is_show_date_modified'    => '0',
             'is_show_authors'          => '0',
             'is_show_term_suggest'     => '1',

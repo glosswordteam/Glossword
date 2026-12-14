@@ -151,7 +151,6 @@ $lang['1049'] = 'Sensible a signos diacríticos [a-ž]';
 $lang['1048'] = 'Sensible a números [0-9]';
 $lang['1047'] = 'Filtrar stopwords';
 $lang['1046'] = 'Filtrar caracteres especiales';
-$lang['1045'] = 'Mostrar la definición del término en un globo';
 $lang['1044'] = 'Compatibilidad de versiones';
 $lang['1040'] = 'Convertir secuencias de escape';
 $lang['1039'] = 'Mantener caracteres de espacio en blanco';

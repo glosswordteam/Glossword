@@ -151,7 +151,6 @@ $lang['1049'] = 'Sensitive to diacritics [ā-ž]';
 $lang['1048'] = 'Sensitive to numbers [0-9]';
 $lang['1047'] = 'Filter stopwords';
 $lang['1046'] = 'Filter special characters';
-$lang['1045'] = 'Show definition contents as tooltip for term';
 $lang['1044'] = 'The compatibility of versions';
 $lang['1040'] = 'Convert escape sequences';
 $lang['1039'] = 'Keep whitespace characters';

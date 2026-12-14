@@ -371,10 +371,6 @@ class gw_addon_dicts_admin extends gw_addon
                 '<td class="' . $v_class_2 . '"><label for="arPost_is_show_full_">' . $this->oL->m('is_show_full') . '</label></td>' .
                 '</tr>';
             $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_tooltip_defn]', $vars['is_show_tooltip_defn']) . '</td>' .
-                '<td class="' . $v_class_2 . '"><label for="arPost_is_show_tooltip_defn_">' . $this->oL->m('1045') . '</label></td>' .
-                '</tr>';
-            $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_authors]', $vars['is_show_authors']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="arPost_is_show_authors_">' . $this->oL->m('is_show_authors') . '</label></td>' .
                 '</tr>';

@@ -121,7 +121,7 @@ function gw_get_theme($themeName)
 }
 
 /**
- * Construct HTML-code for the list of terms.
+ * Build term list entries with definition previews.
  *
  * @param array $arSql Term rows with definitions from the database.
  * @param array $preview_abbr Short abbreviation labels indexed by ID.
@@ -139,11 +139,6 @@ function gw_sql2defnpreview($arSql, array $preview_abbr = [])
 	$incr_term = 0;
 	$int_fields_total = sizeof($arFields);
 	$str_split_defn =& $ar_theme['split_defn'];
-	/* default settings for all dictionaries */
-	if (!isset($arDictParam['is_show_tooltip_defn']))
-	{
-		$arDictParam['is_show_tooltip_defn'] = 0;
-	}
 # @header("Content-Type: text/html; charset=utf-8");
 	$arDuplicates = array(array());
 
@@ -311,21 +306,11 @@ function gw_sql2defnpreview($arSql, array $preview_abbr = [])
 		$arA[$k]['kb'] = $arV[1]['int_bytes'];
 		$arA[$k]['is_active'] = $arV[1]['is_active'];
 		$arA[$k]['id_status'] = (int) $arV[1]['is_active'];
-		$arA[$k]['defn_tooltip'] = $arA[$k]['defn'] = '';
 		
 		/* remove some fields from definition preview */
 		if (isset($arV[$k][1])) { unset($arV[$k][1]); }
 		/* Join all fields into one string */
 		$arA[$k]['defn'] = implode(' ', $arV[0]);
-		/* Prepare tooltip, text inside <a title="..."> */
-		if (isset($arDictParam['is_show_tooltip_defn']) && $arDictParam['is_show_tooltip_defn'])
-		{
-			$arA[$k]['defn_tooltip'] = strip_tags(str_replace($strip_markers, '', $arA[$k]['defn']));
-			$arA[$k]['defn_tooltip'] = preg_replace('/&#[x0-9a-f]+;/', ' ', $arA[$k]['defn_tooltip']);
-			$arA[$k]['defn_tooltip'] = preg_replace('/&[a-z]+;/', ' ', $arA[$k]['defn_tooltip']);
-			$arA[$k]['defn_tooltip'] = mb_substr(trim($arA[$k]['defn_tooltip']), 0, 128);
-			$arA[$k]['defn_tooltip'] = htmlspecialchars($arA[$k]['defn_tooltip'], ENT_QUOTES, 'UTF-8');
-		}
 		if (!empty($arDuplicates[$k]))
 		{
 			foreach ($arDuplicates[$k] as $kD => $arVd)
@@ -334,11 +319,6 @@ function gw_sql2defnpreview($arSql, array $preview_abbr = [])
 #				if (isset($arVd[1])) { unset($arVd[1]); }
 				$arA[$k]['defn'] .= $str_split_defn . gw_text_parse_preview(implode(' ', $arVd));
 			}
-		}
-		/* Create a tooltip on preview mode */
-		if ($arDictParam['is_show_tooltip_defn'] && !$arDictParam['is_show_full'])
-		{
-			$oHtml->setTag('a', 'title', $arA[$k]['defn_tooltip']);
 		}
 		if (GW_IS_BROWSE_ADMIN)
 		{

@@ -156,7 +156,6 @@ if ($this->gw_this['vars']['post'] == '') {
         'is_see',
         'is_show_full',
         'is_dict_as_index',
-        'is_show_tooltip_defn',
         'is_filter_specials',
         'is_filter_stopwords',
         'is_show_az',
