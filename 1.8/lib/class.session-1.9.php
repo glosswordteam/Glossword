@@ -22,6 +22,7 @@ class gw_session_1_9
      * password_hash() with bcrypt uses only the first 72 bytes of a password.
      */
     public const PASSWORD_MAX_LENGTH = 72;
+    private const USER_AGENT_MAX_LENGTH = 255;
 
     public $oDb;
     public $oL;
@@ -83,6 +84,15 @@ class gw_session_1_9
     /** @var int Current request time, populated from $sys['time_now'] */
     public $time_now = 0;
 
+    /** Keep printable ASCII, including quotes and slashes, within the session column limit. */
+    public static function sanitize_user_agent(string $user_agent): string
+    {
+        $user_agent = preg_replace('/[^\x20-\x7E]/', '', $user_agent);
+
+        return trim(substr($user_agent, 0, self::USER_AGENT_MAX_LENGTH));
+    }
+
+    /** Load session settings and capture request metadata. */
     public function load_settings()
 	{
 		$vars = array(
@@ -98,6 +108,7 @@ class gw_session_1_9
 			'url_login' => $this->sys['server_url'].'/'.$this->sys['file_login'],
 			'uri' => $this->sys['uri'],
 			'remote_ip' => REMOTE_IP,
+			'remote_ua' => self::sanitize_user_agent(REMOTE_UA),
 			'sid' => GW_SID,
 			'time_now' => $this->sys['time_now'],
 			'time_now_gmt_unix' => $this->sys['time_now_gmt_unix'],
@@ -220,6 +231,7 @@ class gw_session_1_9
 	 *
 	 * A malformed Session ID is treated as a missing one: the cookie is removed
 	 * and a guest session is started.
+	 * Existing authenticated sessions without a User-Agent can be backfilled.
 	 *
 	 * @param mixed $id_sess Session ID from a cookie or request parameter.
 	 * @return void
@@ -261,6 +273,12 @@ class gw_session_1_9
 				$this->id_user = $arSql['id_user'];
 				$this->ar_sess['date_changed'] = $arSql['date_changed'];
 				$this->ar_sess['ip'] = $this->remote_ip;
+				/* Backfill sessions created before the User-Agent was stored. */
+				if ($arSql['ua'] === '' && $this->remote_ua !== '') {
+					$ua_hex = bin2hex($this->remote_ua);
+					$this->oDb->sqlExec("UPDATE `{$this->db_table_sessions}` SET ua = 0x$ua_hex"
+						. " WHERE id_sess = '$id_sess' AND ua = ''");
+				}
 				unset($arSql['id_sess'], $arSql['date_changed'], $arSql['ip']);
 				$arSql[$this->db_user_settings] = @unserialize($arSql[$this->db_user_settings]);
 				$this->ar_user =& $arSql;
@@ -274,7 +292,7 @@ class gw_session_1_9
 			$this->sess_insert($this->id_guest);
 		}
 	}
-	/* */
+	/** Start a guest session or persist a new authenticated session. */
 	public function sess_insert($id_user)
 	{
 		if ($id_user == $this->id_guest)
@@ -294,12 +312,12 @@ class gw_session_1_9
 			$ar['id_user'] = $id_user;
 			$ar['is_remember'] = $this->is_remember;
 			$ar['date_changed'] = $this->time_now_gmt_unix;
-			$ar['ua'] = '';
+			/* Pass encoded bytes as a SQL literal, not the header itself. */
+			$ar['ua'] = $this->remote_ua === '' ? '' : '0x'.bin2hex($this->remote_ua);
 			$sql = gw_sql_insert($ar, $this->db_table_sessions, 1);
 			if (!$this->oDb->sqlExec($sql))
 			{
-				print $sql;
-				exit;
+				$this->error(2);
 			}
 		}
 	}
@@ -613,11 +631,11 @@ class gw_session_1_9
 			$this->_user_update();
 		}
 	}
-	/* private function to update user settings */
+	/** Persist session settings without overwriting access controls changed by an administrator. */
 	public function _user_update()
 	{
 		$this->ar_user['user_settings'] = serialize($this->ar_user['user_settings']);
-		unset($this->ar_user['is_remember'], $this->ar_user['ua']);
+		unset($this->ar_user['is_remember'], $this->ar_user['ua'], $this->ar_user['user_perm'], $this->ar_user['is_active']);
 		$sql = gw_sql_update($this->ar_user, $this->db_table_users, '`id_user` = "'.$this->id_user.'"');
 		$this->oDb->sqlExec($sql);
 		$this->ar_user = [];
@@ -748,4 +766,3 @@ class gw_session_1_9
 	
 }
 $sys['class_session'] = 'gw_session_1_9';
-

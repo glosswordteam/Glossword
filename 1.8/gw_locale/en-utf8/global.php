@@ -97,6 +97,22 @@ depending on dictionary settings.</p></li>
 $lang['1071'] = 'With selected';
 $lang['page'] = 'Page';
 $lang['task_list'] = 'The list of tasks';
+$lang['maintenance_sessions'] = 'Active sessions';
+$lang['maintenance_sessions_new'] = 'new!';
+$lang['user_remove_sessions'] = 'Remove sessions';
+$lang['user_remove_account'] = 'Remove account';
+$lang['user_remove_confirmation_required'] = 'This action requires confirmation.';
+$lang['user_sessions_removed'] = 'User sessions have been removed.';
+$lang['maintenance_session_last_activity'] = 'Last activity';
+$lang['maintenance_session_ip'] = 'IP address';
+$lang['maintenance_session_user_agent'] = 'User-Agent';
+$lang['maintenance_activity_minutes'] = '%d min';
+$lang['maintenance_activity_hours'] = '%d h';
+$lang['maintenance_activity_days'] = '%d d';
+$lang['maintenance_activity_months'] = '%d mo';
+$lang['maintenance_activity_years'] = '%d yr';
+$lang['maintenance_session_current'] = 'Current session';
+$lang['maintenance_session_remove_failed'] = 'Could not remove the session.';
 $lang['bug_report'] = 'Report a bug';
 $lang['page_options'] = 'Page options';
 $lang['requests_total'] = 'Requests total';
@@ -212,4 +228,3 @@ $lang['status_removed'] = 'Removed';
 /**
  * The end of translation file.
  */
-

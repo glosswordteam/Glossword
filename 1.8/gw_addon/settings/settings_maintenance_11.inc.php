@@ -1,0 +1,127 @@
+<?php
+
+/**
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ */
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
+}
+
+if (!$this->oSess->is('is-sys-mnt')) {
+    http_response_code(403);
+    $this->str .= $this->oL->m('reason_13');
+    return;
+}
+
+$sessions_url = $this->oUrlBuilder->build_admin_url(GW_A_MAINTENANCE, GW_T_SYSTEM, ['w1' => 11]);
+$sessions_table = $this->oSess->db_table_sessions;
+$users_table = $this->oSess->db_table_users;
+$current_session = $this->oSess->id_sess;
+$active_since = $this->oSess->time_now_gmt_unix - $this->oSess->int_timeout;
+$guest_id = (int) $this->oSess->id_guest;
+
+$sessions = $this->oDb->sqlExec(
+    "SELECT s.id_sess, s.id_user, s.date_changed, INET_NTOA(NULLIF(s.ip, 0)) AS ip, HEX(s.ua) AS ua_hex, u.login
+     FROM `$sessions_table` AS s
+     INNER JOIN `$users_table` AS u ON u.id_user = s.id_user
+     WHERE s.date_changed >= $active_since AND s.id_user <> $guest_id
+     ORDER BY s.date_changed DESC, s.id_sess"
+);
+
+/* Expose only session-specific removal handles, never other users' login credentials. */
+$removal_handle = static fn(string $session_id): string =>
+    hash_hmac('sha256', 'gw-session-removal:' . $session_id, $current_session);
+
+/* The admin dispatcher checks CSRF on every POST before including this task. */
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $handle = $this->gw_this['vars']['arPost']['session_remove'] ?? '';
+    if (!is_string($handle) || preg_match('/\A[a-f0-9]{64}\z/', $handle) !== 1) {
+        gw_admin_reject_request();
+    }
+
+    foreach ($sessions as $session) {
+        $session_id = $session['id_sess'];
+        if ($session_id === $current_session
+            || !$this->oSess->is_valid_session_id($session_id)
+            || !hash_equals($removal_handle($session_id), $handle)
+        ) {
+            continue;
+        }
+
+        $session_id_sql = gw_text_sql($session_id);
+        if (!$this->oDb->sqlExec("DELETE FROM `$sessions_table` WHERE id_sess = '$session_id_sql' LIMIT 1")) {
+            break;
+        }
+        $this->oSess->sess_close();
+        gwtk_header($this->oSess->url($sessions_url));
+    }
+
+    $this->str .= '<p class="red">' . $this->oL->m('maintenance_session_remove_failed') . '</p>';
+}
+
+$this->str .= gw_get_form_title_nav($this->oL->m('maintenance_sessions'));
+$this->str .= '<table class="tbl-browse" cellspacing="1" cellpadding="0" width="100%">'
+    . '<thead><tr style="color:' . $this->ar_theme['color_1'] . ';background:' . $this->ar_theme['color_6'] . '">'
+    . '<th scope="col">' . $this->oL->m('login') . '</th>'
+    . '<th scope="col" aria-sort="descending">' . $this->oL->m('maintenance_session_last_activity') . '</th>'
+    . '<th scope="col">' . $this->oL->m('maintenance_session_ip') . '</th>'
+    . '<th scope="col">' . $this->oL->m('maintenance_session_user_agent') . '</th>'
+    . '<th scope="col">' . $this->oL->m('action') . '</th></tr></thead><tbody>';
+
+if (!$sessions) {
+    $this->str .= '<tr><td colspan="5" class="center">' . $this->oL->m('1297') . '</td></tr>';
+}
+
+$form_action = htmlspecialchars($this->oSess->url($sessions_url), ENT_QUOTES, 'UTF-8');
+$remove_label = $this->oL->m('3_remove');
+$remove_value = htmlspecialchars($remove_label, ENT_QUOTES, 'UTF-8');
+$confirm_label = $this->oL->m('9_remove');
+$time_offset = $this->oSess->user_get_time_seconds();
+$activity_units = [
+    [365 * 86400, 365 * 86400, 'maintenance_activity_years'],
+    [30 * 86400, 30 * 86400, 'maintenance_activity_months'],
+    [86400 + 1, 86400, 'maintenance_activity_days'],
+    [3600 + 1, 3600, 'maintenance_activity_hours'],
+    [0, 60, 'maintenance_activity_minutes'],
+];
+foreach ($sessions as $session) {
+    $user_url = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, GW_T_USERS, ['w1' => (int) $session['id_user']]);
+    $login = htmlspecialchars($session['login'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+    $elapsed = max(0, $this->oSess->time_now_gmt_unix - $session['date_changed']);
+    foreach ($activity_units as [$threshold, $seconds_per_unit, $phrase]) {
+        if ($elapsed >= $threshold) {
+            $last_activity = sprintf($this->oL->m($phrase), intdiv($elapsed, $seconds_per_unit));
+            break;
+        }
+    }
+    $activity_date = date_extract_int($session['date_changed'] + $time_offset, '%d %FL %Y %H:%i:%s');
+    $ip = $session['ip'] ?? '&#8212;';
+    /* Read the bytes unchanged by the database layer's legacy text decoder. */
+    $user_agent = gw_session_1_9::sanitize_user_agent(hex2bin($session['ua_hex']));
+    $user_agent = $user_agent === '' ? '&#8212;' : htmlspecialchars($user_agent, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $this->str .= '<tr><td class="xu">' . $this->oHtml->a($user_url, $login) . '</td>'
+        . '<td class="xt" title="' . htmlspecialchars($activity_date, ENT_QUOTES, 'UTF-8') . '">'
+        . $last_activity . '</td><td class="xt">' . $ip . '</td>'
+        . '<td class="xt" style="overflow-wrap:anywhere">' . $user_agent . '</td><td class="actions-third" style="text-align:center">';
+
+    if ($session['id_sess'] === $current_session) {
+        $this->str .= '<span class="xt red">' . $this->oL->m('maintenance_session_current') . '</span>';
+    } else {
+        $confirm_message = $remove_label . ': "' . html_entity_decode($login, ENT_QUOTES, 'UTF-8') . '". ' . $confirm_label;
+        $confirm_js = htmlspecialchars(json_encode($confirm_message, JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES, 'UTF-8');
+        $this->str .= '<form method="post" action="' . $form_action . '" style="display:inline" onsubmit="return confirm(' . $confirm_js . ')">'
+            . '<input type="hidden" name="arPost[session_remove]" value="' . $removal_handle($session['id_sess']) . '" />'
+            . '<input class="submitdel" type="submit" value="' . $remove_value . '" /></form>';
+    }
+    $this->str .= '</td></tr>';
+}
+$this->str .= '</tbody></table>';

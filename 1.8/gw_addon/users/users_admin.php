@@ -72,7 +72,7 @@ class gw_addon_users_admin extends gw_addon
     }
 
     /**
-     * HTML-form for an action or a component
+     * Render registration, dictionary assignments, and other user settings.
      */
     public function get_form_user($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
@@ -130,13 +130,6 @@ class gw_addon_users_admin extends gw_addon
 
         /* */
         $oForm->setTag('select', 'class', 'input75');
-        /* */
-        if ($this->ar_state['is_user_edit'] && $this->gw_this['vars']['w1'] != 1) {
-            $oForm->Set('isButtonDel', 1);
-            $oForm->Set('submitdelname', 'remove');
-            $oForm->Set('submitdel', $this->oL->m('3_remove'));
-        }
-
         /* */
         $ar_timezones = ['-12'   => 'UTC -12',
                          '-11'   => 'UTC -11',
@@ -241,7 +234,7 @@ class gw_addon_users_admin extends gw_addon
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_register') . ':</td>' .
                 '<td class="disabled">' . date_extract_int($vars['date_reg'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") . '</td>' .
                 '</tr>';
-            $str_form .= '<tr>' .
+            $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_logged') . ':</td>' .
                 '<td class="disabled">' . ((($vars['date_login'] / 1) != 0) ? date_extract_int($vars['date_login'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") : '&#160;') . '</td>' .
                 '</tr>';
@@ -252,143 +245,32 @@ class gw_addon_users_admin extends gw_addon
             $str_form .= '<tr>';
             $str_form .= '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_active]', $vars['is_active']) . '</td>';
             $str_form .= '<td class="' . $v_class_2 . '"><label for="arPost_is_active_">' . $this->oL->m('allow_user') . '</label>';
-            /* Shortcut to remove the user */
-            if ($this->gw_this['vars']['w1'] != 1) {
-                $str_form .= ' <span class="actions-third"><a href="' .
-                    append_url($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . GW_T_USERS . '&remove=1&w1=' . $this->gw_this['vars']['w1']) .
-                    '">' . $this->oL->m('3_remove') . '</a></span>';
+            $user_id = (int) $this->gw_this['vars']['w1'];
+            if ($user_id > $this->oSess->id_guest) {
+                $actions = ['sessions' => 'user_remove_sessions'];
+                if ($user_id !== 2) {
+                    $actions[1] = 'user_remove_account';
+                }
+                $title = htmlspecialchars($this->oL->m('user_remove_confirmation_required'), ENT_QUOTES, 'UTF-8');
+                $str_form .= ' <span class="actions-third">';
+                foreach ($actions as $mode => $label) {
+                    $url = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, GW_T_USERS, ['w1' => $user_id, 'remove' => $mode]);
+                    $str_form .= '<a class="submitdel" href="' . append_url($url) . '" title="' . $title . '">'
+                        . $this->oL->m($label) . '</a> ';
+                }
+                $str_form .= '</span>';
             }
             $str_form .= '</td>';
             $str_form .= '</tr>';
         }
-        $str_form .= '</tbody></table>';
-        $str_form .= '</fieldset>';
-
-
-        $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-        $str_form .= '<table class="gw2TableFieldset" width="100%">';
-        $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
-
-
-        $str_form .= '<tr>' .
-            '<td class="' . $v_class_1 . '">' . $this->oL->m('1338') . ': </td>' .
-            '<td class="' . $v_class_2 . '">' . $ar_broken_msg['user_fname'] . $oForm->field('input', 'arPost[user_fname]', textcodetoform($vars['user_fname'])) . '</td>' .
-            '</tr>';
-        $str_form .= '<tr>' .
-            '<td class="' . $v_class_1 . '">' . $this->oL->m('1339') . ': </td>' .
-            '<td class="' . $v_class_2 . '">' . $ar_broken_msg['user_sname'] . $oForm->field('input', 'arPost[user_sname]', textcodetoform($vars['user_sname'])) . '</td>' .
-            '</tr>';
-        $str_form .= '<tr>' .
-            '<td class="' . $v_class_1 . '">' . $this->oL->m('user_location') . ':</td>' .
-            '<td class="' . $v_class_2 . '">' . $oForm->field('input', 'arPost[user_settings][location]', textcodetoform($vars['user_settings']['location'])) . '</td>' .
-            '</tr>';
-
-        $str_form .= '</tbody></table>';
-        $str_form .= '</fieldset>';
-
-        /* Options */
-        $str_form .= gw_get_form_title_nav($this->oL->m('options'));
-        $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-        $str_form .= '<table class="gw2TableFieldset" width="100%">';
-        $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
-
-
-        $oForm->setTag('select', 'style', 'width:75%');
-#		$str_form .= '<tr>'.
-#					'<td style="width:'.$v_td1_width.'" class="'.$v_class_1.'">' . $this->oL->m('visual_theme') . ':</td>'.
-#					'<td class="'.$v_class_2.' gray">' . $oForm->field('select', 'arPost[user_settings][visualtheme]', $vars['user_settings']['visualtheme'], 0, $this->gw_this['ar_themes_select']);
-#		if ($this->oSess->is('is-sys-settings'))
-#		{
-#			$str_form .= ' ['.$this->oHtml->a($this->sys['page_admin'].'?'.GW_ACTION.'='.GW_A_BROWSE.'&'.GW_TARGET.'=visual-themes', $this->oL->m('3_edit')).']';
-#		}
-#		$str_form .= '</td>'.
-#					'</tr>';
-        $str_form .= '<tr>' .
-            '<td class="' . $v_class_1 . '">' . $this->oL->m('lang') . ':</td>' .
-            '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[user_settings][locale_name]', $vars['user_settings']['locale_name'], 0, $this->gw_this['vars']['ar_languages']) . '</td>' .
-            '</tr>';
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT || $this->gw_this['vars'][GW_ACTION] == 'edit-own') {
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('1104') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div style="margin-bottom:4px">' . $this->oL->m('1103') . ': <strong>' .
-                date_extract_int($this->oSess->user_get_time(), "%H:%i %d %FL %Y") .
-                '</strong></div>' .
-                $oForm->field('select', 'arPost[user_settings][gmt_offset]', $vars['user_settings']['gmt_offset'], 0, $ar_timezones) . '</td>' .
-                '</tr>';
-            /* Summer Time/DST is in effect */
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[user_settings][is_dst]', $vars['user_settings']['is_dst']) . '</td>' .
-                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[user_settings][is_dst]') . '">' . $this->oL->m('1340') . '</label></td>' .
-                '</tr>';
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_contact]', $vars['is_show_contact']) . '</td>' .
-                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_show_contact]') . '">' . $this->oL->m('allow_showcontact') . '</label></td>' .
-                '</tr>';
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[user_settings][is_htmled]', $vars['user_settings']['is_htmled']) . '</td>' .
-                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[user_settings][is_htmled]') . '">' . $this->oL->m('allow_htmleditor') . '</label></td>' .
-                '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_multiple]', $vars['is_multiple']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_multiple]') . '">' . $this->oL->m('1361') . '</label><div class="gray">' . $this->oL->m('tip_is_multiple') . '</div></td>' .
                 '</tr>';
         }
-
         $str_form .= '</tbody></table>';
         $str_form .= '</fieldset>';
-
-
-        /* Avatar */
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT || $this->gw_this['vars'][GW_ACTION] == 'edit-own') {
-            $vars['avatar_img_html'] = '&#160;';
-            if ($vars['user_settings']['avatar_img']) {
-                $vars['avatar_img_html'] = '<div id="user-avatar"><img width="' . $vars['user_settings']['avatar_img_x'] . '" height="' . $vars['user_settings']['avatar_img_y'] . '" src="' . $this->sys['path_temporary'] . '/a/' . $vars['user_settings']['avatar_img'] . '" alt="" /></div>';
-            }
-            $str_form .= gw_get_form_title_nav($this->oL->m('1116'));
-            $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-            $str_form .= '<table class="gw2TableFieldset" width="100%">';
-            $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
-
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('1111') . ':</td>' .
-                '<td class="' . $v_class_2 . '">' . $vars['avatar_img_html'];
-            if ($vars['user_settings']['avatar_img'] != '') {
-                $str_form .= '<span class="actions-third">';
-                $str_form .= '<script type="text/javascript">';
-                $str_form .= 'function USER_remove_avatar() {
-gw_getElementById("user-avatar").innerHTML = "";
-gw_getElementById("arPost_is_remove_avatar_").value = 1;
-gw_getElementById("arPost_user_settings_is_use_avatar_").value = "";
-gw_getElementById("arPost_user_settings_is_use_avatar_").checked = false;
-document.forms[\'vbform\'][\'submit1\'].click();
-}';
-                $str_form .= '</script>';
-                $this->oHtml->setTag('a', 'onclick', 'return confirm(\'' . $this->oL->m('3_remove') . ': &quot;' . htmlspecialchars($vars['user_settings']['avatar_img']) . '&quot;. ' . $this->oL->m('9_remove') . '\' )');
-                $str_form .= $this->oHtml->a('javascript:USER_remove_avatar();', $this->oL->m('3_remove'));
-                $this->oHtml->setTag('a', 'onclick', '');
-                $str_form .= '</span>';
-            }
-            $str_form .= '</td>';
-            $str_form .= '</tr>';
-
-            if ($this->sys['is_upload']) {
-                $str_form .= '<tr>' .
-                    '<td class="' . $v_class_1 . '">' . $this->oL->m('1108') . ':</td>' .
-                    '<td class="' . $v_class_2 . '">' .
-                    $oForm->field('file', 'file_location') .
-                    '<p>' . sprintf($this->oL->m('1109'), $this->sys['avatar_max_x'], $this->sys['avatar_max_y'], $this->sys['avatar_max_kb']) . '</p>' .
-                    '<p>' . $this->oL->m('1110') . ': <strong>jpg, png</strong></p>' .
-                    '<p>' . $this->oL->m('1117') . '</p>' .
-                    '</td>' .
-                    '</tr>';
-                $str_form .= '<tr>' .
-                    '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[user_settings][is_use_avatar]', $vars['user_settings']['is_use_avatar']) . '</td>' .
-                    '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[user_settings][is_use_avatar]') . '">' . $this->oL->m('is_use_avatar') . '</label></td>' .
-                    '</tr>';
-            }
-            $str_form .= '</tbody></table>';
-            $str_form .= '</fieldset>';
-        }
 
         /* Assigned dictionaries */
         $str_form .= gw_get_form_title_nav($this->oL->m('user_dictionaries'));
@@ -453,6 +335,127 @@ document.forms[\'vbform\'][\'submit1\'].click();
 
         $str_form .= '</tbody></table>';
         $str_form .= '</fieldset>';
+
+        $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
+        $str_form .= '<table class="gw2TableFieldset" width="100%">';
+        $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
+
+
+        $str_form .= '<tr>' .
+            '<td class="' . $v_class_1 . '">' . $this->oL->m('1338') . ': </td>' .
+            '<td class="' . $v_class_2 . '">' . $ar_broken_msg['user_fname'] . $oForm->field('input', 'arPost[user_fname]', textcodetoform($vars['user_fname'])) . '</td>' .
+            '</tr>';
+        $str_form .= '<tr>' .
+            '<td class="' . $v_class_1 . '">' . $this->oL->m('1339') . ': </td>' .
+            '<td class="' . $v_class_2 . '">' . $ar_broken_msg['user_sname'] . $oForm->field('input', 'arPost[user_sname]', textcodetoform($vars['user_sname'])) . '</td>' .
+            '</tr>';
+        $str_form .= '<tr>' .
+            '<td class="' . $v_class_1 . '">' . $this->oL->m('user_location') . ':</td>' .
+            '<td class="' . $v_class_2 . '">' . $oForm->field('input', 'arPost[user_settings][location]', textcodetoform($vars['user_settings']['location'])) . '</td>' .
+            '</tr>';
+
+        $str_form .= '</tbody></table>';
+        $str_form .= '</fieldset>';
+
+        /* Options */
+        $str_form .= gw_get_form_title_nav($this->oL->m('options'));
+        $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
+        $str_form .= '<table class="gw2TableFieldset" width="100%">';
+        $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
+
+
+        $oForm->setTag('select', 'style', 'width:75%');
+#		$str_form .= '<tr>'.
+#					'<td style="width:'.$v_td1_width.'" class="'.$v_class_1.'">' . $this->oL->m('visual_theme') . ':</td>'.
+#					'<td class="'.$v_class_2.' gray">' . $oForm->field('select', 'arPost[user_settings][visualtheme]', $vars['user_settings']['visualtheme'], 0, $this->gw_this['ar_themes_select']);
+#		if ($this->oSess->is('is-sys-settings'))
+#		{
+#			$str_form .= ' ['.$this->oHtml->a($this->sys['page_admin'].'?'.GW_ACTION.'='.GW_A_BROWSE.'&'.GW_TARGET.'=visual-themes', $this->oL->m('3_edit')).']';
+#		}
+#		$str_form .= '</td>'.
+#					'</tr>';
+        $str_form .= '<tr>' .
+            '<td class="' . $v_class_1 . '">' . $this->oL->m('lang') . ':</td>' .
+            '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[user_settings][locale_name]', $vars['user_settings']['locale_name'], 0, $this->gw_this['vars']['ar_languages']) . '</td>' .
+            '</tr>';
+        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT || $this->gw_this['vars'][GW_ACTION] == 'edit-own') {
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $this->oL->m('1104') . ':</td>' .
+                '<td class="' . $v_class_2 . '"><div style="margin-bottom:4px">' . $this->oL->m('1103') . ': <strong>' .
+                date_extract_int($this->oSess->user_get_time(), "%H:%i %d %FL %Y") .
+                '</strong></div>' .
+                $oForm->field('select', 'arPost[user_settings][gmt_offset]', $vars['user_settings']['gmt_offset'], 0, $ar_timezones) . '</td>' .
+                '</tr>';
+            /* Summer Time/DST is in effect */
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[user_settings][is_dst]', $vars['user_settings']['is_dst']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[user_settings][is_dst]') . '">' . $this->oL->m('1340') . '</label></td>' .
+                '</tr>';
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_contact]', $vars['is_show_contact']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_show_contact]') . '">' . $this->oL->m('allow_showcontact') . '</label></td>' .
+                '</tr>';
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[user_settings][is_htmled]', $vars['user_settings']['is_htmled']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[user_settings][is_htmled]') . '">' . $this->oL->m('allow_htmleditor') . '</label></td>' .
+                '</tr>';
+        }
+
+        $str_form .= '</tbody></table>';
+        $str_form .= '</fieldset>';
+
+
+        /* Avatar */
+        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT || $this->gw_this['vars'][GW_ACTION] == 'edit-own') {
+            $vars['avatar_img_html'] = '&#160;';
+            if ($vars['user_settings']['avatar_img']) {
+                $vars['avatar_img_html'] = '<div id="user-avatar"><img width="' . $vars['user_settings']['avatar_img_x'] . '" height="' . $vars['user_settings']['avatar_img_y'] . '" src="' . $this->sys['path_temporary'] . '/a/' . $vars['user_settings']['avatar_img'] . '" alt="" /></div>';
+            }
+            $str_form .= gw_get_form_title_nav($this->oL->m('1116'));
+            $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
+            $str_form .= '<table class="gw2TableFieldset" width="100%">';
+            $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
+
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $this->oL->m('1111') . ':</td>' .
+                '<td class="' . $v_class_2 . '">' . $vars['avatar_img_html'];
+            if ($vars['user_settings']['avatar_img'] != '') {
+                $str_form .= '<span class="actions-third">';
+                $str_form .= '<script type="text/javascript">';
+                $str_form .= 'function USER_remove_avatar() {
+gw_getElementById("user-avatar").innerHTML = "";
+gw_getElementById("arPost_is_remove_avatar_").value = 1;
+gw_getElementById("arPost_user_settings_is_use_avatar_").value = "";
+gw_getElementById("arPost_user_settings_is_use_avatar_").checked = false;
+document.forms[\'vbform\'][\'submit1\'].click();
+}';
+                $str_form .= '</script>';
+                $this->oHtml->setTag('a', 'onclick', 'return confirm(\'' . $this->oL->m('3_remove') . ': &quot;' . htmlspecialchars($vars['user_settings']['avatar_img']) . '&quot;. ' . $this->oL->m('9_remove') . '\' )');
+                $str_form .= $this->oHtml->a('javascript:USER_remove_avatar();', $this->oL->m('3_remove'));
+                $this->oHtml->setTag('a', 'onclick', '');
+                $str_form .= '</span>';
+            }
+            $str_form .= '</td>';
+            $str_form .= '</tr>';
+
+            if ($this->sys['is_upload']) {
+                $str_form .= '<tr>' .
+                    '<td class="' . $v_class_1 . '">' . $this->oL->m('1108') . ':</td>' .
+                    '<td class="' . $v_class_2 . '">' .
+                    $oForm->field('file', 'file_location') .
+                    '<p>' . sprintf($this->oL->m('1109'), $this->sys['avatar_max_x'], $this->sys['avatar_max_y'], $this->sys['avatar_max_kb']) . '</p>' .
+                    '<p>' . $this->oL->m('1110') . ': <strong>jpg, png</strong></p>' .
+                    '<p>' . $this->oL->m('1117') . '</p>' .
+                    '</td>' .
+                    '</tr>';
+                $str_form .= '<tr>' .
+                    '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[user_settings][is_use_avatar]', $vars['user_settings']['is_use_avatar']) . '</td>' .
+                    '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[user_settings][is_use_avatar]') . '">' . $this->oL->m('is_use_avatar') . '</label></td>' .
+                    '</tr>';
+            }
+            $str_form .= '</tbody></table>';
+            $str_form .= '</fieldset>';
+        }
 
         /* Permissions  */
         /* See also class.session-1.9.php, menumanager_admin.php */

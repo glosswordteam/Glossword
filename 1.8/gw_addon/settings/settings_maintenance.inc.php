@@ -32,14 +32,19 @@ if (!$this->gw_this['vars']['w1']) {
     $ar_task[8] = $this->oL->m(1266);
     $ar_task[9] = $this->oL->m(1305);
     $ar_task[10] = $this->oL->m(1363);
+    if ($this->oSess->is('is-sys-mnt')) {
+        $ar_task[11] = $this->oL->m('maintenance_sessions');
+    }
 
     $this->str .= '<div class="margin-inside">';
     $this->str .= '<div class="xu">' . $this->oL->m('task_list') . '</div>';
     $this->str .= '<ul class="gwsql">';
     foreach ($ar_task as $k => $v) {
-        $this->str .= sprintf('<li ><a class="xw" href="%s">%s</a></li>',
+        $badge = $k === 11 ? ' <span class="badge badge-primary badge-status">' . $this->oL->m('maintenance_sessions_new') . '</span>' : '';
+        $this->str .= sprintf('<li ><a class="xw" href="%s">%s</a>%s</li>',
             append_url($this->sys['page_admin'] . '?' . GW_ACTION . '=' . $this->gw_this['vars'][GW_ACTION] . '&w1=' . $k . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET]),
-            $v
+            $v,
+            $badge
         );
     }
     $this->str .= '</ul>';
@@ -84,4 +89,3 @@ function html_array_to_table_multi($ar, $is_print = 1)
         return $str;
     }
 }
-

@@ -97,6 +97,22 @@ $lang['1075'] = '<p><strong>Помощь в поиске</strong></p>
 $lang['1071'] = 'С отмеченными';
 $lang['page'] = 'Страница';
 $lang['task_list'] = 'Список задач';
+$lang['maintenance_sessions'] = 'Активные сессии';
+$lang['maintenance_sessions_new'] = 'новинка!';
+$lang['user_remove_sessions'] = 'Удалить сессии';
+$lang['user_remove_account'] = 'Удалить аккаунт';
+$lang['user_remove_confirmation_required'] = 'Действие требует подтверждения.';
+$lang['user_sessions_removed'] = 'Сессии пользователя завершены.';
+$lang['maintenance_session_last_activity'] = 'Последняя активность';
+$lang['maintenance_session_ip'] = 'IP-адрес';
+$lang['maintenance_session_user_agent'] = 'User-Agent';
+$lang['maintenance_activity_minutes'] = '%d мин.';
+$lang['maintenance_activity_hours'] = '%d ч.';
+$lang['maintenance_activity_days'] = '%d дн.';
+$lang['maintenance_activity_months'] = '%d мес.';
+$lang['maintenance_activity_years'] = '%d г.';
+$lang['maintenance_session_current'] = 'Текущая сессия';
+$lang['maintenance_session_remove_failed'] = 'Не удалось отключить сессию.';
 $lang['bug_report'] = 'Сообщить об ошибке';
 $lang['page_options'] = 'Опции страницы';
 $lang['requests_total'] = 'Запросов всего';
@@ -212,4 +228,3 @@ $lang['status_removed'] = 'Удалено';
 /**
  * The end of translation file.
  */
-
