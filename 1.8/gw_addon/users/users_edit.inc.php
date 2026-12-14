@@ -241,7 +241,7 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Must be 1 */
         $q1['is_active'] = isset($arPost['is_active']) ? $arPost['is_active'] : 1;
 
-        $q1['is_multiple'] = isset($arPost['is_multiple']) ? $arPost['is_multiple'] : 0;
+        $q1['is_multiple'] = isset($arPost['is_multiple']) ? (int) $arPost['is_multiple'] : 0;
 
         /* Fix on/off options for user  */
         $ar_user_settings_on_off = ['is_dst', 'is_use_avatar', 'is_htmled'];
@@ -318,6 +318,15 @@ if ($this->gw_this['vars']['post'] == '') {
         $q1['user_settings'] = serialize($q1['user_settings']);
 
         $ar_q[] = gw_sql_update($q1, $this->oSess->db_table_users, 'id_user = "' . $id_user . '"');
+        if (!$q1['is_multiple']) {
+            /* Remove other sessions of the user when simultaneous access is disabled */
+            $sql_delete_sessions = 'DELETE FROM `' . $this->oSess->db_table_sessions . '` ';
+            $sql_delete_sessions .= 'WHERE `id_user` = "' . (int) $id_user . '" ';
+            if ($this->oSess->is_valid_session_id($this->oSess->id_sess)) {
+                $sql_delete_sessions .= 'AND `id_sess` != "' . gw_text_sql($this->oSess->id_sess) . '" ';
+            }
+            $ar_q[] = $sql_delete_sessions;
+        }
 
         /* Redirect */
         $this->str .= postQuery($ar_q, $url_to . '&note_afterpost=' . urlencode($this->oL->m('1332')), $this->sys['isDebugQ'], 0);

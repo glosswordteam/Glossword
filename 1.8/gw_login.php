@@ -467,10 +467,8 @@ if ($gw_this['vars']['post'] == '') {
                 /* Load user settings */
                 $oSess->is_remember = 1;
                 $oSess->user_start($arSql['id_user'], 'merge');
-                /* Remove old sessions for the user (if exists).
-                   Administrators always have a single active session. */
-                $is_admin = $oSess->is('is-sys-settings') && $oSess->is('is-sys-mnt');
-                if ($is_admin || !$arSql['is_multiple']) {
+                /* Remove old sessions for the user (if exists) */
+                if (!$arSql['is_multiple']) {
                     $sql = 'DELETE ';
                     $sql .= 'FROM `' . $oSess->db_table_sessions . '` ';
                     $sql .= 'WHERE `id_user` = "' . $arSql['id_user'] . '" ';

@@ -260,11 +260,6 @@ class gw_addon_users_admin extends gw_addon
             }
             $str_form .= '</td>';
             $str_form .= '</tr>';
-            /* 1.8.8 */
-            $str_form .= '<tr>';
-            $str_form .= '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_multiple]', $vars['is_multiple']) . '</td>';
-            $str_form .= '<td class="' . $v_class_2 . '"><label for="arPost_is_multiple_">' . $this->oL->m('1361') . '</label></td>';
-            $str_form .= '</tr>';
         }
         $str_form .= '</tbody></table>';
         $str_form .= '</fieldset>';
@@ -332,6 +327,10 @@ class gw_addon_users_admin extends gw_addon
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[user_settings][is_htmled]', $vars['user_settings']['is_htmled']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[user_settings][is_htmled]') . '">' . $this->oL->m('allow_htmleditor') . '</label></td>' .
+                '</tr>';
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_multiple]', $vars['is_multiple']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_multiple]') . '">' . $this->oL->m('1361') . '</label></td>' .
                 '</tr>';
         }
 
