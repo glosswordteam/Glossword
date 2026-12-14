@@ -13,7 +13,7 @@ select.input75, select.input50, select.input { cursor: pointer; }
 .dragme { width: 10px; font-size: 1px; }
 
 td.logocell {
-	width: 145px;
+	width: 12%;
 	background: #01313f url("bg_logo.jpg");
 	text-align: center;
 	border-right: 2px #444 solid;
@@ -457,7 +457,7 @@ div.actions-secondary {
 	padding-right: 10px;
 }
 .adm-side {
-	width: 10%;
+	width: 12%;
 	vertical-align: top;
 }
 .adm-side-rule {
