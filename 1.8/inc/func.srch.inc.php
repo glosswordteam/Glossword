@@ -57,7 +57,7 @@ function gw_get_stopwords($dict_params)
 
 
 /**
- * Search terms and redirect web phrase searches with a single match to the term page.
+ * Search terms (published only on the web) and redirect single web phrase matches to the term page.
  *
  * @param    string  $q Search query string
  * @param    array   $ar_dict_ids Dictionary IDs
@@ -177,7 +177,9 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 	#exit;
 	// Assign `Unique ID' to query.
 	// Already uppercased, without stopwords, without special symbols, alphabetically sorted. Nice.
-	$tmp['arCache']['id_srch'] = md5( implode( '', $a_keywords ) . implode( '', $ar_dict_ids ) . $tmp['arCache']['srch_settings']['in'] . $a_search_params['adv'] );
+	/* Keep public results separate from admin and pre-filter search cache entries. */
+	$cache_scope = GW_IS_BROWSE_WEB ? 'public-published:' : '';
+	$tmp['arCache']['id_srch'] = md5( $cache_scope . implode( '', $a_keywords ) . implode( '', $ar_dict_ids ) . $tmp['arCache']['srch_settings']['in'] . $a_search_params['adv'] );
 	// -----------------------------------------------
 	// Check for an existent query, if exists, get results and add hits + 1
 	if ( $sys['is_cache_search'] && $a_search_params['adv'] != 'phrase' )
@@ -259,6 +261,10 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 				break;
 		}
 
+		if (GW_IS_BROWSE_WEB) {
+			$sql_term_match .= ' AND t.id_status = "1"';
+		}
+
 #		prn_r( $sql_term_match );
 #		prn_r( $sql_term_match_all );
 #		prn_r( $tmp );
@@ -309,6 +315,9 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 			}
 			else /* usual search */
 			{
+				if (GW_IS_BROWSE_ADMIN) {
+					$sql_term_match .= ' AND t.id_status != "3"';
+				}
                 foreach ($ar_dict_ids as $id_dict) {
 					/* Go for each word */
                     foreach ($a_keywords as $keyword) {
@@ -340,9 +349,6 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 						/* */
                         $sql_word_srch = "k.word_text LIKE '" . $sql_like . "' ESCAPE '\\\\'";
                         $sql_table_match = ', `' . $tmp['arDictParam'][$id_dict]['tablename'] . '` as t';
-						/* 1.8.7: Exclude removed terms */
-						$sql_term_match .= ' AND t.id_status != "3" ';
-
 						/* Main search query */
 						if ( $a_search_params['adv'] == 'phrase' )
 						{
@@ -621,7 +627,7 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 
 
 /**
- *
+ * Render a saved search page using current publication statuses for public results.
  */
 function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 {
@@ -645,6 +651,27 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	/* insert all settings into the common array */
 	$arSql = array_merge( $arSql, unserialize( $arSql['srch_settings'] ) );
 	$arSql = array_merge( $strA, $arSql );
+	if (GW_IS_BROWSE_WEB && !empty($arSql['results'])) {
+		/* Saved IDs can include terms that are no longer published. Filter before counting and paging. */
+		$arSql['found'] = 0;
+		foreach ($arSql['results'] as $dict_id => $term_ids) {
+			$dict_params = gw_get_dict_param($dict_id);
+			if (empty($dict_params) || $term_ids === '') {
+				unset($arSql['results'][$dict_id]);
+				continue;
+			}
+
+			$term_ids = implode(',', array_map('intval', explode(',', $term_ids)));
+			$visible_terms = $oDb->sqlExec($oSqlQ->getQ('get-published-term-ids', $dict_params['tablename'], $term_ids));
+			if (empty($visible_terms)) {
+				unset($arSql['results'][$dict_id]);
+				continue;
+			}
+
+			$arSql['results'][$dict_id] = implode(',', array_column($visible_terms, 'term_id'));
+			$arSql['found'] += count($visible_terms);
+		}
+	}
 	/* No results */
 	if ( empty( $arSql ) || !$arSql['found'] )
 	{
@@ -720,9 +747,13 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	}
 	else
 	{
+		$page_limit = $arDictParam['page_limit_search'];
+		if ($p < 1 || $p > ceil($arSql['found'] / $page_limit)) {
+			$p = $gw_this['vars']['p'] = 1;
+		}
 		$arResults = $oDb->sqlExec(
 						$oSqlQ->getQ( 'get-terms-in', $str_compare, $str_compare, $str_compare, $str_compare, $tmp['arDictParam'][$id_dict]['tablename'], $str_terms, $arDictParam['az_sql'],
-								$oDb->prn_limit( $arSql['found'], $p, $tmp['arDictParam'][$id_dict]['page_limit_search'] ) ) );
+								$oDb->prn_limit( $arSql['found'], $p, $page_limit ) ) );
 	}
 #prn_r( $arResults );
 	/* change global variables */

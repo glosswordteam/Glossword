@@ -527,6 +527,11 @@ $tmp['ar_queries'] = [
 						FROM `' . gw_get_tbl_name('search_results') . '` AS search_result
 						WHERE id_srch = "%s"
 					',
+    'get-published-term-ids'      => 'SELECT t.id AS term_id
+						FROM `%s` AS t
+						WHERE t.id IN (%s)
+						AND t.id_status = "1"
+					',
     'get-terms-in'                => 'SELECT ((LENGTH(term) - LENGTH(REPLACE(term, "%s", ""))) / LENGTH("%s")) AS str_count1,
 						((LENGTH(defn) - LENGTH(REPLACE(defn, "%s", ""))) / LENGTH("%s")) AS str_count2,
 						t.id AS id_term, t.id_user, t.term, t.term_uri, t.id_status AS is_active,  t.defn, t.int_bytes
