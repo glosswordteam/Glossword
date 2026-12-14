@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first dictionary | Glossword</title>
+<meta name="description" content="Create and configure your first Glossword dictionary, add or import terms, and check the published result.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,560&amp;family=Public+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body id="top">
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="1.2" y="1.2" width="25.6" height="25.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 20.5V7.5h7.4a4 4 0 0 1 0 8H8m6.4 0 5.8 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      Glossword
+    </a>
+    <a href="index.html">Back to overview</a>
+  </div>
+</header>
+<main>
+  <div class="wrap intro">
+    <p class="eyebrow">Documentation / Part 2</p>
+    <h1>Your first dictionary</h1>
+    <p>Once Glossword is installed, sign in with the administrator account you created, set up a dictionary, and add your first terms.</p>
+  </div>
+
+  <nav class="choices" aria-label="Documentation">
+    <div class="wrap">
+      <a href="getting-started.html">Part 1: Install Glossword</a>
+      <strong aria-current="page">Part 2: Your first dictionary</strong>
+    </div>
+  </nav>
+
+  <div class="wrap guide">
+    <nav class="contents" aria-labelledby="contents-title">
+      <p class="eyebrow" id="contents-title">On this page</p>
+      <ol>
+        <li><a href="#sign-in">Sign in</a></li>
+        <li><a href="#create">Create a dictionary</a></li>
+        <li><a href="#configure">Configure it</a></li>
+        <li><a href="#add-terms">Add terms</a></li>
+        <li><a href="#check">Check the result</a></li>
+      </ol>
+    </nav>
+
+    <article aria-label="First dictionary guide">
+      <section id="sign-in">
+        <p class="eyebrow">01 / Administration</p>
+        <h2>Sign in</h2>
+        <p>Open <code>gw_login.php</code> on your installation and enter your credentials. Glossword takes you to the administration panel (<code>gw_admin.php</code>), where the menu shows the sections you can use.</p>
+        <p>An administrator can create dictionaries by default. Other accounts need either <strong>Allowed creating and editing own dictionaries</strong> or <strong>Allowed editing program settings</strong>. You can set these permissions under <strong>Users &rarr; Edit</strong>.</p>
+      </section>
+
+      <section id="create">
+        <p class="eyebrow">02 / Catalog</p>
+        <h2>Create a dictionary</h2>
+        <p>Every dictionary belongs to a topic in the public catalog. Start with the default <strong>The list of dictionaries</strong> topic or create one under <strong>Topics &rarr; Add</strong>.</p>
+        <ol class="steps">
+          <li>Open <strong>Dictionaries &rarr; Add</strong>. Enter a title and select a topic. Add a description if you want text on the dictionary's title page.</li>
+          <li>Leave <strong>Default language</strong> and <strong>Visual theme</strong> set to <strong>As in the system settings</strong> to use the site's defaults.</li>
+          <li>Leave <strong>Published</strong> checked to make the dictionary visible, or uncheck it while you prepare the dictionary in private.</li>
+          <li>Click <strong>Save</strong>. Glossword creates the table for your terms and opens the dictionary's settings.</li>
+        </ol>
+      </section>
+
+      <section id="configure">
+        <p class="eyebrow">03 / Settings</p>
+        <h2>Configure your dictionary</h2>
+        <p>You can return to the settings through <strong>Dictionaries &rarr; Browse</strong> and then <strong>Edit</strong>. Start with the options that matter to your readers and editors:</p>
+        <ul class="steps">
+          <li><strong>General settings:</strong> add a short description for the catalog. If your site uses URI-based links, review the dictionary's URI.</li>
+          <li><strong>Visual settings:</strong> choose the alphabetic order, whether to display an A–Z toolbar, and whether to offer a virtual keyboard.</li>
+          <li><strong>Dictionary elements settings:</strong> enable fields such as transcription, translation, synonyms, or source. They will appear in the term editor.</li>
+          <li><strong>Settings for internal search engine:</strong> adjust the minimum query length and stopword filtering if needed.</li>
+        </ul>
+        <p>Click <strong>Save</strong> to apply your changes.</p>
+      </section>
+
+      <section id="add-terms">
+        <p class="eyebrow">04 / Entries</p>
+        <h2>Add terms</h2>
+        <h3>Add an entry by hand</h3>
+        <ol class="steps">
+          <li>Open <strong>Terms &rarr; Add</strong> or click <strong>Add a term</strong> on the dictionary settings page.</li>
+          <li>Select the dictionary if prompted, enter the headword and definition, and click <strong>Save</strong>.</li>
+        </ol>
+        <h3>Import entries from a file</h3>
+        <p>Open <strong>Terms &rarr; Import</strong>, select the dictionary, and upload the file. If you are preparing an XML file, see the <a href="https://github.com/glosswordteam/Glossword/wiki/Dictionary-XML-Specification">Dictionary XML Specification on GitHub</a>.</p>
+      </section>
+
+      <section id="check">
+        <p class="eyebrow">05 / Publication</p>
+        <h2>Check what readers see</h2>
+        <p>Open the public site, find your dictionary under its topic, and look up a term you added. If the dictionary does not appear in the catalog, check that:</p>
+        <ul class="steps">
+          <li><strong>Published</strong> is checked in the dictionary settings.</li>
+          <li><strong>Created at</strong> in the system settings is not set to a future date.</li>
+          <li>The dictionary's topic is active.</li>
+        </ul>
+        <p>If the dictionary appears but the entry does not, check that the entry itself is published.</p>
+        <p>Need help? See <a href="index.html#support">Glossword support</a>.</p>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <a href="getting-started.html">Back to installation</a>
+    <a href="#top"><svg width=".85em" height=".85em" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Top of page</a>
+  </div>
+</footer>
+</body>
+</html>

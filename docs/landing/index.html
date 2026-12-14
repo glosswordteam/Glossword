@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossword — a dictionary compiled by its editors</title>
+<meta name="description" content="Glossword is a free workshop for departments, research projects, and authors who compile and publish dictionaries on their own site.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23526d70'/%3E%3Cpath d='M9 23V9h8.2a4.6 4.6 0 0 1 0 9.2H9' fill='none' stroke='%23ffffff' stroke-width='1.6'/%3E%3Cpath d='M16 18.2 22.5 23' stroke='%23ffffff' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,560&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f172a;
+  --ink-soft: #334155;
+  --muted: #64748b;
+  --paper: #f1f5f9;
+  --paper-2: #d5edf5;
+  --sheet: #ffffff;
+  --line: #e0f2fe;
+  --line-strong: #bae6fd;
+  --section-line: #cbd5e1;
+  --accent: #075985;
+  --accent-strong: #0c4a6e;
+  --teal: #526d70;
+  --published: #059669;
+  --review: #b45309;
+  --draft: #64748b;
+  --approved: #0369a1;
+  --serif: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  --sans: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --wrap: 1080px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16.5px;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.wrap {
+  width: min(var(--wrap), calc(100% - 2.5rem));
+  margin: 0 auto;
+}
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.site-head .wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 3.6rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.brand svg { width: 1.35rem; height: 1.35rem; }
+.nav {
+  display: flex;
+  gap: 1.15rem;
+  margin-left: auto;
+  font-size: .92rem;
+}
+.nav a { text-decoration: none; color: var(--ink-soft); }
+.nav a:hover { color: var(--ink); }
+.nav a.mark {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 3.5rem;
+  align-items: end;
+  padding: 4.2rem 0 3.2rem;
+}
+.kicker {
+  margin: 0 0 .8rem;
+  color: var(--accent);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.7rem, 5.4vw, 4.35rem);
+  line-height: .98;
+  letter-spacing: -.035em;
+}
+.lede {
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1.08rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem;
+  margin-top: 1.7rem;
+}
+.btn {
+  display: inline-block;
+  text-decoration: none;
+  background: linear-gradient(180deg, #0369a1 0%, var(--accent) 100%);
+  color: #fff;
+  padding: .72rem 1rem;
+  border-radius: 3px;
+  font-size: .95rem;
+  font-weight: 500;
+}
+.btn:hover { background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%); }
+.btn.quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.btn.quiet:hover { background: var(--paper-2); }
+.head-cta { padding: .38rem .7rem; font-size: .85rem; }
+.cta {
+  background: linear-gradient(135deg, var(--teal) 0%, var(--accent-strong) 100%);
+  color: #fff;
+  padding: 3.4rem 0;
+}
+.cta .kicker { color: #bae6fd; }
+.cta p { max-width: 32rem; margin: .8rem 0 0; color: #e4f6ff; }
+.cta h2 {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+.cta .btn { margin-top: 1.4rem; background: var(--sheet); color: var(--ink); }
+.cta .btn:hover { background: #fff; }
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1.1rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: .86rem;
+}
+.facts li { display: flex; align-items: center; gap: .55rem; }
+.facts li::before {
+  content: "";
+  width: .35rem;
+  height: .35rem;
+  background: var(--accent);
+}
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 22px 50px rgba(15, 23, 42, .08);
+}
+.thumb {
+  display: block;
+  width: 100%;
+  height: 240px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  box-shadow: 0 22px 50px rgba(15, 23, 42, .08);
+  cursor: zoom-in;
+}
+.thumb img { display: block; width: 100%; height: auto; }
+.lightbox {
+  width: min(1080px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(16px) scale(.98);
+  transition: opacity .28s ease, transform .28s ease;
+}
+.lightbox.is-open {
+  opacity: 1;
+  transform: none;
+}
+.lightbox::backdrop {
+  background: rgba(15, 23, 42, 0);
+  transition: background .28s ease;
+}
+.lightbox.is-open::backdrop { background: rgba(15, 23, 42, .78); }
+.lightbox form { display: flex; justify-content: flex-end; margin: 0 0 .55rem; }
+.lightbox .close {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  font-size: .95rem;
+  padding: .45rem .75rem;
+  cursor: pointer;
+}
+.lightbox .close span { font-size: 1.25rem; line-height: 1; }
+.lightbox img {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 5rem);
+  object-fit: contain;
+  background: #fff;
+}
+.sheet-bar, .az, .query, .entry, .counts {
+  padding-left: 1.15rem;
+  padding-right: 1.15rem;
+}
+.sheet-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: .85rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--line);
+  font-size: .82rem;
+  color: var(--muted);
+}
+.sheet-bar strong { color: var(--ink); font-weight: 600; }
+.az {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .35rem;
+  padding-top: .75rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: .78rem;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.az span.on {
+  color: #fff;
+  background: var(--accent);
+  padding: 0 .28rem;
+}
+.query {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: .9rem 1.15rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: .9rem;
+}
+.query b { color: var(--ink); font-weight: 500; }
+.entry { padding-top: .35rem; padding-bottom: 1.1rem; }
+.entry-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.entry h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 560;
+  font-size: 2rem;
+  letter-spacing: -.03em;
+}
+.badge {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--published);
+  border: 1px solid color-mix(in srgb, var(--published) 35%, var(--line));
+  padding: .15rem .4rem;
+  white-space: nowrap;
+}
+.phon {
+  margin: .15rem 0 .7rem;
+  color: var(--muted);
+  font-size: .92rem;
+}
+.defn { margin: 0; }
+.see {
+  margin: .8rem 0 0;
+  font-size: .9rem;
+  color: var(--ink-soft);
+}
+.see a { color: var(--accent); }
+.counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+  font-size: .75rem;
+}
+.counts div {
+  padding: .7rem .8rem .75rem;
+  border-right: 1px solid var(--line);
+}
+.counts div:last-child { border-right: 0; }
+.counts b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 560;
+  color: var(--ink);
+}
+.counts span { color: var(--muted); }
+.band {
+  border-top: 1px solid var(--section-line);
+  border-bottom: 1px solid var(--section-line);
+  background: linear-gradient(90deg, var(--paper-2) 0%, #e4f6ff 50%, var(--paper-2) 100%);
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.3rem;
+  padding: .85rem 0;
+  font-size: .9rem;
+}
+.jump a { color: var(--ink-soft); text-underline-offset: .18em; }
+.feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  padding: 4rem 0;
+  border-bottom: 1px solid var(--section-line);
+}
+.num {
+  margin: 0 0 .45rem;
+  color: var(--muted);
+  font-size: .78rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 560;
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+.feature p { margin: .85rem 0 0; color: var(--ink-soft); max-width: 36rem; }
+.points {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.points li {
+  position: relative;
+  padding: .28rem 0 .28rem 1rem;
+  color: var(--ink);
+}
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .72rem;
+  width: .35rem;
+  height: 1px;
+  background: var(--accent);
+}
+.panel {
+  background: var(--sheet);
+  border: 1px solid var(--line-strong);
+  padding: 1rem 1.05rem 1.1rem;
+}
+.rows { margin: 0; }
+.rows div {
+  display: grid;
+  grid-template-columns: 9.4rem 1fr;
+  gap: .6rem;
+  padding: .42rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .92rem;
+}
+.rows div:last-child { border-bottom: 0; }
+.rows dt { color: var(--muted); }
+.rows dd { margin: 0; }
+.pipe {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+.pipe div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .55rem .7rem;
+  border: 1px solid var(--line);
+  font-size: .92rem;
+}
+.pipe .now {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.hits { margin: 0; padding: 0; list-style: none; }
+.hits li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.hits li:last-child { border-bottom: 0; }
+.hits small { color: var(--muted); }
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .9rem;
+}
+.langs span, .keys span {
+  border: 1px solid var(--line-strong);
+  padding: .2rem .45rem;
+  font-size: .82rem;
+}
+.langs .on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-top: .85rem;
+}
+.keys span { background: var(--sheet); min-width: 1.7rem; text-align: center; }
+.lex {
+  padding: 3.6rem 0 1rem;
+}
+.lex h3 { margin-bottom: 1.4rem; }
+.index {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 2.5rem;
+  margin: 0;
+}
+.index div {
+  display: grid;
+  grid-template-columns: 12.5rem 1fr;
+  gap: .8rem;
+  padding: .7rem 0;
+  border-top: 1px solid var(--line);
+}
+.index dt { font-weight: 600; }
+.index dd { margin: 0; color: var(--ink-soft); }
+.act {
+  background: linear-gradient(180deg, #e4f6ff 0%, var(--paper-2) 100%);
+  border-top: 1px solid var(--section-line);
+  border-bottom: 1px solid var(--section-line);
+}
+.act h3 { font-size: clamp(2rem, 3.6vw, 2.7rem); }
+.act .num { color: var(--accent); font-weight: 600; }
+.install {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  gap: 2.5rem;
+  padding: 3.6rem 0;
+}
+.install + .install { border-top: 1px solid var(--section-line); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: .7rem;
+  padding: .85rem 0;
+  border-top: 1px solid var(--line);
+}
+.steps li::before {
+  content: counter(step);
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  color: var(--accent);
+}
+.steps strong { display: block; font-weight: 600; }
+.steps span { color: var(--ink-soft); }
+#support .actions { margin-top: 1.2rem; }
+code {
+  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
+  font-size: .86em;
+}
+.site-foot {
+  border-top: 1px solid var(--section-line);
+  padding: 1.3rem 0 2rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+.site-foot .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .6rem 1.5rem;
+}
+.site-foot a { color: var(--ink-soft); }
+@media (max-width: 860px) {
+  .nav a:not(.mark) { display: none; }
+  .hero, .feature, .install, .index { grid-template-columns: 1fr; }
+  .hero { padding-top: 2.4rem; gap: 2rem; }
+  .counts { grid-template-columns: 1fr 1fr; }
+  .counts div:nth-child(2) { border-right: 0; }
+  .rows div, .index div { grid-template-columns: 1fr; gap: .1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .lightbox, .lightbox::backdrop { transition: none; }
+}
+</style>
+</head>
+<body id="top">
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="1.2" y="1.2" width="25.6" height="25.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M8 20.5V7.5h7.4a4 4 0 0 1 0 8H8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M14.4 15.5 20.2 20.5" stroke="currentColor" stroke-width="1.4"/>
+      </svg>
+      Glossword
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#data">Data</a>
+      <a href="#article">Entry</a>
+      <a href="#status">Status</a>
+      <a href="#search">Search</a>
+      <a href="#langs">Languages</a>
+      <a class="mark" href="#install">Install</a>
+      <a class="mark" href="#support">Support</a>
+    </nav>
+    <a class="btn head-cta" href="getting-started.html">Guide</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <p class="kicker">For lexicographers and dictionary projects</p>
+      <h1>Compiled by its editors. Published on their site.</h1>
+      <p class="lede">For a linguistics department, a research project, or an author of a dictionary. Free. Several people draft, review, and publish entries, without writing code.</p>
+      <div class="actions">
+        <a class="btn" href="getting-started.html">Get started</a>
+        <a class="btn quiet" href="https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.16.zip">Download 1.8.16</a>
+      </div>
+      <ul class="facts">
+        <li>PHP 8.5</li>
+        <li>MariaDB 11.8 or MySQL 8</li>
+        <li>GPL-2.0</li>
+        <li>XML, CSV, SQL</li>
+        <li>Docker on Windows, macOS, Linux</li>
+      </ul>
+    </div>
+
+    <button class="thumb" type="button" data-open="shot-entry" aria-label="Open the published entry">
+      <img src="img/southing.png" alt="Published entry: southing">
+    </button>
+    <dialog class="lightbox" id="shot-entry">
+      <form method="dialog">
+        <button class="close"><span aria-hidden="true">×</span> Закрыть</button>
+      </form>
+      <img src="img/southing.png" alt="Published entry for southing in Example dictionary">
+    </dialog>
+  </div>
+
+  <div class="band">
+    <div class="wrap jump">
+      <a href="#data">Import, export, backup</a>
+      <a href="#article">The entry</a>
+      <a href="#status">Review</a>
+      <a href="#search">Search</a>
+      <a href="#langs">Languages and alphabets</a>
+      <a href="#more">The project</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="feature" id="data">
+      <div>
+        <p class="num">01</p>
+        <h3>A long project does not start from an empty file.</h3>
+        <p>Bring accumulated materials into a dictionary, and take the dictionary out again. Import from XML or CSV. Export as XML, CSV, or SQL. A backup writes every dictionary to SQL files. Topics, pages, themes, and alphabetic orders move as XML.</p>
+        <ul class="points">
+          <li>Existing headwords can be checked, merged, or replaced</li>
+          <li>A large export can be split into files</li>
+          <li>SQL backup of every dictionary, kept as files</li>
+        </ul>
+      </div>
+      <ul class="panel hits" aria-label="Import, export, and backup">
+        <li><span><code>glossary.xml</code></span><small>import</small></li>
+        <li><span><code>glossary.csv</code></span><small>export</small></li>
+        <li><span><code>dict.sql</code></span><small>backup</small></li>
+      </ul>
+    </section>
+
+    <section class="feature" id="article">
+      <div>
+        <p class="num">02</p>
+        <h3>Shape the entry for this project.</h3>
+        <p>Turn on the fields this dictionary needs: definition, translation, transcription, synonyms, antonyms, usage, source, and “see also”. An abbreviation can show its short form or its expansion.</p>
+        <ul class="points">
+          <li>Several dictionaries in one project, grouped by topic</li>
+          <li>Links from one entry to another</li>
+          <li>A public page, a print version, and an XML sitemap</li>
+        </ul>
+      </div>
+      <dl class="panel rows">
+        <div><dt>Term</dt><dd>lemma</dd></div>
+        <div><dt>Transcription</dt><dd>[ˈlɛmə]</dd></div>
+        <div><dt>Translation</dt><dd>лемма</dd></div>
+        <div><dt>Definition</dt><dd>The form of a word chosen to head an entry.</dd></div>
+        <div><dt>Synonym</dt><dd>headword</dd></div>
+        <div><dt>See also</dt><dd>citation form</dd></div>
+      </dl>
+    </section>
+
+    <section class="feature" id="status">
+      <div>
+        <p class="num">03</p>
+        <h3>Several people, one editorial chain.</h3>
+        <p>An editor drafts. A reviewer checks. An approved entry can be published. Readers see only what is published. A saved version can be restored, and a selection can move to another dictionary.</p>
+        <ul class="points">
+          <li>A draft stays out of public search</li>
+          <li>Publish or unpublish a selection at once</li>
+          <li>History of changes, with rollback to a saved version</li>
+          <li>Roles: administrator, moderator, editor, dictionary editor</li>
+        </ul>
+      </div>
+      <div class="panel pipe" aria-label="Status sequence">
+        <div>Draft</div>
+        <div>In review</div>
+        <div>Approved</div>
+        <div class="now">Published</div>
+      </div>
+    </section>
+
+    <section class="feature" id="search">
+      <div>
+        <p class="num">04</p>
+        <h3>Find a form, not only a whole word.</h3>
+        <p>In a large lexicon, <code>*</code> and <code>?</code> stand in for part of a word. <code>ab*</code> finds beginnings. <code>t?me</code> finds time, tome, and tame. Search headwords, definitions, or every dictionary in the project.</p>
+        <ul class="points">
+          <li>Stop words are set per dictionary</li>
+          <li>A log of search queries</li>
+          <li>Add the dictionary to the browser’s search engines</li>
+        </ul>
+      </div>
+      <ul class="panel hits">
+        <li><span><b>t?me</b></span><small>3 terms</small></li>
+        <li><span>time</span><small>term</small></li>
+        <li><span>tome</span><small>term</small></li>
+        <li><span>tame</span><small>definition</small></li>
+      </ul>
+    </section>
+
+    <section class="feature" id="langs">
+      <div>
+        <p class="num">05</p>
+        <h3>The alphabet of the language, not of the keyboard.</h3>
+        <p>Fifteen alphabetic orders are included, and a project can keep its own. A virtual keyboard types letters that are not on the physical keyboard. The editor’s interface is in English, Russian, Spanish, Georgian, or Lithuanian.</p>
+        <ul class="points">
+          <li>An alphabetic bar on the public page</li>
+          <li>15 included alphabetic orders</li>
+          <li>Translations inside the entry</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="langs">
+          <span class="on">English</span>
+          <span>Русский</span>
+          <span>Español</span>
+          <span>ქართული</span>
+          <span>Lietuvių</span>
+        </div>
+        <div class="az" style="border:0;padding:.2rem 0 .4rem">
+          <span>А</span><span class="on">Б</span><span>В</span><span>Г</span><span>Д</span><span>Е</span><span>Ж</span><span>З</span><span>И</span><span>К</span>
+        </div>
+        <div class="keys" aria-hidden="true">
+          <span>ä</span><span>ö</span><span>ü</span><span>ß</span><span>ə</span><span>ң</span><span>ე</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="lex" id="more">
+      <h3>Also in the project.</h3>
+      <dl class="index">
+        <div><dt>Topics</dt><dd>Group dictionaries by research area, course, or subject.</dd></div>
+        <div><dt>Abbreviations</dt><dd>A short form and its expansion in the entry.</dd></div>
+        <div><dt>Visual themes</dt><dd>Templates for the published dictionary.</dd></div>
+        <div><dt>Pages and menus</dt><dd>Credits, notes, and navigation for the project.</dd></div>
+        <div><dt>For readers</dt><dd>Suggest a headword, report a problem, share an entry.</dd></div>
+        <div><dt>Maintenance</dt><dd>Sessions, cache, merging dictionaries, unused keywords.</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <div class="act">
+    <div class="wrap">
+    <section class="install" id="install">
+      <div>
+        <p class="num">Install</p>
+        <h3>On a department server, or on a working computer.</h3>
+        <p>Docker Compose runs the project on Windows, macOS, and Linux, including Apple silicon. The same files run on a web server with PHP 8.5 and MariaDB or MySQL. The wizard can add an example dictionary, so the first site is not empty, and it updates previous versions.</p>
+      </div>
+      <ol class="steps">
+        <li><div><strong>Start it with Docker</strong><span><code>docker compose up -d --build</code>, then open <code>localhost:8082</code>.</span></div></li>
+        <li><div><strong>Or put the files on a server</strong><span>Upload the contents of <code>1.8/</code>, not the repository root. Use PHP 8.5 with the standard extensions; the setup wizard checks what's available.</span></div></li>
+        <li><div><strong>Open the wizard</strong><span><code>gw_install/index.php</code> — the license, the database, and an administrator account.</span></div></li>
+      </ol>
+    </section>
+
+    <section class="install" id="support">
+      <div>
+        <p class="num">Support</p>
+        <h3>Ask about the project.</h3>
+        <p>A question about installation, an update, or how an entry should work belongs in Discussions. A defect belongs in Issues. Include the Glossword, PHP, and database versions, and the steps that led there. Do not post passwords or database credentials.</p>
+      </div>
+      <div>
+        <ol class="steps">
+          <li><div><strong>Ask in Discussions</strong><span>Questions, setup, and how something is meant to work.</span></div></li>
+          <li><div><strong>Report a defect in Issues</strong><span>Install, update, import, or the public page. Add the error text if there is one.</span></div></li>
+        </ol>
+        <div class="actions">
+          <a class="btn" href="https://github.com/glosswordteam/Glossword/discussions">Start a discussion</a>
+          <a class="btn quiet" href="https://github.com/glosswordteam/Glossword/issues">Open an issue</a>
+        </div>
+      </div>
+    </section>
+    </div>
+  </div>
+</main>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="kicker">Documentation</p>
+    <h2>From installation to your first dictionary.</h2>
+    <p>Set up Glossword with Docker or on a server. Then create a dictionary, add terms, and check what readers can see.</p>
+    <a class="btn" href="getting-started.html">Install Glossword</a>
+    <a class="btn" href="first-dictionary.html">Your first dictionary</a>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© 2008–2026 Glossword.biz team · GPL-2.0</span>
+    <span>
+      <a href="http://glossword.biz/">glossword.biz</a> · <a href="https://github.com/glosswordteam/Glossword">GitHub</a> ·
+      <a href="#top"><svg width=".85em" height=".85em" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Top of page</a>
+    </span>
+  </div>
+</footer>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function openShot(dialog) {
+    if (dialog.open) return;
+    dialog.showModal();
+    if (reduce) {
+      dialog.classList.add("is-open");
+      return;
+    }
+    dialog.classList.remove("is-open");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        dialog.classList.add("is-open");
+      });
+    });
+  }
+
+  function closeShot(dialog) {
+    if (!dialog.open) return;
+    if (reduce) {
+      dialog.close();
+      return;
+    }
+    dialog.classList.remove("is-open");
+    window.setTimeout(function () {
+      if (dialog.open) dialog.close();
+    }, 280);
+  }
+
+  document.querySelectorAll("[data-open]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      openShot(document.getElementById(button.getAttribute("data-open")));
+    });
+  });
+
+  document.querySelectorAll(".lightbox").forEach(function (dialog) {
+    dialog.addEventListener("cancel", function (event) {
+      event.preventDefault();
+      closeShot(dialog);
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) closeShot(dialog);
+    });
+    var form = dialog.querySelector("form");
+    if (!form) return;
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      closeShot(dialog);
+    });
+  });
+})();
+</script>
+</body>
+</html>
