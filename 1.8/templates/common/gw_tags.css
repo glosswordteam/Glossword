@@ -89,7 +89,6 @@ table.gw2TableFieldset {
 table.term-root-fields > tbody > tr > td > fieldset.admform {
 	margin-left: -3px;
 	margin-right: -3px;
-	padding: 12px 24px 16px;
 }
 .term-definitions-heading {
 	display: flex;
@@ -139,7 +138,7 @@ table.term-definition-fields {
 	width: 100%;
 	box-sizing: border-box;
 	border-spacing: 0;
-	padding: 22px 24px 24px;
+	padding: 0;
 }
 table.term-definition-fields > tbody {
 	display: grid;
@@ -284,13 +283,11 @@ table.term-definition-fields .term-source-row textarea {
 .term-definitions {
 	width: 100%;
 }
-.term-definitions fieldset.admform {
-	padding: 0;
-}
+
 
 .term-definition-actions {
 	overflow: hidden;
-	padding: 4px 24px 0;
+	padding: 4px 0 0;
 	text-align: right;
 }
 .term-definition-actions .term-definition-remove {
@@ -348,7 +345,7 @@ table.term-definition-fields .term-source-row textarea {
 	background: #EAF8F8;
 }
 table.term-definition-fields {
-	padding: 12px 24px 16px;
+	padding: 0;
 }
 table.term-definition-fields > tbody > tr.term-definition-row > td {
 	padding-top: 8px;
@@ -554,8 +551,22 @@ table.gw2TableFieldset td.td2 .input75
 { font-size: 120%; }
 .table-cells td { text-align: {v:css_align_left}; }
 
+/* Dictionary edit: System settings values match .input75 width */
+.dict-system-value {
+	box-sizing: border-box;
+	width: 75%;
+}
+.dict-system-value.disabled {
+	font-family: consolas,"courier new",courier,monospace;
+	font-size: 150%;
+	color: #888;
+	background: #F3F3F3;
+	border: #777 1px solid;
+	padding: 1px;
+}
+
 /* 1.8.7 */
-fieldset.admform { margin:0 0 5px 0; padding: 3px; border: #CCC 1px solid; }
+fieldset.admform { margin:0 0 5px 0; padding: 12px 24px 16px; border: #CCC 1px solid; }
 fieldset.admform .gw2TableFieldset td.td2 .input,
 fieldset.admform .gw2TableFieldset td.td2 .input0,
 fieldset.admform .gw2TableFieldset td.td2 .input50,
@@ -640,11 +651,11 @@ fieldset.admform legend.xt {
 	background-color: #ffc107;
 }
 .badge-approved {
-	color: #212529;
+	color: #fff;
 	background-color: #17a2b8;
 }
 .badge-published {
-	color: #212529;
+	color: #fff;
 	background-color: #28a745;
 }
 .badge-removed {

@@ -178,8 +178,7 @@ class gw_htmlforms extends gwForms
 		$tmp['strform'] = '';
 		$tmp['strform'] .= '<tr><td style="text-align:'.$this->Gsys['css_align_left'].'">';
 
-		$tmp['strform'] .= '<fieldset class="admform">';
-		$tmp['strform'] .= '<legend class="xt gray">'.$this->oL->m('term').'</legend>';
+		$tmp['strform'] .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 
 		$tmp['strform'] .= '<table width="100%" class="gw2TableFieldset" cellpadding="0" cellspacing="0">';
 		$tmp['strform'] .= '<tbody>';

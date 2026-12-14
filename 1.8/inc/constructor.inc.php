@@ -1161,6 +1161,7 @@ else
 	$oTpl->init( $gw_this['vars']['visualtheme'] );
 }
 $oTpl->addVal( 'v:visualtheme', str_replace( '_', '-', $gw_this['vars']['visualtheme'] ) );
+$oTpl->addVal( 'v:css_rev', (string) filemtime( $sys['path_tpl'] . '/common/gw_tags.css' ) );
 $oTpl->addVal( 'v:path_css', $sys['server_dir'] . '/' . $sys['path_temporary'] . '/t/' . $gw_this['vars']['visualtheme'] );
 $oTpl->addVal( 'v:path_temp', $sys['path_temporary'] );
 $oTpl->addVal( 'v:path_tpl', $sys['server_dir'] . '/' . $sys['path_tpl'] . '/common' );

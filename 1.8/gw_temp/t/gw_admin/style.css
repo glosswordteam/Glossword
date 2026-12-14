@@ -80,7 +80,7 @@ input[type=submit]:hover, input[type=reset]:hover, input[type=button]:hover {
 	background: #d1eefb url("{v:path_css}/bg_button_hover.png"); 
 }
 
-fieldset.fields { padding:3px; margin:0px; border: 1px solid #CCC; }
+fieldset.fields { padding: 12px 24px 16px; margin:0px; border: 1px solid #CCC; }
 fieldset.fields legend { padding:2px; margin:0px; color:#555; font: 70% sans-serif; }
 .srch-toolbar,
 .srch-toolbar-sep,
@@ -91,5 +91,19 @@ fieldset.fields legend { padding:2px; margin:0px; color:#555; font: 70% sans-ser
 .adm-nav-user { text-align: {v:css_align_right}; }
 .adm-side { background: {color_1}; }
 .adm-search-panel { background: {color_2}; text-align: {v:css_align_left}; }
+
+/* Dictionary edit: System settings values match .input75 width */
+.dict-system-value {
+	box-sizing: border-box;
+	width: 75%;
+}
+.dict-system-value.disabled {
+	font-family: consolas,"courier new",courier,monospace;
+	font-size: 150%;
+	color: #888;
+	background: #F3F3F3;
+	border: #777 1px solid;
+	padding: 1px;
+}
 
 

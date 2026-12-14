@@ -340,6 +340,7 @@ $oTpl->addVal('v:path_img', $sys['path_img']);
 $oTpl->addVal('v:server_url', $sys['server_url']);
 $oTpl->addVal('v:server_dir', $sys['server_dir']);
 $oTpl->addVal('v:visualtheme', str_replace('_', '-', $gw_this['vars']['visualtheme']));
+$oTpl->addVal('v:css_rev', (string) filemtime($sys['path_tpl'] . '/common/gw_tags.css'));
 $oTpl->addVal('v:path_img', $sys['path_img']);
 $oTpl->addVal('v:html_title', $oL->m('2_page__'));
 $oTpl->addVal('v:path_css', $sys['server_dir'] . '/' . $sys['path_temporary'] . '/t/' . $gw_this['vars']['visualtheme']);

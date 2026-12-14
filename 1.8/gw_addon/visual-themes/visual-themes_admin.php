@@ -262,8 +262,8 @@ function switch2edit(id)
                 if ($k !== 0) {
                     $str_form .= '</tbody></table></fieldset>';
                 }
-                $str_form .= '<fieldset class="admform"><legend class="xt"><strong>' . $section_titles[$k]
-                    . '</strong></legend><table class="gw2TableFieldset gray" width="100%"><tbody class="theme-variable-grid">';
+                $str_form .= '<fieldset class="admform"><legend class="xt gray">' . $section_titles[$k]
+                    . '</legend><table class="gw2TableFieldset gray" width="100%"><tbody class="theme-variable-grid">';
             }
             $arV['settings_value'] = preg_replace('/ $/', '&#32;', $arV['settings_value']);
 #			$arV['settings_value'] = preg_replace('/{(\w)/', '{%\\1', $arV['settings_value']);
