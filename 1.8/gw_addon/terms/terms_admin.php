@@ -518,8 +518,8 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
         if ($options === []) {
-            $options[0] = 'draft';
-            $options[1] = 'published';
+            $options[0] = $this->oL->m('status_draft');
+            $options[1] = $this->oL->m('status_published');
         }
         return $options;
     }
