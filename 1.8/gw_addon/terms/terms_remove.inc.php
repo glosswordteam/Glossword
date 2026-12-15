@@ -69,16 +69,31 @@ if (!$this->oSess->is('is-terms')) {
 # prn_r($this->gw_this['vars']['arPost']);
 
 if (isset($this->gw_this['vars']['arPost']['is_all'])) {
-    if (isset($this->gw_this['vars']['arPost']['is_save_history'])) {
+    $save_history = isset($ar_post['is_save_history']);
+    $conditions = $sql_where !== '' ? '`id_user` = ' . $current_user_id : '';
+    $history_insert = gw_build_status_history_insert_select(
+        $dict_id,
+        $dict_table,
+        3,
+        $current_user_id,
+        (int) $this->sys['time_now_gmt_unix'],
+        $save_history ? 'remove_all' : 'remove_all_physical',
+        $conditions
+    );
+    if ($history_insert !== '') {
+        $ar_query[] = $history_insert;
+    }
+    if ($save_history) {
         /* Mark as deleted */
-        $ar_query[] = 'UPDATE `' . $dict_table . '` SET `is_active` = 3 WHERE 1 = 1' . $sql_where;
+        $ar_query[] = 'UPDATE `' . $dict_table . '` SET `id_status` = 3 WHERE 1 = 1' . $sql_where;
 
         /* Place into the removal schedule */
         $ar_query[] = 'UPDATE `'
             . $this->sys['tbl_prefix']
-            . 'history_terms` SET `is_active` = 3 WHERE `id_dict` = '
+            . 'history_terms` SET `id_status` = 3 WHERE `id_dict` = '
             . $dict_id
             . $sql_where;
+
     } else {
         /* Remove now */
         if ($sql_where === '') {
@@ -112,40 +127,48 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
     $ar_term_ids = array_unique($ar_term_ids);
     $ar_term_ids = array_filter($ar_term_ids);
 
-    foreach ($ar_term_ids as $id_term) {
-        if (isset($this->gw_this['vars']['arPost']['is_save_history'])) {
-            $ar_query[] = 'UPDATE `' . $dict_table . '` SET `is_active` = 3 WHERE `id` = ' . $id_term . $sql_where;
-
-            /* See `maintenance_clear_history_terms.php` for old term removal */
-            /* -- Change history -- */
-            /* Select the latest history record for the current term */
-            $ar_current = $this->oDb->sqlExec(
-                $this->oSqlQ->getQ('get-history-by-term_id', $id_term, 'LIMIT 1')
+    if ($ar_term_ids !== []) {
+        $save_history = isset($ar_post['is_save_history']);
+        $ids_sql = implode(',', $ar_term_ids);
+        $conditions = '`id` IN (' . $ids_sql . ')'
+            . ($sql_where !== '' ? ' AND `id_user` = ' . $current_user_id : '');
+        $history_insert = gw_build_status_history_insert_select(
+            $dict_id,
+            $dict_table,
+            3,
+            $current_user_id,
+            (int) $this->sys['time_now_gmt_unix'],
+            $save_history ? 'remove' : 'remove_physical',
+            $conditions
+        );
+        if ($history_insert !== '') {
+            $ar_query[] = $history_insert;
+        }
+        if ($save_history) {
+            $ar_query[] = 'UPDATE `' . $dict_table . '` SET `id_status` = 3 WHERE `id` IN (' . $ids_sql . ')' . $sql_where;
+            $history_update = gw_build_history_latest_status_update(
+                $dict_id,
+                $ar_term_ids,
+                3,
+                $current_user_id,
+                $sql_where !== '' ? $current_user_id : 0
             );
-
-            if (!empty($ar_current[0])) {
-                $history_id = (int)$ar_current[0]['id'];
-
-                /* Place into the removal schedule and set current user */
-                $ar_query[] = 'UPDATE `'
-                    . $this->sys['tbl_prefix']
-                    . 'history_terms` SET `is_active` = 3, `id_user` = '
-                    . $current_user_id
-                    . ' WHERE `id` = '
-                    . $history_id
-                    . $sql_where;
+            if ($history_update !== '') {
+                $ar_query[] = $history_update;
             }
         } else {
             /* Remove now */
             $ar_query = array_merge(
                 $ar_query,
-                $get_term_cleanup_queries('SELECT `id` FROM `' . $dict_table . '` WHERE `id` = ' . $id_term . $sql_where)
+                $get_term_cleanup_queries('SELECT `id` FROM `' . $dict_table . '` WHERE `id` IN (' . $ids_sql . ')' . $sql_where)
             );
-            $ar_query[] = 'DELETE FROM `' . $dict_table . '` WHERE `id` = ' . $id_term . $sql_where;
-            $ar_query[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'history_terms` WHERE `id_term` = ' . $id_term . $sql_where;
+            $ar_query[] = 'DELETE FROM `' . $dict_table . '` WHERE `id` IN (' . $ids_sql . ')' . $sql_where;
+            $ar_query[] = 'DELETE FROM `' . gw_get_tbl_name('history_terms') . '` WHERE `id_term` IN (' . $ids_sql . ')'
+                . ' AND `id_dict` = ' . $dict_id . $sql_where;
         }
     }
 }
+$ar_query = array_merge(['START TRANSACTION'], $ar_query);
 
 $ar_dict_update = [];
 $ar_dict_update['date_modified'] = (int)$this->sys['time_now_gmt_unix'];
@@ -155,11 +178,12 @@ $ar_query[] = gw_sql_update(
     $this->sys['tbl_prefix'] . 'dict',
     '`id` = ' . $dict_id
 );
+$ar_query[] = 'COMMIT';
 
 /* Clear cache */
+gw_term_status_counts_clear($dict_id);
 $this->str .= gw_tmp_clear($dict_id);
 
 /* Redirect to the next page */
 $str_url = gw_after_redirect_url($ar_post['after']);
 $this->str .= postQuery($ar_query, $str_url, $this->sys['isDebugQ'], 0);
-

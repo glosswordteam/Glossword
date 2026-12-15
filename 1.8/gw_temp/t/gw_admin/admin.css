@@ -3,9 +3,9 @@ a:hover { text-decoration: underline; cursor: pointer; }
 select { font: 77% "courier new",verdana,sans-serif }
 select.input75, select.input50, select.input { cursor: pointer; }
 
-.btn  { float: left; cursor: pointer; font: 9pt "arial unicode ms", arial, sans-serif; height: 22px; color:#000; background:#ECE9D8; border:1px #ECE9D8 solid; padding: 0px; }
-.btnO { float: left; cursor: pointer; font: 9pt "arial unicode ms", arial, sans-serif; height:22px; color:#000; background:#FFF; border:1px #316AC5 solid; padding: 0px; }
-.btnD { float: left; font: 9pt "arial unicode ms", arial, sans-serif; height: 22px; color:#000; background:#EEE; border:1px #316AC5 solid; position: relative; }
+.btn  { float: left; cursor: pointer; font: 9.9pt "arial unicode ms", arial, sans-serif; height: 22px; color:#000; background:#ECE9D8; border:1px #ECE9D8 solid; padding: 0px; }
+.btnO { float: left; cursor: pointer; font: 9.9pt "arial unicode ms", arial, sans-serif; height:22px; color:#000; background:#FFF; border:1px #316AC5 solid; padding: 0px; }
+.btnD { float: left; font: 9.9pt "arial unicode ms", arial, sans-serif; height: 22px; color:#000; background:#EEE; border:1px #316AC5 solid; position: relative; }
 
 .toolbar { color: #000; background: #ECE9D8; border: 1px outset; }
 
@@ -13,7 +13,7 @@ select.input75, select.input50, select.input { cursor: pointer; }
 .dragme { width: 10px; font-size: 1px; }
 
 td.logocell {
-	width: 145px;
+	width: 12%;
 	background: #01313f url("bg_logo.jpg");
 	text-align: center;
 	border-right: 2px #444 solid;
@@ -272,4 +272,247 @@ div.actions-secondary {
 	border-right: #b6b6b6 1px solid;
 	border-top: #eee 1px solid;
 	color: #666;
+}
+
+.term-status-options {
+	display: inline-flex;
+	align-items: center;
+	gap: .7em;
+	vertical-align: middle;
+}
+.term-status-option {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 1.7em;
+	line-height: 1;
+	white-space: nowrap;
+	border: 1px solid transparent;
+	border-radius: 3px;
+	padding: 0 8px;
+}
+.term-status-option input {
+	margin: 0 .25em 0 0;
+	vertical-align: middle;
+}
+.term-status-option label {
+	margin: 0;
+	padding: 0;
+	line-height: 1;
+	font-weight: normal;
+}
+.term-status-option:has(input:checked) {
+	background: #e7f6ea;
+	border-color: #2e7d32;
+}
+.badge.badge-status {
+	padding: 0.35em 0.65em;
+	font: 400 15.4px/1 "Segoe UI", Arial, sans-serif;
+	text-align: center;
+	white-space: nowrap;
+	vertical-align: baseline;
+	border-radius: 0;
+}
+.badge-draft {
+	color: #fff;
+	background-color: #6c757d;
+}
+.badge-review {
+	color: #212529;
+	background-color: #ffc107;
+}
+.badge-approved {
+	color: #fff;
+	background-color: #17a2b8;
+}
+.badge-published {
+	color: #fff;
+	background-color: #28a745;
+}
+.badge-removed {
+	color: #fff;
+	background-color: #dc3545;
+}
+
+.term-status-progress {
+	min-width: 160px;
+}
+.srch-main {
+	vertical-align: top;
+}
+.srch-toolbar {
+	display: flex;
+	flex-direction: column;
+	border: 1px solid #ccc;
+	margin: 8px 0;
+}
+.srch-toolbar-row,
+.srch-toolbar-pages,
+.srch-selection {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.srch-toolbar-row {
+	gap: 12px;
+	padding: 10px 12px;
+}
+.srch-toolbar-label,
+.srch-toolbar-pages,
+.srch-all-dict {
+	font: 15.4px/1.4 "Segoe UI", Arial, sans-serif;
+	white-space: nowrap;
+}
+.srch-toolbar-label input {
+	vertical-align: middle;
+}
+.srch-toolbar-sep {
+	height: 26px;
+	border-left: 1px solid #ccc;
+}
+.srch-toolbar-pages {
+	gap: 12px;
+	margin-left: auto;
+	white-space: nowrap;
+}
+.srch-selection {
+	display: none;
+	gap: 10px;
+	padding: 9px 12px;
+	border-top: 1px solid #ccc;
+}
+.srch-selection.is-on {
+	display: flex;
+}
+.srch-all-dict {
+	display: none;
+}
+.srch-all-dict.is-on {
+	display: inline;
+}
+.srch-toolbar-spacer {
+	flex: 1;
+}
+.srch-move {
+	width: 220px;
+}
+.srch-toolbar .submitdel {
+	cursor: pointer;
+}
+.srch-row,
+.srch-body-table {
+	display: table;
+	width: 100%;
+}
+.srch-row {
+	table-layout: fixed;
+	box-sizing: border-box;
+	border-bottom: 1px solid #dfe5eb;
+	padding: 12px 16px;
+}
+.srch-check,
+.srch-num,
+.srch-status,
+.srch-body,
+.srch-term,
+.srch-actions {
+	display: table-cell;
+	vertical-align: top;
+}
+.srch-check {
+	width: 22px;
+	padding-top: 2px;
+}
+.srch-num {
+	width: 42px;
+	padding: 1px 10px 0 0;
+	text-align: right;
+}
+.srch-status {
+	width: 168px;
+	padding: 1px 12px 0 0;
+}
+.srch-defn {
+	display: block;
+	margin: 8px 0 0;
+}
+.srch-actions {
+	width: 150px;
+	padding-left: 12px;
+	text-align: right;
+	white-space: nowrap;
+}
+.srch-pager {
+	padding: 7px;
+	text-align: center;
+}
+.srch-form {
+	margin: 0;
+}
+.adm-nav-links {
+	width: 40%;
+	padding-left: 10px;
+}
+.adm-nav-user {
+	padding-right: 10px;
+}
+.adm-side {
+	width: 12%;
+	vertical-align: top;
+}
+.adm-side-rule {
+	width: 150px;
+}
+.srch-q {
+	font-size: 100%;
+	width: 97%;
+}
+.srch-submit {
+	margin: 0 auto;
+}
+.term-status-bar {
+	display: flex;
+	height: 8px;
+	margin: 0 0 4px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: #eee;
+}
+.term-status-bar span {
+	display: block;
+	height: 8px;
+}
+.term-status-counts {
+	display: flex;
+	gap: 8px;
+}
+.term-status-count {
+	white-space: nowrap;
+	font-size: 13.2px;
+}
+.term-status-count i {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 3px;
+	border-radius: 2px;
+}
+
+fieldset.admform legend.xt {
+	font-size: 0.88rem;
+}
+.term-add-definition {
+	font: 9.9pt "arial unicode ms", Arial, sans-serif;
+}
+.term-definitions input.submitdel,
+.term-definitions input.submitok,
+.term-definitions input.submitcancel {
+	font-size: 0.88rem;
+}
+.term-definitions .term-add-definition,
+.term-definitions .term-add-language-row {
+	font-size: 0.88rem;
+}
+.term-editor-shell .term-editor-toolbar input.btn {
+	font: 9.9pt "arial unicode ms", Arial, sans-serif;
 }

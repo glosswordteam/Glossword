@@ -175,7 +175,6 @@ function getFormCsv($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $strForm .= $oForm->field("hidden", 'id', $gw_this['vars']['id']);
     $strForm .= $oForm->field("hidden", GW_TARGET, GW_T_TERMS);
     $strForm .= $oForm->field("hidden", GW_ACTION, GW_A_EXPORT);
-    $strForm .= $oForm->field("hidden", $oSess->sid, $oSess->id_sess);
     return $oForm->Output($strForm);
 }
 
@@ -230,7 +229,7 @@ if ($this->gw_this['vars']['w1'] == '2') {
     if (!$isPostError) /* single check is ok */ {
         $i = 0;
         $q = [];
-        $sqlWhereDate = 'is_active != 3 AND date_modified >= ' . $arPost['min'] . ' AND date_modified <= ' . $arPost['max'];
+        $sqlWhereDate = 'id_status != 3 AND date_modified >= ' . $arPost['min'] . ' AND date_modified <= ' . $arPost['max'];
         $mode = 'w';
         if ($arPost['split_m'] == GW_A_LIST) {
             $int_split = $arPost['split1'];

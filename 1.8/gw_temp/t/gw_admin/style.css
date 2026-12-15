@@ -1,5 +1,5 @@
 body { padding: 0; margin: 0; color: {color_black}; background: {color_white}; cursor: default; }
-.{v:visualtheme} { text-align: {v:css_align_left}; font-size: 100%; }
+.{v:visualtheme} { text-align: {v:css_align_left}; font-size: 110%; }
 .{v:visualtheme} .xq { font: 66% "Segoe UI",arial,sans-serif; }
 .{v:visualtheme} .xw { font: 140% verdana,sans-serif; letter-spacing: -1px; }
 .{v:visualtheme} .xr { font: bold 91% verdana,arial,sans-serif; }
@@ -80,7 +80,33 @@ input[type=submit]:hover, input[type=reset]:hover, input[type=button]:hover {
 	background: #d1eefb url("{v:path_css}/bg_button_hover.png"); 
 }
 
-fieldset.fields { padding:3px; margin:0px; border: 1px solid #CCC; }
+fieldset.fields { padding: 12px 24px 16px; margin:0px; border: 1px solid #CCC; }
 fieldset.fields legend { padding:2px; margin:0px; color:#555; font: 70% sans-serif; }
+.srch-toolbar,
+.srch-toolbar-sep,
+.srch-selection { border-color: {color_4}; }
+.srch-selection { background: {color_1}; }
+.srch-row:nth-child(odd) { background: {color_1}; }
+.srch-row:nth-child(even) { background: {color_2}; }
+.adm-nav-user { text-align: {v:css_align_right}; }
+.adm-side { background: {color_1}; }
+.adm-search-panel { background: {color_2}; text-align: {v:css_align_left}; }
 
+/* Dictionary edit: System settings values match .input75 width */
+.dict-system-value {
+	box-sizing: border-box;
+	width: 75%;
+}
+.dict-system-value.disabled {
+	font-family: consolas,"courier new",courier,monospace;
+	font-size: 150%;
+	color: #888;
+	background: #F3F3F3;
+	border: #777 1px solid;
+	padding: 1px;
+}
 
+.abbr-flag-preview {
+	margin-inline-start: 0.4em;
+	margin-inline-end: 0;
+}

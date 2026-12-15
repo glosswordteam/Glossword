@@ -196,12 +196,24 @@ function term_update_selection(selected_count) {
 	}
 	var has_selection = dictionary_toggle.checked || selected > 0;
 	var selected_total = dictionary_toggle.checked ? parseInt(gw_getElementById('term-dictionary-count').innerHTML, 10) || 0 : selected;
-	gw_getElementById('term-selection-row').style.display = has_selection ? 'flex' : 'none';
+	gw_getElementById('term-selection-row').classList.toggle('is-on', has_selection);
 	gw_getElementById('term-selected-count').innerHTML = selected_total;
-	gw_getElementById('term-all-dictionary').style.display = dictionary_toggle.checked ? 'inline' : 'none';
-	document.forms['term-browse']['arPost[selected_term_on]'].disabled = !has_selection;
-	document.forms['term-browse']['arPost[selected_term_off]'].disabled = !has_selection;
-	document.forms['term-browse']['arPost[selected_term_remove]'].disabled = !has_selection;
+	gw_getElementById('term-all-dictionary').classList.toggle('is-on', dictionary_toggle.checked);
+	var status_actions = [
+		'arPost[selected_term_status_0]',
+		'arPost[selected_term_status_2]',
+		'arPost[selected_term_status_4]',
+		'arPost[selected_term_status_1]',
+		'arPost[selected_term_on]',
+		'arPost[selected_term_off]',
+		'arPost[selected_term_remove]'
+	];
+	for (var action_i = 0; action_i < status_actions.length; action_i++) {
+		var action_field = document.forms['term-browse'][status_actions[action_i]];
+		if (action_field) {
+			action_field.disabled = !has_selection;
+		}
+	}
 	var move_dictionary = gw_getElementById('term-move-dictionary');
 	if (move_dictionary) {
 		move_dictionary.disabled = !has_selection;

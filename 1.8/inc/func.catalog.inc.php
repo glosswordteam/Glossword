@@ -76,6 +76,8 @@ function gw_get_dict_terms($dict_tablename, $id_dict)
 /**
  * Main function for listing terms
  *
+ * Fetch preview abbreviation labels with the existing count query.
+ *
  * @param    string  $w1      1st search string
  * @param    string  $w2      2nd search string
  * @param    string  $w3      3rd search string
@@ -113,7 +115,12 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 		/* per page */
 		$sql = $oSqlQ->getQ('cnt-term', $arDictParam['tablename'], $sys['time_now_db']);
 	}
+	if (!$is_full) {
+		$locale = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
+		$sql = $oSqlQ->getQ('cnt-term-with-preview-abbr', $oSqlQ->getQ('preview-abbr-select', gw_text_sql($locale)), $sql);
+	}
 	$arSql = $oDb->sqlExec($sql);
+	$preview_abbr = gw_decode_preview_abbr($arSql[0]['preview_abbr'] ?? null);
 	$strA[1] = isset($arSql[0]['n']) ? $arSql[0]['n'] : 0;
 	$strA[3] = ceil($strA[1] / $arDictParam['page_limit']);
 	if ( ( $p < 1 ) || ( $p > $strA[3]) ){ $p = 1; }
@@ -213,7 +220,7 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 	}
 	else
 	{
-		$arA = gw_sql2defnpreview($arSql);
+		$arA = gw_sql2defnpreview($arSql, $preview_abbr);
 	}
 	global $oTpl;
 	/* */

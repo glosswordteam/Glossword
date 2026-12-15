@@ -5,13 +5,14 @@ CREATE TABLE IF NOT EXISTS `{prefix}abbr` (
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `id_dict` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `id_group` tinyint(3) unsigned NOT NULL DEFAULT '1',
+  `flag_code` varchar(16) NOT NULL DEFAULT '',
   PRIMARY KEY (`id_abbr`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}abbr_phrase`
+-- Table structure for `{prefix}abbr_phrase`
 --
 
 DROP TABLE IF EXISTS `{prefix}abbr_phrase`;
@@ -27,7 +28,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}abbr_phrase` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}auth_restore`
+-- Table structure for `{prefix}auth_restore`
 --
 
 DROP TABLE IF EXISTS `{prefix}auth_restore`;
@@ -41,7 +42,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}auth_restore` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}captcha`
+-- Table structure for `{prefix}captcha`
 --
 
 DROP TABLE IF EXISTS `{prefix}captcha`;
@@ -56,7 +57,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}captcha` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}component`
+-- Table structure for `{prefix}component`
 --
 
 DROP TABLE IF EXISTS `{prefix}component`;
@@ -75,7 +76,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}component_actions`
+-- Table structure for `{prefix}component_actions`
 --
 
 DROP TABLE IF EXISTS `{prefix}component_actions`;
@@ -90,7 +91,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component_actions` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}component_map`
+-- Table structure for `{prefix}component_map`
 --
 
 DROP TABLE IF EXISTS `{prefix}component_map`;
@@ -109,7 +110,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component_map` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}custom_az`
+-- Table structure for `{prefix}custom_az`
 --
 
 DROP TABLE IF EXISTS `{prefix}custom_az`;
@@ -127,7 +128,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}custom_az` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}custom_az_profiles`
+-- Table structure for `{prefix}custom_az_profiles`
 --
 
 DROP TABLE IF EXISTS `{prefix}custom_az_profiles`;
@@ -141,7 +142,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}custom_az_profiles` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}dict`
+-- Table structure for `{prefix}dict`
 --
 
 DROP TABLE IF EXISTS `{prefix}dict`;
@@ -159,7 +160,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}dict` (
   `int_terms_total` int(10) unsigned NOT NULL DEFAULT '0',
   `int_bytes` int(10) unsigned NOT NULL DEFAULT '0',
   `tablename` varchar(32) NOT NULL DEFAULT '',
-  `visualtheme` varchar(64) NOT NULL DEFAULT '{prefix}silver',
+  `visualtheme` varchar(64) NOT NULL DEFAULT '0',
   `title` varbinary(255) NOT NULL DEFAULT '',
   `dict_uri` varbinary(255) NOT NULL DEFAULT '',
   `announce` varbinary(255) NOT NULL DEFAULT '',
@@ -173,7 +174,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}dict` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}history_terms`
+-- Table structure for `{prefix}history_terms`
 --
 
 DROP TABLE IF EXISTS `{prefix}history_terms`;
@@ -182,8 +183,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}history_terms` (
   `id_user` int(10) unsigned NOT NULL DEFAULT '0',
   `id_dict` int(10) unsigned NOT NULL DEFAULT '0',
   `id_term` int(10) unsigned NOT NULL DEFAULT '0',
-  `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
-  `is_complete` tinyint(1) unsigned NOT NULL DEFAULT '1',
+  `id_status` tinyint(3) unsigned NOT NULL DEFAULT '1',
   `date_modified` int(10) unsigned NOT NULL DEFAULT '0',
   `date_created` int(10) unsigned NOT NULL DEFAULT '0',
   `int_bytes` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -208,7 +208,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}history_terms` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}import_sessions`
+-- Table structure for `{prefix}import_sessions`
 --
 
 DROP TABLE IF EXISTS `{prefix}import_sessions`;
@@ -229,7 +229,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}import_sessions` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}map_user_to_dict`
+-- Table structure for `{prefix}map_user_to_dict`
 --
 
 DROP TABLE IF EXISTS `{prefix}map_user_to_dict`;
@@ -243,7 +243,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_dict` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}map_user_to_term`
+-- Table structure for `{prefix}map_user_to_term`
 --
 
 DROP TABLE IF EXISTS `{prefix}map_user_to_term`;
@@ -257,7 +257,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_term` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}pages`
+-- Table structure for `{prefix}pages`
 --
 
 DROP TABLE IF EXISTS `{prefix}pages`;
@@ -279,7 +279,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}pages_phrase`
+-- Table structure for `{prefix}pages_phrase`
 --
 
 DROP TABLE IF EXISTS `{prefix}pages_phrase`;
@@ -297,7 +297,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages_phrase` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}search_results`
+-- Table structure for `{prefix}search_results`
 --
 
 DROP TABLE IF EXISTS `{prefix}search_results`;
@@ -315,7 +315,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}search_results` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}sessions`
+-- Table structure for `{prefix}sessions`
 --
 
 DROP TABLE IF EXISTS `{prefix}sessions`;
@@ -332,7 +332,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}sessions` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}settings`
+-- Table structure for `{prefix}settings`
 --
 
 DROP TABLE IF EXISTS `{prefix}settings`;
@@ -345,7 +345,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}settings` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}stat_dict`
+-- Table structure for `{prefix}stat_dict`
 --
 
 DROP TABLE IF EXISTS `{prefix}stat_dict`;
@@ -358,7 +358,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}stat_dict` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}stat_search`
+-- Table structure for `{prefix}stat_search`
 --
 
 DROP TABLE IF EXISTS `{prefix}stat_search`;
@@ -378,7 +378,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}stat_search` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}theme`
+-- Table structure for `{prefix}theme`
 --
 
 DROP TABLE IF EXISTS `{prefix}theme`;
@@ -398,7 +398,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}theme_group`
+-- Table structure for `{prefix}theme_group`
 --
 
 DROP TABLE IF EXISTS `{prefix}theme_group`;
@@ -412,7 +412,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme_group` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}theme_settings`
+-- Table structure for `{prefix}theme_settings`
 --
 
 DROP TABLE IF EXISTS `{prefix}theme_settings`;
@@ -432,7 +432,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme_settings` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}topics`
+-- Table structure for `{prefix}topics`
 --
 
 DROP TABLE IF EXISTS `{prefix}topics`;
@@ -452,7 +452,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}topics` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}topics_phrase`
+-- Table structure for `{prefix}topics_phrase`
 --
 
 DROP TABLE IF EXISTS `{prefix}topics_phrase`;
@@ -468,7 +468,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}topics_phrase` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}users`
+-- Table structure for `{prefix}users`
 --
 
 DROP TABLE IF EXISTS `{prefix}users`;
@@ -493,7 +493,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}users` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}virtual_keyboard`
+-- Table structure for `{prefix}virtual_keyboard`
 --
 
 DROP TABLE IF EXISTS `{prefix}virtual_keyboard`;
@@ -509,7 +509,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}virtual_keyboard` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}wordlist`
+-- Table structure for `{prefix}wordlist`
 --
 
 DROP TABLE IF EXISTS `{prefix}wordlist`;
@@ -523,7 +523,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordlist` (
 -- --------------------------------------------------------
 
 --
--- Структура таблицы `{prefix}wordmap`
+-- Table structure for `{prefix}wordmap`
 --
 
 DROP TABLE IF EXISTS `{prefix}wordmap`;
@@ -536,3 +536,49 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordmap` (
   KEY `word_id` (`word_id`),
   KEY `term_id` (`term_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
+-- Table structure for `{prefix}statuses`
+--
+
+DROP TABLE IF EXISTS `{prefix}statuses`;
+CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
+  `id_status` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
+  `status_code` varchar(32) NOT NULL,
+  `is_public` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `is_system` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
+  `color` varchar(7) DEFAULT NULL,
+  PRIMARY KEY (`id_status`),
+  UNIQUE KEY `status_code` (`status_code`),
+  KEY `is_public` (`is_public`,`int_sort`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for `{prefix}status_history`
+--
+
+DROP TABLE IF EXISTS `{prefix}status_history`;
+CREATE TABLE IF NOT EXISTS `{prefix}status_history` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
+  `id_term` int(10) unsigned NOT NULL DEFAULT '0',
+  `id_status` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `id_user` int(10) unsigned NOT NULL DEFAULT '0',
+  `date_changed` int(10) unsigned NOT NULL DEFAULT '0',
+  `comment` text,
+  PRIMARY KEY (`id`),
+  KEY `term` (`id_dict`,`id_term`,`date_changed`),
+  KEY `status` (`id_status`,`date_changed`),
+  KEY `user` (`id_user`,`date_changed`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
+INSERT INTO `{prefix}statuses` (`id_status`, `status_code`, `is_public`, `is_system`, `int_sort`, `color`) VALUES
+(0, 'draft', 0, 1, 10, '#6c757d'),
+(2, 'in_review', 0, 1, 20, '#ffc107'),
+(4, 'approved', 0, 1, 30, '#17a2b8'),
+(1, 'published', 1, 1, 40, '#28a745'),
+(3, 'removed', 0, 1, 90, '#dc3545');

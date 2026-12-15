@@ -94,6 +94,7 @@ class gw_addon_dicts_admin extends gw_addon
     /**
      * HTML-form for a profile
      */
+    /** Render dictionary settings with consistent field widths, excluding legacy contact fields. */
     public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         global $topic_mode, $arFields, $gw_this;
@@ -117,6 +118,7 @@ class gw_addon_dicts_admin extends gw_addon
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'utf-8');
+        $oForm->setTag('textarea', 'class', 'input75');
 
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
             $oForm->isButtonDel = 1;
@@ -201,6 +203,7 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= $oForm->field("hidden", GW_TARGET, GW_T_DICT);
             $oForm->unsetTag('select');
         } else {
+            $oForm->setTag('input', 'class', 'input75');
             $oForm->setTag('select', 'class', 'input75');
 
             /**
@@ -215,6 +218,10 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_active]', $vars['is_active']) . '</td>' .
                 '<td class="' . $v_class_2 . '">' . '<label for="' . $oForm->text_field2id('arPost[is_active]') . '">' . $this->oL->m('1320') . '</label></td>' .
+                '</tr>';
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_dict_as_index]', $vars['is_dict_as_index']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_dict_as_index]') . '">' . $this->oL->m('is_dict_as_index') . '</label></td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('dict_name') . ':' . $ar_req_msg['title'] . '</td>' .
@@ -348,17 +355,22 @@ class gw_addon_dicts_admin extends gw_addon
             $oForm->setTag('input', 'class', '');
             $oForm->setTag('input', 'dir', '');
             $oForm->setTag('input', 'size', '');
+            $oForm->setTag('checkbox', 'onchange', "const secondRow = this.form.elements['arPost[is_show_aazz]']; if (!this.checked) { secondRow.checked = false; } secondRow.disabled = !this.checked;");
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_az]', $vars['is_show_az']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="arPost_is_show_az_">' . $this->oL->m('allow_letters') . '</label></td>' .
                 '</tr>';
+            $show_alphabet = !empty($vars['is_show_az']);
+            if (!$show_alphabet) {
+                $oForm->setTag('checkbox', 'disabled', 'disabled');
+            }
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_aazz]', $show_alphabet && $vars['is_show_aazz']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="arPost_is_show_aazz_">' . $this->oL->m('allow_letters_second_row') . '</label></td>' .
+                '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_full]', $vars['is_show_full']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="arPost_is_show_full_">' . $this->oL->m('is_show_full') . '</label></td>' .
-                '</tr>';
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_tooltip_defn]', $vars['is_show_tooltip_defn']) . '</td>' .
-                '<td class="' . $v_class_2 . '"><label for="arPost_is_show_tooltip_defn_">' . $this->oL->m('1045') . '</label></td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_show_authors]', $vars['is_show_authors']) . '</td>' .
@@ -462,6 +474,9 @@ class gw_addon_dicts_admin extends gw_addon
             unset($arFields[1], $arFields[-1], $arFields[-2], $arFields[-3], $arFields[-4], $arFields[-5]);
             $arFieldsStr = [];
             foreach ($arFields as $k => $v) {
+                if (in_array($v[0], ['phone', 'address'], true)) {
+                    continue;
+                }
                 $fieldname = 'is_' . $v[0];
                 $vars[$fieldname] = isset($vars[$fieldname]) ? $vars[$fieldname] : 0;
                 $arFieldsStr[] = '<table cellspacing="0" cellpadding="0" border="0" width="100%">' .
@@ -521,20 +536,16 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_created') . ':</td>' .
-                '<td class="' . $v_class_2 . '">' . htmlFormSelectDate("arPost[date_created]", date("YmdHis", $vars['date_created'])) . '</td>' .
+                '<td class="' . $v_class_2 . '"><div class="dict-system-value">' . htmlFormSelectDate("arPost[date_created]", date("YmdHis", $vars['date_created'])) . '</div></td>' .
                 '</tr>';
-            $str_form .= '<tr>' .
+            $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_modif') . ':</td>' .
-                '<td class="disabled">' . date_extract_int($vars['date_modified'], "%d %F %Y %H:%i") . '&#160;</td>' .
+                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . date_extract_int($vars['date_modified'], "%d %F %Y %H:%i") . '&#160;</div></td>' .
                 '</tr>';
             /* The database table name is set by the system and cannot be changed */
-            $str_form .= '<tr>' .
+            $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('sysname') . ':</td>' .
-                '<td class="disabled">' . textcodetoform($vars['tablename']) . '</td>' .
-                '</tr>';
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_dict_as_index]', $vars['is_dict_as_index']) . '</td>' .
-                '<td class="' . $v_class_2 . '"><label for="arPost_is_dict_as_index_">' . $this->oL->m('is_dict_as_index') . '</label></td>' .
+                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . textcodetoform($vars['tablename']) . '</div></td>' .
                 '</tr>';
             $str_form .= '</tbody></table>';
 
@@ -546,7 +557,6 @@ class gw_addon_dicts_admin extends gw_addon
         }
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', 'id', $this->gw_this['vars']['id']);
         $str_form .= $oForm->field('hidden', 'post', 1);
         $str_form .= $str_hidden;
@@ -601,4 +611,3 @@ $oAddonAdm = new gw_addon_dicts_admin;
 $oAddonAdm->alpha();
 /* Do not load old components */
 $pathAction = '';
-

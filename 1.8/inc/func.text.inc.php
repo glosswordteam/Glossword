@@ -543,6 +543,116 @@ function text_hex2bin($s)
     return pack("H" . strlen($s), $s);
 }
 
+/** Split usage examples on any textarea line ending, ignoring blank lines. */
+function gw_split_usage_lines(string $value): array
+{
+    return array_filter(preg_split('/\r\n|\n|\r/', $value), static fn ($line) => trim($line) !== '');
+}
+
+/** Expand legacy multiline usage elements without rewriting other definition content. */
+function gw_normalize_usage_xml(string $xml): string
+{
+    return preg_replace_callback(
+        '~<usg>(<!\[CDATA\[.*?\]\]>|.*?)</usg>|<!\[CDATA\[.*?\]\]>(*SKIP)(*F)~s',
+        static function (array $match): string {
+            $value = $match[1];
+            if (!str_contains($value, "\n") && !str_contains($value, "\r")) {
+                return $match[0];
+            }
+            $is_cdata = str_starts_with($value, '<![CDATA[') && str_ends_with($value, ']]>');
+            if ($is_cdata) {
+                $value = substr($value, 9, -3);
+            }
+            $result = '';
+            foreach (gw_split_usage_lines($value) as $line) {
+                $result .= '<usg>' . ($is_cdata ? '<![CDATA[' . $line . ']]>' : $line) . '</usg>';
+            }
+            return $result;
+        },
+        $xml,
+    ) ?? $xml;
+}
+
+/** Load multilingual import aliases and export labels in the dictionary's default locale. */
+function gw_get_xml_lang_maps(int $id_dict, string $dict_locale): array
+{
+    global $oDb, $sys;
+
+    $locale = $dict_locale ?: $sys['locale_name'];
+
+    $abbr_table = gw_get_tbl_name('abbr');
+    $phrase_table = gw_get_tbl_name('abbr_phrase');
+    $rows = $oDb->sqlExec("SELECT a.id_abbr, a.id_group, p.id_lang, p.abbr_short
+        FROM `$abbr_table` AS a JOIN `$phrase_table` AS p ON a.id_abbr = p.id_abbr
+        WHERE a.is_active = 1 AND a.id_group IN (1, 2, 3, 4, 5) AND a.id_dict IN (0, $id_dict)
+        ORDER BY p.id_abbr_phrase");
+
+    $aliases = [];
+    $locale_ids = [];
+    $locale_labels = [];
+    foreach ($rows as $row) {
+        $label = trim($row['abbr_short']);
+        if ($label === '' || $label === '--' || ctype_digit($label)) {
+            continue;
+        }
+        $id = sprintf('%03d', $row['id_abbr']);
+        $tag = (int) $row['id_group'] === 4 ? 'trns' : 'abbr';
+        if ($row['id_lang'] === $locale) {
+            $ids =& $locale_ids[$tag];
+            $locale_labels[$tag][$id][] = $label;
+        } else {
+            $ids =& $aliases[$tag];
+        }
+        if (!array_key_exists($label, $ids ?? [])) {
+            $ids[$label] = $id;
+        } elseif ($ids[$label] !== $id) {
+            $ids[$label] = null;
+        }
+        unset($ids);
+    }
+
+    $import_ids = [];
+    $export_labels = [];
+    foreach (['abbr', 'trns'] as $tag) {
+        $import_ids[$tag] = ($locale_ids[$tag] ?? []) + ($aliases[$tag] ?? []);
+        foreach ($locale_labels[$tag] ?? [] as $id => $labels) {
+            foreach ($labels as $label) {
+                if ($locale_ids[$tag][$label] === (string) $id) {
+                    $export_labels[$tag][$id] = $label;
+                    break;
+                }
+            }
+        }
+    }
+
+    return [$import_ids, $export_labels];
+}
+
+/** Rewrite abbreviation and translation attributes without reserializing the definition or its CDATA. */
+function gw_replace_xml_lang_labels(string $xml, array $labels, bool $is_export): string
+{
+    $pattern = <<<'REGEX'
+    ~<!\[CDATA\[.*?\]\]>|<!--.*?-->|<\?.*?\?>
+    |(<(abbr|trns)(?:\s+[^\s=<>/]+\s*=\s*(?:"[^"]*"|'[^']*'))*?\s+lang\s*=\s*)(["'])(.*?)\3~sx
+    REGEX;
+
+    return preg_replace_callback($pattern, static function (array $match) use ($labels, $is_export): string {
+        if (!isset($match[4])) {
+            return $match[0];
+        }
+        $value = trim(html_entity_decode($match[4], ENT_QUOTES | ENT_XML1, 'UTF-8'));
+        if ($is_export && ctype_digit($value)) {
+            $value = str_pad(ltrim($value, '0'), 3, '0', STR_PAD_LEFT);
+        }
+        $label = $labels[$match[2]][$value] ?? null;
+        if ($label === null) {
+            return $match[0];
+        }
+
+        return $match[1] . $match[3] . htmlspecialchars($label, ENT_QUOTES | ENT_XML1, 'UTF-8') . $match[3];
+    }, $xml) ?? $xml;
+}
+
 /* */
 function gw_text_parse_href($t)
 {
@@ -1176,6 +1286,19 @@ function text2keywords_crc($text, $min_length = 1, $max_length = 25, $encoding =
 function text_normalize($t)
 {
     $t = str_replace(['<![CDATA', ']]>'], ' ', $t);
+
+    // Unicode normalization via PHP intl (ICU) for consistent search and indexing.
+    // Handles compatibility forms and diacritics (e.g. ḥ → h after stripping marks).
+    // Falls back silently if the intl extension is not available.
+    if (class_exists('Normalizer')) {
+        $normalized = Normalizer::normalize($t, Normalizer::FORM_KD);
+        if ($normalized !== false) {
+            $t = $normalized;
+            // Remove combining marks for diacritic-insensitive matching
+            $t = preg_replace('/\p{M}/u', '', $t);
+        }
+    }
+
     global $oCase;
     return $oCase->nc($oCase->rm_($t));
 }
@@ -1602,7 +1725,7 @@ function validatePostWalk($a, $reqFieldsA = [])
 ## HTML-library
 ## (C) 1999 Dmitry Shilnikov
 /**
- * Universal function for date selection.
+ * Render date controls and preserve the selected year even outside the recent range.
  *
  * @param string $name field name
  * @param string $val timestamp
@@ -1648,17 +1771,18 @@ function htmlFormSelectDate($name, $val)
                 $strA[0] .= '<option value="0000">0000</option>';
             }
         }
-        $strA[0] .= '<option value="2037">2037</option>';
-        for ($y = (date("Y") + 1); $y > (date("Y") - 7); $y--) {
-            // autoselect
-            if ($rowDate[1] == $y) {
-                $s = ' selected="selected"';
-            } else {
-                $s = "";
-            }
-            $strA[0] .= '<option value="' . $y . '"' . $s . '>' . $y . '</option>';
+        $current_year = (int) date('Y');
+        $years = [2037, 1970, ...range($current_year + 1, $current_year - 6)];
+        if ($rowDate[1] !== '0000') {
+            $years[] = (int) $rowDate[1];
         }
-        $strA[0] .= '<option value="1970">1970</option>';
+        $years = array_unique($years);
+        rsort($years, SORT_NUMERIC);
+        foreach ($years as $year) {
+            $year_label = sprintf('%04d', $year);
+            $selected = $rowDate[1] === $year_label ? ' selected="selected"' : '';
+            $strA[0] .= '<option value="' . $year_label . '"' . $selected . '>' . $year_label . '</option>';
+        }
         $strA[0] .= '</select>';
         // Month select #-------------------------------------------------
         $strA[1] = '<select name="' . $rowName['1'] . 'M' . $rowName['2'] . '" class="input">';
@@ -1728,6 +1852,4 @@ function htmlFormSelectDate($name, $val)
     }
     return $str;
 }
-
-
 

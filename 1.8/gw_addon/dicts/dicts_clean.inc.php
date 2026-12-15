@@ -92,6 +92,7 @@ $arQ[] = 'TRUNCATE `' . $arDictParam['tablename'] . '`';
 $arQ[] = $this->oSqlQ->getQ('del-by-dict_id', TBL_MAP_USER_TERM, $this->gw_this['vars']['id']);
 $arQ[] = $this->oSqlQ->getQ('del-wordmap-by-dict', $this->gw_this['vars']['id']);
 $arQ[] = sprintf('DELETE FROM `%s` WHERE id_dict = "%d"', $this->sys['tbl_prefix'] . 'history_terms', $this->gw_this['vars']['id']);
+$arQ[] = sprintf('DELETE FROM `%s` WHERE `id_dict` = "%d"', gw_get_tbl_name('status_history'), (int) $this->gw_this['vars']['id']);
 $arQ[] = sprintf('UPDATE `%s` SET int_terms = 0, int_terms_total = 0, int_bytes = 0 WHERE `id` = "%d"', $this->sys['tbl_prefix'] . 'dict', $this->gw_this['vars']['id']);
 /* */
 $arQ[] = 'ALTER TABLE `' . $arDictParam['tablename'] . '` AUTO_INCREMENT=1';

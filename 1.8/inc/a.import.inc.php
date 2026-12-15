@@ -29,8 +29,6 @@ if (!defined('IN_GW')) {
 			<antonym><![CDATA[antonym]]></antonym>
 			<see><![CDATA[see]]></see>
 			<src><![CDATA[src]]></src>
-			<address><![CDATA[address]]></address>
-			<phone><![CDATA[phone]]></phone>
 		</defn>
 	</line>
  */
@@ -53,7 +51,7 @@ function text_parse_csv_column_input($t)
  */
 function gw_import_xml()
 {
-	global $oSess, $oDb, $oCase, $oSqlQ, $oFunc;
+	global $oSess, $oDb, $oCase, $oSqlQ, $oFunc, $oL;
 	global $sys, $str, $arReq, $arFields, $vars, $arBroken, $gw_this, $arDictParam;
 	global $file_location, $arStatus, $xml_file;
 
@@ -292,6 +290,7 @@ function gw_import_xml()
 		$str .= '<br />';
 		return;
 	}
+	[$lang_ids] = gw_get_xml_lang_maps((int) $arDictParam['id'], (string) $arDictParam['lang']);
 	/* For each raw <line> */
 	foreach ($ar_lines_raw as $k_raw => $v_raw)
 	{
@@ -325,6 +324,7 @@ function gw_import_xml()
 		$arXmlLine = $arXmlLine[0];
 		$qT = $arTermMap = $arQ = [];
 		$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
+		$id_status_import_prev = null;
 		$ar_keywords_raw = $ar_keywords = [];
 		if (!isset($arXmlLine['children'])) { continue; }
 		foreach ($arXmlLine['children'] as $k2 => $v2)
@@ -364,11 +364,20 @@ function gw_import_xml()
 						$qT['term_uri'] = $qT['id'].'-';
 					}
 					/* */
-					$is_active_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
-					$qT['is_active'] = ($is_active_attr === '') ? 1 : intval($is_active_attr);
-					$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? $qT['is_active'] : 0;
-					$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
-					$qT['is_complete'] = ($is_complete_attr === '') ? 1 : intval($is_complete_attr);
+					$id_status_attr = $oDom->get_attribute('id_status', $v2['tag'], $v2);
+					if ($id_status_attr === '') {
+						$id_status_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
+						$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
+						$legacy_status = ($id_status_attr === '') ? 1 : (int) $id_status_attr;
+						if ($is_complete_attr !== '' && (int) $is_complete_attr === 0 && $legacy_status !== 3) {
+							$id_status_attr = 2;
+						}
+					}
+					$qT['id_status'] = ($id_status_attr === '') ? 1 : intval($id_status_attr);
+					// Import without publishing must not change an already non-public status.
+					if ($qT['id_status'] === 1 && empty($gw_this['vars']['arPost']['is_active'])) {
+						$qT['id_status'] = 0;
+					}
 #prn_r( $qT );
 					$str_term_filtered = $oCase->nc($str_term_filtered);
 					$str_term_filtered = gw_text_wildcards($str_term_filtered);
@@ -413,12 +422,14 @@ function gw_import_xml()
 									2) to prevent SQL-table defragmentation
 								*/
 								$id_term_old = $arV['id'];
+								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 								$is_term_exists = 1;
 								break;
 							}
 							/* Strict search returns only the same term */
 							if ($is_strict_search)
 							{
+								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 								$is_term_exists = 1;
 								break;
 							}
@@ -429,6 +440,7 @@ function gw_import_xml()
 							/* Keywords from imported Term ID and from existent Term ID are the same */
 							if (implode('', $ar_keywords[1]) == implode('', $ar_kw_existent_term))
 							{
+								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 								$is_term_exists = 1;
 								break;
 							}
@@ -477,7 +489,7 @@ function gw_import_xml()
 					$qT['defn'] = str_replace('</glossword>', '', $qT['defn']);
 					$qT['defn'] = str_replace('<glossword>', '', $qT['defn']);
 					$qT['defn'] = preg_replace("/<glossword(.*?)>/", '', $qT['defn']);
-					$qT['defn'] = trim($qT['defn']);
+					$qT['defn'] = gw_replace_xml_lang_labels(trim($qT['defn']), $lang_ids, false);
 
 					/* Fix htmlspecial characters */
 					$qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
@@ -560,6 +572,21 @@ function gw_import_xml()
 			$qT['keywords'] = serialize($ar_keywords);
 			unset($qT['id']);
 			$arQ[] = gw_sql_insert($qT, $sys['tbl_prefix'].'history_terms', 1);
+
+			/* Record status transition for the audit log (XML import).
+			   Skipped automatically when the new status equals the previous one. */
+			$history_sql = gw_record_status_history(
+				(int) $arDictParam['id'],
+				(int) $qT['id_term'],
+				isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
+				(int) $oSess->user_get('id_user'),
+				(int) $sys['time_now_gmt_unix'],
+				'import_xml',
+				$id_status_import_prev
+			);
+			if ($history_sql !== '') {
+				$arQ[] = $history_sql;
+			}
 		}
 		++$gw_this['vars']['int_items_passed'];
 
@@ -573,7 +600,10 @@ function gw_import_xml()
 			/* Post queries */
 			foreach ($arQ as $qk => $qv)
 			{
-				$oDb->sqlExec($qv);
+				if (!$oDb->sqlExec($qv)) {
+					$arStatus[] = $oL->m('import_db_error');
+					break;
+				}
 			}
 		}
 		/* Limit execution time */
@@ -979,6 +1009,7 @@ function gw_import_csv()
 
 		$qT = $arTermMap = $arQ = [];
 		$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
+		$id_status_import_prev = null;
 		$qT['id'] = $arData[$uid]['id'];
 		/* The ID is an integer, 0 when the CSV column is empty */
 		if (!$qT['id'])
@@ -1019,12 +1050,14 @@ function gw_import_csv()
 				if ($arV['id'] == $qT['id'])
 				{
 					$id_term_old = $arV['id'];
+					$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 					$is_term_exists = 1;
 					break;
 				}
 				/* Strict search returns only the same term */
 				if ($is_strict_search)
 				{
+					$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 					$is_term_exists = 1;
 					break;
 				}
@@ -1037,6 +1070,7 @@ function gw_import_csv()
 				sort($ar_kw_existent_term);
 				if (implode('', $ar_keywords[$uid][1]) == implode('', $ar_kw_existent_term))
 				{
+					$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
 					$is_term_exists = 1;
 					break;
 				}
@@ -1087,8 +1121,7 @@ function gw_import_csv()
 			}
 		}
 		/* */
-		$qT['is_active'] = ($gw_this['vars']['arPost']['is_active']) ? 1 : 0;
-		$qT['is_complete'] = 1;
+		$qT['id_status'] = empty($gw_this['vars']['arPost']['is_active']) ? 0 : 1;
 		$qT['id_user'] = $oSess->user_get('id_user');
 		$qT['defn'] = text_parse_csv_column_input($arData[$uid]['defn']);
 		$qT['int_bytes'] = strlen($qT['defn']);
@@ -1114,6 +1147,21 @@ function gw_import_csv()
 			$qT['keywords'] = serialize($ar_keywords);
 			unset($qT['id']);
 			$arQ[] = gw_sql_insert($qT, $sys['tbl_prefix'].'history_terms', 1);
+
+			/* Record status transition for the audit log (CSV import).
+			   Skipped automatically when the new status equals the previous one. */
+			$history_sql = gw_record_status_history(
+				(int) $arDictParam['id'],
+				(int) $qT['id_term'],
+				isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
+				(int) $oSess->user_get('id_user'),
+				(int) $sys['time_now_gmt_unix'],
+				'import_csv',
+				$id_status_import_prev
+			);
+			if ($history_sql !== '') {
+				$arQ[] = $history_sql;
+			}
 		}
 		else
 		{
@@ -1132,7 +1180,10 @@ function gw_import_csv()
 			/* Post queries */
 			foreach ($arQ as $qk => $qv)
 			{
-				$oDb->sqlExec($qv);
+				if (!$oDb->sqlExec($qv)) {
+					$arStatus[] = $oL->m('import_db_error');
+					break;
+				}
 			}
 		}
 		unset($ar_keywords[$uid]);
@@ -1444,7 +1495,6 @@ function getFormImport($vars, $runtime = 0, $arBroken = [], $arReq = [])
 	$strForm .= $oForm->field('hidden', 'id', $gw_this['vars']['id']);
 	$strForm .= $oForm->field('hidden', GW_TARGET, GW_T_TERMS);
 	$strForm .= $oForm->field('hidden', GW_ACTION, GW_A_IMPORT);
-	$strForm .= $oForm->field('hidden', $oSess->sid, $oSess->id_sess);
 	if ($gw_this['vars']['arPost'][GW_ACTION] == GW_A_ADD)
 	{
 		$strForm .= $oForm->field("hidden", 'arPost['.GW_ACTION.']', GW_A_ADD);
@@ -1484,7 +1534,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		if ($vars['format'] == '') { $vars['format'] = 'csv'; }
 
 		$this->str .= getFormImport($vars, 0, 0, []);
-		$arHelpMap['XML'] = gw_htmlspecialchars_ltgt('<line><term t1="T" t2="E" is_active="1" id="1"><![CDATA[term]]></term><defn><trsp><![CDATA[trsp]]></trsp> <abbr><![CDATA[abbr]]></abbr> <trns><![CDATA[trns]]></trns><![CDATA[defn]]> <usg><![CDATA[usg]]></usg> <syn><![CDATA[syn]]></syn> <antonym><![CDATA[antonym]]></antonym> <see><![CDATA[see]]></see> <src><![CDATA[src]]></src> <address><![CDATA[address]]></address> <phone><![CDATA[phone]]></phone></defn></line>');
+		$arHelpMap['XML'] = gw_htmlspecialchars_ltgt('<line><term t1="T" t2="E" is_active="1" id="1"><![CDATA[term]]></term><defn><trsp><![CDATA[trsp]]></trsp> <abbr><![CDATA[abbr]]></abbr> <trns><![CDATA[trns]]></trns><![CDATA[defn]]> <usg><![CDATA[usg]]></usg> <syn><![CDATA[syn]]></syn> <antonym><![CDATA[antonym]]></antonym> <see><![CDATA[see]]></see> <src><![CDATA[src]]></src></defn></line>');
 		if (function_exists('xslt_create'))
 		{
 			$arHelpMap['validate'] = 'tip011';

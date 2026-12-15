@@ -118,6 +118,10 @@ $ar_query[] = gw_sql_delete(
     $this->sys['tbl_prefix'] . 'history_terms',
     ['id_dict' => $dict_id]
 );
+$ar_query[] = gw_sql_delete(
+    gw_get_tbl_name('status_history'),
+    ['id_dict' => $dict_id]
+);
 $ar_query[] = gw_sql_update(
     ['id_dict' => 0],
     $this->sys['tbl_prefix'] . 'abbr',

@@ -50,7 +50,7 @@ $oSqlQ->set_suffix('-' . $sys['db_type'] . '410');
 /* Append system settings */
 $sys = array_merge($sys, gw_get_settings());
 /* Fill empty settings */
-$sys['visualtheme'] = isset($sys['visualtheme']) ? $sys['visualtheme'] : 'gw_brand';
+$sys['visualtheme'] = isset($sys['visualtheme']) ? $sys['visualtheme'] : 'intelligence';
 /* Auto time for server  */
 $sys['time_now'] = isset($_SERVER['REQUEST_TIME']) ? $_SERVER['REQUEST_TIME'] : time();
 $sys['time_now_gmt_unix'] = $sys['time_now'] - date('Z');
@@ -157,6 +157,11 @@ $oGlobals->do_default($gw_this['vars']['d'], 0);
 $oGlobals->do_default($gw_this['vars']['uri'], '');
 
 /* Security: normalize request routing arguments */
+if (($gw_this['vars']['id_srch'] ?? '') !== '' && !gw_is_valid_search_id($gw_this['vars']['id_srch'])) {
+    http_response_code(400);
+    exit;
+}
+$gw_this['vars']['id_srch'] ??= '';
 $gw_this['vars'][GW_ACTION] = strtolower(trim($gw_this['vars'][GW_ACTION]));
 $gw_this['vars'][GW_TARGET] = strtolower(trim($gw_this['vars'][GW_TARGET]));
 $gw_this['vars'][GW_ACTION] = preg_replace('/[^a-z0-9_\-]/', '', $gw_this['vars'][GW_ACTION]);
@@ -313,22 +318,12 @@ if ($gw_this['vars']['visualtheme'] == '') {
             $gw_this['vars']['visualtheme'] = $gw_this['cookie']['gw_visualtheme'];
         }
     }
-} else {
-    if (isset($gw_this['vars']['is']['save_visualtheme'])
-        && $gw_this['vars']['is']['save_visualtheme']) {
-        /* Save custom theme, set cookie */
-        gw_set_cookie('gw_visualtheme', $gw_this['vars']['visualtheme'], 0);
-        gw_set_cookie('gw_is_save_visualtheme', 1, 0);
-        $gw_this['cookie']['gw_visualtheme'] = $gw_this['vars']['visualtheme'];
-        $gw_this['cookie']['gw_is_save_visualtheme'] = 1;
-    } else {
-        if ($gw_this['vars']['srch'] == '') {
-            gw_set_cookie('gw_visualtheme', '', 0);
-            gw_set_cookie('gw_is_save_visualtheme', '', 0);
-            $gw_this['cookie']['gw_visualtheme'] = '';
-            $gw_this['cookie']['gw_is_save_visualtheme'] = '';
-        }
-    }
+} elseif (!empty($gw_this['vars']['is']['save_visualtheme'])) {
+    /* A theme preview must not overwrite the saved selection. */
+    gw_set_cookie('gw_visualtheme', $gw_this['vars']['visualtheme'], 0);
+    gw_set_cookie('gw_is_save_visualtheme', 1, 0);
+    $gw_this['cookie']['gw_visualtheme'] = $gw_this['vars']['visualtheme'];
+    $gw_this['cookie']['gw_is_save_visualtheme'] = 1;
 }
 
 $gw_this['vars']['is']['save_visualtheme'] =
@@ -575,6 +570,15 @@ if (GW_DEBUG) {
 /* Compile HTML-template */
 $oTpl->parse();
 $str_output = $oTpl->output();
+/* Version stock stylesheet links in legacy headers without changing saved templates. */
+$css_rev = $oTpl->getVal('v:css_rev');
+if ($css_rev) {
+    $css_query = '/css.php?t=' . $oTpl->getVal('v:visualtheme') . '&amp;dir=' . $oTpl->getVal('v:text_direction');
+    foreach (array_unique([$sys['path_css_script'], $sys['server_dir']]) as $css_path) {
+        $css_href = 'href="' . $css_path . $css_query;
+        $str_output = str_replace($css_href . '"', $css_href . '&amp;v=' . $css_rev . '"', $str_output);
+    }
+}
 /* Process text filters */
 if (!$sys['is_debug_output'] && is_array($sys['filters_output'])) {
     foreach ($sys['filters_output'] as $k => $v) {

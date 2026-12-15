@@ -57,7 +57,7 @@ function gw_get_stopwords($dict_params)
 
 
 /**
- * Main function for searching terms.
+ * Search terms (published only on the web) and redirect single web phrase matches to the term page.
  *
  * @param    string  $q Search query string
  * @param    array   $ar_dict_ids Dictionary IDs
@@ -177,7 +177,9 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 	#exit;
 	// Assign `Unique ID' to query.
 	// Already uppercased, without stopwords, without special symbols, alphabetically sorted. Nice.
-	$tmp['arCache']['id_srch'] = md5( implode( '', $a_keywords ) . implode( '', $ar_dict_ids ) . $tmp['arCache']['srch_settings']['in'] . $a_search_params['adv'] );
+	/* Keep public results separate from admin and pre-filter search cache entries. */
+	$cache_scope = GW_IS_BROWSE_WEB ? 'public-published:' : '';
+	$tmp['arCache']['id_srch'] = md5( $cache_scope . implode( '', $a_keywords ) . implode( '', $ar_dict_ids ) . $tmp['arCache']['srch_settings']['in'] . $a_search_params['adv'] );
 	// -----------------------------------------------
 	// Check for an existent query, if exists, get results and add hits + 1
 	if ( $sys['is_cache_search'] && $a_search_params['adv'] != 'phrase' )
@@ -215,33 +217,38 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 				break;
 			case 0:
 				/* Search in definitions only */
-				$sql_term_match = 'AND m.term_match != "1" AND t.is_active != "3"';
-				$sql_term_match_all = 'WHERE t.is_active != "3"';
+				$sql_term_match = 'AND m.term_match != "1" AND t.id_status != "3"';
+				$sql_term_match_all = 'WHERE t.id_status != "3"';
 				break;
 			case 100:
 				/* Search in unapproved */
 #				$sql_table_match = ', `'.$arDictParam['tablename'].'` AS dict';
-				$sql_term_match = 'AND m.term_match = "1" AND t.is_active = "0" AND t.id = m.term_id';
-				$sql_term_match_all = 'WHERE t.is_active = "0"';
+				$sql_term_match = 'AND m.term_match = "1" AND t.id_status = "0" AND t.id = m.term_id';
+				$sql_term_match_all = 'WHERE t.id_status = "0"';
 				break;
 			case 101:
-				/* Search in incomplete */
+				/* Search in terms waiting for review */
 #				$sql_table_match = ', `'.$arDictParam['tablename'].'` AS dict';
-				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.is_complete = "0"';
-				$sql_term_match_all = 'WHERE t.is_complete = "0" AND t.is_active != "3"';
+				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.id_status = "2"';
+				$sql_term_match_all = 'WHERE t.id_status = "2"';
 				break;
 			case 102:
 				/* Search in removed terms */
 				/* Allow definitions */
 				#$sql_table_match = ', `'.$arDictParam['tablename'].'` AS dict';
-				$sql_term_match = 'AND t.id = m.term_id AND t.is_active = "3"';
-				$sql_term_match_all = 'WHERE t.is_active = "3"';
+				$sql_term_match = 'AND t.id = m.term_id AND t.id_status = "3"';
+				$sql_term_match_all = 'WHERE t.id_status = "3"';
 				break;
 			case 103:
-				/* Search in published (approved) terms only */
+				/* Search in published terms */
 				#$sql_table_match = ', `'.$arDictParam['tablename'].'` AS dict';
-				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.is_active = "1"';
-				$sql_term_match_all = 'WHERE t.is_active = "1"';
+				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.id_status = "1"';
+				$sql_term_match_all = 'WHERE t.id_status = "1"';
+				break;
+			case 104:
+				/* Search in approved terms */
+				$sql_term_match = 'AND m.term_match = "1" AND t.id = m.term_id AND t.id_status = "4"';
+				$sql_term_match_all = 'WHERE t.id_status = "4"';
 				break;
 			default:
 				/* Search by fields */
@@ -249,9 +256,13 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 				{
 					$tmp['arIn'][] = (int) $inV;
 				}
-				$sql_term_match = 'AND m.term_match IN (' . implode( ', ', $tmp['arIn'] ) . ') AND t.is_active != "3"';
-				$sql_term_match_all = 'WHERE t.is_active != "3"';
+				$sql_term_match = 'AND m.term_match IN (' . implode( ', ', $tmp['arIn'] ) . ') AND t.id_status != "3"';
+				$sql_term_match_all = 'WHERE t.id_status != "3"';
 				break;
+		}
+
+		if (GW_IS_BROWSE_WEB) {
+			$sql_term_match .= ' AND t.id_status = "1"';
 		}
 
 #		prn_r( $sql_term_match );
@@ -304,6 +315,9 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 			}
 			else /* usual search */
 			{
+				if (GW_IS_BROWSE_ADMIN) {
+					$sql_term_match .= ' AND t.id_status != "3"';
+				}
                 foreach ($ar_dict_ids as $id_dict) {
 					/* Go for each word */
                     foreach ($a_keywords as $keyword) {
@@ -335,9 +349,6 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 						/* */
                         $sql_word_srch = "k.word_text LIKE '" . $sql_like . "' ESCAPE '\\\\'";
                         $sql_table_match = ', `' . $tmp['arDictParam'][$id_dict]['tablename'] . '` as t';
-						/* 1.8.7: Exclude removed terms */
-						$sql_term_match .= ' AND t.is_active != "3" ';
-
 						/* Main search query */
 						if ( $a_search_params['adv'] == 'phrase' )
 						{
@@ -579,25 +590,21 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 		$oDb->sqlExec( $sql );
 	}
 
-	/* Only one term found, redirect to that term */
-	if ( GW_IS_BROWSE_WEB
-			&& $a_search_params['adv'] == 'phrase'
-			&& isset( $tmp['arCache']['srch_settings']['results'] )
-			&& ($tmp['arCache']['found'] == 1 || !empty( $arSql ))
-	)
-	{
-		$tmp['arCache']['srch_settings'] = unserialize( $tmp['arCache']['srch_settings'] );
-		foreach ($tmp['arCache']['srch_settings']['results'] as $id_dict => $id_term)
-		{
-			gwtk_header( $sys['server_proto'] . $sys['server_host'] .
-					$oHtml->url_normalize(
-							$sys['page_index'] . '?' .
-							GW_ACTION . '=' . GW_T_TERM . '&' .
-							GW_ID_DICT . '=' . $arDictParam['uri'] . '&' .
-							GW_TARGET . '=' . urlencode( $id_term_redirect )
-					), $sys['is_delay_redirect'], __FILE__, __LINE__
-			);
-		}
+	/* Use the collected results; srch_settings has already been serialized. */
+	if (GW_IS_BROWSE_WEB && $a_search_params['adv'] === 'phrase' && $tmp['arCache']['found'] === 1) {
+		$id_dict = array_key_first($tmp['arResults']);
+		$term_target = $id_term_redirect ?: $tmp['arResults'][$id_dict];
+		gwtk_header(
+			$sys['server_proto'] . $sys['server_host'] . $oHtml->url_normalize(
+				$sys['page_index'] . '?' .
+				GW_ACTION . '=' . GW_T_TERM . '&' .
+				GW_ID_DICT . '=' . $tmp['arDictParam'][$id_dict]['uri'] . '&' .
+				GW_TARGET . '=' . urlencode($term_target)
+			),
+			$sys['is_delay_redirect'],
+			__FILE__,
+			__LINE__
+		);
 	}
 	$tmp['redirect_url'][] = 'id_srch=' . $tmp['arCache']['id_srch'];
 	$tmp['redirect_url'][] = GW_ACTION . '=' . GW_A_SEARCH;
@@ -620,26 +627,57 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 
 
 /**
- *
+ * Render a saved search page using current publication statuses for public results.
  */
 function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 {
 	global $oDb, $oSqlQ, $oHtml, $oFunc, $oL, $oSess, $oTpl;
 	global $sys, $strict, $gw_this, $ar_theme;
 	global $arTplVars, $arDictParam;
+	$strA = ['found' => 0, 'found_total' => 0, 'q' => '', 'cur_id_dict' => 0, 'hits' => 0, 'time' => 0];
+	if (!gw_is_valid_search_id($id_srch)) {
+		return $strA;
+	}
 	if ( (mt_rand() % 100) < $sys['prbblty_tasks'] )
 	{
 		/* Clean old search results */
 		gw_search_cleanup();
 	}
 # header('Content-Type: text/html; charset=UTF-8');
-	/* Select an existent query */
-	$arSql = $oDb->sqlExec( $oSqlQ->getQ( 'srch-result-id', $id_srch ) );
-	$strA = array ( 'found' => 0, 'found_total' => 0, 'q' => '', 'cur_id_dict' => 0, 'hits' => 0, 'time' => 0 );
-	$arSql = isset( $arSql[0] ) ? $arSql[0] : array ( 'srch_settings' => 'a:0:{}' );
+	/* Fetch saved results and their localized preview labels in one query. */
+	$locale = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
+	$preview_abbr_sql = $oSqlQ->getQ('preview-abbr-select', gw_text_sql($locale));
+	$arSql = $oDb->sqlExec($oSqlQ->getQ('srch-result-id', $preview_abbr_sql, $id_srch));
+	$arSql = $arSql[0] ?? [];
+	$preview_abbr = gw_decode_preview_abbr($arSql['preview_abbr'] ?? null);
+	unset($arSql['preview_abbr']);
 	/* insert all settings into the common array */
-	$arSql = array_merge( $arSql, unserialize( $arSql['srch_settings'] ) );
+	$settings = @unserialize($arSql['srch_settings'] ?? '', ['allowed_classes' => false]);
+	if (is_array($settings)) {
+		$arSql = array_merge($arSql, $settings);
+	}
 	$arSql = array_merge( $strA, $arSql );
+	if (GW_IS_BROWSE_WEB && !empty($arSql['results'])) {
+		/* Saved IDs can include terms that are no longer published. Filter before counting and paging. */
+		$arSql['found'] = 0;
+		foreach ($arSql['results'] as $dict_id => $term_ids) {
+			$dict_params = gw_get_dict_param($dict_id);
+			if (empty($dict_params) || $term_ids === '') {
+				unset($arSql['results'][$dict_id]);
+				continue;
+			}
+
+			$term_ids = implode(',', array_map('intval', explode(',', $term_ids)));
+			$visible_terms = $oDb->sqlExec($oSqlQ->getQ('get-published-term-ids', $dict_params['tablename'], $term_ids));
+			if (empty($visible_terms)) {
+				unset($arSql['results'][$dict_id]);
+				continue;
+			}
+
+			$arSql['results'][$dict_id] = implode(',', array_column($visible_terms, 'term_id'));
+			$arSql['found'] += count($visible_terms);
+		}
+	}
 	/* No results */
 	if ( empty( $arSql ) || !$arSql['found'] )
 	{
@@ -715,9 +753,13 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	}
 	else
 	{
+		$page_limit = $arDictParam['page_limit_search'];
+		if ($p < 1 || $p > ceil($arSql['found'] / $page_limit)) {
+			$p = $gw_this['vars']['p'] = 1;
+		}
 		$arResults = $oDb->sqlExec(
 						$oSqlQ->getQ( 'get-terms-in', $str_compare, $str_compare, $str_compare, $str_compare, $tmp['arDictParam'][$id_dict]['tablename'], $str_terms, $arDictParam['az_sql'],
-								$oDb->prn_limit( $arSql['found'], $p, $tmp['arDictParam'][$id_dict]['page_limit_search'] ) ) );
+								$oDb->prn_limit( $arSql['found'], $p, $page_limit ) ) );
 	}
 #prn_r( $arResults );
 	/* change global variables */
@@ -771,6 +813,9 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	$arTplVars['srch']['v:chk_srch_in_both'] = '';
 	$arTplVars['srch']['v:chk_srch_in_term_unapproved'] = '';
 	$arTplVars['srch']['v:chk_srch_in_term_incomplete'] = '';
+	$arTplVars['srch']['v:chk_srch_in_term_removed'] = '';
+	$arTplVars['srch']['v:chk_srch_in_term_approved'] = '';
+	$arTplVars['srch']['v:chk_srch_in_term_status_approved'] = '';
 	if ( $arSql['in'] == -1 )
 	{
 		$arTplVars['srch']['v:chk_srch_in_both'] = ' checked="checked"';
@@ -785,14 +830,26 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	}
 	elseif ( $arSql['in'] == 100 )
 	{
-		$arTplVars['srch']['v:chk_srch_in_term_unapproved'] = ' checked="checked"';
+		$arTplVars['srch']['v:chk_srch_in_term_unapproved'] = ' selected="selected"';
 	}
 	elseif ( $arSql['in'] == 101 )
 	{
-		$arTplVars['srch']['v:chk_srch_in_term_incomplete'] = ' checked="checked"';
+		$arTplVars['srch']['v:chk_srch_in_term_incomplete'] = ' selected="selected"';
+	}
+	elseif ( $arSql['in'] == 102 )
+	{
+		$arTplVars['srch']['v:chk_srch_in_term_removed'] = ' selected="selected"';
+	}
+	elseif ( $arSql['in'] == 103 )
+	{
+		$arTplVars['srch']['v:chk_srch_in_term_approved'] = ' selected="selected"';
+	}
+	elseif ( $arSql['in'] == 104 )
+	{
+		$arTplVars['srch']['v:chk_srch_in_term_status_approved'] = ' selected="selected"';
 	}
 	/* make preview */
-	$arA = gw_sql2defnpreview( $arResults );
+	$arA = gw_sql2defnpreview($arResults, $preview_abbr);
 	/* */
 	$oHtml->setTag( 'a', 'style', 'text-decoration:underline' );
 	/* Resort dictionaries in alphabetic order */
@@ -852,11 +909,14 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 
 		/* Collect data for template */
 		$oTpl->tmp['d']['search_item'][$k1]['v:term_number'] = (($p - 1) * $arDictParam['page_limit_search']) + $k1 + 1;
-		$oTpl->tmp['d']['search_item'][$k1]['v:color_odd_even'] = ($cnt % 2 ) ? $ar_theme['color_2'] : $ar_theme['color_1'];
+
 		$oTpl->tmp['d']['search_item'][$k1]['v:id_term'] = $v1['t_id'];
 		if ( GW_IS_BROWSE_ADMIN )
 		{
-			$oTpl->tmp['d']['search_item'][$k1]['v:status'] = $v1['is_active'] ? '' : '<span class="badge badge-secondary">' . $oL->m( 'not_published' ) . '</span>';
+			$id_status = isset($v1['id_status']) ? (int) $v1['id_status'] : (int) $v1['is_active'];
+			$oTpl->tmp['d']['search_item'][$k1]['v:status'] = function_exists('gw_term_status_badge')
+				? gw_term_status_badge($id_status)
+				: '';
 			/* Term is removed */
 			if ( $v1['is_active'] == 3 )
 			{
@@ -918,7 +978,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 								. '&tid=' . $v1['t_id'], $oL->m( '3_remove' ) );
 			}
 		}
-		$oTpl->tmp['d']['search_item'][$k1]['v:defn'] = text_highlight( $v1['defn'], $arSql['q'], 'UTF-8' );
+		$oTpl->tmp['d']['search_item'][$k1]['v:defn'] = gw_highlight_search_preview($v1['defn'], $arSql['q']);
 		$cnt++;
 	}
 	$oTpl->addVal( 'v:cnt_term_start', (($p - 1) * $arDictParam['page_limit_search']) + 1 );
@@ -970,4 +1030,44 @@ function gw_search_cleanup ()
 					$sys['time_now_gmt_unix'] - ($sys['max_days_searchlog'] * 24) * 3600 );
 	$oDb->sqlExec( $sql );
 	$oDb->sqlExec( 'CHECK TABLE `' . $sys['tbl_prefix'] . 'stat_search`' );
+}
+
+/**
+ * Highlight search terms in a definition preview while keeping translation labels and flags intact.
+ *
+ * @param string $defn Rendered preview HTML from gw_sql2defnpreview().
+ * @param string $query User search query string.
+ *
+ * @return string Highlighted HTML preview.
+ */
+function gw_highlight_search_preview(string $defn, string $query): string
+{
+	if (!str_contains($defn, 'trns-preview-label')) {
+		return text_highlight($defn, $query, 'UTF-8');
+	}
+
+	$tokens = [];
+	$digits = ["\x02", "\x03", "\x04", "\x05"];
+	$masked = preg_replace_callback(
+		'/<span class="trns-preview-label">(?:<img class="trns-flag[^"]*"[^>]*\/>)?[^<]*<\/span>/u',
+		static function (array $match) use (&$tokens, $digits): string {
+			$index = count($tokens);
+			$encoded = '';
+			$value = $index;
+			do {
+				$encoded = $digits[$value & 3] . $encoded;
+				$value >>= 2;
+			} while ($value > 0);
+			$placeholder = "\x06" . $encoded . "\x07";
+			$tokens[$placeholder] = $match[0];
+			return $placeholder;
+		},
+		$defn
+	);
+
+	$highlighted = text_highlight((string) $masked, $query, 'UTF-8');
+
+	return empty($tokens)
+		? $highlighted
+		: str_replace(array_keys($tokens), array_values($tokens), $highlighted);
 }

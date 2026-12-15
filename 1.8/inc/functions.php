@@ -439,6 +439,12 @@ function gw_get_protocol()
     return 'http://';
 }
 
+/** Check the format of a saved search identifier. */
+function gw_is_valid_search_id(mixed $id_srch): bool
+{
+    return is_string($id_srch) && preg_match('/\A[a-f0-9]{32}\z/', $id_srch) === 1;
+}
+
 /**
  * Send a Set-Cookie header with secure defaults (HttpOnly, SameSite=Lax,
  * auto-Secure on HTTPS).

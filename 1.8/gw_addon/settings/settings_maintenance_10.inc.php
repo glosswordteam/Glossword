@@ -94,7 +94,6 @@ function gw_show_form($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $strForm .= $oForm->field('hidden', GW_ACTION, $gw_this['vars'][GW_ACTION]);
     $strForm .= $oForm->field('hidden', GW_TARGET, $gw_this['vars'][GW_TARGET]);
     $strForm .= $oForm->field('hidden', 'w1', $gw_this['vars']['w1']);
-    $strForm .= $oForm->field('hidden', $oSess->sid, $oSess->id_sess);
 
     return $oForm->Output($strForm);
 }
@@ -109,6 +108,12 @@ function gw_do_task($id_old, $id_new, $is_visible = 1)
     $arQ[] = 'UPDATE `' . $sys['tbl_prefix'] . 'wordmap` SET dict_id = "' . $id_new . '" WHERE dict_id = "' . $id_old . '"';
     $arQ[] = 'UPDATE `' . $sys['tbl_prefix'] . 'dict` SET id = "' . $id_new . '" WHERE id = "' . $id_old . '"';
     $arQ[] = 'UPDATE `' . $sys['tbl_prefix'] . 'history_terms` SET id_dict = "' . $id_new . '" WHERE id_dict = "' . $id_old . '"';
+    $arQ[] = sprintf(
+        'UPDATE `%s` SET `id_dict` = "%d" WHERE `id_dict` = "%d"',
+        gw_get_tbl_name('status_history'),
+        (int) $id_new,
+        (int) $id_old
+    );
     $arQ[] = 'UPDATE `' . $sys['tbl_prefix'] . 'map_user_to_term` SET dict_id = "' . $id_new . '" WHERE dict_id = "' . $id_old . '"';
     $arQ[] = 'UPDATE `' . $sys['tbl_prefix'] . 'dict` SET id = "' . $id_new . '" WHERE id = "' . $id_old . '"';
     $arQ[] = 'UPDATE `' . $sys['tbl_prefix'] . 'stat_dict` SET id = "' . $id_new . '" WHERE id = "' . $id_old . '"';

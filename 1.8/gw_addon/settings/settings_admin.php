@@ -339,7 +339,6 @@ class gw_addon_settings_admin extends gw_addon
 		$str_form .= '</tbody></table>';
 		$str_form .= '</fieldset>';
 		
-		$str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
 		$str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
 		$str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
 		$str_form .= $oForm->field('hidden', 'post', 1);
@@ -419,7 +418,6 @@ class gw_addon_settings_admin extends gw_addon
 					'<td class="td1">'.$oForm->field('checkbox', "arPost[is_attach]", $vars['is_attach']).'</td>'.
 					'<td class="td2">'.'<label for="arPost_is_attach_">'.$this->oL->m(1024).'</label></td>'.
 					'</tr>';
-		$str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
 		$str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
 		$str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
 		$str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
@@ -487,7 +485,6 @@ class gw_addon_settings_admin extends gw_addon
 			}
 			$str_form .= $oForm->field('hidden', 'arPost['. $k .']', gw_htmlspecialchars_ltgt($v));
 		}
-		$str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
 		$str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
 		$str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
 		$str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);

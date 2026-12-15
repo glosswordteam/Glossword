@@ -17,16 +17,37 @@ if (!defined('IN_GW')) {
 
 /* Included from $oAddonAdm->alpha(); */
 
-if (!$this->gw_this['vars']['isConfirm']) {
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !$this->gw_this['vars']['isConfirm']) {
     /* Deletion must be confirmed */
     return;
 }
 
 $target_user_id = (int) $this->gw_this['vars']['w1'];
+if (!$this->ar_state['is_user_edit'] || $target_user_id <= $this->oSess->id_guest) {
+    http_response_code(403);
+    $this->str .= '<div class="xt">' . $this->oL->m('reason_13') . '</div>';
+    return;
+}
 
-/* Keep guest user */
+$remove_mode = $this->gw_this['vars']['remove'];
+if ($remove_mode === 'sessions') {
+    $this->str .= postQuery(
+        [gw_sql_delete($this->oSess->db_table_sessions, ['id_user' => $target_user_id])],
+        $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [
+            'w1' => $target_user_id,
+            'note_afterpost' => $this->oL->m('user_sessions_removed'),
+        ]),
+        $this->sys['isDebugQ'],
+        $this->sys['isPause']
+    );
+    return;
+}
+if ($remove_mode !== '' && $remove_mode !== '1') {
+    gw_admin_reject_request();
+}
+
 /* Keep admin user */
-if ($target_user_id === 1 || $target_user_id === 2) {
+if ($target_user_id === 2) {
     $this->str .= $this->_get_nav();
     $this->str .= '<div class="xt">' . $this->oL->m('1293') . '</div>';
 

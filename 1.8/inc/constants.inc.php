@@ -60,6 +60,8 @@ if (!isset($sys['tbl_prefix'])) {
 define('TBL_MAP_USER_TERM', $sys['tbl_prefix'] . 'map_user_to_term');
 define('TBL_WORDLIST', $sys['tbl_prefix'] . 'wordlist');
 define('TBL_WORDMAP', $sys['tbl_prefix'] . 'wordmap');
+define('TBL_STATUSES', $sys['tbl_prefix'] . 'statuses');
+define('TBL_STATUS_HISTORY', $sys['tbl_prefix'] . 'status_history');
 
 // --------------------------------------------------------
 // Critical system constants. DO NOT EDIT.

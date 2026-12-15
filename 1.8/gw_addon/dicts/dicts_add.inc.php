@@ -98,7 +98,6 @@ if ($this->gw_this['vars']['post'] == '') {
             'is_address'               => '0',
             'is_show_full'             => '0',
             'is_dict_as_index'         => '0',
-            'is_show_tooltip_defn'     => '0',
             'is_show_date_modified'    => '0',
             'is_show_authors'          => '0',
             'is_show_term_suggest'     => '1',
@@ -114,6 +113,7 @@ if ($this->gw_this['vars']['post'] == '') {
             'is_filter_specials'       => 0,
             'is_filter_stopwords'      => 0,
             'is_show_az'               => 1,
+            'is_show_aazz'             => 1,
             'is_sens_num'              => 1,
             'is_sens_alp'              => 1,
             'is_sens_chr'              => 1,
@@ -172,4 +172,3 @@ if ($this->gw_this['vars']['post'] == '') {
         );
     }
 }
-

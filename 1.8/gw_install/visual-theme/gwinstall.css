@@ -19,7 +19,7 @@ samp { font-size: 110%; }
 a { cursor: pointer; padding: 0px 2px; color: #0065cc; background: transparent; text-decoration: underline; }
 a:hover { color: #7b7800; background: transparent; text-decoration: underline; }
 
-a.submitok, a.submitok:visited, a.submitcancel, a.submitcancel:visited {
+a.submitok, a.submitok:visited, a.submitcancel, a.submitcancel:visited, .inp button.submitok {
 	cursor: pointer;
 	font: 100%/160% "Segoe UI",arial,sans-serif;
 	margin: 3px 3px 0 3px;
@@ -27,7 +27,7 @@ a.submitok, a.submitok:visited, a.submitcancel, a.submitcancel:visited {
 	text-decoration: none;
 	white-space: nowrap;
 }
-a.submitok, a.submitok:visited {
+a.submitok, a.submitok:visited, .inp button.submitok {
 	color: #344c01;
 	background: #eaf8ce url("{v:path_css}/bg_button_edit.png");
 	border-bottom: #acc872 1px solid;
@@ -43,7 +43,7 @@ a.submitcancel, a.submitcancel:visited {
 	border-bottom: #b6b6b6 1px solid; 
 	background: #F0F0EB url("{v:path_css}/bg_button_cancel.png"); 
 }
-a.submitok:hover, a.submitcancel:hover { border: #ffa452 1px solid; color: #444234; background: #fad36c url("{v:path_css}/bg_button_ok.png"); }
+a.submitok:hover, a.submitcancel:hover, .inp button.submitok:hover { border: #ffa452 1px solid; color: #444234; background: #fad36c url("{v:path_css}/bg_button_ok.png"); }
 
 
 .steps { float: right; font: 90%/160% "Segoe UI",arial,sans-serif; color: #73a6b9;}

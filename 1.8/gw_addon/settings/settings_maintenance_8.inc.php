@@ -72,6 +72,10 @@ function gw_export_sqltable($tablename)
     $filename = $sys['path_export'] . '/' . $dirname . '/backup_' . $tablename . '_' . md5($tablename . time() . uniqid()) . '.sql';
     $strQ = '';
     $strQ .= 'SET NAMES \'utf8\';' . CRLF;
+    if ($tablename === gw_get_tbl_name('statuses')) {
+        /* Preserve id_status = 0 (draft) on AUTO_INCREMENT restore. */
+        $strQ .= 'SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, \',NO_AUTO_VALUE_ON_ZERO\');' . CRLF;
+    }
     $strQ .= 'DROP TABLE IF EXISTS `' . $tablename . '`;' . CRLF;
 
     $sql = 'SHOW CREATE TABLE `' . $tablename . '`';
@@ -84,7 +88,11 @@ function gw_export_sqltable($tablename)
     /* */
     foreach ($arSql as $arK => $arV) {
         foreach ($arV as $kV => $vV) {
-            if (($arV[$kV] != '') && preg_match('/(word_|abbr_|settings|code|topic|page_|character|term|defn)/', $kV)) {
+            if (
+                ($arV[$kV] != '')
+                && !preg_match('/^(?:id_|int_)|_id$/', $kV)
+                && preg_match('/(word_|abbr_|settings|code|topic|page_|character|term|defn)/', $kV)
+            ) {
                 $arV[$kV] = '0x' . bin2hex($arV[$kV]);
             }
         }
@@ -108,7 +116,7 @@ function gw_backup()
     switch ($gw_this['vars']['w2']) {
         case 1:
             /* Clean-up the history of changes */
-            $sql = 'DELETE FROM `' . $sys['tbl_prefix'] . 'history_terms` WHERE `is_active` = "3"';
+            $sql = 'DELETE FROM `' . $sys['tbl_prefix'] . 'history_terms` WHERE `id_status` = "3"';
             $oDb->sqlExec($sql);
 
             /* See also class.uninstall.php */
@@ -124,6 +132,7 @@ function gw_backup()
                 'search_results',
                 'sessions',
                 'settings',
+                'statuses',
                 'stat_dict',
                 'stat_search',
                 'captcha',
@@ -190,7 +199,7 @@ function gw_backup()
             break;
         case 5:
             $gw_cnt_dicts = 0;
-            $arTables = [$sys['tbl_prefix'] . 'history_terms'];
+            $arTables = [gw_get_tbl_name('history_terms'), gw_get_tbl_name('status_history')];
             break;
         case 6:
             $gw_cnt_dicts = 0;

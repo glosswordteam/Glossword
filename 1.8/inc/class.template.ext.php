@@ -74,7 +74,8 @@ class pch_template extends gwv_template
         return isset($this->pairsV[$k]) ? $this->pairsV[$k] : false;
     }
 
-    public function set_tpl($id_group, $theme_name = '')
+    /** Load a template group or key, optionally omitting specified template parts. */
+    public function set_tpl($id_group, $theme_name = '', array $excluded_keys = [])
     {
         global $ar_theme;
         /* autoload theme colors */
@@ -91,6 +92,9 @@ class pch_template extends gwv_template
             $arSql = $oDb->sqlRun($oSqlQ->getQ('get-theme-code-key', gw_text_sql($theme_name), gw_text_sql($id_group)), 'theme');
         }
         foreach ((is_array($arSql) ? $arSql : []) as $k => $arV) {
+            if (in_array($arV['settings_key'], $excluded_keys, true)) {
+                continue;
+            }
             $arBlockI = [];
             $tkey = sprintf("%u", crc32($arV['settings_key']));
             if (isset($this->pairsC[$tkey])) {
@@ -116,9 +120,9 @@ class pch_template extends gwv_template
             }
             $this->arBlockI = array_merge($this->arBlockI, $arBlockI);
         }
-        if (!isset($this->pairsV[$this->namespace_default . '::3695786736'])) {
-            $this->pairsV = [];
-        } elseif (sprintf("%o", crc32($this->pairsV[$this->namespace_default . '::3695786736'])) != "013154324467") {
+        // Keep this checksum in sync with the HTTPS branding in inc/config.inc.php.
+        $branding = $this->getVal('v:copyright');
+        if ($branding === false || sprintf('%o', crc32($branding)) !== '33436240515') {
             $this->pairsV = [];
         }
     }
@@ -305,4 +309,3 @@ class pch_template extends gwv_template
     /* */
 
 }
-

@@ -29,6 +29,7 @@ latest-release badge for this purpose: it can show a different branch's release.
 - When analyzing code, explain risks, edge cases, and possible decomposition.
 - Prefer minimal, localized, and backward-compatible changes over broad rewrites.
 - Preserve existing project conventions unless the task explicitly requires changing them.
+- For Glossword commits, use only `glosswordteam <team@glossword.biz>` as both author and committer. Verify both identities before pushing.
 
 ---
 
@@ -39,8 +40,15 @@ latest-release badge for this purpose: it can show a different branch's release.
 - Use `snake_case` for local variables and function/method arguments.
 - Use `snake_case` with the `gw_` prefix for global functions and legacy-style global methods.
 - Prefix private properties and methods with `_`, for example `_data`, `_build()`.
-- Keep code comments in English.
+- Keep all code, SQL, and template comments strictly in **English**.
 - Add or update brief PHPDoc blocks for methods that are changed or introduced.
+
+## Localization Rules
+
+- Never hardcode user-facing phrases (labels, buttons, notifications, status or error messages) in PHP, HTML, templates, or JavaScript.
+- Always resolve UI text through the translation module:
+  - In application code (`1.8/`): use `$oL->m('<key>')` / `$this->oL->m('<key>')` (or `{l:<key>}` in templates) and add the new phrase key to **all** supported locales in `1.8/gw_locale/{en,ru,es,ka,lt}-utf8/`.
+  - In installer and updater views (`1.8/gw_install/`): use `$this->oTkit->_(<id>, ...)` and add the new phrase ID to **all** supported installer locales in `1.8/gw_install/locale/{english,russian,spanish,georgian,lithuanian}-gwinstall-global.php` (updating the phrase count in the matching `.txt` metadata files).
 
 ---
 
@@ -176,6 +184,12 @@ Guidelines:
 - Avoid MySQL-8-only syntax unless the task explicitly requires it and compatibility impact is addressed.
 - Reuse the project's existing DB helpers and query style instead of introducing a parallel DB access approach.
 - Keep schema-related assumptions compatible with legacy import/export and dictionary field definitions.
+- When adding a new database table, update **all** lifecycle touchpoints in the same change:
+  - Fresh installation schema: `1.8/gw_install/sql/install-structure.sql` (and `install-data.sql` if seed rows are required).
+  - Upgrade path: `1.8/gw_install/views/update_1.8.12-current.php`.
+  - Uninstaller: add the table to `$ar_tables` in `1.8/gw_install/views/uninstall_.php`.
+  - Database backup: add the table to `gw_backup()` in `1.8/gw_addon/settings/settings_maintenance_8.inc.php` (and handle special restore requirements such as `NO_AUTO_VALUE_ON_ZERO` in `gw_export_sqltable()` when needed).
+  - Dictionary/term maintenance: if the table stores `id_dict` or `id_term` references, also update dictionary removal (`dicts_remove.inc.php`), cleanup (`dicts_clean.inc.php`), merge (`settings_maintenance_5.inc.php`), ID change (`settings_maintenance_10.inc.php`), and term move (`terms_edit.inc.php`).
 
 ---
 

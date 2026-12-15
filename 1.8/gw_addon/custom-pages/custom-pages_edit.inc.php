@@ -133,7 +133,6 @@ if ($this->gw_this['vars']['post'] == '') {
         $o_form_confirm->setField('hidden', 'w2', $this->gw_this['vars']['w2']);
         $o_form_confirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
         $o_form_confirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $o_form_confirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
 
         $this->str .= $o_form_confirm->Form();
 

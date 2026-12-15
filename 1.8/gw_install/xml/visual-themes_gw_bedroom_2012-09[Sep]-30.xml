@@ -2,10 +2,10 @@
 <style
  id_theme="gw_bedroom"
  theme_name="Bedroom"
- theme_author="Dmitry N. Shilnikov"
+ theme_author="Glossword Team"
  theme_email="team@glossword.biz"
  theme_url="https://github.com/glosswordteam/Glossword"
- version="1.8.13">
+ version="1.8.16">
 	<group id="settings">
 		<setting key="color_1"><![CDATA[#F6FCFD]]></setting>
 		<setting key="color_2"><![CDATA[#E7F1F8]]></setting>
@@ -59,7 +59,7 @@
 <meta content="{v:meta_description}" name="description" />
 <meta content="{v:meta_keywords}" name="keywords" />
 <link href="{v:server_dir}/favicon.ico" rel="shortcut icon" /> 
-<link href="{v:path_css_script}/css.php?t={v:visualtheme}&amp;dir={v:text_direction}" rel="stylesheet" type="text/css" />
+<link href="{v:path_css_script}/css.php?t={v:visualtheme}&amp;dir={v:text_direction}&amp;v={v:css_rev}" rel="stylesheet" type="text/css" />
 <link href="{v:server_url}/{v:path_temp}/opensearch.xml" rel="search" title="{v:site_name}" type="application/opensearchdescription+xml" />
 <script src="{v:path_tpl}/scripts.js" type="text/javascript"></script> 
 <script src="{v:path_css}/scripts.js" type="text/javascript"></script>
@@ -545,7 +545,7 @@
 <meta name="description" content="{l:print_version} : {v:meta_description}"  />
 <meta content="{v:meta_keywords}" name="keywords" />
 <meta content="noarchive" name="robots" />
-<link href="{v:server_dir}/css.php?t={v:visualtheme}&amp;dir={v:text_direction}" rel="stylesheet" type="text/css" />
+<link href="{v:server_dir}/css.php?t={v:visualtheme}&amp;dir={v:text_direction}&amp;v={v:css_rev}" rel="stylesheet" type="text/css" />
 <link href="{v:path_css}/style_print.css" rel="stylesheet" type="text/css" />
 </head>
 <body>
@@ -619,7 +619,7 @@
 <meta content="{v:meta_description}" name="description" />
 <meta content="{v:meta_keywords}" name="keywords" />
 <link href="{v:server_dir}/favicon.ico" rel="shortcut icon" /> 
-<link href="{v:path_css_script}/css.php?t={v:visualtheme}&amp;dir={v:text_direction}" rel="stylesheet" type="text/css" />
+<link href="{v:path_css_script}/css.php?t={v:visualtheme}&amp;dir={v:text_direction}&amp;v={v:css_rev}" rel="stylesheet" type="text/css" />
 <link href="{v:server_url}/{v:path_temp}/opensearch.xml" rel="search" title="{v:site_name}" type="application/opensearchdescription+xml" />
 <script src="{v:path_tpl}/scripts.js" type="text/javascript"></script> 
 <script src="{v:path_css}/scripts.js" type="text/javascript"></script>

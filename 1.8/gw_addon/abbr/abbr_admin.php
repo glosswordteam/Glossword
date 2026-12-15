@@ -19,6 +19,8 @@ if (!defined('IN_GW')) {
 /* */
 class gw_addon_abbr_admin extends gw_addon
 {
+    private const LANGUAGE_NAMES_GROUP = 4;
+
     public $addon_name = 'abbr';
     public $ar_groups;
     /** @var array */
@@ -37,7 +39,7 @@ class gw_addon_abbr_admin extends gw_addon
             '1' => $this->oL->m('speech'),
             '2' => $this->oL->m('science'),
             '3' => $this->oL->m('linguistics'),
-            '4' => $this->oL->m('languages'),
+            self::LANGUAGE_NAMES_GROUP => $this->oL->m('languages'),
             '5' => $this->oL->m('custom'),
         ];
     }
@@ -97,7 +99,7 @@ class gw_addon_abbr_admin extends gw_addon
         );
     }
 
-    /* */
+    /** Render abbreviation forms with edit-only controls and a flag picker for language names. */
     public function get_form_abbr($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         $str_hidden = '';
@@ -105,6 +107,7 @@ class gw_addon_abbr_admin extends gw_addon
         $v_class_1 = 'td1';
         $v_class_2 = 'td2';
         $v_td1_width = '25%';
+        $is_edit = $this->gw_this['vars'][GW_ACTION] == GW_A_EDIT;
 
         $oForm = new gwForms();
         $oForm->Set('action', $this->sys['page_admin']);
@@ -116,12 +119,18 @@ class gw_addon_abbr_admin extends gw_addon
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+        $oForm->setTag('textarea', 'class', 'input50');
+        $oForm->setTag('select', 'class', 'input50');
+        $oForm->setTag('select', 'style', '');
+        if ($is_edit) {
             $oForm->isButtonDel = 1;
             $oForm->Set('submitdelname', 'arControl[remove]');
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
         }
         $ar_req = array_flip($ar_req);
+        if (is_array($vars)) {
+            $vars['flag_code'] = gw_normalize_flag_code((string) ($vars['flag_code'] ?? ''));
+        }
         /* mark fields as "Required" and display error message */
         foreach ((is_array($vars) ? $vars : []) as $k => $v) {
             $ar_req_msg[$k] = $ar_broken_msg[$k] = '';
@@ -132,15 +141,14 @@ class gw_addon_abbr_admin extends gw_addon
                 $ar_broken_msg[$k] = '<span class="red"><b>' . $this->oL->m('reason_9') . '</b></span><br />';
             }
         }
-        /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $header_action = $is_edit ? '<span style="float:right">' . $oForm->get_button('submit') . '</span>' : '';
+        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $header_action);
 
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
         $str_form .= '<tbody><tr><td style="width:' . $v_td1_width . '"></td><td>';
         $str_form .= '</td></tr>';
 
-        $oForm->setTag('select', 'class', 'input50');
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_active]', $vars['is_active']) . '</td>' .
             '<td class="' . $v_class_2 . '">' . '<label for="' . $oForm->text_field2id('arPost[is_active]') . '">' . $this->oL->m('1320') . '</label></td>' .
@@ -153,23 +161,35 @@ class gw_addon_abbr_admin extends gw_addon
             '<td class="' . $v_class_1 . '">' . $this->oL->m('abbr_long') . $ar_req_msg['abbr_long'] . '</td>' .
             '<td class="' . $v_class_2 . '">' . $ar_broken_msg['abbr_long'] . $oForm->field('textarea', 'arPost[abbr_long]', $vars['abbr_long']) . '</td>' .
             '</tr>';
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_ADD) {
-            $oForm->setTag('input', 'class', 'input50');
-            $oForm->setTag('input', 'maxlength', '4');
+        if ($is_edit) {
             $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('id_abbr') . $ar_req_msg['id_abbr'] . '</td>' .
-                '<td class="' . $v_class_2 . '">' . $ar_broken_msg['id_abbr'] . $oForm->field('input', 'arPost[id_abbr]', $vars['id_abbr']) . '</td>' .
-                '</tr>';
-        } else {
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('id_abbr') . '</td>' .
-                '<td class="disabled">' . sprintf("%03d", $vars['id_abbr']) . '</td>' .
+                '<td class="' . $v_class_1 . '"><label for="abbr_id_display">' . $this->oL->m('id_abbr') . '</label></td>' .
+                '<td class="' . $v_class_2 . '"><input type="text" id="abbr_id_display" class="input50" disabled="disabled" value="' .
+                sprintf('%03d', $vars['id_abbr']) . '" /></td>' .
                 '</tr>';
         }
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $this->oL->m('id_group') . $ar_req_msg['id_group'] . '</td>' .
             '<td class="' . $v_class_2 . '">' . $ar_broken_msg['id_group'] . $oForm->field('select', 'arPost[id_group]', $vars['id_group'], 0, $this->ar_groups) . '</td>' .
             '</tr>';
+
+        $ar_flags = gw_get_flag_options($this->oL->m('flag_none'), $vars['flag_code']);
+        $show_flag = (int) $vars['id_group'] === self::LANGUAGE_NAMES_GROUP;
+        $group_select_id = $oForm->text_field2id('arPost[id_group]');
+        $flag_select_id = $oForm->text_field2id('arPost[flag_code]');
+        $flag_preview_html = str_replace(
+            '<img ',
+            '<img id="abbr_flag_preview" ',
+            gw_render_trns_flag($vars['flag_code'], 'abbr-flag-preview')
+        );
+        $oForm->setTag('select', 'disabled', $show_flag ? '' : 'disabled');
+        $str_form .= '<tr id="abbr_flag_row"' . ($show_flag ? '' : ' hidden="hidden"') . '>' .
+            '<td class="' . $v_class_1 . '"><label for="' . htmlspecialchars($flag_select_id, ENT_QUOTES, 'UTF-8') . '">' .
+            $this->oL->m('flag_code') . $flag_preview_html . '</label></td>' .
+            '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[flag_code]', $vars['flag_code'], 0, $ar_flags) . '</td>' .
+            '</tr>';
+        $oForm->unsetTag('select', 'disabled');
+
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $this->oL->m('lang') . $ar_req_msg['id_lang'] . '</td>' .
             '<td class="' . $v_class_2 . '">' . $ar_broken_msg['id_lang'] . $oForm->field('select', 'arPost[id_lang]', $vars['id_lang'], 0, $this->gw_this['vars']['ar_languages']) . '</td>' .
@@ -190,16 +210,41 @@ class gw_addon_abbr_admin extends gw_addon
 
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field("hidden", GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+        if ($is_edit) {
             $str_form .= $oForm->field('hidden', 'arPost[id_abbr]', $vars['id_abbr']);
             $str_form .= $oForm->field('hidden', 'arPost[id_abbr_phrase]', $vars['id_abbr_phrase']);
             $str_form .= $oForm->field('hidden', 'w1', $this->gw_this['vars']['w1']);
+            $str_form .= $oForm->field('hidden', 'w3', $vars['id_abbr']);
         }
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', GW_TARGET_ID, $vars['id_abbr_phrase']);
-        $str_form .= $oForm->field('hidden', 'w3', $vars['id_abbr']);
         $str_form .= $oForm->field('hidden', 'p', $this->gw_this['vars']['p']);
         $str_form .= $str_hidden;
+        $flags_url_base = json_encode(gw_get_flags_url_base(), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+        $group_select_id_js = json_encode($group_select_id, JSON_HEX_TAG);
+        $flag_select_id_js = json_encode($flag_select_id, JSON_HEX_TAG);
+        $str_form .= PHP_EOL . '<script type="text/javascript">/*<![CDATA[*/'
+            . '(function(){var group=document.getElementById(' . $group_select_id_js . ');'
+            . 'var sel=document.getElementById(' . $flag_select_id_js . ');'
+            . 'var row=document.getElementById("abbr_flag_row");'
+            . 'if(!group||!sel||!row){return;}'
+            . 'function syncFlagVisibility(){'
+            . 'row.hidden=sel.disabled=group.value!=="' . self::LANGUAGE_NAMES_GROUP . '";'
+            . '}'
+            . 'group.addEventListener("change",syncFlagVisibility);'
+            . 'syncFlagVisibility();'
+            . 'var img=document.getElementById("abbr_flag_preview");'
+            . 'var base=' . $flags_url_base . ';'
+            . 'function syncFlagPreview(){'
+            . 'if(!img){return;}'
+            . 'var code=sel.value||"default";'
+            . 'img.src=base+"/"+code+".svg";'
+            . 'img.classList.toggle("trns-flag-neutral",!sel.value);'
+            . '}'
+            . 'sel.addEventListener("change",syncFlagPreview);'
+            . 'group.form.addEventListener("reset",function(){'
+            . 'setTimeout(function(){syncFlagVisibility();syncFlagPreview();},0);'
+            . '});})();'
+            . '/*]]>*/</script>';
         return $oForm->Output($str_form);
     }
 
@@ -209,11 +254,15 @@ class gw_addon_abbr_admin extends gw_addon
         global $strR;
 
         $strR .= $this->_get_nav();
+        $is_languages_group = (int) $this->gw_this['vars']['w2'] === self::LANGUAGE_NAMES_GROUP;
 
         $strR .= '<table class="tbl-browse gray" cellspacing="1" cellpadding="0" border="0" width="100%">';
         $strR .= '<thead><tr style="color:' . $this->ar_theme['color_1'] . ';background:' . $this->ar_theme['color_6'] . '">';
         $strR .= '<th style="width:1%">N</th>';
         $strR .= '<th style="width:1%">ID</th>';
+        if ($is_languages_group) {
+            $strR .= '<th style="width:1%">' . $this->oL->m('flag_code') . '</th>';
+        }
         $strR .= '<th>' . $this->oL->m('abbr_short') . '</th>';
         $strR .= '<th style="width:46%">' . $this->oL->m('abbr_long') . '</th>';
         $strR .= '<th style="width:22%">' . $this->oL->m('action') . '</th>';
@@ -297,6 +346,13 @@ class gw_addon_abbr_admin extends gw_addon
             $strR .= '<tr id="abbr' . $arV['id_abbr'] . '" style="background:' . $bgcolor . '">';
             $strR .= '<td class="xt n" style="text-align:' . $this->sys['css_align_right'] . '">' . $cnt_row . '</td>';
             $strR .= '<td class="xt">' . sprintf('%03d', $arV['id_abbr']) . '</td>';
+            if ($is_languages_group) {
+                $flag_code = gw_normalize_flag_code((string) $arV['flag_code']);
+                $flag_label = $flag_code !== ''
+                    ? htmlspecialchars(strtoupper($flag_code), ENT_QUOTES, 'UTF-8')
+                    : '<span class="gray">—</span>';
+                $strR .= '<td class="xt nobr" style="text-align:center">' . gw_render_trns_flag($flag_code) . $flag_label . '</td>';
+            }
             $strR .= '<td class="xu"><table><tbody><tr><td>';
 
             $strR .= $this->oHtml->a($href_edit, $arV['abbr_short'], '', '', $this->oL->m('3_edit'));
@@ -340,7 +396,7 @@ class gw_addon_abbr_admin extends gw_addon
         $strR .= '/*]]>*/</script>';
     }
 
-    /* */
+    /** Edit an abbreviation, allowing a saved flag only for language names. */
     public function edit()
     {
         global $strR;
@@ -394,6 +450,9 @@ class gw_addon_abbr_admin extends gw_addon
             $arPost =& $this->gw_this['vars']['arPost'];
             $arPost['abbr_short'] = trim($arPost['abbr_short']);
             $arPost['abbr_long'] = trim($arPost['abbr_long']);
+            $arPost['flag_code'] = (int) ($arPost['id_group'] ?? 0) === self::LANGUAGE_NAMES_GROUP
+                ? gw_normalize_flag_code((string) ($arPost['flag_code'] ?? ''))
+                : '';
             /* Fix on/off options */
             $arIsV = ['is_active'];
             foreach ($arIsV as $k => $v) {
@@ -407,11 +466,13 @@ class gw_addon_abbr_admin extends gw_addon
                 $q2['is_active'] = $q1['is_active'];
                 $q2['id_group'] = $q1['id_group'];
                 $q2['id_dict'] = $q1['id_dict'];
+                $q2['flag_code'] = $q1['flag_code'];
                 $ar_query[] = gw_sql_update($q2, gw_get_tbl_name('abbr'), 'id_abbr = "' . $q1['id_abbr'] . '"');
                 unset($q1['is_active']);
                 unset($q1['id_abbr']);
                 unset($q1['id_group']);
                 unset($q1['id_dict']);
+                unset($q1['flag_code']);
                 $ar_query[] = gw_sql_update($q1, gw_get_tbl_name('abbr_phrase'), 'id_abbr_phrase = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"');
                 $this->str .= postQuery(
                     $ar_query,
@@ -435,7 +496,7 @@ class gw_addon_abbr_admin extends gw_addon
         $strR .= $this->str;
     }
 
-    /* */
+    /** Add an abbreviation and its language entries, saving flags only for language names. */
     public function add()
     {
         global $strR;
@@ -444,7 +505,6 @@ class gw_addon_abbr_admin extends gw_addon
             $arPost['abbr_long'] = '';
             $arPost['abbr_short'] = '';
             $arPost['id_abbr_phrase'] = '';
-            $arPost['id_abbr'] = $this->oDb->NextId(gw_get_tbl_name('abbr'), 'id_abbr');
             $arPost['id_lang'] = $this->sys['locale_name'];
             $arPost['id_group'] = $this->oSess->user_get('abbr_id_group');
             /* 23 may 2006: select "Custom" on first run */
@@ -453,11 +513,12 @@ class gw_addon_abbr_admin extends gw_addon
             }
             $arPost['id_dict'] = 0;
             $arPost['is_active'] = 1;
+            $arPost['flag_code'] = '';
             $this->str .= $this->get_form_abbr($arPost, 0, 0, $ar_req_fields);
 
             $arHelpMap = [
-                'id_abbr' => 'id_abbr_help',
-                'dict'    => 'id_dict_help',
+                'flag_code' => 'flag_code_help',
+                'dict'      => 'id_dict_help',
             ];
             $strHelp = '';
             $strHelp .= '<dl>';
@@ -469,6 +530,9 @@ class gw_addon_abbr_admin extends gw_addon
             $this->str .= '<br />' . kTbHelp($this->oL->m('2_tip'), $strHelp);
         } else {
             $arPost =& $this->gw_this['vars']['arPost'];
+            $arPost['flag_code'] = (int) ($arPost['id_group'] ?? 0) === self::LANGUAGE_NAMES_GROUP
+                ? gw_normalize_flag_code((string) ($arPost['flag_code'] ?? ''))
+                : '';
             /* Fix on/off options */
             $arIsV = ['is_active'];
             foreach ($arIsV as $k => $v) {
@@ -478,33 +542,31 @@ class gw_addon_abbr_admin extends gw_addon
             $errorStr = '';
             $ar_broken = validatePostWalk($arPost, $ar_req_fields);
             if (empty($ar_broken)) {
-                $q1 =& $arPost;
-                $id_lang = $q1['id_lang'];
-                /* Use assigned Abbreviation ID or create new */
-                if ($q1['id_abbr']) {
-                    /* Fixes for Abbreviation ID */
-                    $q1['id_abbr'] = preg_replace('/[^0-9]/', '', $q1['id_abbr']);
-                    $q2['id_abbr'] = $q1['id_abbr'];
-                } else {
-                    $q1['id_abbr'] = $q2['id_abbr'] = $this->oDb->NextId(gw_get_tbl_name('abbr'), 'id_abbr');
+                $id_lang = $arPost['id_lang'];
+                $ar_query[] = gw_sql_insert([
+                    'is_active' => $arPost['is_active'],
+                    'id_group' => $arPost['id_group'],
+                    'id_dict' => $arPost['id_dict'],
+                    'flag_code' => $arPost['flag_code'],
+                ], gw_get_tbl_name('abbr'));
+
+                // Insert all phrases in one statement so LAST_INSERT_ID() refers to the parent for every row.
+                $other_languages = $this->gw_this['vars']['ar_languages'];
+                unset($other_languages[$id_lang]);
+                $languages = array_merge([$id_lang], array_keys($other_languages));
+                $phrase_rows = [];
+                foreach ($languages as $language) {
+                    $phrase = [
+                        $language,
+                        $language === $id_lang ? $arPost['abbr_short'] : '',
+                        $language === $id_lang ? $arPost['abbr_long'] : '',
+                    ];
+                    $phrase_rows[] = '(LAST_INSERT_ID(), ' . implode(', ', array_map('gw_sql_format_insert_value', $phrase)) . ')';
                 }
-                $q2['is_active'] = $q1['is_active'];
-                $q2['id_group'] = $q1['id_group'];
-                $q2['id_dict'] = $q1['id_dict'];
-                $ar_query[] = gw_sql_replace($q2, gw_get_tbl_name('abbr'));
-                unset($q1['is_active']);
-                unset($q1['id_group']);
-                unset($q1['id_dict']);
-                $ar_query[] = gw_sql_replace($q1, gw_get_tbl_name('abbr_phrase'));
-                $ar_languages = $this->gw_this['vars']['ar_languages'];
-                /* Add empty values for other languages */
-                unset($ar_languages[$q1['id_lang']]);
-                foreach ($ar_languages as $kl => $vl) {
-                    $q1['id_lang'] = $kl;
-                    $q1['abbr_short'] = $q1['abbr_long'] = '';
-                    $ar_query[] = gw_sql_replace($q1, gw_get_tbl_name('abbr_phrase'));
-                }
-                $this->oSess->user_set('abbr_id_group', $q2['id_group']);
+                $phrase_table = gw_get_tbl_name('abbr_phrase');
+                $ar_query[] = 'INSERT INTO `' . str_replace('`', '``', $phrase_table) . '` '
+                    . '(`id_abbr`, `id_lang`, `abbr_short`, `abbr_long`) VALUES ' . implode(', ', $phrase_rows);
+                $this->oSess->user_set('abbr_id_group', $arPost['id_group']);
                 $this->str .= postQuery(
                     $ar_query,
                     $this->oUrlBuilder->build_admin_url(GW_A_ADD, $this->addon_name, ['arPost' => ['id_lang' => $id_lang]]),
@@ -556,7 +618,6 @@ class gw_addon_abbr_admin extends gw_addon
             $oConfirm->formwidth = '400';
             $oConfirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
             $oConfirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-            $oConfirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
             $oConfirm->setField('hidden', GW_TARGET_ID, $this->gw_this['vars'][GW_TARGET_ID]);
             $oConfirm->setField('hidden', 'w1', $this->gw_this['vars']['w1']);
             $oConfirm->setField('hidden', 'w2', $this->gw_this['vars']['w2']);
@@ -622,4 +683,3 @@ $oAbbrAdm = new gw_addon_abbr_admin;
 $oAbbrAdm->alpha();
 /* Do not load old components */
 $pathAction = '';
-

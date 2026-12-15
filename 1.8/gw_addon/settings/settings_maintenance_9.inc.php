@@ -51,9 +51,9 @@ function gw_clear_history()
 #$sys['isDebugQ'] = 1;
     /* Step 1: Remove terms which are scheduled for removal */
     if (!empty($gw_this['ar_dict_list'])) {
-        $arQ[] = 'DELETE FROM `' . $tbl_history . '` WHERE `is_active` = "3"';
+        $arQ[] = 'DELETE FROM `' . $tbl_history . '` WHERE `id_status` = "3"';
         /* DISTINCT keeps the query valid with ONLY_FULL_GROUP_BY (MySQL 5.7+) */
-        $arSql = $oDb->sqlExec('SELECT DISTINCT `id_dict`, `id_term` FROM `' . $tbl_history . '` WHERE `is_active` = "3"');
+        $arSql = $oDb->sqlExec('SELECT DISTINCT `id_dict`, `id_term` FROM `' . $tbl_history . '` WHERE `id_status` = "3"');
         $ar_term_ids_dltd = [];
         foreach ($arSql as $v) {
             $ar_term_ids_dltd[$v['id_dict']][] = (int) $v['id_term'];
@@ -63,16 +63,22 @@ function gw_clear_history()
             if (!isset($gw_this['ar_dict_list'][$id_dict])) {
                 continue;
             }
-            $arQ[] = 'DELETE FROM `' . $gw_this['ar_dict_list'][$id_dict]['tablename'] . '` WHERE `id` IN (' . implode(',', $v) . ')';
+            $arQ[] = 'DELETE FROM `' . $gw_this['ar_dict_list'][$id_dict]['tablename'] . '` WHERE `id` IN (' . implode(',', $v) . ') AND `id_status` = "3"';
             $arStatus[] = [$gw_this['ar_dict_list'][$id_dict]['title'], sizeof($v)];
+            if (function_exists('gw_term_status_counts_clear')) {
+                gw_term_status_counts_clear((int) $id_dict);
+            }
         }
     }
     /* Step 2: Remove terms without history of changes */
     foreach ($gw_this['ar_dict_list'] as $v) {
-        $arQ[] = 'DELETE FROM `' . $v['tablename'] . '` WHERE `is_active` = "3"';
+        $arQ[] = 'DELETE FROM `' . $v['tablename'] . '` WHERE `id_status` = "3"';
+        if (function_exists('gw_term_status_counts_clear') && isset($v['id'])) {
+            gw_term_status_counts_clear((int) $v['id']);
+        }
     }
     /* Step 3: Shrink the history to one (the latest) entry per term */
-    $arSql = $oDb->sqlExec('SELECT `id`, `id_dict`, `id_term` FROM `' . $tbl_history . '` WHERE `is_active` != "3" ORDER BY `date_modified` DESC');
+    $arSql = $oDb->sqlExec('SELECT `id`, `id_dict`, `id_term` FROM `' . $tbl_history . '` WHERE `id_status` != "3" ORDER BY `date_modified` DESC');
     $ar_term_ids = [];
     foreach ($arSql as $v) {
         if (!isset($ar_term_ids[$v['id_dict']][$v['id_term']])) {

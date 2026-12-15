@@ -138,27 +138,6 @@ class gw_addon_feedback extends gw_addon
                     '<td class="td2">' . $ar_broken_msg['defn'] . $oForm->field('textarea', 'arPost[defn]', textcodetoform($vars['defn']), 10) . '</td>' .
                     '</tr>';
                 break;
-            case "sendpage":
-
-                $this->html_title = $this->oL->m('1275');
-
-                $str_form .= '<tr>' .
-                    '<td class="td1">' . $this->oL->m('y_name') . ':' . $ar_req_msg['name'] . '</td>' .
-                    '<td class="td2">' . $ar_broken_msg['name'] . $oForm->field('input', 'name', textcodetoform($vars['name'])) . '</td>' .
-                    '</tr>';
-                $str_form .= '<tr>' .
-                    '<td class="td1">' . $this->oL->m('y_email') . ':' . $ar_req_msg['email'] . '</td>' .
-                    '<td class="td2">' . $ar_broken_msg['email'] . $oForm->field('input', 'email', textcodetoform($vars['email'])) . '</td>' .
-                    '</tr>';
-                $str_form .= '<tr>' .
-                    '<td class="td1">' . $this->oL->m('1080') . ':' . $ar_req_msg['subject'] . '</td>' .
-                    '<td class="td2">' . $ar_broken_msg['subject'] . $oForm->field('input', 'arPost[subject]', textcodetoform($vars['subject'])) . '</td>' .
-                    '</tr>';
-                $str_form .= '<tr>' .
-                    '<td class="td1">' . $this->oL->m('message') . ':' . $ar_req_msg['message'] . '</td>' .
-                    '<td class="td2">' . $ar_broken_msg['message'] . $oForm->field('textarea', 'arPost[message]', textcodetoform($vars['message']), 10) . '</td>' .
-                    '</tr>';
-                break;
             default:
                 $str_form .= '<tr>' .
                     '<td class="td1">' . $this->oL->m('contact_name') . ':' . $ar_req_msg['name'] . '</td>' .
@@ -203,7 +182,6 @@ class gw_addon_feedback extends gw_addon
         }
         $str_form .= $str_hidden;
         if (isset($this->oSess->sid)) {
-            $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         }
         return $oForm->Output($str_form);
     }
@@ -211,11 +189,19 @@ class gw_addon_feedback extends gw_addon
     /* */
 
 
+    /** Render or process feedback, excluding the retired page-sharing form. */
     public function alpha()
     {
         global $str;
 
-        $fields = ['message', 'term', 'defn', 'title', 'url', 'subject'];
+        if ($this->gw_this['vars']['uid'] === 'sendpage') {
+            http_response_code(410);
+            $this->html_title = $this->oL->m('1275');
+            $this->str .= '<p>' . $this->oL->m('share_open_term') . '</p>';
+            return;
+        }
+
+        $fields = ['message', 'term', 'defn', 'subject'];
         foreach ($fields as $f) {
             $vars[$f] = (isset($this->gw_this['vars']['arPost'][$f])
                 && (trim($this->gw_this['vars']['arPost'][$f]) != '')) ? $this->gw_this['vars']['arPost'][$f] : '';
@@ -231,11 +217,6 @@ class gw_addon_feedback extends gw_addon
             case 'report':
                 $ar_req_fields = ['defn', 'captcha'];
                 break;
-            case 'sendpage':
-                $ar_req_fields = ['name', 'email', 'subject', 'message', 'captcha'];
-                $vars['subject'] = ($vars['subject']) ? $vars['subject'] : $this->oL->m('1277');
-                $vars['message'] = ($vars['message']) ? $vars['message'] : sprintf($this->oL->m('1276'), CRLF . $vars['title'], CRLF . str_replace('&amp;', '&', $vars['url']));
-                break;
             default:
                 $ar_req_fields = ['message', 'captcha'];
                 break;
@@ -246,11 +227,6 @@ class gw_addon_feedback extends gw_addon
         $vars['captcha'] = isset($this->gw_this['vars']['arPost']['captcha']) ? $this->gw_this['vars']['arPost']['captcha'] : '';
         /* */
         if ($this->gw_this['vars']['post'] == '') {
-            switch ($this->gw_this['vars']['uid']) {
-                case 'sendpage':
-                    $this->str_before = '<p> ' . $this->oL->m('fb_fill') . '</p><p> ' . $this->oL->m('1285') . '</p>';
-                    break;
-            }
             /* Not submitted */
             $vars['captcha'] = '';
             $this->str .= $this->str_before;
@@ -352,8 +328,12 @@ class gw_addon_feedback extends gw_addon
                 $ar_query = [];
                 if ($vars['defn'] && $vars['term']) {
                     $q1['id'] = $this->oDb->NextId($this->arDictParam['tablename'], 'id');
-                    $q1['is_active'] = '0';
-                    $q1['is_complete'] = '0';
+                    $review_rows = $this->oDb->sqlExec(
+                        'SELECT `id_status` FROM `' . TBL_STATUSES . '` WHERE `status_code` = \'in_review\' LIMIT 1'
+                    );
+                    $q1['id_status'] = (is_array($review_rows) && isset($review_rows[0]['id_status']))
+                        ? (int) $review_rows[0]['id_status']
+                        : 2;
                     $q1['date_created'] = $this->sys['time_now_gmt_unix'];
                     $q1['date_modified'] = $this->sys['time_now_gmt_unix'];
                     $q1['term'] = $q1['term_uri'] = $vars['term'];
@@ -364,11 +344,28 @@ class gw_addon_feedback extends gw_addon
                     $q2['term_id'] = $q1['id'];
                     $q2['dict_id'] = $this->arDictParam['id'];
                     $ar_query[] = gw_sql_replace($q2, TBL_MAP_USER_TERM);
+
+                    /* Record the initial status of the suggested term. */
+                    $history_sql = gw_record_status_history(
+                        (int) $this->arDictParam['id'],
+                        (int) $q1['id'],
+                        (int) $q1['id_status'],
+                        0,
+                        (int) $this->sys['time_now_gmt_unix'],
+                        'feedback'
+                    );
+                    if ($history_sql !== '') {
+                        $ar_query[] = $history_sql;
+                    }
                 }
                 /* Post queries */
                 foreach ($ar_query as $qk => $qv) {
-                    $this->oDb->sqlExec($qv);
+                    if (!$this->oDb->sqlExec($qv)) {
+                        $this->str .= '<p>' . $this->oL->m('feedback_save_error') . '</p>';
+                        return;
+                    }
                 }
+                gw_term_status_counts_clear((int) $this->arDictParam['id']);
                 $this->str .= $this->str_after;
             }
         }
@@ -413,4 +410,3 @@ $oFeedback->omega();
 
 /* Change title for HTML-page */
 $arV['page_title'] = $oFeedback->make_html_title($arV['page_title']);
-

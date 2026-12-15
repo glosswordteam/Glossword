@@ -15,6 +15,14 @@ a.plain, a:visited.plain, a:hover.plain { text-decoration: underline; border: no
 ol.defnblock { margin-left: 1.5em; }
 /* Show the full text of definitions instead of preview */
 .defnpreview .defnblock, .defnpreview .defnnote { font-size: 106%; }
+.defnnote-modified { padding-block-start: 0.5em; }
+
+.gwusg > dl > dt {
+	margin-inline-start: 0.75em;
+	border-inline-start: 2px solid #b9d8da;
+	padding-inline-start: 0.75em;
+	font-style: italic;
+}
 
 .highlight { color: #000; background: #FE9; }
 .imgLeft { float: left; }
@@ -57,16 +65,19 @@ input.input, input.input0, select.input, select.input0, input.input50, select.in
 	border: #92cddc 1px solid; 
 	margin: 1px 0;
 }
-input.input50, select.input50 { width: 50%; }
-input.input75, select.input75 { width: 75%; }
-
-textarea.input {
+textarea.input, textarea.input50, textarea.input75 {
 	cursor: text;
 	font: 95% consolas,"courier new",courier,monospace;
-	width: 98%;
 	color: #000; background: #FEFEFE;
 	overflow: auto;
 	border: #92cddc 1px solid;
+}
+textarea.input { width: 98%; }
+input.input50, select.input50, textarea.input50 { width: 50%; }
+textarea.input50 { box-sizing: border-box; }
+input.input75, select.input75, textarea.input75 {
+	box-sizing: border-box;
+	width: 75%;
 }
 table.gw2TableFieldset {
 	border-spacing: 2px;
@@ -81,7 +92,6 @@ table.gw2TableFieldset {
 table.term-root-fields > tbody > tr > td > fieldset.admform {
 	margin-left: -3px;
 	margin-right: -3px;
-	padding: 12px 24px 16px;
 }
 .term-definitions-heading {
 	display: flex;
@@ -131,7 +141,7 @@ table.term-definition-fields {
 	width: 100%;
 	box-sizing: border-box;
 	border-spacing: 0;
-	padding: 22px 24px 24px;
+	padding: 0;
 }
 table.term-definition-fields > tbody {
 	display: grid;
@@ -182,7 +192,7 @@ table.term-definition-fields .term-language-value input {
 	padding: 2px 5px;
 	font: 120% "Segoe UI", Arial, sans-serif;
 }
-table.term-definition-fields .term-see-controls textarea,
+table.term-definition-fields .term-mosaic-field textarea,
 table.term-definition-fields .term-source-row textarea {
 	box-sizing: border-box;
 	height: 3em;
@@ -221,8 +231,7 @@ table.term-definition-fields .term-definition-preview input.btn {
 	right: 0;
 	float: none !important;
 }
-table.term-definition-fields > tbody > tr.term-see-syn,
-table.term-definition-fields > tbody > tr.term-see-see {
+table.term-definition-fields > tbody > tr.term-mosaic-field {
 	grid-column: span 1;
 	min-width: 0;
 }
@@ -234,6 +243,7 @@ table.term-definition-fields > tbody > tr.term-language-trns {
 }
 table.term-definition-fields .term-see-heading {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
 	gap: 8px;
@@ -245,7 +255,6 @@ table.term-definition-fields .term-link-option {
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	white-space: nowrap;
 }
 table.term-definition-fields .term-link-option label {
 	cursor: pointer;
@@ -277,13 +286,11 @@ table.term-definition-fields .term-source-row textarea {
 .term-definitions {
 	width: 100%;
 }
-.term-definitions fieldset.admform {
-	padding: 0;
-}
+
 
 .term-definition-actions {
 	overflow: hidden;
-	padding: 4px 24px 0;
+	padding: 4px 0 0;
 	text-align: right;
 }
 .term-definition-actions .term-definition-remove {
@@ -341,7 +348,7 @@ table.term-definition-fields .term-source-row textarea {
 	background: #EAF8F8;
 }
 table.term-definition-fields {
-	padding: 12px 24px 16px;
+	padding: 0;
 }
 table.term-definition-fields > tbody > tr.term-definition-row > td {
 	padding-top: 8px;
@@ -532,6 +539,9 @@ table.gw2TableFieldset td.td2, table.gw2TableFieldset td.disabled {
 	vertical-align: top;
 	text-align: {v:css_align_left};
 }
+table.gw2TableFieldset tr.dict-readonly-row > td {
+	vertical-align: baseline;
+}
 table.gw2TableFieldset td.tdinput,
 table.gw2TableFieldset td.td1 .input,
 table.gw2TableFieldset td.td1 .input0,
@@ -544,8 +554,22 @@ table.gw2TableFieldset td.td2 .input75
 { font-size: 120%; }
 .table-cells td { text-align: {v:css_align_left}; }
 
+/* Dictionary edit: System settings values match .input75 width */
+.dict-system-value {
+	box-sizing: border-box;
+	width: 75%;
+}
+.dict-system-value.disabled {
+	font-family: consolas,"courier new",courier,monospace;
+	font-size: 150%;
+	color: #888;
+	background: #F3F3F3;
+	border: #777 1px solid;
+	padding: 1px;
+}
+
 /* 1.8.7 */
-fieldset.admform { margin:0 0 5px 0; padding: 3px; border: #CCC 1px solid; }
+fieldset.admform { margin:0 0 5px 0; padding: 12px 24px 16px; border: #CCC 1px solid; }
 fieldset.admform .gw2TableFieldset td.td2 .input,
 fieldset.admform .gw2TableFieldset td.td2 .input0,
 fieldset.admform .gw2TableFieldset td.td2 .input50,
@@ -563,6 +587,29 @@ fieldset.admform legend {
 }
 fieldset.admform legend.xt {
 	font-size: 0.8rem;
+}
+
+.theme-variable-form fieldset.admform { min-inline-size: 0; }
+.theme-variable-form .gw2TableFieldset { display: block; }
+.theme-variable-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: .25rem 1rem;
+}
+.theme-variable-grid > tr {
+	display: grid;
+	grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+	align-items: center;
+}
+.theme-variable-grid .td1 { overflow-wrap: anywhere; }
+/* Override the legacy form helper's inline width for long values. */
+.theme-variable-grid input[type="text"] {
+	box-sizing: border-box;
+	max-width: 100%;
+	width: min(22ch, 100%) !important;
+}
+.theme-variable-grid input[name="arPost[txt_virtual_keyboard]"] {
+	width: min(64ch, 100%) !important;
 }
 
 /* */
@@ -585,7 +632,7 @@ fieldset.admform legend.xt {
 	text-align: center;
 	white-space: nowrap;
 	vertical-align: baseline;
-	border-radius: 0.25rem;
+	border-radius: 0;
 }
 
 .badge-primary {
@@ -594,9 +641,70 @@ fieldset.admform legend.xt {
 .badge-secondary {
 	background-color: #738b8c;
 }
+.badge-status {
+	padding: 0.35em 0.65em;
+	font: 400 14px/1 "Segoe UI", Arial, sans-serif;
+}
+.badge-draft {
+	color: #fff;
+	background-color: #6c757d;
+}
+.badge-review {
+	color: #212529;
+	background-color: #ffc107;
+}
+.badge-approved {
+	color: #fff;
+	background-color: #17a2b8;
+}
+.badge-published {
+	color: #fff;
+	background-color: #28a745;
+}
+.badge-removed {
+	color: #fff;
+	background-color: #dc3545;
+}
 
+.gwsee a.href-see,
+.gwsyn a.href-syn,
+.gwantonym a.href-antonym {
+	display: inline-block;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 0.1em 0.55em;
+	border: 1px solid #b9d8da;
+	border-radius: 0.4em;
+	background: #eaf5f5;
+	color: #245457;
+	font-weight: 600;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.gwsee a.href-see:hover,
+.gwsee a.href-see:focus-visible,
+.gwsyn a.href-syn:hover,
+.gwsyn a.href-syn:focus-visible,
+.gwantonym a.href-antonym:hover,
+.gwantonym a.href-antonym:focus-visible {
+	background: #d7eded;
+	color: #173f42;
+	text-decoration: none;
+}
 
-
+/* Translation language flags */
+.trns-flag {
+	display: inline-block;
+	width: 1.15em;
+	height: 0.85em;
+	margin-inline-end: 0.35em;
+	vertical-align: -0.1em;
+	border-radius: 1px;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+	object-fit: cover;
+}
+.trns-flag-neutral {
+	box-shadow: none;
+	object-fit: contain;
+}
 @media print { .non-print { display:none; } }
-
-

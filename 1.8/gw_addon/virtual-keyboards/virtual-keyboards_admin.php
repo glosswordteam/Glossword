@@ -191,7 +191,6 @@ class gw_addon_vkbd_admin extends gw_addon
 
         $strForm .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $strForm .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $strForm .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $strForm .= $strHidden;
 
         return $oForm->Output($strForm);
@@ -247,4 +246,3 @@ $oAddonAdm->alpha();
 $arPageNumbers['virtual-keyboards_' . GW_A_UPDATE] = '';
 /* Do not load old components */
 $pathAction = '';
-

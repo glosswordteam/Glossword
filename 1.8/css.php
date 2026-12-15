@@ -84,20 +84,19 @@ define('PHP_VERSION_INT', intval(sprintf('%d%02d%02d', $tmp['arPhpVer'][0], $tmp
 /* --------------------------------------------------------
  * Additional functions
  * ----------------------------------------------------- */
+/** Replace CSS template tags with their configured values. */
 function gw_text_tpl_compile($t = '', $ar = [])
 {
-	$arCmd = [];
+	$matches = [];
 	/* Search for template tags */
 	$preg = "/({)([ A-Za-z0-9:\/\-_]+)(})/i";
-	if (preg_match_all($preg, $t, $tmp['tpl_matches'])) {
-		foreach ($tmp['tpl_matches'][2] as $k => $cmd_src) {
-			$arCmd[] = $tmp['tpl_matches'][1][$k] . $cmd_src . $tmp['tpl_matches'][3][$k];
-			$tmp['cmd'] = trim($cmd_src);
-			$tmp['cmd'] = isset($ar[$tmp['cmd']]) ? $ar[$tmp['cmd']] : '';
-			$arRpl[] = $tmp['cmd'];
+	if (preg_match_all($preg, $t, $matches)) {
+		$replacements = [];
+		foreach ($matches[2] as $cmd_src) {
+			$replacements[] = $ar[trim($cmd_src)] ?? '';
 		}
 		/* replaces variables only */
-		$t = str_replace($arCmd, $arRpl, $t);
+		$t = str_replace($matches[0], $replacements, $t);
 	}
 	return $t;
 }
@@ -173,10 +172,14 @@ $arPairsV = array_merge($arPairsV, $sys);
 $gv['vars']['t'] = $sys['path_temporary'] . '/t/' . $gv['vars']['t'] . '/style.css';
 $gv['vars']['css_contents'] = '';
 $sys['date_modified_u'] = time();
+$tags_css = $sys['path_tpl'] . '/common/gw_tags.css';
 
 if (file_exists($gv['vars']['t'])) {
-	$sys['date_modified_u'] = filectime($gv['vars']['t']);
-	$gv['vars']['css_contents'] = $oFunc->file_get_contents($sys['path_tpl'] . '/common/gw_tags.css');
+	$sys['date_modified_u'] = filemtime($gv['vars']['t']);
+	if (is_file($tags_css)) {
+		$sys['date_modified_u'] = max($sys['date_modified_u'], filemtime($tags_css));
+	}
+	$gv['vars']['css_contents'] = $oFunc->file_get_contents($tags_css);
 	$gv['vars']['css_contents'] .= $oFunc->file_get_contents($gv['vars']['t']);
 	$gv['vars']['css_contents'] = gw_text_tpl_compile($gv['vars']['css_contents'], $arPairsV);
 	$gv['vars']['css_contents'] = $oFunc->text_smooth_css($gv['vars']['css_contents'], 0);
@@ -184,10 +187,11 @@ if (file_exists($gv['vars']['t'])) {
 /* --------------------------------------------------------
  * Send Expires
  * ----------------------------------------------------- */
+$oHdr->add("Last-Modified: " . gmdate("D, d M Y H:i:s", $sys['date_modified_u']) . " GMT");
+$oHdr->add("Cache-Control: no-cache, must-revalidate");
 if (!$gv['vars']['is_host']) {
 	/* enable caching for non-localhost */
 	$oHdr->add("Expires: " . gmdate("D, d M Y H:i:s", ($sys['date_modified_u'] + 43200)) . " GMT");
-	$oHdr->add("Last-Modified: " . gmdate("D, d M Y H:i:s", $sys['date_modified_u']) . " GMT");
 }
 $oHdr->add('Content-Type: text/css; charset=UTF-8');
 /* --------------------------------------------------------
@@ -200,4 +204,3 @@ if ($gv['vars']['is_gzip']) {
 $oHdr->output();
 #prn_r( $oTimer->end(), __LINE__ );
 print $gv['vars']['css_contents'];
-

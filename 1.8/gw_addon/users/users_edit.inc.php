@@ -44,7 +44,7 @@ $bSuccess = true;
 $ar_user_settings = [
     'is_dst'        => date('I'),
     'locale_name'   => $this->gw_this['vars']['locale_name'],
-    'visualtheme'   => 'gw_brand',
+    'visualtheme'   => 'intelligence',
     'location'      => '',
     'avatar_img'    => '',
     'is_use_avatar' => 0,
@@ -67,35 +67,31 @@ if ($this->gw_this['vars']['post'] == '') {
 
     /* Removing */
     if ($this->gw_this['vars']['remove']) {
-        /* Keep guest user */
-        if ($this->gw_this['vars']['w1'] == 1) {
-            $this->str .= $this->_get_nav();
-            $this->str .= '<div class="xt">' . $this->oL->m('1293') . '</div>';
+        $target_user_id = (int) $this->gw_this['vars']['w1'];
+        $remove_sessions = $this->gw_this['vars']['remove'] === 'sessions';
+        if (!$this->ar_state['is_user_edit'] || $target_user_id <= $this->oSess->id_guest || (!$remove_sessions && $target_user_id === 2)) {
+            $this->str .= '<div class="xt">' . $this->oL->m('reason_13') . '</div>';
             return;
         }
+        $label = $this->oL->m($remove_sessions ? 'user_remove_sessions' : 'user_remove_account');
         /* Change heading */
         $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) .
-            ': ' . $this->oL->m('3_remove');
+            ': ' . $label;
 
-        $msg = '&quot;' . $arSql['login'] . ' ' . $arSql['user_email'] . '&quot;';
-
-        $oConfirm = new gwConfirmWindow;
-        $oConfirm->action = $this->sys['page_admin'];
-        $oConfirm->submitok = $this->oL->m('3_remove');
-        $oConfirm->submitcancel = $this->oL->m('3_cancel');
-        $oConfirm->formbgcolor = $this->ar_theme['color_2'];
-        $oConfirm->formbordercolor = $this->ar_theme['color_4'];
-        $oConfirm->formbordercolorL = $this->ar_theme['color_1'];
-        $oConfirm->setQuestion('<p class="xr"><span class="red"><strong>' . $this->oL->m('9_remove') .
-            '</strong></span></p><p class="xt"><span class="gray">' . $this->oL->m('3_remove') .
-            ': </span>' . $msg . '</p>');
-        $oConfirm->tAlign = 'center';
-        $oConfirm->formwidth = '400';
-        $oConfirm->setField('hidden', 'w1', $this->gw_this['vars']['w1']);
-        $oConfirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
-        $oConfirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $oConfirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
-        $this->str .= $oConfirm->Form();
+        $o_confirm = gwConfirmWindow::for_removal(
+            $this->sys['page_admin'],
+            $label,
+            $arSql['login'] . ' ' . $arSql['user_email'],
+            $this->oL,
+            $this->ar_theme
+        );
+        $o_confirm->setField('hidden', 'w1', $target_user_id);
+        if ($remove_sessions) {
+            $o_confirm->setField('hidden', 'remove', 'sessions');
+        }
+        $o_confirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
+        $o_confirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
+        $this->str .= $o_confirm->Form();
 
         return;
     }
@@ -238,10 +234,14 @@ if ($this->gw_this['vars']['post'] == '') {
         if (isset($arPost['pass_confirm']) && ($arPost['pass_confirm'] != '')) {
             $q1['password'] = $this->oSess->user_password_hash($arPost['pass_confirm']);
         }
-        /* Must be 1 */
-        $q1['is_active'] = isset($arPost['is_active']) ? $arPost['is_active'] : 1;
+        $access_revoked = false;
+        if ($this->ar_state['is_user_edit']) {
+            /* Unchecked checkboxes are not submitted. */
+            $q1['is_active'] = in_array($arPost['is_active'] ?? null, [1, '1'], true) ? 1 : 0;
+            $access_revoked = $q1['is_active'] === 0;
+        }
 
-        $q1['is_multiple'] = isset($arPost['is_multiple']) ? $arPost['is_multiple'] : 0;
+        $q1['is_multiple'] = isset($arPost['is_multiple']) ? (int) $arPost['is_multiple'] : 0;
 
         /* Fix on/off options for user  */
         $ar_user_settings_on_off = ['is_dst', 'is_use_avatar', 'is_htmled'];
@@ -292,13 +292,23 @@ if ($this->gw_this['vars']['post'] == '') {
         }
 
         /* Selected permissions */
-        $arPost['is_permissions'] = isset($arPost['is_permissions']) ? $arPost['is_permissions'] : [];
-        foreach ($arPost['is_permissions'] as $k => $v) {
-            $arPost['is_permissions'][strtoupper($v)] = 1;
-            unset($arPost['is_permissions'][$k]);
-        }
-        if ($this->gw_this['vars']['w1'] != $this->oSess->id_user) {
-            $q1['user_perm'] = serialize($arPost['is_permissions']);
+        $permissions_changed = false;
+        if ($id_user != $this->oSess->id_user) {
+            $permissions = [];
+            foreach ((array) ($arPost['is_permissions'] ?? []) as $permission) {
+                if (is_string($permission)) {
+                    $permissions[strtoupper($permission)] = 1;
+                }
+            }
+            $q1['user_perm'] = serialize($permissions);
+            $stored_permissions = unserialize($arSql['user_perm'], ['allowed_classes' => false]);
+            $stored_permissions = array_change_key_case(array_filter((array) $stored_permissions), CASE_UPPER);
+            $stored_dictionaries = (array) ($arSql['user_settings']['dictionaries'] ?? []);
+            $dictionaries = (array) $arPost['user_settings']['dictionaries'];
+            $permissions_changed = array_diff_key($permissions, $stored_permissions)
+                || array_diff_key($stored_permissions, $permissions)
+                || array_diff_key($dictionaries, $stored_dictionaries)
+                || array_diff_key($stored_dictionaries, $dictionaries);
         }
         #$q1['user_settings'] = array_merge_clobber($ar_user['user_settings'], $arPost['user_settings']);
         $q1['user_settings'] =& $arPost['user_settings'];
@@ -317,7 +327,24 @@ if ($this->gw_this['vars']['post'] == '') {
 
         $q1['user_settings'] = serialize($q1['user_settings']);
 
-        $ar_q[] = gw_sql_update($q1, $this->oSess->db_table_users, 'id_user = "' . $id_user . '"');
+        $revoke_all_sessions = $permissions_changed || $access_revoked;
+        if ($revoke_all_sessions) {
+            $ar_q[] = 'START TRANSACTION';
+        }
+        $ar_q[] = gw_sql_update($q1, $this->oSess->db_table_users, 'id_user = "' . (int) $id_user . '"');
+        if ($revoke_all_sessions || !$q1['is_multiple']) {
+            /* Keep the current session only for the existing simultaneous-access rule. */
+            $sql_delete_sessions = 'DELETE FROM `' . $this->oSess->db_table_sessions . '` ';
+            $sql_delete_sessions .= 'WHERE `id_user` = "' . (int) $id_user . '" ';
+            $session_key = $this->oSess->get_session_key();
+            if (!$revoke_all_sessions && $session_key !== null) {
+                $sql_delete_sessions .= 'AND `id_sess` != "' . $session_key . '" ';
+            }
+            $ar_q[] = $sql_delete_sessions;
+        }
+        if ($revoke_all_sessions) {
+            $ar_q[] = 'COMMIT';
+        }
 
         /* Redirect */
         $this->str .= postQuery($ar_q, $url_to . '&note_afterpost=' . urlencode($this->oL->m('1332')), $this->sys['isDebugQ'], 0);

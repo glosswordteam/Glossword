@@ -154,7 +154,6 @@ if ($this->gw_this['vars']['post'] == '') {
         $oConfirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
         $oConfirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
         $oConfirm->setField('hidden', 'tid', $this->gw_this['vars']['tid']);
-        $oConfirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
         if ($this->gw_this['vars']['w2']) {
             $oConfirm->setField('hidden', 'w1', $this->gw_this['vars']['w1']);
             $oConfirm->setField('hidden', 'w2', $this->gw_this['vars']['w2']);
@@ -303,4 +302,3 @@ if ($this->gw_this['vars']['post'] == '') {
     }
     $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
 }
-

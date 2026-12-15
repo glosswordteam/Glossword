@@ -72,7 +72,7 @@ class gw_addon_users_admin extends gw_addon
     }
 
     /**
-     * HTML-form for an action or a component
+     * Render registration, dictionary assignments, and other user settings.
      */
     public function get_form_user($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
@@ -130,13 +130,6 @@ class gw_addon_users_admin extends gw_addon
 
         /* */
         $oForm->setTag('select', 'class', 'input75');
-        /* */
-        if ($this->ar_state['is_user_edit'] && $this->gw_this['vars']['w1'] != 1) {
-            $oForm->Set('isButtonDel', 1);
-            $oForm->Set('submitdelname', 'remove');
-            $oForm->Set('submitdel', $this->oL->m('3_remove'));
-        }
-
         /* */
         $ar_timezones = ['-12'   => 'UTC -12',
                          '-11'   => 'UTC -11',
@@ -241,7 +234,7 @@ class gw_addon_users_admin extends gw_addon
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_register') . ':</td>' .
                 '<td class="disabled">' . date_extract_int($vars['date_reg'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") . '</td>' .
                 '</tr>';
-            $str_form .= '<tr>' .
+            $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_logged') . ':</td>' .
                 '<td class="disabled">' . ((($vars['date_login'] / 1) != 0) ? date_extract_int($vars['date_login'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") : '&#160;') . '</td>' .
                 '</tr>';
@@ -252,23 +245,96 @@ class gw_addon_users_admin extends gw_addon
             $str_form .= '<tr>';
             $str_form .= '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_active]', $vars['is_active']) . '</td>';
             $str_form .= '<td class="' . $v_class_2 . '"><label for="arPost_is_active_">' . $this->oL->m('allow_user') . '</label>';
-            /* Shortcut to remove the user */
-            if ($this->gw_this['vars']['w1'] != 1) {
-                $str_form .= ' <span class="actions-third"><a href="' .
-                    append_url($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . GW_T_USERS . '&remove=1&w1=' . $this->gw_this['vars']['w1']) .
-                    '">' . $this->oL->m('3_remove') . '</a></span>';
+            $user_id = (int) $this->gw_this['vars']['w1'];
+            if ($user_id > $this->oSess->id_guest) {
+                $actions = ['sessions' => 'user_remove_sessions'];
+                if ($user_id !== 2) {
+                    $actions[1] = 'user_remove_account';
+                }
+                $title = htmlspecialchars($this->oL->m('user_remove_confirmation_required'), ENT_QUOTES, 'UTF-8');
+                $str_form .= ' <span class="actions-third">';
+                foreach ($actions as $mode => $label) {
+                    $url = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, GW_T_USERS, ['w1' => $user_id, 'remove' => $mode]);
+                    $str_form .= '<a class="submitdel" href="' . append_url($url) . '" title="' . $title . '">'
+                        . $this->oL->m($label) . '</a> ';
+                }
+                $str_form .= '</span>';
             }
             $str_form .= '</td>';
             $str_form .= '</tr>';
-            /* 1.8.8 */
-            $str_form .= '<tr>';
-            $str_form .= '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_multiple]', $vars['is_multiple']) . '</td>';
-            $str_form .= '<td class="' . $v_class_2 . '"><label for="arPost_is_multiple_">' . $this->oL->m('1361') . '</label></td>';
-            $str_form .= '</tr>';
+        }
+        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT || $this->gw_this['vars'][GW_ACTION] == 'edit-own') {
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_multiple]', $vars['is_multiple']) . '</td>' .
+                '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_multiple]') . '">' . $this->oL->m('1361') . '</label><div class="gray">' . $this->oL->m('tip_is_multiple') . '</div></td>' .
+                '</tr>';
         }
         $str_form .= '</tbody></table>';
         $str_form .= '</fieldset>';
 
+        /* Assigned dictionaries */
+        $str_form .= gw_get_form_title_nav($this->oL->m('user_dictionaries'));
+        $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
+        $str_form .= '<table class="gw2TableFieldset" width="100%">';
+        $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
+
+        /* Per each dictionary */
+        $cnt = 0;
+        $ar_dict_ids = [];
+
+        foreach ($this->gw_this['ar_dict_list'] as $k => $arDictParam) {
+            $is_assigned = 0;
+            /* $vars['dictionaries'] is flipped */
+            if (isset($vars['dictionaries'][$arDictParam['id']])) {
+                $is_assigned = 1;
+            }
+            /* show the list of assigned dictionaries to user */
+            if ($this->ar_state['is_profile'] && !$is_assigned) {
+                continue;
+            }
+            $str_external_link = $arDictParam['is_active']
+                ? '<a href="' . $this->sys['page_index'] . '?a=index&amp;d=' . $arDictParam['dict_uri'] . '" onclick="window.open(this.href);return false;">&gt;&gt;&gt;</a> '
+                : '<span class="gray">&gt;&gt;&gt; </span>';
+            $str_checkbox = '';
+            $str_label = $arDictParam['title'];
+            if (($this->ar_state['is_user_add'] || $this->ar_state['is_user_edit'])) {
+                $str_checkbox = $oForm->field('checkbox', 'arPost[dictionaries][' . $arDictParam['id'] . ']', $is_assigned);
+                $str_label = '<label for="arPost_dictionaries_' . $arDictParam['id'] . '_">' . $arDictParam['title'] . '</label>';
+            }
+            $str_form .= '<tr>' .
+                '<td class="' . $v_class_1 . '">' . $str_checkbox . '</td><td class="td2 actions-third">' . $str_external_link . $str_label . '</td>' .
+                '</tr>';
+            $cnt++;
+            $ar_dict_ids[] = $arDictParam['id'];
+        }
+
+#prn_r( $this->ar_state );
+        if (!$this->ar_state['is_profile'] && $cnt) {
+            /* Check/Uncheck All */
+            $str_form .= '<tr><td></td><td class="td2 gray">
+					<a href="#" onclick="return setCheckboxesDict(true, \'' . implode(',', $ar_dict_ids) . '\')">' . $this->oL->m('select_on') . '</a>
+					&#8226;
+					<a href="#" onclick="return setCheckboxesDict(false, \'' . implode(',', $ar_dict_ids) . '\')">' . $this->oL->m('select_off') . '</a>
+				</td>
+				</tr>';
+        }
+
+        /* No assigned dictionaries */
+        if (!$cnt) {
+            if ($this->oSess->is('is-sys-settings')) {
+                /* Admin user */
+                $msg_no_dict = $this->oL->m('1400');
+            } else {
+                /* Other users */
+                $msg_no_dict = $this->oL->m('reason_4');
+            }
+            $str_form .= '<tr><td></td><td class="' . $v_class_2 . '">' . $msg_no_dict . '</td></tr>';
+        }
+
+#prn_r( $this->oSess->user_get('dictionaries') );
+
+        $str_form .= '</tbody></table>';
+        $str_form .= '</fieldset>';
 
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -391,70 +457,6 @@ document.forms[\'vbform\'][\'submit1\'].click();
             $str_form .= '</fieldset>';
         }
 
-        /* Assigned dictionaries */
-        $str_form .= gw_get_form_title_nav($this->oL->m('user_dictionaries'));
-        $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-        $str_form .= '<table class="gw2TableFieldset" width="100%">';
-        $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
-
-        /* Per each dictionary */
-        $cnt = 0;
-        $ar_dict_ids = [];
-
-        foreach ($this->gw_this['ar_dict_list'] as $k => $arDictParam) {
-            $is_assigned = 0;
-            /* $vars['dictionaries'] is flipped */
-            if (isset($vars['dictionaries'][$arDictParam['id']])) {
-                $is_assigned = 1;
-            }
-            /* show the list of assigned dictionaries to user */
-            if ($this->ar_state['is_profile'] && !$is_assigned) {
-                continue;
-            }
-            $str_external_link = $arDictParam['is_active']
-                ? '<a href="' . $this->sys['page_index'] . '?a=index&amp;d=' . $arDictParam['dict_uri'] . '" onclick="window.open(this.href);return false;">&gt;&gt;&gt;</a> '
-                : '<span class="gray">&gt;&gt;&gt; </span>';
-            $str_checkbox = '';
-            $str_label = $arDictParam['title'];
-            if (($this->ar_state['is_user_add'] || $this->ar_state['is_user_edit'])) {
-                $str_checkbox = $oForm->field('checkbox', 'arPost[dictionaries][' . $arDictParam['id'] . ']', $is_assigned);
-                $str_label = '<label for="arPost_dictionaries_' . $arDictParam['id'] . '_">' . $arDictParam['title'] . '</label>';
-            }
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $str_checkbox . '</td><td class="td2 actions-third">' . $str_external_link . $str_label . '</td>' .
-                '</tr>';
-            $cnt++;
-            $ar_dict_ids[] = $arDictParam['id'];
-        }
-
-#prn_r( $this->ar_state );
-        if (!$this->ar_state['is_profile'] && $cnt) {
-            /* Check/Uncheck All */
-            $str_form .= '<tr><td></td><td class="td2 gray">
-					<a href="#" onclick="return setCheckboxesDict(true, \'' . implode(',', $ar_dict_ids) . '\')">' . $this->oL->m('select_on') . '</a>
-					&#8226;
-					<a href="#" onclick="return setCheckboxesDict(false, \'' . implode(',', $ar_dict_ids) . '\')">' . $this->oL->m('select_off') . '</a>
-				</td>
-				</tr>';
-        }
-
-        /* No assigned dictionaries */
-        if (!$cnt) {
-            if ($this->oSess->is('is-sys-settings')) {
-                /* Admin user */
-                $msg_no_dict = $this->oL->m('1400');
-            } else {
-                /* Other users */
-                $msg_no_dict = $this->oL->m('reason_4');
-            }
-            $str_form .= '<tr><td></td><td class="' . $v_class_2 . '">' . $msg_no_dict . '</td></tr>';
-        }
-
-#prn_r( $this->oSess->user_get('dictionaries') );
-
-        $str_form .= '</tbody></table>';
-        $str_form .= '</fieldset>';
-
         /* Permissions  */
         /* See also class.session-1.9.php, menumanager_admin.php */
         $ar_permissions_list = [
@@ -547,7 +549,6 @@ document.forms[\'vbform\'][\'submit1\'].click();
         $str_form .= $oForm->field('hidden', 'arPost[is_remove_avatar]', 0);
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', 'w1', $this->gw_this['vars']['w1']);
         $str_form .= $str_hidden;
         return $oForm->Output($str_form);

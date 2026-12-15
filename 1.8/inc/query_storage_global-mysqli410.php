@@ -46,7 +46,7 @@ $tmp['ar_queries'] = [
 					',
     'get-history-to-remove'       => 'SELECT ht.id_term, ht.id_dict
                                     FROM `' . $sys['tbl_prefix'] . 'history_terms` AS ht
-                                    WHERE ht.is_active = "3"
+                                    WHERE ht.id_status = "3"
 					',
     'get-history-by-term_id'      => 'SELECT ht.*, CONCAT(u.user_fname, " ", u.user_sname) AS user_name, u.id_user
                                     FROM `' . $sys['tbl_prefix'] . 'history_terms` AS ht
@@ -149,7 +149,7 @@ $tmp['ar_queries'] = [
 						AND g.id_group IN (%s)
 						ORDER BY g.id_group, g.int_sort
 					',
-    'get-abbr-code'               => 'SELECT a.id_group, a.id_abbr, b.abbr_short, b.abbr_long
+    'get-abbr-code'               => 'SELECT a.id_group, a.id_abbr, a.flag_code, b.abbr_short, b.abbr_long
 						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a, `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b
 						WHERE a.id_abbr = b.id_abbr
 						AND a.is_active = "1"
@@ -291,12 +291,12 @@ $tmp['ar_queries'] = [
     /* XML sitemap: published terms of a dictionary */
     'get-sitemap-terms-info'      => 'SELECT COUNT(*) AS int_terms, MAX(date_modified) AS date_modified, MAX(date_created) AS date_created
 						FROM `%s`
-						WHERE is_active = "1"
+						WHERE id_status = "1"
 						AND date_created <= %d
 					',
     'get-sitemap-terms'           => 'SELECT id, term, term_uri, date_modified
 						FROM `%s`
-						WHERE is_active = "1"
+						WHERE id_status = "1"
 						AND date_created <= %d
 						ORDER BY id
 						LIMIT %d, %d
@@ -347,7 +347,7 @@ $tmp['ar_queries'] = [
 					',
     'top-term-new'                => 'SELECT id, id_user, date_modified, term, term_uri
 						FROM `%s`
-						WHERE is_active = "1"
+						WHERE id_status = "1"
 						AND date_created <= %s
 						ORDER BY %s LIMIT 0, %d
 					',
@@ -361,14 +361,14 @@ $tmp['ar_queries'] = [
 					',
     'get-az'                      => 'SELECT t.term_1 AS L1, t.term_2 AS L2, term_3 AS L3
 						FROM `%s` AS t
-						WHERE t.is_active = "1"
+						WHERE t.id_status = "1"
 						AND t.date_created <= %s
 						GROUP BY L1, L2, L3
 						ORDER BY %s L1, L2, L3
 					',
     'get-az-terms'                => 'SELECT t.term_1 AS L1, t.term, t.id AS id_term, t.term_uri
 						FROM `%s` AS t
-						WHERE t.is_active = "1"
+						WHERE t.id_status = "1"
 						AND t.term_1 = "%s"
 						AND t.date_created <= %s
 						ORDER BY %s t.term_1, t.term_order
@@ -379,30 +379,30 @@ $tmp['ar_queries'] = [
 						WHERE tb.id_lang = "%s"
 						ORDER BY tb.int_sort
 					',
-    'get-term-by-id'              => 'SELECT id AS tid, id_user, is_active, is_complete, term_1, term_2, term_3,
+    'get-term-by-id'              => 'SELECT id AS tid, id_user, id_status, id_status AS is_active,  term_1, term_2, term_3,
 							term, term_uri, defn, date_created, date_modified
 						FROM `%s`
-						WHERE is_active = "1"
+						WHERE id_status = "1"
 						AND id = "%d"
 						AND date_created <= %s
 						LIMIT 1
 						',
-    'get-term-by-term'            => 'SELECT id AS tid, id_user, is_active, is_complete, term_1, term_2, term_3, term, term_uri, defn, date_created, date_modified
+    'get-term-by-term'            => 'SELECT id AS tid, id_user, id_status, id_status AS is_active,  term_1, term_2, term_3, term, term_uri, defn, date_created, date_modified
 						FROM `%s`
-						WHERE is_active = "1"
-						AND term = "%s" OR term_uri = "%s"
+						WHERE id_status = "1"
+						AND (term = "%s" OR term_uri = "%s")
 						AND date_created <= %s
 						LIMIT 1
 						',
-    'get-term-by-id-adm'          => 'SELECT id AS tid, id_user, is_active, is_complete, term_1, term_2, term_3, 
+    'get-term-by-id-adm'          => 'SELECT id AS tid, id_user, id_status, id_status AS is_active,  term_1, term_2, term_3, 
 							 term_order, term, term_uri, defn, date_created, date_modified
 						FROM `%s`
 						WHERE id = "%d"
 						LIMIT 1
 					',
-    'get-term-by-name'            => 'SELECT t.id as tid, id_user, t.is_active, t.is_complete, t.term_1, t.term_2, term_3, t.term, t.term_uri, t.defn, t.date_created, t.date_modified
+    'get-term-by-name'            => 'SELECT t.id as tid, id_user, t.id_status, t.id_status AS is_active,  t.term_1, t.term_2, term_3, t.term, t.term_uri, t.defn, t.date_created, t.date_modified
 						FROM `%s` AS k, `%s` AS m, `%s` AS t
-						WHERE is_active = "1"
+						WHERE t.id_status = "1"
 						AND m.dict_id = "%d"
 						AND m.term_match = "1"
 						AND k.word_id = m.word_id
@@ -410,7 +410,7 @@ $tmp['ar_queries'] = [
 						AND k.word_text IN (%s)
 						GROUP BY m.term_id
 					',
-    'get-term-by-name-adm'        => 'SELECT t.id as tid, id_user, t.is_active, t.is_complete, t.term_1, t.term_2, term_3, t.term, t.term_uri, t.defn, t.date_created, t.date_modified
+    'get-term-by-name-adm'        => 'SELECT t.id as tid, id_user, t.id_status AS is_active,  t.term_1, t.term_2, term_3, t.term, t.term_uri, t.defn, t.date_created, t.date_modified
 						FROM `%s` AS k, `%s` AS m, `%s` AS t
 						WHERE m.dict_id = "%d"
 						AND m.term_match = "1"
@@ -421,48 +421,56 @@ $tmp['ar_queries'] = [
 					',
     'cnt-term'                    => 'SELECT count(*) AS n
 						FROM `%s`
-						WHERE is_active = "1"
+						WHERE id_status = "1"
 						AND date_created <= %s
 					',
     'cnt-term-by-t1'              => 'SELECT count(*) AS n
 						FROM `%s`
-						WHERE is_active = "1"
+						WHERE id_status = "1"
 						AND term_1 = "%s"
 						AND date_created <= %s
 					',
     'cnt-term-by-t1t2'            => 'SELECT count(*) AS n
 						FROM `%s`
-						WHERE is_active = "1"
+						WHERE id_status = "1"
 						AND term_1 = "%s"
 						AND term_2 = "%s"
 						AND date_created <= %s
 					',
     'cnt-term-by-t1t2t3'          => 'SELECT count(*) AS n
 						FROM `%s`
-						WHERE is_active = "1"
+						WHERE id_status = "1"
 						AND term_1 = "%s"
 						AND term_2 = "%s"
 						AND term_3 = "%s"
 						AND date_created <= %s
 					',
-    'get-term-by-t1'              => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.is_active, t.is_complete, t.int_bytes, %s
+    'preview-abbr-select'         => 'SELECT JSON_OBJECTAGG(a.id_abbr, JSON_ARRAY(HEX(b.abbr_short), a.flag_code))
+                         FROM `' . gw_get_tbl_name('abbr') . '` AS a
+                         JOIN `' . gw_get_tbl_name('abbr_phrase') . '` AS b ON b.id_abbr = a.id_abbr
+                         WHERE a.is_active = "1" AND b.id_lang = "%s"
+                    ',
+    'cnt-term-with-preview-abbr' => 'SELECT term_count.n, (%s) AS preview_abbr
+                        FROM (%s) AS term_count
+                    ',
+    'get-term-by-t1'              => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.id_status AS is_active,  t.int_bytes, %s
 						FROM `%s` AS t
-						WHERE t.is_active = "1"
+						WHERE t.id_status = "1"
 						AND t.term_1 = "%s"
 						AND t.date_created <= %s
 						ORDER BY %s t.term_order
 					',
-    'get-term-by-t1t2'            => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.is_active, t.is_complete, t.int_bytes, %s
+    'get-term-by-t1t2'            => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.id_status AS is_active,  t.int_bytes, %s
 						FROM `%s` AS t
-						WHERE t.is_active = "1"
+						WHERE t.id_status = "1"
 						AND t.term_1 = "%s"
 						AND t.term_2 = "%s"
 						AND t.date_created <= %s
 						ORDER BY %s t.term_order
 					',
-    'get-term-by-t1t2t3'          => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.is_active, t.is_complete, t.int_bytes, %s
+    'get-term-by-t1t2t3'          => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.id_status AS is_active,  t.int_bytes, %s
 						FROM `%s` AS t
-						WHERE t.is_active = "1"
+						WHERE t.id_status = "1"
 						AND t.term_1 = "%s"
 						AND t.term_2 = "%s"
 						AND t.term_3 = "%s"
@@ -475,9 +483,9 @@ $tmp['ar_queries'] = [
 						AND date_created <= %s
 						%s
 					',
-    'get-term-by-page'            => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.is_active, t.is_complete, t.int_bytes, %s
+    'get-term-by-page'            => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.id_status AS is_active,  t.int_bytes, %s
 						FROM `%s` AS t
-						WHERE t.is_active = "1"
+						WHERE t.id_status = "1"
 						AND t.date_created <= "%s"
 						ORDER BY %s t.term_order
 						%s
@@ -515,20 +523,26 @@ $tmp['ar_queries'] = [
     'srch-result-cnt'             => 'SELECT hits, found FROM `' . $sys['tbl_prefix'] . 'search_results`
 						WHERE id_srch = "%s"
 					',
-    'srch-result-id'              => 'SELECT * FROM ' . $sys['tbl_prefix'] . 'search_results
+    'srch-result-id'              => 'SELECT search_result.*, (%s) AS preview_abbr
+						FROM `' . gw_get_tbl_name('search_results') . '` AS search_result
 						WHERE id_srch = "%s"
+					',
+    'get-published-term-ids'      => 'SELECT t.id AS term_id
+						FROM `%s` AS t
+						WHERE t.id IN (%s)
+						AND t.id_status = "1"
 					',
     'get-terms-in'                => 'SELECT ((LENGTH(term) - LENGTH(REPLACE(term, "%s", ""))) / LENGTH("%s")) AS str_count1,
 						((LENGTH(defn) - LENGTH(REPLACE(defn, "%s", ""))) / LENGTH("%s")) AS str_count2,
-						t.id AS id_term, t.id_user, t.term, t.term_uri, t.is_active, t.is_complete, t.defn, t.int_bytes
+						t.id AS id_term, t.id_user, t.term, t.term_uri, t.id_status AS is_active,  t.defn, t.int_bytes
 						FROM `%s` AS t
 						WHERE t.id IN (%s)
-						AND t.is_active = "1"
+						AND t.id_status = "1"
 						ORDER BY str_count1 DESC, str_count2 DESC,
 						%s t.term_1, t.term_order
 						%s
 					',
-    'get-terms-in-adm'            => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.defn, t.is_active, t.is_complete, t.int_bytes
+    'get-terms-in-adm'            => 'SELECT t.id AS id_term, t.id_user, t.date_created, t.date_modified, t.term, t.term_uri, t.defn, t.id_status AS is_active,  t.int_bytes
 						FROM `%s` AS t
 						WHERE id IN (%s)
 						ORDER BY %s t.term_1, t.term_order
@@ -542,25 +556,26 @@ $tmp['ar_queries'] = [
 						SET hits = "%d", q = "%s"
 						WHERE id_srch = "%s"
 					',
-    'get-term-exists'             => 'SELECT t.id, t.term, t.term_uri, t.id_user
+    'get-term-exists'             => 'SELECT t.id, t.term, t.term_uri, t.id_user, t.id_status
 						FROM `%s` AS k, ' . TBL_WORDMAP . ' AS m, `%s` AS t
 						WHERE m.dict_id = "%d"
 						AND m.term_match = "%d"
 						AND k.word_id = m.word_id
 						AND t.id = m.term_id
-						AND t.is_active != "3"
+						AND t.id_status != "3"
 						AND %s
 						GROUP BY m.term_id
 					',
-    'get-term-exists-spec'        => 'SELECT t.id, t.term, t.term_uri
+    'get-term-exists-spec'        => 'SELECT t.id, t.term, t.term_uri, t.id_status
 						FROM `%s` AS t
 						WHERE (t.term = "%s" OR t.id = "%d")
-						AND t.is_active != "3"
+						AND t.id_status != "3"
 						GROUP BY t.id
 					',
     'get-term-rand'               => 'SELECT t.term, t.defn, t.term_uri
 						FROM `%s` as t
-						WHERE LENGTH(t.defn) < 4096
+						WHERE t.id_status = "1"
+						AND LENGTH(t.defn) < 4096
 						ORDER BY RAND()
 						LIMIT 0, 1
 					',
@@ -580,7 +595,7 @@ $tmp['ar_queries'] = [
 					',
     'get-terms-all'               => 'SELECT t.id as term_id
 						FROM `%s` AS t
-						WHERE t.is_active = "1"
+						WHERE t.id_status = "1"
 						GROUP BY t.id
 					',
     'get-terms-all-adm'           => 'SELECT t.id as term_id
@@ -627,8 +642,7 @@ $tmp['ar_queries'] = [
     'create-dict'                 => "CREATE TABLE `%s` (
 						`id` int(10) unsigned NOT NULL auto_increment,
 						`id_user` int(10) unsigned NOT NULL default '2',
-						`is_active` tinyint(1) unsigned NOT NULL default '1',
-						`is_complete` tinyint(1) unsigned NOT NULL default '1',
+						`id_status` tinyint(3) unsigned NOT NULL default '1',
 						`date_modified` int(10) unsigned NOT NULL default '0',
 						`date_created` int(10) unsigned NOT NULL default '0',
 						`int_bytes` mediumint(8) unsigned NOT NULL default '0',
@@ -647,10 +661,9 @@ $tmp['ar_queries'] = [
 						`term_order` tinyblob NOT NULL,
 						`defn` mediumblob NOT NULL,
 						PRIMARY KEY (`id`),
-						KEY `count` (`is_active`,`date_created`),
-						KEY `recent` (`is_active`,`date_modified`,`date_created`),
-						KEY `term123` (`is_active`,`term_1`,`term_2`,`term_3`,`date_created`)
+						KEY `count` (`id_status`,`date_created`),
+						KEY `recent` (`id_status`,`date_modified`,`date_created`),
+						KEY `term123` (`id_status`,`term_1`,`term_2`,`term_3`,`date_created`)
 					 ) ENGINE=InnoDB DEFAULT CHARSET=utf8
 					",
 ];
-

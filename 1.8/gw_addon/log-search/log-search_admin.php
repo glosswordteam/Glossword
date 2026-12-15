@@ -161,7 +161,6 @@ class gw_addon_log_search_admin extends gw_addon
             $oConfirm->formwidth = '400';
             $oConfirm->setField('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
             $oConfirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-            $oConfirm->setField("hidden", $this->oSess->sid, $this->oSess->id_sess);
             $this->str .= $oConfirm->Form();
         } else {
 #			$this->sys['isDebugQ'] = 1;

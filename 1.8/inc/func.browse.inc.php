@@ -121,26 +121,24 @@ function gw_get_theme($themeName)
 }
 
 /**
- * Construct HTML-code for the list of terms.
+ * Build term list entries with definition previews.
  *
- * @param   string  $str        XML-code, (from database)
- * @return  array   Fields content structure
+ * @param array $arSql Term rows with definitions from the database.
+ * @param array $preview_abbr Short abbreviation labels indexed by ID.
+ * @return array Fields content structure.
  */
-function gw_sql2defnpreview($arSql)
+function gw_sql2defnpreview($arSql, array $preview_abbr = [])
 {
 	global $oFunc, $oHtml, $oL, $ar_theme;
 	global $sys, $arFields, $arDictParam, $gw_this;
+	$label_markers = ["\x02", "\x03"];
+	$flag_tokens = [];
 
 	$oDom = new gw_domxml;
 	$arPreview = [];
 	$incr_term = 0;
 	$int_fields_total = sizeof($arFields);
 	$str_split_defn =& $ar_theme['split_defn'];
-	/* default settings for all dictionaries */
-	if (!isset($arDictParam['is_show_tooltip_defn']))
-	{
-		$arDictParam['is_show_tooltip_defn'] = 0;
-	}
 # @header("Content-Type: text/html; charset=utf-8");
 	$arDuplicates = array(array());
 
@@ -163,8 +161,7 @@ function gw_sql2defnpreview($arSql)
 			'id_user' => $arV['id_user'],
 			'id_dict' => $gw_this['vars'][GW_ID_DICT],
 			'int_bytes' => $arV['int_bytes'],
-			'is_active' => $arV['is_active'],
-			'is_complete' => $arV['is_complete']
+			'is_active' => $arV['is_active']
 		);
 		/* */
 		$arPre = gw_array_merge_clobber($arPre, gw_Xml2Array('<term>'. $arV['term'].'</term>'. $arV['defn']));
@@ -230,7 +227,7 @@ function gw_sql2defnpreview($arSql)
                     break;
                 case 'trns':
                     foreach ($arPre[$field_name] as $preview_index => $preview_group) {
-                        $preview_values = gw_collect_trns_preview_values($preview_group);
+                        $preview_values = gw_collect_trns_preview_values($preview_group, $preview_abbr, $flag_tokens);
                         $preview_text = gw_build_abbr_preview_text($preview_values, $ar_theme);
 
                         if ($preview_index == 0) {
@@ -299,9 +296,8 @@ function gw_sql2defnpreview($arSql)
 
     $arA = [[]];
     $int_timer = 0;
+    $strip_markers = array_merge($label_markers, array_keys($flag_tokens));
     foreach ($arPreview as $k => $arV) {
-		$str_incomplete = $arV[1]['is_complete'] ? '' : '?&#160;';
-
 		$arA[$k]['term'] = $arV[1]['term'];
 		$arA[$k]['term_uri'] = $arV[1]['term_uri'];
 		$arA[$k]['t_id'] = $arV[1]['id_term'];
@@ -309,22 +305,12 @@ function gw_sql2defnpreview($arSql)
 		$arA[$k]['id_user'] = $arV[1]['id_user'];
 		$arA[$k]['kb'] = $arV[1]['int_bytes'];
 		$arA[$k]['is_active'] = $arV[1]['is_active'];
-		$arA[$k]['is_complete'] = $arV[1]['is_complete'];
-		$arA[$k]['defn_tooltip'] = $arA[$k]['defn'] = '';
+		$arA[$k]['id_status'] = (int) $arV[1]['is_active'];
 		
 		/* remove some fields from definition preview */
 		if (isset($arV[$k][1])) { unset($arV[$k][1]); }
 		/* Join all fields into one string */
 		$arA[$k]['defn'] = implode(' ', $arV[0]);
-		/* Prepare tooltip, text inside <a title="..."> */
-		if (isset($arDictParam['is_show_tooltip_defn']) && $arDictParam['is_show_tooltip_defn'])
-		{
-			$arA[$k]['defn_tooltip'] = strip_tags($arA[$k]['defn']);
-			$arA[$k]['defn_tooltip'] = preg_replace('/&#[x0-9a-f]+;/', ' ', $arA[$k]['defn_tooltip']);
-			$arA[$k]['defn_tooltip'] = preg_replace('/&[a-z]+;/', ' ', $arA[$k]['defn_tooltip']);
-			$arA[$k]['defn_tooltip'] = mb_substr(trim($arA[$k]['defn_tooltip']), 0, 128);
-			$arA[$k]['defn_tooltip'] = htmlspecialchars($arA[$k]['defn_tooltip'], ENT_QUOTES, 'UTF-8');
-		}
 		if (!empty($arDuplicates[$k]))
 		{
 			foreach ($arDuplicates[$k] as $kD => $arVd)
@@ -333,11 +319,6 @@ function gw_sql2defnpreview($arSql)
 #				if (isset($arVd[1])) { unset($arVd[1]); }
 				$arA[$k]['defn'] .= $str_split_defn . gw_text_parse_preview(implode(' ', $arVd));
 			}
-		}
-		/* Create a tooltip on preview mode */
-		if ($arDictParam['is_show_tooltip_defn'] && !$arDictParam['is_show_full'])
-		{
-			$oHtml->setTag('a', 'title', $arA[$k]['defn_tooltip']);
 		}
 		if (GW_IS_BROWSE_ADMIN)
 		{
@@ -370,20 +351,23 @@ function gw_sql2defnpreview($arSql)
 		$arA[$k]['term_text'] = $arV[1]['term'];
 		if (trim($arA[$k]['defn']) != '')
 		{
-			$arA[$k]['term'] = $str_incomplete . $oHtml->a( $href_term, $arA[$k]['term'] );
+			$arA[$k]['term'] = $oHtml->a( $href_term, $arA[$k]['term'] );
 		}
 		else
 		{
-		  $arA[$k]['term'] = $str_incomplete . $arA[$k]['term'];
+		  $arA[$k]['term'] = $arA[$k]['term'];
 		}
 		$oHtml->setTag('a', 'title', '');
 		/* Chunk long definitions */
-		$int_defn_length = mb_strlen($arA[$k]['defn']);
+		$int_defn_length = mb_strlen(str_replace($strip_markers, '', $arA[$k]['defn']));
 		if ($int_defn_length > $sys['int_max_char_defn'] )
 		{
-			$arA[$k]['defn'] = $oFunc->mb_wordwrap_first($arA[$k]['defn'], $sys['int_max_char_defn'], $sys['txt_magic_splitter'], 0);
+			$arA[$k]['defn'] = $oFunc->mb_wordwrap_first($arA[$k]['defn'], $sys['int_max_char_defn'], $sys['txt_magic_splitter'], 0, $strip_markers);
 #			$arA[$k]['defn'] = $arA[$k]['defn'];
 			$int_s = mb_strpos($arA[$k]['defn'], $sys['txt_magic_splitter']);
+			if ($int_s !== false && substr_count($arA[$k]['defn'], $label_markers[0]) > substr_count($arA[$k]['defn'], $label_markers[1])) {
+				$arA[$k]['defn'] = str_replace($sys['txt_magic_splitter'], $label_markers[1] . $sys['txt_magic_splitter'], $arA[$k]['defn']);
+			}
 			$arA[$k]['kb'] = $oFunc->number_format($arV[1]['int_bytes'] / 1024, 1, $oL->languagelist(LOCALE_LANG_RULES)) .'&#160;'. $oL->m('kb');
 			/* $sys['txt_magic_splitter'] is not found */
 			if ($int_s === false)
@@ -419,6 +403,10 @@ function gw_sql2defnpreview($arSql)
 				$oHtml->setTag('a', 'class', '');
 			}
 		}
+		$arA[$k]['defn'] = str_replace($label_markers, ['<span class="trns-preview-label">', '</span>'], $arA[$k]['defn']);
+		if (!empty($flag_tokens)) {
+			$arA[$k]['defn'] = str_replace(array_keys($flag_tokens), array_values($flag_tokens), $arA[$k]['defn']);
+		}
 		unset($arV[1]);
 		unset($arPreview[$k]);
 	}
@@ -426,13 +414,48 @@ function gw_sql2defnpreview($arSql)
 }
 
 /**
- * Collect preview values for translation field with language ids.
+ * Decode short labels and optional flag codes selected with list or search metadata.
  *
- * @param array $preview_group
+ * @param string|null $encoded_labels JSON-encoded metadata from preview-abbr-select.
+ *
+ * @return array<string, array{label: string, flag_code: string}>
+ */
+function gw_decode_preview_abbr(?string $encoded_labels): array
+{
+    if ($encoded_labels === null) {
+        return [];
+    }
+
+    // Hex protects the labels from legacy unescaping before JSON is decoded.
+    $raw_entries = json_decode($encoded_labels, true) ?? [];
+    $decoded = [];
+    foreach ($raw_entries as $id_abbr => $entry) {
+        if (is_array($entry)) {
+            $hex_label = (string) ($entry[0] ?? '');
+            $flag_code = (string) ($entry[1] ?? '');
+        } else {
+            $hex_label = (string) $entry;
+            $flag_code = '';
+        }
+        $bin_label = $hex_label !== '' ? hex2bin($hex_label) : '';
+        $decoded[$id_abbr] = [
+            'label' => $bin_label !== false ? gw_db_legacy_decode($bin_label) : '',
+            'flag_code' => $flag_code,
+        ];
+    }
+    return $decoded;
+}
+
+/**
+ * Collect translation previews with localized short labels and frontend flag markers.
+ *
+ * @param array $preview_group Parsed translation elements for a definition.
+ * @param array $preview_abbr Abbreviation labels and flag codes indexed by ID.
+ * @param array $flag_tokens Reference map collecting placeholder => flag HTML.
  *
  * @return array
  */
-function gw_collect_trns_preview_values(array $preview_group)
+function gw_collect_trns_preview_values(array $preview_group, array $preview_abbr = [], array &$flag_tokens = [])
 {
     $preview_values = [];
 
@@ -444,8 +467,24 @@ function gw_collect_trns_preview_values(array $preview_group)
             continue;
         }
 
-        if ($lang_id !== '') {
-            $preview_values[] = $lang_id . '  ' . $preview_value;
+        if ($lang_id !== '' && $lang_id !== '--') {
+            $entry = $preview_abbr[ltrim($lang_id, '0')] ?? null;
+            $label = is_array($entry) ? (string) ($entry['label'] ?? '') : (is_string($entry) ? $entry : '');
+            $flag_code = is_array($entry) ? (string) ($entry['flag_code'] ?? '') : '';
+            $label = $label !== ''
+                ? htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)
+                : $lang_id;
+            $flag_marker = '';
+            if (defined('GW_IS_BROWSE_WEB') && GW_IS_BROWSE_WEB) {
+                $flag_html = gw_render_trns_flag($flag_code);
+                if ($flag_html !== '') {
+                    $flag_key = gw_resolve_trns_flag_key($flag_code);
+                    $flag_marker = "\x04" . $flag_key . "\x05";
+                    $flag_tokens[$flag_marker] = $flag_html;
+                }
+            }
+            // Delay HTML markup until after the preview has been shortened.
+            $preview_values[] = "\x02" . $flag_marker . $label . "\x03  " . $preview_value;
         } else {
             $preview_values[] = $preview_value;
         }
@@ -995,6 +1034,8 @@ function gw_get_dict_param($dictId)
             }
 
             unset($dictItem['dict_settings']);
+            // Older dictionaries have no second-row preference.
+            $dictItem['is_show_aazz'] ??= 1;
 
             return gw_apply_uri_for_dict_param($dictItem, $dictId);
         }
@@ -1029,7 +1070,7 @@ function gw_get_term_param_default()
 {
     return [
         'is_active' => '0',
-        'is_complete' => '0',
+
         'term' => '',
         'term_uri' => '',
         'term_1' => ' ',
@@ -1415,7 +1456,7 @@ function getTermParam2($tid = '', $name = '')
 {
 	global $gw_this, $oL, $arDictParam, $oDb, $oSqlQ, $oSess, $sys;
 	$arFound = $arFoundInit = array(
-		'is_active' => '0', 'is_complete' => '0', 
+		'is_active' => '0',
 		'term' => '', 'term_uri' => '',
 		'term_1' => ' ', 'term_2' => ' ', 'term_3' => ' ', 
 		'defn' => '', 'tid' => '', 'term_order' => '',
@@ -1674,7 +1715,7 @@ function getLettersArray($id_dict, $w = '')
 /**
  * Builds HTML for alphabetic index links.
  *
- * Supports 1-, 2- and 3-level alphabetic navigation.
+ * Supports 1-, 2- and 3-level alphabetic navigation. Omits level 2 when fewer than two links are available.
  *
  * @param array $letters Letters tree
  * @param string $dictId Dictionary ID, used in links only
@@ -1809,7 +1850,7 @@ function getLetterHtml($letters, $dictId, $w1 = '', $w2 = '', $w3 = '')
         } else {
             // 00-ZZ
             if ((string)$key1 == trim($w1)) {
-                if (!is_array($value1)) {
+                if (!is_array($value1) || count($value1) < 2) {
                     continue;
                 }
 
@@ -1855,7 +1896,7 @@ function getLetterHtml($letters, $dictId, $w1 = '', $w2 = '', $w3 = '')
 
 
 /**
- * Parses XML data and converts it into structured array.
+ * Parses XML data into fields, expanding legacy multiline usage examples.
  *
  * @param string $xmlString XML code (from database)
  * @return array Parsed field structure
@@ -1870,6 +1911,7 @@ function gw_Xml2Array($xmlString)
 
     // Fix empty definitions
     $xmlString = str_replace('<defn><![CDATA[]]></defn>', '', $xmlString);
+    $xmlString = gw_normalize_usage_xml($xmlString);
 
     // Get defined tags
     foreach ($arFields as $fieldKey => $fieldValue) {
@@ -1944,5 +1986,3 @@ function gw_Xml2Array($xmlString)
 
     return $parsedAr;
 }
-
-

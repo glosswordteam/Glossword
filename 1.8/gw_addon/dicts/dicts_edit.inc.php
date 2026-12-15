@@ -118,7 +118,6 @@ if ($this->gw_this['vars']['post'] == '') {
         $oConfirm->formwidth = '400';
         $oConfirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
         $oConfirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $oConfirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $oConfirm->setField('hidden', 'id', $this->gw_this['vars']['id']);
         /* 24 feb 2008: Append to URL */
         foreach ($this->sys['ar_url_append'] as $k => $v) {
@@ -154,14 +153,12 @@ if ($this->gw_this['vars']['post'] == '') {
         'is_audio',
         'is_antonym',
         'is_see',
-        'is_phone',
-        'is_address',
         'is_show_full',
         'is_dict_as_index',
-        'is_show_tooltip_defn',
         'is_filter_specials',
         'is_filter_stopwords',
         'is_show_az',
+        'is_show_aazz',
         'is_sens_num',
         'is_sens_alp',
         'is_sens_chr',
@@ -179,6 +176,9 @@ if ($this->gw_this['vars']['post'] == '') {
     ];
     foreach ($arOnOff as $k => $v) {
         $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
+    }
+    if (empty($arPost['is_show_az'])) {
+        $arPost['is_show_aazz'] = 0;
     }
     /* */
     if (isset($ar_req_fields) && sizeof($arBroken) == 0) // no errors
@@ -211,6 +211,8 @@ if ($this->gw_this['vars']['post'] == '') {
             'recent_terms_display' => $arPost['recent_terms_display'],
             'ar_filter_stopwords'  => isset($arPost['ar_filter_stopwords']) ? array_flip($arPost['ar_filter_stopwords']) : [],
             'ar_filter_specials'   => isset($arPost['ar_filter_specials']) ? array_flip($arPost['ar_filter_specials']) : [],
+            'is_phone'             => $arDictParam['is_phone'] ?? 0,
+            'is_address'           => $arDictParam['is_address'] ?? 0,
         ];
         foreach ($arOnOff as $k => $v) {
             $arDictNewSettings[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
@@ -283,4 +285,3 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= postQuery($arQ, $str_url . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
     }
 }
-

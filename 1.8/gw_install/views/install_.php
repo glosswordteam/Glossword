@@ -468,7 +468,8 @@ function INSTALL_select_db_name(id)
             $this->oTpl->addVal(
                 'v:note_afterpost',
                 $this->oHtml->get_note_afterpost(
-                    $this->oTkit->_('Unable to read reqcheck_glossword.xml')
+                    $this->oTkit->_(20119, 'reqcheck_glossword.xml'),
+                    false
                 )
             );
             $this->gv['step']--;
@@ -986,6 +987,7 @@ start_timer_full_path();
             }
         }
         /* Change default settings */
+        $default_theme = 'intelligence';
         $this->oDb->update(
             'users',
             [
@@ -1002,7 +1004,18 @@ start_timer_full_path();
                 'user_sname'    => ' ',
                 'user_email'    => $this->gv['arp']['admin_email'],
                 'user_perm'     => 'a:16:{s:8:"IS-EMAIL";i:1;s:8:"IS-LOGIN";i:1;s:11:"IS-PASSWORD";i:1;s:8:"IS-USERS";i:1;s:13:"IS-TOPICS-OWN";i:1;s:9:"IS-TOPICS";i:1;s:12:"IS-DICTS-OWN";i:1;s:8:"IS-DICTS";i:1;s:12:"IS-TERMS-OWN";i:1;s:8:"IS-TERMS";i:1;s:15:"IS-TERMS-IMPORT";i:1;s:15:"IS-TERMS-EXPORT";i:1;s:13:"IS-CPAGES-OWN";i:1;s:9:"IS-CPAGES";i:1;s:15:"IS-SYS-SETTINGS";i:1;s:10:"IS-SYS-MNT";i:1;}',
-                'user_settings' => 'a:10:{s:10:"avatar_img";s:0:"";s:12:"avatar_img_y";s:0:"";s:12:"avatar_img_x";s:0:"";s:10:"gmt_offset";s:1:"3";s:9:"is_htmled";s:1:"1";s:13:"is_use_avatar";i:0;s:11:"locale_name";s:7:"en-utf8";s:8:"location";s:0:"";s:11:"visualtheme";s:9:"gw_silver";s:12:"dictionaries";a:0:{}}',
+                'user_settings' => serialize([
+                    'avatar_img'    => '',
+                    'avatar_img_y'  => '',
+                    'avatar_img_x'  => '',
+                    'gmt_offset'    => '3',
+                    'is_htmled'     => '1',
+                    'is_use_avatar' => 0,
+                    'locale_name'   => 'en-utf8',
+                    'location'      => '',
+                    'visualtheme'   => $default_theme,
+                    'dictionaries'  => [],
+                ]),
             ],
             ['id_user' => '2']
         );
@@ -1025,7 +1038,7 @@ start_timer_full_path();
             ['settings_val' => $this->gv['arp']['admin_email']],
             ['settings_key' => 'site\_email\_from']
         );
-        $this->oDb->update('settings', ['settings_val' => 'gw\_brand'], ['settings_key' => 'visualtheme']);
+        $this->oDb->update('settings', ['settings_val' => $default_theme], ['settings_key' => 'visualtheme']);
         $this->oDb->update('settings', ['settings_val' => $this->g('site_name')], ['settings_key' => 'site\_name']);
         $this->oDb->update('settings', ['settings_val' => $this->g('site_desc')], ['settings_key' => 'site\_desc']);
 
@@ -1147,7 +1160,6 @@ start_timer_full_path();
         $this->oHtml->append_html_title($this->oTkit->_(20071));
         $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
 
-        $is_return = true;
         $ar_results = [];
         $install_state = $fn_validate_install_state($fn_decode_install_state($this->gv['arp']));
         if ($install_state === null) {
@@ -1181,16 +1193,17 @@ start_timer_full_path();
                 }
             }
             /* Update dictionary dates */
-            $this->oDb->update(
+            $dict_dates_updated = $this->oDb->update(
                 'dict',
                 ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')],
                 ['id' => '1']
             );
-            $this->oDb->update(
+            $history_dates_updated = $this->oDb->update(
                 'history_terms',
                 ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')],
                 ['id_dict' => '1']
             );
+            $is_return = $is_return && $dict_dates_updated && $history_dates_updated;
             $ar_results[] = [
                 'tag'     => 'db',
                 'name'    => $this->oTkit->_(20039),
@@ -1214,9 +1227,13 @@ start_timer_full_path();
         ];
 
         /* Import visual themes */
+        $theme_files = glob('xml/visual-themes_*.xml') ?: [];
+        $is_return = $theme_files !== [];
         $ar_items = [];
-        foreach (glob('xml/visual-themes_*.xml') as $filename) {
-            $is_return = $this->import_visual_themes_file($filename);
+        foreach ($theme_files as $filename) {
+            if (!$this->import_visual_themes_file($filename)) {
+                $is_return = false;
+            }
             $ar_items[] = str_replace('xml/', '', $filename);
         }
         $ar_results[] = [
@@ -1230,17 +1247,22 @@ start_timer_full_path();
         ];
 
         /* Import alphabetic orders */
-        $this->oDb->truncate('custom_az');
-        $this->oDb->truncate('custom_az_profiles');
-        $this->oDb->insert(
-            'custom_az_profiles',
-            ['id_profile' => '1', 'is_active' => '1', 'profile_name' => '! UTF-8 Order']
-        );
-        $ar_items = [];
-        foreach (glob('xml/custom-az_*.xml') as $filename) {
-            $is_return = $this->import_custom_az_file($filename);
-            $ar_items[] = str_replace('xml/', '', $filename);
+        $az_files = glob('xml/custom-az_*.xml') ?: [];
+        $is_return = $az_files !== []
+            && $this->oDb->truncate('custom_az')
+            && $this->oDb->truncate('custom_az_profiles')
+            && $this->oDb->insert(
+                'custom_az_profiles',
+                ['id_profile' => '1', 'is_active' => '1', 'profile_name' => '! UTF-8 Order']
+            );
+        if ($is_return) {
+            foreach ($az_files as $filename) {
+                if (!$this->import_custom_az_file($filename)) {
+                    $is_return = false;
+                }
+            }
         }
+        $ar_items = array_map('basename', $az_files);
         $ar_results[] = [
             'tag'     => 'file',
             'name'    => $this->oTkit->_(20010) . ': ' . $this->oTkit->_(20072),
@@ -1255,8 +1277,9 @@ start_timer_full_path();
 
         /* */
         $this->oTpl->set_tpl(GW2_TPL_WEB_INDEX);
-        /* */
+        $all_passed = true;
         foreach ($ar_results as $k => $v) {
+            $all_passed = $all_passed && $v['status'];
             $v['val_ini'] = is_bool($v['val_ini']) && $v['val_ini'] == false ? $this->oTkit->_(10016) : $v['val_ini'];
             $v['val_ini'] = is_bool($v['val_ini']) && $v['val_ini'] == true ? $this->oTkit->_(10017) : $v['val_ini'];
             $v['val_req'] = is_bool($v['val_req']) && $v['val_req'] == false ? $this->oTkit->_(10016) : $v['val_req'];
@@ -1277,9 +1300,13 @@ start_timer_full_path();
         }
         $this->oTpl->assign([
             'v:total_points'        => '',
-            'v:total_passed_failed' => $this->oTkit->_(10007),
+            'v:total_passed_failed' => $this->oTkit->_($all_passed ? 10007 : 10006),
         ]);
         $this->oTpl->tmp['d']['if:sequence'] = true;
+        if (!$all_passed) {
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+            break;
+        }
 
         /* */
         $this->oTpl->addVal(

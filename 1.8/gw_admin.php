@@ -83,7 +83,6 @@ $gw_this['vars'] = $oGlobals->register([
     'note_afterpost',
     'error_afterpost',
     GW_ACTION,
-    GW_SID,
     GW_SID . 'r',
     GW_CSRF,
     GW_TARGET,
@@ -130,6 +129,11 @@ $oGlobals->do_default($gw_this['vars']['visualtheme'], $sys['visualtheme']);
 $oGlobals->do_default($gw_this['vars']['uri'], '');
 
 /* Security: normalize request routing arguments */
+if (($gw_this['vars']['id_srch'] ?? '') !== '' && !gw_is_valid_search_id($gw_this['vars']['id_srch'])) {
+    http_response_code(400);
+    exit;
+}
+$gw_this['vars']['id_srch'] ??= '';
 $gw_this['vars'][GW_ACTION] = strtolower(trim($gw_this['vars'][GW_ACTION]));
 $gw_this['vars'][GW_TARGET] = strtolower(trim($gw_this['vars'][GW_TARGET]));
 $gw_this['vars'][GW_ACTION] = preg_replace('/[^a-z0-9_\-]/', '', $gw_this['vars'][GW_ACTION]);
@@ -205,12 +209,8 @@ $oSess->oL =& $oL;
 $oSess->oDb =& $oDb;
 $oSess->sys =& $sys;
 $oSess->load_settings();
-/* Get Session ID */
-$id_sess = isset($gw_this['cookie'][GW_SID])
-    ? $gw_this['cookie'][GW_SID]
-    : (isset($gw_this['vars'][GW_SID]) ? $gw_this['vars'][GW_SID] : 0);
-/* Start new session */
-$oSess->sess_init($id_sess);
+/* Session credentials come only from the same cookie set by login. */
+$oSess->sess_init($_COOKIE[GW_SID . $sys['token']] ?? '');
 
 /* Everything below requires authorization */
 $oSess->is_auth();
@@ -340,6 +340,9 @@ $oTpl->addVal('v:path_img', $sys['path_img']);
 $oTpl->addVal('v:server_url', $sys['server_url']);
 $oTpl->addVal('v:server_dir', $sys['server_dir']);
 $oTpl->addVal('v:visualtheme', str_replace('_', '-', $gw_this['vars']['visualtheme']));
+$oTpl->addVal('v:css_rev', (string) filemtime($sys['path_tpl'] . '/common/gw_tags.css'));
+$admin_css = $sys['path_temporary'] . '/t/' . $gw_this['vars']['visualtheme'] . '/admin.css';
+$oTpl->addVal('v:admin_css_rev', (string) (@filemtime($admin_css) ?: 0));
 $oTpl->addVal('v:path_img', $sys['path_img']);
 $oTpl->addVal('v:html_title', $oL->m('2_page__'));
 $oTpl->addVal('v:path_css', $sys['server_dir'] . '/' . $sys['path_temporary'] . '/t/' . $gw_this['vars']['visualtheme']);
@@ -364,7 +367,7 @@ $oTpl->addVal('termsamount', $oL->m('termsamount'));
 $oTpl->addVal('v:sitename', $oL->m('sitename'));
 $oTpl->addVal('url:mailto_contact_name', $oFunc->text_mailto('<a href="mailto:' . $sys['y_email'] . '">' . $sys['y_name'] . '</a>'));
 $oTpl->addVal('sid_name', GW_SID);
-$oTpl->addVal('sid', $oSess->id_sess);
+$oTpl->addVal('sid', '');
 $oTpl->addVal('A_SEARCH', GW_A_SEARCH);
 $oTpl->addVal('v:lang_i_name', GW_LANG_I);
 $oTpl->addVal('v:lang_i_value', $gw_this['vars'][GW_LANG_I]);
@@ -408,10 +411,15 @@ $arTplVars['srch'] = [
     'l:search_both'            => $oL->m('srch_-1'),
     'l:search_to_edit'         => $oL->m('srch_phrase_edit'),
     'l:search_submit'          => strip_tags($oL->m('3_srch_submit')),
-    'l:search_approved_term'   => $oL->m('1320'),
-    'l:search_unapproved_term' => $oL->m('srch_7'),
-    'l:search_incomplete_term' => $oL->m('1268'),
-    'l:search_removed_term'    => $oL->m('1298'),
+    'l:search_approved_term'   => $oL->m('status_published'),
+    'l:search_unapproved_term' => $oL->m('status_draft'),
+    'l:search_incomplete_term' => $oL->m('status_in_review'),
+    'l:search_removed_term'    => $oL->m('status_removed'),
+    'l:status_draft'           => $oL->m('status_draft'),
+    'l:status_in_review'       => $oL->m('status_in_review'),
+    'l:status_approved'        => $oL->m('status_approved'),
+    'l:status_published'       => $oL->m('status_published'),
+    'l:status_removed'         => $oL->m('status_removed'),
 ];
 
 //
@@ -446,6 +454,7 @@ $arTplVars['srch']['v:chk_srch_in_both'] = '';
 $arTplVars['srch']['v:chk_srch_in_term_unapproved'] = '';
 $arTplVars['srch']['v:chk_srch_in_term_incomplete'] = '';
 $arTplVars['srch']['v:chk_srch_in_term_removed'] = '';
+$arTplVars['srch']['v:chk_srch_in_term_status_approved'] = '';
 
 if (isset($gw_this['vars']['srch']['by']) && $gw_this['vars']['srch']['by'] == 'd') {
     /* Search by dictionary */
@@ -481,6 +490,10 @@ if (isset($gw_this['vars']['arPost']) && is_array($gw_this['vars']['arPost'])) {
         : 0;
     if (isset($gw_this['vars']['arPost']['selected_term_on'])
         || isset($gw_this['vars']['arPost']['selected_term_off'])
+        || isset($gw_this['vars']['arPost']['selected_term_status_0'])
+        || isset($gw_this['vars']['arPost']['selected_term_status_2'])
+        || isset($gw_this['vars']['arPost']['selected_term_status_4'])
+        || isset($gw_this['vars']['arPost']['selected_term_status_1'])
         || isset($gw_this['vars']['arPost']['selected_term_move'])
     ) {
         $gw_this['vars'][GW_ACTION] = GW_A_EDIT;
@@ -564,33 +577,11 @@ if ($gw_this['vars']['d']) {
         '<a class="ext" href="' . ($sys['page_index'] . '?' . GW_ACTION . '=list&amp;d=' . $arDictParam['uri']) .
         '" onclick="window.open(this.href);return false;">' . $arDictParam['title'] . '</a></span></td>';
     /* */
-    $strDictDetails .= '<td style="width:23%" class="actions-third"><div class="gray xt">' . $oL->m('termsamount') . ':</div>';
-    if ($arDictParam['int_terms']) {
-        $strDictDetails .= $oHtml->a(
-            $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&id=' . $arDictParam['id'] . '&q=*&srch[in]=103&t=dicts',
-            '<span class="green">' . $oFunc->number_format($arDictParam['int_terms'], 0, $oL->languagelist(LOCALE_LANG_RULES)) . '</span>', $oL->m('1320')
-        );
-    } else {
-        $strDictDetails .= '<del title="' . $oL->m('1320') . '">0</del>';
-    }
-    $strDictDetails .= ' / ';
-    if ($arDictParam['int_terms_total'] - $arDictParam['int_terms']) {
-        $strDictDetails .= $oHtml->a(
-            $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&id=' . $arDictParam['id'] . '&q=*&srch[in]=100&t=dicts',
-            '<span class="red">' . $oFunc->number_format($arDictParam['int_terms_total'] - $arDictParam['int_terms'], 0, $oL->languagelist(LOCALE_LANG_RULES)) . '</span>', $oL->m('srch_7')
-        );
-    } else {
-        $strDictDetails .= '<del title="' . $oL->m('srch_7') . '">0</del>';
-    }
-    $strDictDetails .= ' / ';
-    if ($arDictParam['int_terms_total']) {
-        $strDictDetails .= $oHtml->a(
-            $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&id=' . $arDictParam['id'] . '&q=*&srch[in]=1&t=dicts',
-            $oFunc->number_format($arDictParam['int_terms_total'], 0, $oL->languagelist(LOCALE_LANG_RULES)), $oL->m('total')
-        );
-    } else {
-        $strDictDetails .= '<del title="' . $oL->m('total') . '">0</del>';
-    }
+    $strDictDetails .= '<td style="width:28%" class="actions-third"><div class="gray xt">' . $oL->m('termsamount') . ':</div>';
+    $strDictDetails .= gw_term_status_progress(
+        gw_term_status_counts($arDictParam['tablename'], (int) $arDictParam['id']),
+        (int) $arDictParam['id']
+    );
     $strDictDetails .= '</td>';
     $strDictDetails .= '<td class="actions-third" style="width:7%"><div class="gray xt">' . $oL->m('status') . ':</div>' . $str_is . '</td>';
     $strDictDetails .= '<td style="width:19%"><div class="gray xt">' . $oL->m('lang') . ':</div><div class="xu">' . ($arDictParam['lang'] ? $languagelist[$arDictParam['lang']] : $languagelist[$sys['locale_name']]) . '</div></td>';
@@ -639,6 +630,10 @@ if ($gw_this['vars'][GW_ACTION] == GW_A_SEARCH) {
     $oTpl->addVal('l:term_select_dictionary', $oL->m('term_select_dictionary'));
     $oTpl->addVal('l:term_publish', $oL->m('term_publish'));
     $oTpl->addVal('l:term_unpublish', $oL->m('term_unpublish'));
+    $oTpl->addVal('l:status_draft', $oL->m('status_draft'));
+    $oTpl->addVal('l:status_in_review', $oL->m('status_in_review'));
+    $oTpl->addVal('l:status_approved', $oL->m('status_approved'));
+    $oTpl->addVal('l:status_published', $oL->m('status_published'));
     $oTpl->addVal('l:term_clear_selection', $oL->m('term_clear_selection'));
     $oTpl->addVal('l:term_all_terms_in', $oL->m('term_all_terms_in'));
     $oTpl->addVal('l:term_page_of', $oL->m('term_page_of'));
@@ -706,8 +701,11 @@ if ($gw_this['vars'][GW_ACTION] == GW_A_SEARCH) {
         /* search in unapproved terms */
         $arTplVars['srch']['v:chk_srch_in_term_removed'] = $chk_srch_in;
     } elseif ($gw_this['arSrchResults']['in'] == 103) {
-        /* search in approved terms only */
+        /* search in published terms */
         $arTplVars['srch']['v:chk_srch_in_term_approved'] = $chk_srch_in;
+    } elseif ($gw_this['arSrchResults']['in'] == 104) {
+        /* search in approved terms */
+        $arTplVars['srch']['v:chk_srch_in_term_status_approved'] = $chk_srch_in;
     } else {
         /* search for all fields */
         $gw_this['vars']['srch']['in'] = [0];
