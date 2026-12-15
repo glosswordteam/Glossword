@@ -65,16 +65,19 @@ input.input, input.input0, select.input, select.input0, input.input50, select.in
 	border: #92cddc 1px solid; 
 	margin: 1px 0;
 }
-input.input50, select.input50 { width: 50%; }
-input.input75, select.input75 { width: 75%; }
-
-textarea.input {
+textarea.input, textarea.input50, textarea.input75 {
 	cursor: text;
 	font: 95% consolas,"courier new",courier,monospace;
-	width: 98%;
 	color: #000; background: #FEFEFE;
 	overflow: auto;
 	border: #92cddc 1px solid;
+}
+textarea.input { width: 98%; }
+input.input50, select.input50, textarea.input50 { width: 50%; }
+textarea.input50 { box-sizing: border-box; }
+input.input75, select.input75, textarea.input75 {
+	box-sizing: border-box;
+	width: 75%;
 }
 table.gw2TableFieldset {
 	border-spacing: 2px;
@@ -704,15 +707,4 @@ fieldset.admform legend.xt {
 	box-shadow: none;
 	object-fit: contain;
 }
-.abbr-flag-control {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	width: 100%;
-}
-.abbr-flag-preview {
-	flex: 0 0 auto;
-	margin-inline-end: 0;
-}
-
 @media print { .non-print { display:none; } }

@@ -17,7 +17,6 @@
  *      - Dmitry N. Shilnikov <team at glossword.biz>
  */
 $lang['id_dict_help'] = 'Словарь, в котором будет использоваться аббревиатура.';
-$lang['id_abbr_help'] = 'ID аббревиатуры, используйте только [0-9]. После создания это поле сменить нельзя. Используется в <tt>&lt;(abbr|trns) lang=&quot;{Abbreviation ID}&quot;&gt;</tt>.';
 $lang['id_abbr'] = 'ID аббревиатуры';
 $lang['science'] = 'Наука';
 $lang['languages'] = 'Названия языков';

@@ -44,7 +44,7 @@ class gw_addon_topic_admin extends gw_addon
             '</div>';
     }
 
-    /* */
+    /** Render the add and edit topic forms with consistent field widths. */
     public function get_form_topic($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         $str_hidden = '';
@@ -64,6 +64,10 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
+        $oForm->setTag('input', 'class', 'input75');
+        $oForm->setTag('textarea', 'class', 'input75');
+        $oForm->setTag('select', 'class', 'input75');
+        $oForm->setTag('select', 'style', '');
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
             $oForm->isButtonDel = 1;
             $oForm->Set('submitdelname', 'remove');
@@ -80,7 +84,6 @@ class gw_addon_topic_admin extends gw_addon
                 $ar_broken_msg[$k] = '<span class="red"><b>' . $this->oL->m('reason_9') . '</b></span><br />';
             }
         }
-        $oForm->setTag('select', 'class', 'input50');
         /* */
         $fieldname = 'topic';
         $int_topics = sizeof($vars['topic']);
@@ -122,7 +125,7 @@ class gw_addon_topic_admin extends gw_addon
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('lang') . ':</td>' .
-                '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPre[topic][' . $elK . '][id_lang]', $arV['id_lang'], 0, $this->gw_this['vars']['ar_languages'], '', 'input50') . '</td>' .
+                '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPre[topic][' . $elK . '][id_lang]', $arV['id_lang'], 0, $this->gw_this['vars']['ar_languages']) . '</td>' .
                 '</tr>';
             $str_form .= '</tbody></table>';
             $str_form .= '</div>';
@@ -140,27 +143,15 @@ class gw_addon_topic_admin extends gw_addon
 #		$topic_mode = 'form';
 
         $this->sys['topic_mode'] = 'form';
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_ADD) /* adding a topic */ {
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('3_undertopic') . ':</td>' .
-                '<td class="' . $v_class_2 . '">'
-                . '<select name="arPre[id_parent]" class="input" style="width:75%">'
-                . '<option value="0">' . $this->oL->m('root_topic') . '</option>'
-                . gw_get_thread_pages($vars['ar'], 0, 1)
-                . '</select>' .
-                '</td>' .
-                '</tr>';
-        } else {
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('3_undertopic') . ':</td>' .
-                '<td class="' . $v_class_2 . '">'
-                . '<select name="arPre[id_parent]" class="input" style="width:75%">'
-                . '<option value="0">' . $this->oL->m('root_topic') . '</option>'
-                . gw_get_thread_pages($vars['ar'], 0, 1)
-                . '</select>' .
-                '</td>' .
-                '</tr>';
-        }
+        $str_form .= '<tr>' .
+            '<td class="' . $v_class_1 . '">' . $this->oL->m('3_undertopic') . ':</td>' .
+            '<td class="' . $v_class_2 . '">'
+            . '<select name="arPre[id_parent]" class="input75">'
+            . '<option value="0">' . $this->oL->m('root_topic') . '</option>'
+            . gw_get_thread_pages($vars['ar'], 0, 1)
+            . '</select>' .
+            '</td>' .
+            '</tr>';
         $oForm->setTag('input', 'onkeyup', 'gwJS.strNormalize(this)');
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $this->oL->m('1060') . ':</td>' .

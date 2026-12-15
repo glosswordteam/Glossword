@@ -14,7 +14,6 @@
  *      - Glossword translators
  */
 $lang['id_dict_help'] = 'ლექსიკონი, რომელშიც გამოყენებული იქნება აბრევიატურა.';
-$lang['id_abbr_help'] = 'აბრევიატურის ID, გამოიყენეთ მხოლოდ [0-9]. შემდგომში შეცვლა შეუძლებელია. გამოიყენება <tt>&lt;(abbr|trns) lang=&quot;{აბრევიატურის ID}&quot;&gt;</tt>-ში.';
 $lang['id_abbr'] = 'აბრევიატურის ID';
 $lang['science'] = 'მეცნიერება';
 $lang['languages'] = 'ენების სახელწოდებები';

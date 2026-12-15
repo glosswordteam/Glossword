@@ -17,7 +17,6 @@
  *      - José Marcos <elmoch at telefonica.net>
  */
 $lang['id_dict_help'] = 'Diccionario en el que se usará la abreviatura.';
-$lang['id_abbr_help'] = 'ID de abreviatura, usar sólo [0-9]. No se puede cambiar después. Usado en <tt>&lt;(abbr|trns) lang=&quot;{Abbreviation ID}&quot;&gt;</tt>.';
 $lang['id_abbr'] = 'ID de abreviatura';
 $lang['science'] = 'Ciencias';
 $lang['languages'] = 'Nombres de idiomas';

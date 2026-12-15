@@ -106,7 +106,7 @@ class gwForms {
         $t = preg_replace("/_{2,}/" , "_", $t);
         return $t;
     }
-    /* */
+    /** Render a form control using configured tag attributes. */
     public function field($formtype = 'input', $formname = '', $value = '', $textareaheight = 2, $array = '', $autofocus = 0)
     {
         $str = '';
@@ -140,7 +140,7 @@ class gwForms {
                     $this->setTag('input', 'size', '20');
                 }
                 /* fix for too long strings */
-                if (mb_strlen($value) > $this->tags['input']['size'])
+                if ($this->tags['input']['class'] !== 'input75' && mb_strlen($value) > $this->tags['input']['size'])
                 {
                     $this->setTag('input', 'style', 'width:'.intval($this->tags['input']['size']/1.2).'em');
                 }
@@ -229,7 +229,10 @@ class gwForms {
             case "textarea":
                 $this->setTag($formtype, 'name', $formname);
                 $this->setTag($formtype, 'id', $formname_id);
-                $this->setTag($formtype, 'class', 'input');
+                if (!isset($this->tags['textarea']['class']))
+                {
+                    $this->setTag($formtype, 'class', 'input');
+                }
                 $this->setTag($formtype, 'rows', $textareaheight);
                 $this->setTag($formtype, 'cols', (isset($this->tags['textarea']['cols']) ? $this->tags['textarea']['cols'] : 25) );
                 $extras = $this->htmlParamValue($this->tags[$formtype]);

@@ -106,4 +106,7 @@ fieldset.fields legend { padding:2px; margin:0px; color:#555; font: 70% sans-ser
 	padding: 1px;
 }
 
-
+.abbr-flag-preview {
+	margin-inline-start: 0.4em;
+	margin-inline-end: 0;
+}

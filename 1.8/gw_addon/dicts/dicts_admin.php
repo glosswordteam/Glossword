@@ -94,7 +94,7 @@ class gw_addon_dicts_admin extends gw_addon
     /**
      * HTML-form for a profile
      */
-    /** Render editable dictionary settings, excluding legacy contact fields. */
+    /** Render dictionary settings with consistent field widths, excluding legacy contact fields. */
     public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         global $topic_mode, $arFields, $gw_this;
@@ -118,6 +118,7 @@ class gw_addon_dicts_admin extends gw_addon
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'utf-8');
+        $oForm->setTag('textarea', 'class', 'input75');
 
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
             $oForm->isButtonDel = 1;
@@ -202,6 +203,7 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= $oForm->field("hidden", GW_TARGET, GW_T_DICT);
             $oForm->unsetTag('select');
         } else {
+            $oForm->setTag('input', 'class', 'input75');
             $oForm->setTag('select', 'class', 'input75');
 
             /**
