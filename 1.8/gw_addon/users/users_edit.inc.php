@@ -91,7 +91,6 @@ if ($this->gw_this['vars']['post'] == '') {
         }
         $o_confirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
         $o_confirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $o_confirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $this->str .= $o_confirm->Form();
 
         return;
@@ -337,8 +336,9 @@ if ($this->gw_this['vars']['post'] == '') {
             /* Keep the current session only for the existing simultaneous-access rule. */
             $sql_delete_sessions = 'DELETE FROM `' . $this->oSess->db_table_sessions . '` ';
             $sql_delete_sessions .= 'WHERE `id_user` = "' . (int) $id_user . '" ';
-            if (!$revoke_all_sessions && $this->oSess->is_valid_session_id($this->oSess->id_sess)) {
-                $sql_delete_sessions .= 'AND `id_sess` != "' . gw_text_sql($this->oSess->id_sess) . '" ';
+            $session_key = $this->oSess->get_session_key();
+            if (!$revoke_all_sessions && $session_key !== null) {
+                $sql_delete_sessions .= 'AND `id_sess` != "' . $session_key . '" ';
             }
             $ar_q[] = $sql_delete_sessions;
         }

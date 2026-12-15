@@ -49,7 +49,6 @@ class gw_session_1_9
     public $id_sess;
     public $sid;
     public $url_login;
-    public $url_append_mode;
     public $uri;
     /* Garbage collect probability in percent */
     public $gc_probability = 4;
@@ -182,17 +181,29 @@ class gw_session_1_9
 	}
 
 	/**
-	 * Check whether a value has the Session ID format: 32 lowercase hex characters.
+	 * Check whether a value has the session cookie format: 64 lowercase hex characters.
 	 *
-	 * Session IDs arrive from cookies and request parameters, so the value
-	 * must be validated before it is used in SQL queries or cookies.
+	 * Older cookies use a different format and must not be accepted.
 	 *
 	 * @param mixed $id_sess
 	 * @return bool
 	 */
 	public function is_valid_session_id($id_sess)
 	{
-		return is_string($id_sess) && preg_match('/^[a-f0-9]{32}$/D', $id_sess) === 1;
+		return is_string($id_sess) && preg_match('/\A[a-f0-9]{64}\z/', $id_sess) === 1;
+	}
+
+	/** Derive a non-bearer lookup key that fits the existing CHAR(32) column. */
+	public function get_session_key(): ?string
+	{
+		return $this->is_valid_session_id($this->id_sess) ? substr(hash('sha256', $this->id_sess), 0, 32) : null;
+	}
+
+	/** Read legacy settings as an array without instantiating application classes. */
+	private function _decode_user_settings(string $settings): array
+	{
+		$decoded = @unserialize($settings, ['allowed_classes' => false]);
+		return is_array($decoded) ? $decoded : [];
 	}
 
 	/**
@@ -231,9 +242,8 @@ class gw_session_1_9
 	 *
 	 * A malformed Session ID is treated as a missing one: the cookie is removed
 	 * and a guest session is started.
-	 * Existing authenticated sessions without a User-Agent can be backfilled.
 	 *
-	 * @param mixed $id_sess Session ID from a cookie or request parameter.
+	 * @param mixed $id_sess Session ID from the session cookie.
 	 * @return void
 	 */
 	public function sess_init($id_sess = 0)
@@ -248,15 +258,15 @@ class gw_session_1_9
 		{
 			/* Search Session ID in database. Load user settings also */
 			$this->id_sess = $id_sess;
-			$sql = 'SELECT s.*, u.* ';
+			$sql = 'SELECT s.*, u.*, HEX(s.ua) AS ua_hex ';
 			$sql .= 'FROM `'.$this->db_table_sessions.'` AS s, `'.$this->db_table_users.'` AS u ';
-			$sql .= 'WHERE u.id_user = s.id_user AND s.id_sess = "'.gw_text_sql($this->id_sess).'" ';
+			$sql .= 'WHERE u.id_user = s.id_user AND s.id_sess = "'.$this->get_session_key().'" ';
 			$sql .= 'LIMIT 1';
 			$arSql = $this->oDb->sqlExec($sql);
 			$arSql = isset($arSql[0]) ? $arSql[0] : [];
-			if (empty($arSql))
+			if (empty($arSql) || strtolower($arSql['ua_hex']) !== bin2hex($this->remote_ua))
 			{
-				/* Session ID not found */
+				/* Unknown session or different User-Agent */
 				/* Remove cookie */
 				gw_setcookie( $this->sid.$this->sys['token'], $this->id_sess, $this->time_now - 2, $this->sys['server_dir'] );
 				/* Start Guest session then */
@@ -273,14 +283,8 @@ class gw_session_1_9
 				$this->id_user = $arSql['id_user'];
 				$this->ar_sess['date_changed'] = $arSql['date_changed'];
 				$this->ar_sess['ip'] = $this->remote_ip;
-				/* Backfill sessions created before the User-Agent was stored. */
-				if ($arSql['ua'] === '' && $this->remote_ua !== '') {
-					$ua_hex = bin2hex($this->remote_ua);
-					$this->oDb->sqlExec("UPDATE `{$this->db_table_sessions}` SET ua = 0x$ua_hex"
-						. " WHERE id_sess = '$id_sess' AND ua = ''");
-				}
-				unset($arSql['id_sess'], $arSql['date_changed'], $arSql['ip']);
-				$arSql[$this->db_user_settings] = @unserialize($arSql[$this->db_user_settings]);
+				unset($arSql['id_sess'], $arSql['date_changed'], $arSql['ip'], $arSql['ua_hex']);
+				$arSql[$this->db_user_settings] = $this->_decode_user_settings($arSql[$this->db_user_settings]);
 				$this->ar_user =& $arSql;
 				/* Load user permissions */
 				$this->user_start($this->id_user);
@@ -307,7 +311,8 @@ class gw_session_1_9
 		else
 		{
 			/* On login */
-			$ar['id_sess'] = $this->id_sess = $this->make_session_id();
+			$this->id_sess = $this->make_session_id();
+			$ar['id_sess'] = $this->get_session_key();
 			$ar['ip'] = sprintf( "%u", ip2long($this->remote_ip) );
 			$ar['id_user'] = $id_user;
 			$ar['is_remember'] = $this->is_remember;
@@ -324,14 +329,13 @@ class gw_session_1_9
 	/**
 	 * Construct a unique Session ID.
 	 *
-	 * Uses a CSPRNG. The result keeps the legacy format of 32 hex characters,
-	 * which matches the `id_sess` char(32) column.
+	 * Uses a CSPRNG. Only the derived lookup key is persisted.
 	 *
 	 * @return string
 	 */
 	public function make_session_id()
 	{
-		return bin2hex(random_bytes(16));
+		return bin2hex(random_bytes(32));
 	}
 
 	/**
@@ -447,22 +451,11 @@ class gw_session_1_9
 	{
 		return preg_match('/^[a-f0-9]{32}$/Di', (string)$hash) === 1;
 	}
-	/* */
+	/** Normalize a session URL without appending credentials. */
 	public function url($url)
 	{
 		$url = preg_replace("/".$this->sid."=[0-9A-Za-z]/", "", $url);
-		$url = preg_replace("/[&?]+$/", "", $url);
-		if (!$this->id_sess) { return $url; }
-		switch ($this->url_append_mode)
-		{
-			case 'get':
-				$url .= ( (strpos($url, "?") != false) ?  "&" : "?" ) .
-					urlencode($this->sid) . '=' . $this->id_sess;
-			break;
-			default:
-			break;
-		}
-		return $url;
+		return preg_replace("/[&?]+$/", "", $url);
 	}
 	
 	/* */
@@ -475,10 +468,11 @@ class gw_session_1_9
 		/* Continue cookie */
 		@gw_setcookie( $this->sid.$this->sys['token'], $this->id_sess, $this->time_now + ($this->int_timeout * 2), $this->sys['server_dir'] );
 		/* User ID could not be changed during session! */
-		if ($this->id_sess)
+		$session_key = $this->get_session_key();
+		if ($session_key !== null)
 		{
 			$this->ar_sess['ip'] = sprintf( "%u", ip2long($this->ar_sess['ip']) );
-			$sql = gw_sql_update($this->ar_sess, $this->db_table_sessions, '`id_sess` = "'.gw_text_sql($this->id_sess).'"');
+			$sql = gw_sql_update($this->ar_sess, $this->db_table_sessions, '`id_sess` = "'.$session_key.'"');
 			$this->oDb->sqlExec($sql);
 		}
 	}
@@ -527,13 +521,13 @@ class gw_session_1_9
 				$this->ar_sess['date_changed'] = $this->time_now_gmt_unix;
 				$this->ar_sess['ip'] = $this->remote_ip;
 				unset($arSql['id_sess'], $arSql['date_changed'], $arSql['ip']);
-				$arSql[$this->db_user_settings] = @unserialize($arSql[$this->db_user_settings]);
+				$arSql[$this->db_user_settings] = $this->_decode_user_settings($arSql[$this->db_user_settings]);
 				$this->ar_user =& $arSql;
 			}
 			else
 			{
 				/* Return only an array with settings */
-				$arSql[$this->db_user_settings] = @unserialize($arSql[$this->db_user_settings]);
+				$arSql[$this->db_user_settings] = $this->_decode_user_settings($arSql[$this->db_user_settings]);
 				return $arSql;
 			}
 		}
@@ -648,7 +642,7 @@ class gw_session_1_9
 	{
 		$sql = 'DELETE ';
 		$sql .= 'FROM `'.$this->db_table_sessions.'` ';
-		$sql .= 'WHERE `id_sess` = "'.gw_text_sql($this->id_sess).'" ';
+		$sql .= 'WHERE `id_sess` = "'.$this->get_session_key().'" ';
 		$sql .= 'LIMIT 1';
 		$this->oDb->sqlExec($sql);
 		/* "You have logged out" */

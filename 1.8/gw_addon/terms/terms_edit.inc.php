@@ -479,7 +479,6 @@ if ($this->gw_this['vars']['post'] == '') {
         foreach ($this->sys['ar_url_append'] as $k => $v) {
             $oConfirm->setField('hidden', $k, $v);
         }
-        $oConfirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $this->str .= $oConfirm->Form();
         return;
     }

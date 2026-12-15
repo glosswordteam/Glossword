@@ -195,7 +195,6 @@ function getFormSql($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $strForm .= $form->field("hidden", 'id', $gw_this['vars']['id']);
     $strForm .= $form->field("hidden", GW_TARGET, GW_T_TERMS);
     $strForm .= $form->field("hidden", GW_ACTION, GW_A_EXPORT);
-    $strForm .= $form->field("hidden", $oSess->sid, $oSess->id_sess);
 
     return $form->Output($strForm);
 } //
@@ -510,4 +509,3 @@ if ($this->gw_this['vars']['w1'] == '2') {
         $oHtml->setTag('a', 'target', '');
     }
 }
-

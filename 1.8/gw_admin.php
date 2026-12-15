@@ -83,7 +83,6 @@ $gw_this['vars'] = $oGlobals->register([
     'note_afterpost',
     'error_afterpost',
     GW_ACTION,
-    GW_SID,
     GW_SID . 'r',
     GW_CSRF,
     GW_TARGET,
@@ -130,6 +129,11 @@ $oGlobals->do_default($gw_this['vars']['visualtheme'], $sys['visualtheme']);
 $oGlobals->do_default($gw_this['vars']['uri'], '');
 
 /* Security: normalize request routing arguments */
+if (($gw_this['vars']['id_srch'] ?? '') !== '' && !gw_is_valid_search_id($gw_this['vars']['id_srch'])) {
+    http_response_code(400);
+    exit;
+}
+$gw_this['vars']['id_srch'] ??= '';
 $gw_this['vars'][GW_ACTION] = strtolower(trim($gw_this['vars'][GW_ACTION]));
 $gw_this['vars'][GW_TARGET] = strtolower(trim($gw_this['vars'][GW_TARGET]));
 $gw_this['vars'][GW_ACTION] = preg_replace('/[^a-z0-9_\-]/', '', $gw_this['vars'][GW_ACTION]);
@@ -205,12 +209,8 @@ $oSess->oL =& $oL;
 $oSess->oDb =& $oDb;
 $oSess->sys =& $sys;
 $oSess->load_settings();
-/* Get Session ID */
-$id_sess = isset($gw_this['cookie'][GW_SID])
-    ? $gw_this['cookie'][GW_SID]
-    : (isset($gw_this['vars'][GW_SID]) ? $gw_this['vars'][GW_SID] : 0);
-/* Start new session */
-$oSess->sess_init($id_sess);
+/* Session credentials come only from the same cookie set by login. */
+$oSess->sess_init($_COOKIE[GW_SID . $sys['token']] ?? '');
 
 /* Everything below requires authorization */
 $oSess->is_auth();
@@ -367,7 +367,7 @@ $oTpl->addVal('termsamount', $oL->m('termsamount'));
 $oTpl->addVal('v:sitename', $oL->m('sitename'));
 $oTpl->addVal('url:mailto_contact_name', $oFunc->text_mailto('<a href="mailto:' . $sys['y_email'] . '">' . $sys['y_name'] . '</a>'));
 $oTpl->addVal('sid_name', GW_SID);
-$oTpl->addVal('sid', $oSess->id_sess);
+$oTpl->addVal('sid', '');
 $oTpl->addVal('A_SEARCH', GW_A_SEARCH);
 $oTpl->addVal('v:lang_i_name', GW_LANG_I);
 $oTpl->addVal('v:lang_i_value', $gw_this['vars'][GW_LANG_I]);

@@ -182,7 +182,6 @@
 <tr>
 <td class="center">
 
-<input name="{sid_name}" type="hidden" value="{sid}" />
 <input name="a" type="hidden" value="{A_SEARCH}" />
 <input class="submitok srch-submit" name="post" type="submit" value="{l:search_submit}" />
 
@@ -320,7 +319,6 @@
 </tr>
 <tr>
 <td class="center">
-<input name="{sid_name}" type="hidden" value="{sid}" />
 <input name="a" type="hidden" value="{A_SEARCH}" />
 <input class="submitok srch-submit" name="post" type="submit" value="{l:search_submit}" />
 </td>
@@ -422,7 +420,6 @@
 
 <div>
 <input name="arPost[id_source]" type="hidden" value="{d}" />
-<input name="{sid_name}" type="hidden" value="{sid}" />
 <input name="arPost[q]" type="hidden" value="{v:q}" />
 <input name="arPost[id_srch]" type="hidden" value="{v:id_srch}" />
 {v:input_url_append}

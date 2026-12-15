@@ -274,15 +274,11 @@ if (!class_exists('gwtkDataBase')) {
             return $result;
         }
 
+        /** Report the database error code to the server log, not to the visitor. */
         public function haltmsg($msg)
         {
-            echo '<div style="margin:3px 0;border:3px solid #EEE;font:10pt sans-serif;width:98%;overflow:hidden">' . '<dl>' . '<dt style="padding:0 1em;color:#C80"><strong>Database error</strong></dt>' . '<dd>' . substr(
-                    gw_htmlspecialchars_ltgt($msg),
-                    0,
-                    1024
-                ) . '</dd>' . '</dl>' . ($this->errno ? '<dl><dt style="padding:0 1em;color:#C08"><strong>MySQL Error</strong></dt> <dd>' . $this->errno . ' (' . gw_htmlspecialchars_ltgt(
-                        $this->error
-                    ) . ')</dd></dl>' : '') . '</div>';
+            http_response_code(500);
+            error_log('Glossword database error (code ' . (int) $this->errno . ')');
         }
         ##
         ## ------------------------------------------
@@ -562,4 +558,3 @@ class gwtkDb extends gwtkDataBase
     public $database        = GW_DB_DATABASE;
     public $is_print_events = 0;
 }
-

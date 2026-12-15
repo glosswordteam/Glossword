@@ -94,7 +94,6 @@ function gw_show_form($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $strForm .= $oForm->field('hidden', GW_ACTION, $gw_this['vars'][GW_ACTION]);
     $strForm .= $oForm->field('hidden', GW_TARGET, $gw_this['vars'][GW_TARGET]);
     $strForm .= $oForm->field('hidden', 'w1', $gw_this['vars']['w1']);
-    $strForm .= $oForm->field('hidden', $oSess->sid, $oSess->id_sess);
 
     return $oForm->Output($strForm);
 }

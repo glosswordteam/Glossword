@@ -179,7 +179,6 @@ class gw_addon_custom_az_admin extends gw_addon
         $str_form .= $o_form->field('hidden', GW_TARGET_ID, $tid);
         $str_form .= $o_form->field('hidden', GW_ACTION, $action);
         $str_form .= $o_form->field('hidden', GW_TARGET, $target);
-        $str_form .= $o_form->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
 
         return $o_form->Output($str_form);
     }
@@ -272,7 +271,6 @@ class gw_addon_custom_az_admin extends gw_addon
         $str_form .= $oForm->field('hidden', GW_TARGET_ID, $this->gw_this['vars'][GW_TARGET_ID]);
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $str_hidden;
         return $oForm->Output($str_form);
     }
@@ -345,7 +343,6 @@ class gw_addon_custom_az_admin extends gw_addon
         $str_form .= $oForm->field('hidden', GW_TARGET_ID, $this->gw_this['vars'][GW_TARGET_ID]);
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $str_hidden;
         return $oForm->Output($str_form);
     }
@@ -428,4 +425,3 @@ $oAddonAdm->alpha();
 $arPageNumbers['custom_pages_' . GW_A_UPDATE] = '';
 /* Do not load old components */
 $pathAction = '';
-

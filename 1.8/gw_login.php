@@ -84,7 +84,6 @@ $gw_this['vars'] = $oGlobals->register([
     'uri',
     GW_LANG_I,
     GW_LANG_C,
-    GW_SID,
     'login',
     'q',
     'gw_visualtheme',
@@ -199,8 +198,6 @@ $oSess->oDb =& $oDb;
 $oSess->oL =& $oL;
 $oSess->sys =& $sys;
 $oSess->load_settings();
-/* Get Session ID */
-$id_sess = isset($gw_this['cookie'][GW_SID]) ? $gw_this['cookie'][GW_SID] : (isset($gw_this[GW_SID]) ? $gw_this[GW_SID] : 0);
 /* */
 $str_login = '';
 $vars = [];
@@ -274,7 +271,6 @@ function gw_login_form($ar_vars, $ar_broken = [], $ar_req = [])
         $strForm .= $oForm->field('hidden', GW_ACTION, 'login');
     }
     $strForm .= $oForm->field('hidden', 'uri', $gw_this['vars']['uri']);
-    $strForm .= $oForm->field('hidden', GW_SID, $oSess->id_sess);
     return $oForm->Output($strForm);
 }
 
@@ -351,9 +347,6 @@ if ($gw_this['vars']['k']) {
 }
 /* */
 if ($gw_this['vars']['post'] == '') {
-    /* Start new session */
-#	$oSess->sess_init($id_sess);
-
     $vars['user_name'] = '';
     $vars['user_pass'] = '';
     $vars['user_email'] = '';
@@ -481,8 +474,7 @@ if ($gw_this['vars']['post'] == '') {
                 $oSess->sess_insert($arSql['id_user']);
                 /* Update last user activity */
                 $oSess->user_set_val('date_login', $oSess->time_now_gmt_unix);
-                /* Add cookies */
-                gw_setcookie($oSess->sid . $sys['token'], $oSess->id_sess, $sys['time_now'] + ($oSess->int_timeout * 2), $sys['server_dir']);
+                /* The session cookie is set by sess_close(). */
                 gw_setcookie($oSess->sid . 'r' . $sys['token'], 1, $sys['time_now'] + ($oSess->int_timeout * 2), $sys['server_dir']);
                 /* Close Session class */
                 $oSess->sess_close();

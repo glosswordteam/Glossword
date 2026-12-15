@@ -118,7 +118,6 @@ if ($this->gw_this['vars']['post'] == '') {
         $oConfirm->formwidth = '400';
         $oConfirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
         $oConfirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $oConfirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $oConfirm->setField('hidden', 'id', $this->gw_this['vars']['id']);
         /* 24 feb 2008: Append to URL */
         foreach ($this->sys['ar_url_append'] as $k => $v) {

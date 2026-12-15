@@ -182,7 +182,6 @@ class gw_addon_feedback extends gw_addon
         }
         $str_form .= $str_hidden;
         if (isset($this->oSess->sid)) {
-            $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         }
         return $oForm->Output($str_form);
     }

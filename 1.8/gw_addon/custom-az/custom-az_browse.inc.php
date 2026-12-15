@@ -186,7 +186,6 @@ if ($tid > 0) {
     $this->str .= $o_form->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
     $this->str .= $o_form->field('hidden', GW_ACTION, GW_A_EDIT);
     $this->str .= $o_form->field('hidden', 'mode', 'update');
-    $this->str .= $o_form->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
     $this->str .= $o_form->field('hidden', GW_TARGET_ID, $tid);
     $this->str .= '</div>';
     $this->str .= '</form>';
@@ -201,4 +200,3 @@ if ($tid > 0) {
 $this->str .= '</td>';
 $this->str .= '</tr>';
 $this->str .= '</tbody></table>';
-

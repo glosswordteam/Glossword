@@ -549,7 +549,6 @@ document.forms[\'vbform\'][\'submit1\'].click();
         $str_form .= $oForm->field('hidden', 'arPost[is_remove_avatar]', 0);
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', 'w1', $this->gw_this['vars']['w1']);
         $str_form .= $str_hidden;
         return $oForm->Output($str_form);

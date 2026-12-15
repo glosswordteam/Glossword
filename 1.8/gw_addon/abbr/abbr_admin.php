@@ -216,7 +216,6 @@ class gw_addon_abbr_admin extends gw_addon
             $str_form .= $oForm->field('hidden', 'w1', $this->gw_this['vars']['w1']);
             $str_form .= $oForm->field('hidden', 'w3', $vars['id_abbr']);
         }
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', GW_TARGET_ID, $vars['id_abbr_phrase']);
         $str_form .= $oForm->field('hidden', 'p', $this->gw_this['vars']['p']);
         $str_form .= $str_hidden;
@@ -619,7 +618,6 @@ class gw_addon_abbr_admin extends gw_addon
             $oConfirm->formwidth = '400';
             $oConfirm->setField('hidden', GW_ACTION, GW_A_REMOVE);
             $oConfirm->setField('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-            $oConfirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
             $oConfirm->setField('hidden', GW_TARGET_ID, $this->gw_this['vars'][GW_TARGET_ID]);
             $oConfirm->setField('hidden', 'w1', $this->gw_this['vars']['w1']);
             $oConfirm->setField('hidden', 'w2', $this->gw_this['vars']['w2']);

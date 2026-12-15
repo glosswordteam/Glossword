@@ -145,7 +145,6 @@ class gw_addon_visual_themes_admin extends gw_addon
 
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
         $str_form .= $oForm->field('hidden', 'w1', $this->gw_this['vars']['w1']);
         $str_form .= $oForm->field('hidden', 'w2', $this->gw_this['vars']['w2']);
@@ -406,7 +405,6 @@ function switch2edit(id)
 
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
         $str_form .= $oForm->field('hidden', 'w1', $this->gw_this['vars']['w1']);
         $str_form .= $str_hidden;
@@ -488,7 +486,6 @@ function switch2edit(id)
 
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
         $str_form .= $oForm->field('hidden', 'arPost[is_binary]', 1);
         return $oForm->Output($str_form);
@@ -617,7 +614,6 @@ function switch2edit(id)
 
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         return $oForm->Output($str_form);
     }
 

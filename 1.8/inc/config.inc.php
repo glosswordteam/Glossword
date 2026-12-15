@@ -15,6 +15,9 @@
 if (!defined('IN_GW')) {
     die('<!-- Not in App -->');
 }
+
+/* Keep PHP diagnostics, including database exceptions, out of HTTP responses. */
+ini_set('display_errors', '0');
 /* ------------------------------------------------------- */
 /**
  *  Configuration scheme:

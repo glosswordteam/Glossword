@@ -157,6 +157,11 @@ $oGlobals->do_default($gw_this['vars']['d'], 0);
 $oGlobals->do_default($gw_this['vars']['uri'], '');
 
 /* Security: normalize request routing arguments */
+if (($gw_this['vars']['id_srch'] ?? '') !== '' && !gw_is_valid_search_id($gw_this['vars']['id_srch'])) {
+    http_response_code(400);
+    exit;
+}
+$gw_this['vars']['id_srch'] ??= '';
 $gw_this['vars'][GW_ACTION] = strtolower(trim($gw_this['vars'][GW_ACTION]));
 $gw_this['vars'][GW_TARGET] = strtolower(trim($gw_this['vars'][GW_TARGET]));
 $gw_this['vars'][GW_ACTION] = preg_replace('/[^a-z0-9_\-]/', '', $gw_this['vars'][GW_ACTION]);

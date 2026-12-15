@@ -29,6 +29,7 @@ latest-release badge for this purpose: it can show a different branch's release.
 - When analyzing code, explain risks, edge cases, and possible decomposition.
 - Prefer minimal, localized, and backward-compatible changes over broad rewrites.
 - Preserve existing project conventions unless the task explicitly requires changing them.
+- For Glossword commits, use only `glosswordteam <team@glossword.biz>` as both author and committer. Verify both identities before pushing.
 
 ---
 

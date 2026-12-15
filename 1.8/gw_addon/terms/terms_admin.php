@@ -177,7 +177,6 @@ class gw_addon_terms_admin extends gw_addon
 
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', 'id', $this->gw_this['vars']['id']);
         $str_form .= $oForm->field('hidden', 'w1', 2);
         return $oForm->Output($str_form);
@@ -226,7 +225,6 @@ class gw_addon_terms_admin extends gw_addon
         $str_form .= $oForm->field('hidden', GW_TARGET, GW_T_TERMS);
         $str_form .= $oForm->field('hidden', 'id', $this->gw_this['vars']['id']);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         /* Save button in the form title, the same as in other admin forms */
         $str_title_nav = '';
         if ($oForm->isButtonSubmit) {

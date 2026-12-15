@@ -83,7 +83,6 @@ function gw_dict_list_cnt($vars)
     $strForm .= $oForm->field('hidden', GW_TARGET, $gw_this['vars'][GW_TARGET]);
     $strForm .= $oForm->field('hidden', 'tid', $gw_this['vars']['tid']);
     $strForm .= $oForm->field('hidden', 'w1', $gw_this['vars']['w1']);
-    $strForm .= $oForm->field('hidden', $oSess->sid, $oSess->id_sess);
     $strForm .= $oForm->field('hidden', 'isConfirm', 1);
 
     return $oForm->Output($strForm);

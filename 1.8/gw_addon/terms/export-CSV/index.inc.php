@@ -175,7 +175,6 @@ function getFormCsv($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $strForm .= $oForm->field("hidden", 'id', $gw_this['vars']['id']);
     $strForm .= $oForm->field("hidden", GW_TARGET, GW_T_TERMS);
     $strForm .= $oForm->field("hidden", GW_ACTION, GW_A_EXPORT);
-    $strForm .= $oForm->field("hidden", $oSess->sid, $oSess->id_sess);
     return $oForm->Output($strForm);
 }
 

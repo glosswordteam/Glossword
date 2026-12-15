@@ -327,7 +327,6 @@ gw_menumanager_get_option(\'menu-item-name\', gw_getElementById(\'arPost_id_acti
         }
         $str_form .= $oForm->field('hidden', GW_ACTION, $this->gw_this['vars'][GW_ACTION]);
         $str_form .= $oForm->field("hidden", GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
-        $str_form .= $oForm->field('hidden', $this->oSess->sid, $this->oSess->id_sess);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
         $str_form .= $oForm->field('hidden', 'w1', $this->gw_this['vars']['w1']);
         $str_form .= $oForm->field('hidden', 'w2', $this->gw_this['vars']['w2']);

@@ -634,6 +634,10 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	global $oDb, $oSqlQ, $oHtml, $oFunc, $oL, $oSess, $oTpl;
 	global $sys, $strict, $gw_this, $ar_theme;
 	global $arTplVars, $arDictParam;
+	$strA = ['found' => 0, 'found_total' => 0, 'q' => '', 'cur_id_dict' => 0, 'hits' => 0, 'time' => 0];
+	if (!gw_is_valid_search_id($id_srch)) {
+		return $strA;
+	}
 	if ( (mt_rand() % 100) < $sys['prbblty_tasks'] )
 	{
 		/* Clean old search results */
@@ -644,12 +648,14 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	$locale = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
 	$preview_abbr_sql = $oSqlQ->getQ('preview-abbr-select', gw_text_sql($locale));
 	$arSql = $oDb->sqlExec($oSqlQ->getQ('srch-result-id', $preview_abbr_sql, $id_srch));
-	$strA = array ( 'found' => 0, 'found_total' => 0, 'q' => '', 'cur_id_dict' => 0, 'hits' => 0, 'time' => 0 );
-	$arSql = isset( $arSql[0] ) ? $arSql[0] : array ( 'srch_settings' => 'a:0:{}' );
+	$arSql = $arSql[0] ?? [];
 	$preview_abbr = gw_decode_preview_abbr($arSql['preview_abbr'] ?? null);
 	unset($arSql['preview_abbr']);
 	/* insert all settings into the common array */
-	$arSql = array_merge( $arSql, unserialize( $arSql['srch_settings'] ) );
+	$settings = @unserialize($arSql['srch_settings'] ?? '', ['allowed_classes' => false]);
+	if (is_array($settings)) {
+		$arSql = array_merge($arSql, $settings);
+	}
 	$arSql = array_merge( $strA, $arSql );
 	if (GW_IS_BROWSE_WEB && !empty($arSql['results'])) {
 		/* Saved IDs can include terms that are no longer published. Filter before counting and paging. */

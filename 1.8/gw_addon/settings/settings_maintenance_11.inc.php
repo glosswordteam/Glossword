@@ -25,7 +25,7 @@ if (!$this->oSess->is('is-sys-mnt')) {
 $sessions_url = $this->oUrlBuilder->build_admin_url(GW_A_MAINTENANCE, GW_T_SYSTEM, ['w1' => 11]);
 $sessions_table = $this->oSess->db_table_sessions;
 $users_table = $this->oSess->db_table_users;
-$current_session = $this->oSess->id_sess;
+$current_session = $this->oSess->get_session_key();
 $active_since = $this->oSess->time_now_gmt_unix - $this->oSess->int_timeout;
 $guest_id = (int) $this->oSess->id_guest;
 
@@ -38,8 +38,9 @@ $sessions = $this->oDb->sqlExec(
 );
 
 /* Expose only session-specific removal handles, never other users' login credentials. */
+$removal_secret = $this->oSess->id_sess;
 $removal_handle = static fn(string $session_id): string =>
-    hash_hmac('sha256', 'gw-session-removal:' . $session_id, $current_session);
+    hash_hmac('sha256', 'gw-session-removal:' . $session_id, $removal_secret);
 
 $request_method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $is_post = $request_method === 'POST';
@@ -59,7 +60,7 @@ if ($is_post || ($request_method === 'GET' && $handle !== '')) {
     foreach ($sessions as $session) {
         $session_id = $session['id_sess'];
         if ($session_id === $current_session
-            || !$this->oSess->is_valid_session_id($session_id)
+            || preg_match('/\A[a-f0-9]{32}\z/', $session_id) !== 1
             || !hash_equals($removal_handle($session_id), $handle)
         ) {
             continue;

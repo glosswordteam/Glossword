@@ -236,7 +236,6 @@ if (!isset($this->gw_this['vars']['post']) || ($this->gw_this['vars']['post'] ==
             GW_TARGET,
             isset($this->gw_this['vars'][GW_TARGET]) ? $this->gw_this['vars'][GW_TARGET] : ''
         );
-        $o_confirm->setField('hidden', $this->oSess->sid, $this->oSess->id_sess);
 
         $this->str .= $o_confirm->Form();
         $this->str .= '</td></tr></tbody></table>';
