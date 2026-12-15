@@ -410,6 +410,9 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
         /* Check table to keep indexes */
         $arQuery[] = 'CHECK TABLE `' . $arDictParam['tablename'] . '`';
     } /* is_query allowed */
+    if ($isQ) {
+        gw_term_status_counts_clear((int) $id_dict);
+    }
     return $queryA;
 }
 
@@ -473,6 +476,124 @@ function gw_record_status_history(
     ];
 
     return gw_sql_insert($row, gw_get_tbl_name('status_history'), 1);
+}
+
+/**
+ * Build an INSERT ... SELECT query for bulk term status transitions.
+ *
+ * @param int    $id_dict      Dictionary ID.
+ * @param string $table_name   Term table name.
+ * @param int    $id_status    Target status ID.
+ * @param int    $id_user      Actor user ID.
+ * @param int    $date_changed Unix timestamp.
+ * @param string $comment      Audit comment.
+ * @param string $conditions   Additional SQL conditions without WHERE.
+ *
+ * @return string Empty string for invalid input.
+ */
+function gw_build_status_history_insert_select(
+    $id_dict,
+    $table_name,
+    $id_status,
+    $id_user,
+    $date_changed,
+    $comment,
+    $conditions = ''
+) {
+    $id_dict = (int) $id_dict;
+    $id_status = (int) $id_status;
+    $id_user = (int) $id_user;
+    $date_changed = (int) $date_changed;
+    if ($id_dict <= 0 || $id_status < 0 || !is_string($table_name)
+        || !preg_match('/\A[A-Za-z0-9_]+\z/', $table_name)) {
+        return '';
+    }
+    $where = '`id_status` <> ' . $id_status;
+    if ((string) $conditions !== '') {
+        $where .= ' AND (' . (string) $conditions . ')';
+    }
+    return 'INSERT INTO `' . gw_get_tbl_name('status_history') . '`'
+        . ' (`id_dict`, `id_term`, `id_status`, `id_user`, `date_changed`, `comment`)'
+        . ' SELECT ' . $id_dict . ', `id`, ' . $id_status . ', ' . $id_user . ', '
+        . $date_changed . ', ' . gw_sql_format_insert_value((string) $comment)
+        . ' FROM `' . $table_name . '` WHERE ' . $where;
+}
+
+/**
+ * Build an UPDATE query for the latest history revision of selected terms.
+ *
+ * @param int    $id_dict          Dictionary ID.
+ * @param array  $term_ids         Term IDs.
+ * @param int    $id_status        New status ID.
+ * @param int    $id_user          Actor user ID.
+ * @param int    $restrict_user_id Restrict rows to this history owner ID.
+ *
+ * @return string Empty string for invalid input.
+ */
+function gw_build_history_latest_status_update($id_dict, array $term_ids, $id_status, $id_user, $restrict_user_id = 0)
+{
+    $id_dict = (int) $id_dict;
+    $id_status = (int) $id_status;
+    $id_user = (int) $id_user;
+    $restrict_user_id = (int) $restrict_user_id;
+    $term_ids = array_values(array_filter(array_map('intval', $term_ids), static fn ($id) => $id > 0));
+    if ($id_dict <= 0 || $term_ids === []) {
+        return '';
+    }
+    $history_table = gw_get_tbl_name('history_terms');
+    $ids_sql = implode(',', $term_ids);
+    $owner_sql = $restrict_user_id > 0
+        ? ' AND ht.`id_user` = ' . $restrict_user_id
+        : '';
+    return 'UPDATE `' . $history_table . '` AS ht'
+        . ' INNER JOIN ('
+        . ' SELECT h1.`id_term`, MAX(h1.`id`) AS `id`'
+        . ' FROM `' . $history_table . '` AS h1'
+        . ' INNER JOIN ('
+        . ' SELECT `id_term`, MAX(`date_modified`) AS `max_date`'
+        . ' FROM `' . $history_table . '`'
+        . ' WHERE `id_dict` = ' . $id_dict . ' AND `id_term` IN (' . $ids_sql . ')'
+        . ' GROUP BY `id_term`'
+        . ' ) AS h2 ON h2.`id_term` = h1.`id_term` AND h2.`max_date` = h1.`date_modified`'
+        . ' WHERE h1.`id_dict` = ' . $id_dict
+        . ' GROUP BY h1.`id_term`'
+        . ' ) AS latest ON latest.`id` = ht.`id`'
+        . ' SET ht.`id_status` = ' . $id_status . ', ht.`id_user` = ' . $id_user
+        . ' WHERE ht.`id_dict` = ' . $id_dict . $owner_sql;
+}
+
+/**
+ * Return cache file path for dictionary term status counters.
+ *
+ * @param int $dict_id Dictionary ID.
+ *
+ * @return string Empty string when caching is unavailable.
+ */
+function gw_term_status_counts_cache_path($dict_id)
+{
+    global $sys;
+
+    $dict_id = (int) $dict_id;
+    if ($dict_id <= 0 || empty($sys['path_cache_sql'])) {
+        return '';
+    }
+    return rtrim((string) $sys['path_cache_sql'], '/\\')
+        . '/' . sprintf('%05d', $dict_id) . '_term_status_counts.cache';
+}
+
+/**
+ * Invalidate cached status counters for a dictionary.
+ *
+ * @param int $dict_id Dictionary ID.
+ *
+ * @return void
+ */
+function gw_term_status_counts_clear($dict_id)
+{
+    $path = gw_term_status_counts_cache_path($dict_id);
+    if ($path !== '' && is_file($path)) {
+        @unlink($path);
+    }
 }
 
 

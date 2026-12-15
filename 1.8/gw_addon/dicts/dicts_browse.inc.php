@@ -170,7 +170,7 @@ foreach ($arDictMap as $tp => $arTopicDicts) {
             /* The number of terms */
             $this->str .= '<td class="actions-third" style="width:28%;text-align:' . $this->sys['css_align_left'] . '">';
             $this->str .= gw_term_status_progress(
-                gw_term_status_counts($arV['tablename']),
+                gw_term_status_counts($arV['tablename'], (int) $arV['id']),
                 (int) $arV['id']
             );
             $this->str .= '</td>';

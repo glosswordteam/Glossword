@@ -63,13 +63,19 @@ function gw_clear_history()
             if (!isset($gw_this['ar_dict_list'][$id_dict])) {
                 continue;
             }
-            $arQ[] = 'DELETE FROM `' . $gw_this['ar_dict_list'][$id_dict]['tablename'] . '` WHERE `id` IN (' . implode(',', $v) . ')';
+            $arQ[] = 'DELETE FROM `' . $gw_this['ar_dict_list'][$id_dict]['tablename'] . '` WHERE `id` IN (' . implode(',', $v) . ') AND `id_status` = "3"';
             $arStatus[] = [$gw_this['ar_dict_list'][$id_dict]['title'], sizeof($v)];
+            if (function_exists('gw_term_status_counts_clear')) {
+                gw_term_status_counts_clear((int) $id_dict);
+            }
         }
     }
     /* Step 2: Remove terms without history of changes */
     foreach ($gw_this['ar_dict_list'] as $v) {
         $arQ[] = 'DELETE FROM `' . $v['tablename'] . '` WHERE `id_status` = "3"';
+        if (function_exists('gw_term_status_counts_clear') && isset($v['id'])) {
+            gw_term_status_counts_clear((int) $v['id']);
+        }
     }
     /* Step 3: Shrink the history to one (the latest) entry per term */
     $arSql = $oDb->sqlExec('SELECT `id`, `id_dict`, `id_term` FROM `' . $tbl_history . '` WHERE `id_status` != "3" ORDER BY `date_modified` DESC');

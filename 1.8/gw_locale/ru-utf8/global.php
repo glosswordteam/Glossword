@@ -227,6 +227,16 @@ $lang['status_in_review'] = 'На проверке';
 $lang['status_approved'] = 'Утверждено';
 $lang['status_published'] = 'Опубликовано';
 $lang['status_removed'] = 'Удалено';
+$lang['feedback_save_error'] = 'Не удалось сохранить предложенный термин.';
+$lang['import_db_error'] = 'Ошибка базы данных прервала запись термина.';
+$lang['theme_section_layout'] = 'Разметка и постраничная навигация';
+$lang['theme_section_navigation'] = 'Навигация';
+$lang['theme_section_transcription'] = 'Транскрипция';
+$lang['theme_section_abbreviations'] = 'Сокращения';
+$lang['theme_section_translations'] = 'Переводы и определения';
+$lang['theme_section_crossrefs'] = 'Перекрёстные ссылки и связи';
+$lang['theme_section_keyboard'] = 'Виртуальная клавиатура';
+$lang['theme_section_other'] = 'Другие параметры';
 /**
  * The end of translation file.
  */

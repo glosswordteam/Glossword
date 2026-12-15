@@ -918,17 +918,36 @@ function gw_term_status_map()
  * Count terms by status.
  *
  * @param string $table_name
+ * @param int    $dict_id
  *
  * @return array<int, int>
  */
-function gw_term_status_counts($table_name)
+function gw_term_status_counts($table_name, $dict_id = 0)
 {
     global $oDb;
 
-    $counts = [0 => 0, 2 => 0, 4 => 0, 1 => 0, 3 => 0];
+    $empty_counts = [0 => 0, 2 => 0, 4 => 0, 1 => 0, 3 => 0];
     if (!is_string($table_name) || !preg_match('/\A[A-Za-z0-9_]+\z/', $table_name)) {
-        return $counts;
+        return $empty_counts;
     }
+    $dict_id = (int) $dict_id;
+    $cache_path = function_exists('gw_term_status_counts_cache_path')
+        ? gw_term_status_counts_cache_path($dict_id)
+        : '';
+    if ($cache_path !== '' && is_file($cache_path)) {
+        $age = time() - (int) @filemtime($cache_path);
+        if ($age >= 0 && $age <= 300) {
+            $cached = @unserialize((string) @file_get_contents($cache_path), ['allowed_classes' => false]);
+            if (is_array($cached) && count($cached) === 5) {
+                foreach ($empty_counts as $status_id => $value) {
+                    $empty_counts[$status_id] = isset($cached[$status_id]) ? (int) $cached[$status_id] : 0;
+                }
+                return $empty_counts;
+            }
+        }
+        @unlink($cache_path);
+    }
+    $counts = $empty_counts;
     $rows = $oDb->sqlExec(
         'SELECT `id_status`, COUNT(*) AS n FROM `' . $table_name . '` GROUP BY `id_status`'
     );
@@ -939,6 +958,12 @@ function gw_term_status_counts($table_name)
         $id_status = (int) $row['id_status'];
         if (isset($counts[$id_status])) {
             $counts[$id_status] = (int) $row['n'];
+        }
+    }
+    if ($cache_path !== '') {
+        $cache_dir = dirname($cache_path);
+        if (is_dir($cache_dir) && is_writable($cache_dir)) {
+            @file_put_contents($cache_path, serialize($counts), LOCK_EX);
         }
     }
     return $counts;

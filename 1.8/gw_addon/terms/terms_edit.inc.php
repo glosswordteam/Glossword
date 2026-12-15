@@ -20,44 +20,37 @@ global $arDictParam;
 
 /* Mass term actions */
 $ar_query = [];
+$is_mass_tx = false;
 #$this->sys['isDebugQ'] = 1;
 
 if (isset($this->gw_this['vars']['arPost']['is_all'])) {
     /* Check for permission */
-    $sql_where = ($this->oSess->is('is-terms') ? '' : ' WHERE `id_user` = "' . $this->oSess->user_get('id_user') . '"');
+    $sql_where = ($this->oSess->is('is-terms') ? '' : ' WHERE `id_user` = "' . (int) $this->oSess->user_get('id_user') . '"');
 
     /* Do something with all terms */
     $mass_status = gw_term_mass_status($this->gw_this['vars']['arPost']);
     if ($mass_status !== null) {
+        $is_mass_tx = true;
+        $user_id_now = (int) $this->oSess->user_get('id_user');
+        $time_now = (int) $this->sys['time_now_gmt_unix'];
+        $user_condition = ($sql_where !== '' ? '`id_user` = ' . $user_id_now : '');
+        $history_insert = gw_build_status_history_insert_select(
+            (int) $arDictParam['id'],
+            $arDictParam['tablename'],
+            (int) $mass_status,
+            $user_id_now,
+            $time_now,
+            'mass_all',
+            $user_condition
+        );
+        if ($history_insert !== '') {
+            $ar_query[] = $history_insert;
+        }
         $sql = 'UPDATE `%s` SET `id_status` = "' . $mass_status . '"' . $sql_where;
         $ar_query[] = sprintf($sql, $arDictParam['tablename']);
         $ar_query[] = 'UPDATE `' . gw_get_tbl_name('history_terms') . '` SET `id_status` = ' . $mass_status
             . ' WHERE `id_dict` = ' . (int) $arDictParam['id']
-            . ($sql_where !== '' ? ' AND `id_user` = ' . (int) $this->oSess->user_get('id_user') : '');
-
-        /* Record per-term status transitions for the audit log.
-           Skip rows whose status did not actually change. */
-        $ar_sql_current = $this->oDb->sqlExec(
-            sprintf('SELECT `id`, `id_status` FROM `%s`' . $sql_where, $arDictParam['tablename'])
-        );
-        if (is_array($ar_sql_current)) {
-            $user_id_now = (int) $this->oSess->user_get('id_user');
-            $time_now = (int) $this->sys['time_now_gmt_unix'];
-            foreach ($ar_sql_current as $ar_row) {
-                $history_sql = gw_record_status_history(
-                    (int) $arDictParam['id'],
-                    (int) $ar_row['id'],
-                    (int) $mass_status,
-                    $user_id_now,
-                    $time_now,
-                    'mass_all',
-                    (int) $ar_row['id_status']
-                );
-                if ($history_sql !== '') {
-                    $ar_query[] = $history_sql;
-                }
-            }
-        }
+            . ($sql_where !== '' ? ' AND `id_user` = ' . $user_id_now : '');
     } elseif (isset($this->gw_this['vars']['arPost']['selected_term_move'])) {
         $arDictParamSource = gw_get_dict_param($this->gw_this['vars']['arPost']['id_source']);
         /* Move all terms */
@@ -97,11 +90,13 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
         }
         /* Update the last modification date for dictionary */
         $ar_query[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'dict` SET `date_modified` = ' . $this->sys['time_now_gmt_unix'] . ' WHERE `id` = \'' . $arDictParam['id'] . '\'';
+        gw_term_status_counts_clear((int) $arDictParamSource['id']);
+        gw_term_status_counts_clear((int) $arDictParam['id']);
     }
 } elseif (isset($this->gw_this['vars']['arPost']['ar_id'])) {
     /* Check for permission */
     /* Another syntax required */
-    $sql_where = ($this->oSess->is('is-terms') ? '' : ' AND `id_user` = "' . $this->oSess->user_get('id_user') . '"');
+    $sql_where = ($this->oSess->is('is-terms') ? '' : ' AND `id_user` = "' . (int) $this->oSess->user_get('id_user') . '"');
     /* Do something with selected terms */
     $mass_status = gw_term_mass_status($this->gw_this['vars']['arPost']);
     if ($mass_status !== null) {
@@ -113,49 +108,39 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
             }
         }
         if ($term_ids !== []) {
+            $is_mass_tx = true;
+            $ids_sql = implode(',', $term_ids);
+            $user_id_now = (int) $this->oSess->user_get('id_user');
+            $time_now = (int) $this->sys['time_now_gmt_unix'];
+            $conditions = '`id` IN (' . $ids_sql . ')'
+                . ($sql_where !== '' ? ' AND `id_user` = ' . $user_id_now : '');
+            $history_insert = gw_build_status_history_insert_select(
+                (int) $arDictParam['id'],
+                $arDictParam['tablename'],
+                (int) $mass_status,
+                $user_id_now,
+                $time_now,
+                'mass_selected',
+                $conditions
+            );
+            if ($history_insert !== '') {
+                $ar_query[] = $history_insert;
+            }
             $ar_query[] = sprintf(
                 'UPDATE `%s` SET `id_status` = "%d" WHERE `id` IN (%s)' . $sql_where,
                 $arDictParam['tablename'],
                 $mass_status,
-                implode(',', $term_ids)
+                $ids_sql
             );
-            $user_id_now = (int) $this->oSess->user_get('id_user');
-            $time_now = (int) $this->sys['time_now_gmt_unix'];
-            /* Read the previous status from the canonical term storage, not
-               from `history_terms`. The revision table may have been pruned,
-               is dictionary-scoped only through a missing WHERE clause, and
-               its latest row can drift from the live `id_status` value. */
-            $arPrevRows = $this->oDb->sqlExec(
-                sprintf(
-                    'SELECT `id`, `id_status` FROM `%s` WHERE `id` IN (%s)' . $sql_where,
-                    $arDictParam['tablename'],
-                    implode(',', $term_ids)
-                )
+            $history_update = gw_build_history_latest_status_update(
+                (int) $arDictParam['id'],
+                $term_ids,
+                (int) $mass_status,
+                $user_id_now,
+                $sql_where !== '' ? $user_id_now : 0
             );
-            $arPrev = [];
-            if (is_array($arPrevRows)) {
-                foreach ($arPrevRows as $ar_row) {
-                    if (isset($ar_row['id'])) {
-                        $arPrev[(int) $ar_row['id']] = isset($ar_row['id_status']) ? (int) $ar_row['id_status'] : null;
-                    }
-                }
-            }
-            foreach ($arPrev as $id_term => $previous_status) {
-                $arCurrent = $this->oDb->sqlExec('SELECT `id` FROM `' . gw_get_tbl_name('history_terms')
-                    . '` WHERE `id_term` = ' . $id_term . ' AND `id_dict` = ' . (int) $arDictParam['id']
-                    . ' ORDER BY `date_modified` DESC LIMIT 1');
-                if (!empty($arCurrent)) {
-                    $arCurrent = $arCurrent[0];
-                    $ar_query[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'history_terms` SET `id_status` = "'
-                        . $mass_status . '", `id_user` = "' . $this->oSess->user_get('id_user')
-                        . '" WHERE `id` = "' . $arCurrent['id'] . '"' . $sql_where;
-                }
-                $history_sql = gw_record_status_history(
-                    (int) $arDictParam['id'], $id_term, $mass_status, $user_id_now, $time_now, 'mass_selected', $previous_status
-                );
-                if ($history_sql !== '') {
-                    $ar_query[] = $history_sql;
-                }
+            if ($history_update !== '') {
+                $ar_query[] = $history_update;
             }
         }
     } elseif (isset($this->gw_this['vars']['arPost']['selected_term_move'])) {
@@ -198,10 +183,17 @@ if (isset($this->gw_this['vars']['arPost']['is_all'])) {
         }
         /* Update the last modification date for dictionary */
         $ar_query[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'dict` SET `date_modified` = ' . $this->sys['time_now_gmt_unix'] . ' WHERE `id` = \'' . $arDictParam['id'] . '\'' . $sql_where;
+        gw_term_status_counts_clear((int) $arDictParamSource['id']);
+        gw_term_status_counts_clear((int) $arDictParam['id']);
     }
 }
 /* */
 if (!empty($ar_query)) {
+    gw_term_status_counts_clear((int) $arDictParam['id']);
+    if ($is_mass_tx) {
+        array_unshift($ar_query, 'START TRANSACTION');
+        $ar_query[] = 'COMMIT';
+    }
     /* Redirect to... */
     $str_url = gw_after_redirect_url(GW_AFTER_SRCH_BACK);
     $this->str .= postQuery($ar_query, $str_url, $this->sys['isDebugQ'], 0);
@@ -358,6 +350,7 @@ if ($this->gw_this['vars']['w1'] == 'viewhistory') {
     }
     /* Replace search keywords */
     gw_add_keywords($id_dict, $arTermParam['tid'], $arKeywords, $arTermParam['tid'], 1, $arTermParam['date_created']);
+    gw_term_status_counts_clear((int) $id_dict);
     /* Redirect to... */
     $str_url = GW_ACTION . '=' . GW_A_EDIT . '&w1=viewhistory&id=' . $id_dict . '&amp;' . GW_TARGET . '=' . GW_T_TERMS . '&tid=' . $arTermParam['tid'];
     $this->str .= postQuery($arQ, $str_url, $this->sys['isDebugQ'], 0);

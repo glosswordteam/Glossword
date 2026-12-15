@@ -259,7 +259,9 @@ try {
         && ($progress['theme_files'] ?? null) === $theme_files
         && is_int($progress['next'] ?? null)
         && $progress['next'] >= 0
-        && $progress['next'] <= count($themes) + 2;
+        && $progress['next'] <= count($themes) + 3
+        && (!isset($progress['search_cursor'])
+            || (is_int($progress['search_cursor']) && $progress['search_cursor'] >= 0));
     if (!$progress_matches) {
         $progress = null;
     }
@@ -461,6 +463,76 @@ try {
             $fail($t->_(20106));
         }
     };
+    $reindex_search_index = static function (int $cursor) use ($query, $table): array {
+        require_once __DIR__ . '/../../lib/class.case.php';
+        require_once __DIR__ . '/../../inc/func.text.inc.php';
+        if (!isset($GLOBALS['oCase']) || !is_object($GLOBALS['oCase'])) {
+            $GLOBALS['oCase'] = new gwv_casemap([1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5]);
+            $GLOBALS['oCase']->set_replace_sp(['--' => ' ', '-' => ' ', '[' => '[', ']' => ']']);
+            $GLOBALS['oCase']->encoding = 'UTF-8';
+        }
+        $wordlist = $table('wordlist');
+        $wordmap = $table('wordmap');
+        $batch_size = 1000;
+        $started = microtime(true);
+        $done = false;
+        while (true) {
+            $rows = $query(
+                'SELECT `word_id`, `word_text` FROM ' . $wordlist
+                . ' WHERE `word_id` > ? ORDER BY `word_id` LIMIT ' . $batch_size,
+                [$cursor]
+            )->result_array();
+            if (empty($rows)) {
+                $done = true;
+                break;
+            }
+            foreach ($rows as $row) {
+                $word_id = (int) $row['word_id'];
+                $cursor = max($cursor, $word_id);
+                $old_text = (string) $row['word_text'];
+                $new_text = text_normalize($old_text);
+                if (!is_string($new_text) || $new_text === $old_text) {
+                    continue;
+                }
+                if ($new_text === '') {
+                    $query('DELETE FROM ' . $wordmap . ' WHERE `word_id` = ?', [$word_id], false);
+                    $query('DELETE FROM ' . $wordlist . ' WHERE `word_id` = ?', [$word_id], false);
+                    continue;
+                }
+                $target = $query(
+                    'SELECT `word_id` FROM ' . $wordlist
+                    . ' WHERE `word_text` = ? AND `word_id` <> ? LIMIT 1',
+                    [$new_text, $word_id]
+                )->row_array();
+                if (!empty($target['word_id'])) {
+                    $target_id = (int) $target['word_id'];
+                    $query(
+                        'UPDATE ' . $wordmap . ' SET `word_id` = ? WHERE `word_id` = ?',
+                        [$target_id, $word_id],
+                        false
+                    );
+                    $query('DELETE FROM ' . $wordlist . ' WHERE `word_id` = ?', [$word_id], false);
+                } else {
+                    $query(
+                        'UPDATE ' . $wordlist . ' SET `word_text` = ? WHERE `word_id` = ?',
+                        [$new_text, $word_id],
+                        false
+                    );
+                }
+            }
+            if (count($rows) < $batch_size) {
+                $done = true;
+                break;
+            }
+            if ((microtime(true) - $started) >= 2.0) {
+                break;
+            }
+        }
+        if ($done) {
+            $query('DELETE FROM ' . $table('search_results'), false, false);
+        }
+        return [$cursor, $done];
+    };
     $message = $complete ? $this->oTkit->_(20016) : '';
     if (!$complete && $source === $target) {
         $message = $t->_(20107);
@@ -482,7 +554,7 @@ try {
             $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
             $complete = true;
         } elseif ($progress === null) {
-            $progress = ['source' => $source, 'target' => $target, 'theme_files' => $theme_files, 'next' => 0];
+            $progress = ['source' => $source, 'target' => $target, 'theme_files' => $theme_files, 'next' => 0, 'search_cursor' => 0];
             $message = $this->oTkit->_(20087);
         } elseif ($progress['next'] === 0) {
             // MySQL DDL commits implicitly. Keep the settings lock on a separate connection.
@@ -535,6 +607,16 @@ try {
             // A previous run can sit past this step with the status schema still missing.
             $progress['next'] = count($themes) + 1;
             $message = $t->_(20113);
+        } elseif ($progress['next'] == count($themes) + 2) {
+            $cursor = isset($progress['search_cursor']) ? (int) $progress['search_cursor'] : 0;
+            [$cursor, $reindex_done] = $reindex_search_index($cursor);
+            $progress['search_cursor'] = $cursor;
+            if ($reindex_done) {
+                $progress['next']++;
+                $message = $t->_(20121);
+            } else {
+                $message = $t->_(20120);
+            }
         } else {
             if ($password_column($db) < 255) {
                 $fail($t->_(20114));

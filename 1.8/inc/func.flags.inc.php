@@ -216,94 +216,17 @@ function gw_render_trns_flag(string $flag_code, string $extra_class = ''): strin
  */
 function gw_get_flag_options(string $none_label = '—', string $current_code = ''): array
 {
-    $country_names = [
-        'af' => 'Afghanistan',
-        'al' => 'Albania',
-        'ar' => 'Argentina',
-        'am' => 'Armenia',
-        'au' => 'Australia',
-        'at' => 'Austria',
-        'az' => 'Azerbaijan',
-        'bd' => 'Bangladesh',
-        'by' => 'Belarus',
-        'be' => 'Belgium',
-        'ba' => 'Bosnia and Herzegovina',
-        'bw' => 'Botswana',
-        'br' => 'Brazil',
-        'bg' => 'Bulgaria',
-        'ca' => 'Canada',
-        'cl' => 'Chile',
-        'cn' => 'China',
-        'co' => 'Colombia',
-        'hr' => 'Croatia',
-        'cu' => 'Cuba',
-        'cy' => 'Cyprus',
-        'cz' => 'Czechia',
-        'dk' => 'Denmark',
-        'eg' => 'Egypt',
-        'ee' => 'Estonia',
-        'et' => 'Ethiopia',
-        'fi' => 'Finland',
-        'fr' => 'France',
-        'ge' => 'Georgia',
-        'de' => 'Germany',
-        'gr' => 'Greece',
-        'hu' => 'Hungary',
-        'is' => 'Iceland',
-        'in' => 'India',
-        'id' => 'Indonesia',
-        'ir' => 'Iran',
-        'ie' => 'Ireland',
-        'il' => 'Israel',
-        'it' => 'Italy',
-        'jp' => 'Japan',
-        'kz' => 'Kazakhstan',
-        'ke' => 'Kenya',
-        'kr' => 'Korea (South)',
-        'kg' => 'Kyrgyzstan',
-        'lv' => 'Latvia',
-        'lt' => 'Lithuania',
-        'lu' => 'Luxembourg',
-        'my' => 'Malaysia',
-        'mt' => 'Malta',
-        'mx' => 'Mexico',
-        'md' => 'Moldova',
-        'mn' => 'Mongolia',
-        'ma' => 'Morocco',
-        'nl' => 'Netherlands',
-        'nz' => 'New Zealand',
-        'ng' => 'Nigeria',
-        'mk' => 'North Macedonia',
-        'no' => 'Norway',
-        'pk' => 'Pakistan',
-        'pe' => 'Peru',
-        'ph' => 'Philippines',
-        'pl' => 'Poland',
-        'pt' => 'Portugal',
-        'ro' => 'Romania',
-        'ru' => 'Russia',
-        'sa' => 'Saudi Arabia',
-        'rs' => 'Serbia',
-        'sg' => 'Singapore',
-        'sk' => 'Slovakia',
-        'si' => 'Slovenia',
-        'za' => 'South Africa',
-        'es' => 'Spain',
-        'se' => 'Sweden',
-        'ch' => 'Switzerland',
-        'tw' => 'Taiwan',
-        'tj' => 'Tajikistan',
-        'tz' => 'Tanzania',
-        'th' => 'Thailand',
-        'tr' => 'Turkey',
-        'tm' => 'Turkmenistan',
-        'ua' => 'Ukraine',
-        'ae' => 'United Arab Emirates',
-        'gb' => 'United Kingdom',
-        'us' => 'United States',
-        'uz' => 'Uzbekistan',
-        'vn' => 'Vietnam',
-    ];
+    $oLocale = $GLOBALS['oL'] ?? null;
+    $get_country_label = static function (string $flag_code) use ($oLocale): string {
+        $label_key = 'flag_country_' . $flag_code;
+        if (is_object($oLocale) && method_exists($oLocale, 'm')) {
+            $label = $oLocale->m($label_key);
+            if (is_string($label) && $label !== '' && $label !== $label_key) {
+                return $label;
+            }
+        }
+        return strtoupper($flag_code);
+    };
 
     $available = [];
     $svg_files = glob(gw_get_flags_dir_path() . '/*.svg') ?: [];
@@ -312,13 +235,13 @@ function gw_get_flag_options(string $none_label = '—', string $current_code = 
         if ($stem === '' || $stem === 'default') {
             continue;
         }
-        $name = $country_names[$stem] ?? strtoupper($stem);
+        $name = $get_country_label($stem);
         $available[$stem] = $name . ' (' . strtoupper($stem) . ')';
     }
 
     $normalized_current = gw_normalize_flag_code($current_code);
     if ($normalized_current !== '' && !isset($available[$normalized_current])) {
-        $name = $country_names[$normalized_current] ?? strtoupper($normalized_current);
+        $name = $get_country_label($normalized_current);
         $available[$normalized_current] = $name . ' (' . strtoupper($normalized_current) . ')';
     }
 

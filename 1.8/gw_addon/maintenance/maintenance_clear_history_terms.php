@@ -51,12 +51,27 @@ class gw_addon_clear_history_terms extends gw_addon
             unset($arSql[$k]);
         }
         foreach ($arTermIds as $id_dict => $v) {
-            $sql = 'DELETE FROM `' . $this->gw_this['ar_dict_list'][$id_dict]['tablename'] . '` WHERE id IN (' . implode(',', $v) . ')';
+            if (!isset($this->gw_this['ar_dict_list'][$id_dict]['tablename'])) {
+                continue;
+            }
+            $dict_table = $this->gw_this['ar_dict_list'][$id_dict]['tablename'];
+            $delete_ids = $this->oDb->sqlExec(
+                'SELECT `id` FROM `' . $dict_table . '` WHERE `id_status` = 3 AND `id` IN (' . implode(',', $v) . ')'
+            );
+            if (!is_array($delete_ids) || $delete_ids === []) {
+                continue;
+            }
+            $delete_ids = array_map(static fn ($row) => (int) $row['id'], $delete_ids);
+            $ids_sql = implode(',', $delete_ids);
+            $sql = 'DELETE FROM `' . $dict_table . '` WHERE `id` IN (' . $ids_sql . ') AND `id_status` = 3';
             $this->oDb->sqlExec($sql);
-            $sql = 'DELETE FROM `' . TBL_WORDMAP . '` WHERE term_id IN (' . implode(',', $v) . ') AND dict_id = "' . $id_dict . '"';
+            $sql = 'DELETE FROM `' . TBL_WORDMAP . '` WHERE term_id IN (' . $ids_sql . ') AND dict_id = "' . (int) $id_dict . '"';
             $this->oDb->sqlExec($sql);
-            $sql = 'DELETE FROM `' . TBL_MAP_USER_TERM . '` WHERE term_id IN (' . implode(',', $v) . ') AND dict_id = "' . $id_dict . '"';
+            $sql = 'DELETE FROM `' . TBL_MAP_USER_TERM . '` WHERE term_id IN (' . $ids_sql . ') AND dict_id = "' . (int) $id_dict . '"';
             $this->oDb->sqlExec($sql);
+            if (function_exists('gw_term_status_counts_clear')) {
+                gw_term_status_counts_clear((int) $id_dict);
+            }
         }
     }
 

@@ -217,29 +217,29 @@ function switch2edit(id)
         $section_titles = [];
         if ((string) $this->gw_this['vars']['w1'] === '2') {
             $section_patterns = [
-                'Layout and pagination' => '/^(columns|split_pagenumbers)$/',
-                'Navigation' => '/^str_navb?_/',
-                'Transcription' => '/_trsp$/',
-                'Abbreviations' => '/_abbr(_preview)?$/',
-                'Translations and definitions' => '/(_trns|_defn)$/',
-                'Cross-references and links' => '/(_see_syn$|^txt_linkmarker(_ext)?$)/',
-                'Virtual keyboard' => '/^txt_virtual_keyboard$/',
+                'layout' => '/^(columns|split_pagenumbers)$/',
+                'navigation' => '/^str_navb?_/',
+                'transcription' => '/_trsp$/',
+                'abbreviations' => '/_abbr(_preview)?$/',
+                'translations' => '/(_trns|_defn)$/',
+                'crossrefs' => '/(_see_syn$|^txt_linkmarker(_ext)?$)/',
+                'keyboard' => '/^txt_virtual_keyboard$/',
             ];
-            $sections = array_fill_keys([...array_keys($section_patterns), 'Other variables'], []);
+            $sections = array_fill_keys([...array_keys($section_patterns), 'other'], []);
             foreach ($vars as $variable) {
-                $section = 'Other variables';
-                foreach ($section_patterns as $title => $pattern) {
+                $section = 'other';
+                foreach ($section_patterns as $section_key => $pattern) {
                     if (preg_match($pattern, $variable['settings_key'])) {
-                        $section = $title;
+                        $section = $section_key;
                         break;
                     }
                 }
                 $sections[$section][] = $variable;
             }
             $vars = [];
-            foreach ($sections as $title => $rows) {
+            foreach ($sections as $section_key => $rows) {
                 if ($rows !== []) {
-                    $section_titles[count($vars)] = $title;
+                    $section_titles[count($vars)] = $this->oL->m('theme_section_' . $section_key);
                     array_push($vars, ...$rows);
                 }
             }

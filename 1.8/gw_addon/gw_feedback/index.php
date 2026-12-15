@@ -361,10 +361,11 @@ class gw_addon_feedback extends gw_addon
                 /* Post queries */
                 foreach ($ar_query as $qk => $qv) {
                     if (!$this->oDb->sqlExec($qv)) {
-                        $this->str .= '<p>Could not save the suggested term.</p>';
+                        $this->str .= '<p>' . $this->oL->m('feedback_save_error') . '</p>';
                         return;
                     }
                 }
+                gw_term_status_counts_clear((int) $this->arDictParam['id']);
                 $this->str .= $this->str_after;
             }
         }

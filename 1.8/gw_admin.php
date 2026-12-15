@@ -579,7 +579,7 @@ if ($gw_this['vars']['d']) {
     /* */
     $strDictDetails .= '<td style="width:28%" class="actions-third"><div class="gray xt">' . $oL->m('termsamount') . ':</div>';
     $strDictDetails .= gw_term_status_progress(
-        gw_term_status_counts($arDictParam['tablename']),
+        gw_term_status_counts($arDictParam['tablename'], (int) $arDictParam['id']),
         (int) $arDictParam['id']
     );
     $strDictDetails .= '</td>';

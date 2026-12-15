@@ -227,6 +227,16 @@ $lang['status_in_review'] = 'En revisión';
 $lang['status_approved'] = 'Aprobado';
 $lang['status_published'] = 'Publicado';
 $lang['status_removed'] = 'Eliminado';
+$lang['feedback_save_error'] = 'No se pudo guardar el término sugerido.';
+$lang['import_db_error'] = 'Un error de la base de datos interrumpió la escritura del término.';
+$lang['theme_section_layout'] = 'Diseño y paginación';
+$lang['theme_section_navigation'] = 'Navegación';
+$lang['theme_section_transcription'] = 'Transcripción';
+$lang['theme_section_abbreviations'] = 'Abreviaturas';
+$lang['theme_section_translations'] = 'Traducciones y definiciones';
+$lang['theme_section_crossrefs'] = 'Referencias cruzadas y enlaces';
+$lang['theme_section_keyboard'] = 'Teclado virtual';
+$lang['theme_section_other'] = 'Otras variables';
 /**
  * The end of translation file.
  */

@@ -51,7 +51,7 @@ function text_parse_csv_column_input($t)
  */
 function gw_import_xml()
 {
-	global $oSess, $oDb, $oCase, $oSqlQ, $oFunc;
+	global $oSess, $oDb, $oCase, $oSqlQ, $oFunc, $oL;
 	global $sys, $str, $arReq, $arFields, $vars, $arBroken, $gw_this, $arDictParam;
 	global $file_location, $arStatus, $xml_file;
 
@@ -601,7 +601,7 @@ function gw_import_xml()
 			foreach ($arQ as $qk => $qv)
 			{
 				if (!$oDb->sqlExec($qv)) {
-					$arStatus[] = 'A database error interrupted writing the term.';
+					$arStatus[] = $oL->m('import_db_error');
 					break;
 				}
 			}
@@ -1181,7 +1181,7 @@ function gw_import_csv()
 			foreach ($arQ as $qk => $qv)
 			{
 				if (!$oDb->sqlExec($qv)) {
-					$arStatus[] = 'A database error interrupted writing the term.';
+					$arStatus[] = $oL->m('import_db_error');
 					break;
 				}
 			}

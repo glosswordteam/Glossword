@@ -240,6 +240,16 @@ $lang['status_in_review'] = 'შემოწმებაზე';
 $lang['status_approved'] = 'დამტკიცებული';
 $lang['status_published'] = 'გამოქვეყნებული';
 $lang['status_removed'] = 'წაშლილი';
+$lang['feedback_save_error'] = 'შემოთავაზებული ტერმინის შენახვა ვერ მოხერხდა.';
+$lang['import_db_error'] = 'მონაცემთა ბაზის შეცდომამ ტერმინის ჩაწერა შეწყვიტა.';
+$lang['theme_section_layout'] = 'განლაგება და გვერდებად დაყოფა';
+$lang['theme_section_navigation'] = 'ნავიგაცია';
+$lang['theme_section_transcription'] = 'ტრანსკრიფცია';
+$lang['theme_section_abbreviations'] = 'აბრევიატურები';
+$lang['theme_section_translations'] = 'თარგმანები და განმარტებები';
+$lang['theme_section_crossrefs'] = 'ჯვარედინი მითითებები და ბმულები';
+$lang['theme_section_keyboard'] = 'ვირტუალური კლავიატურა';
+$lang['theme_section_other'] = 'სხვა ცვლადები';
 /**
  * The end of translation file.
  */
