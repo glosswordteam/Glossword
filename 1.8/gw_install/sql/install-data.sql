@@ -715,7 +715,7 @@ INSERT INTO `{prefix}abbr_phrase` (`id_abbr_phrase`, `id_abbr`, `id_lang`, `abbr
 (734, 204, 'en-utf8', 0x632e67656e, 0x636f6d6d6f6e2067656e646572);
 
 --
--- Дамп данных таблицы `{prefix}component`
+-- Data for table `{prefix}component`
 --
 
 INSERT INTO `{prefix}component` (`id_component`, `id_component_name`, `is_active`, `int_sort`, `vv1`, `vv2`, `vv3`, `cname`) VALUES
@@ -733,7 +733,7 @@ INSERT INTO `{prefix}component` (`id_component`, `id_component_name`, `is_active
 (23, 'users', 1, 100, 1, 8, 10, '1337');
 
 --
--- Дамп данных таблицы `{prefix}component_actions`
+-- Data for table `{prefix}component_actions`
 --
 
 INSERT INTO `{prefix}component_actions` (`id_action`, `aname`, `aname_sys`, `icon`) VALUES
@@ -750,7 +750,7 @@ INSERT INTO `{prefix}component_actions` (`id_action`, `aname`, `aname_sys`, `ico
 (12, '1362', 'edit-own', '+');
 
 --
--- Дамп данных таблицы `{prefix}component_map`
+-- Data for table `{prefix}component_map`
 --
 
 INSERT INTO `{prefix}component_map` (`id`, `id_component`, `id_action`, `is_active_map`, `is_in_menu`, `int_sort`, `req_permission_map`) VALUES
@@ -812,7 +812,7 @@ INSERT INTO `{prefix}component_map` (`id`, `id_component`, `id_action`, `is_acti
 (97, 23, 12, 1, 1, 40, ':is-email:is-login:is-password:is-profile:is-sys-settings:');
 
 --
--- Дамп данных таблицы `{prefix}settings`
+-- Data for table `{prefix}settings`
 --
 
 INSERT INTO `{prefix}settings` (`settings_key`, `settings_val`) VALUES
@@ -867,7 +867,7 @@ INSERT INTO `{prefix}settings` (`settings_key`, `settings_val`) VALUES
 ('mail\\_subject\\_prefix', 0x5b47575d20);
 
 --
--- Дамп данных таблицы `{prefix}theme_group`
+-- Data for table `{prefix}theme_group`
 --
 
 INSERT INTO `{prefix}theme_group` (`settings_key`, `id_group`, `int_sort`) VALUES

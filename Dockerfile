@@ -5,12 +5,13 @@ RUN apt-get update \
       libpng-dev \
       libjpeg-dev \
       libfreetype6-dev \
+      libicu-dev \
       libxml2-dev \
       libonig-dev \
  && docker-php-ext-configure gd \
       --with-jpeg \
       --with-freetype \
- && docker-php-ext-install -j"$(nproc)" mysqli gd mbstring xmlreader \
+ && docker-php-ext-install -j"$(nproc)" mysqli gd mbstring xmlreader intl \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 

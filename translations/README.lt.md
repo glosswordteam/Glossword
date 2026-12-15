@@ -21,6 +21,7 @@ Reikalavimai
 ------------
 
 - PHP 8.5.x su `mbstring`, `mysqli`, `xml` ir `gd` plėtiniais.
+  Paieškai nepaisant diakritinių ženklų rekomenduojamas neprivalomas plėtinys `intl`.
 - MariaDB 11.8 (naudojama vietinei plėtrai) arba MySQL 8.0.
 - PHP vykdymui sukonfigūruotas žiniatinklio serveris ir leidimas diegimo
   programai bei programai rašyti konfigūracijos ir laikinuosius failus.
@@ -60,12 +61,16 @@ trūkstamus pakeitimus:
    Atnaujinimui nutrūkus, vėl atidarykite vedlį ir tęskite nuo išsaugoto
    žingsnio.
 4. Baigę atnaujinti patikrinkite, ar vėl sukurtas
-   `gw_temp/install_lock.txt`.
+   `gw_temp/install_lock.txt`, tada žiniatinklio serveryje išjunkite priežiūros
+   režimą. Norėdami atšaukti iš dalies atliktą atnaujinimą, atkurkite ir
+   duomenų bazę, ir failus.
 
 Atnaujinant iš **1.8.12**, vedlys vizualines temas importuoja iš naujo, todėl
 jų pakeitimai perrašomi. Atnaujinant iš **1.8.13**, **1.8.14** arba **1.8.15**,
-viešosios temos išsaugomos, o atnaujinami tik pakeisti `gw_admin` šablonai ir
-ištekliai.
+vedlys automatiškai importuoja kartu tiekiamą temą „Intelligence“
+(`intelligence`), jei jos dar nėra duomenų bazėje. Esamos viešosios temos
+išsaugomos, o aktyvi tema nekeičiama. Taip pat atnaujinami kartu tiekiami
+`gw_admin` šablonai ir ištekliai.
 
 Senesnes versijas pirmiausia reikia atnaujinti iki 1.8.12. 1.8.9, 1.8.10 ir
 1.8.11 atnaujinimo scenarijus rasite
@@ -95,10 +100,9 @@ prisijungimo duomenų ar kitos privačios informacijos.
 Vietinė plėtra naudojant Docker
 -------------------------------
 
-Saugykloje yra dvi vietinei plėtrai skirtos Docker Compose konfigūracijos:
-`docker-compose.yml` ir `docker-compose.macos.yml`. Abi paleidžia programą iš
-`1.8/` katalogo su PHP 8.5 ir Apache, o duomenų bazės paslaugai `db`
-naudoja `mariadb:11.8`. Duomenų bazei valdyti galima naudoti phpMyAdmin.
+`docker-compose.yml` paleidžia programą iš `1.8/` katalogo su PHP 8.5 ir
+Apache. Paslauga `db` naudoja `mariadb:11.8`, o duomenų bazei valdyti
+galima naudoti phpMyAdmin.
 
 > **Tik plėtrai.** Konfigūracijoje naudojami nekintami slaptažodžiai,
 > phpMyAdmin pasiekiamas neprisijungus, o įrašomuose kataloguose leidžiama
@@ -109,8 +113,7 @@ naudoja `mariadb:11.8`. Duomenų bazei valdyti galima naudoti phpMyAdmin.
 
 - Docker Engine su Compose papildiniu (`docker compose`) arba Docker Desktop.
 - Pagrindiniame kompiuteryje turi būti laisvi prievadai `8082` ir `8182`.
-- Numatytoji konfigūracija veikia x86-64 ir „Apple silicon“ platformose.
-  Atskira macOS konfigūracija tebėra prieinama esamoms įdiegtims.
+- Tas pats Compose failas veikia x86-64 ir „Apple silicon“ platformose.
 
 ### Paslaugos
 
@@ -118,7 +121,6 @@ naudoja `mariadb:11.8`. Duomenų bazei valdyti galima naudoti phpMyAdmin.
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
 | `db` | `glossword-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_mariadb_data` |
-| `db` (macOS) | `glossword-macos-db` | nepaskelbtas | MariaDB 11.8; duomenys tome `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, prisijungta kaip `glossword` |
 
 Konfigūracijoje sukuriami duomenų bazės prisijungimo duomenys:
@@ -139,16 +141,8 @@ PHP failų ir šablonų pakeitimai įsigalioja neatkūrus atvaizdo.
 1. Sukurkite atvaizdą ir iš saugyklos šakninio katalogo paleiskite **vieną**
    konfigūraciją:
 
-   Standartinė konfigūracija:
-
    ```sh
    docker compose up -d --build
-   ```
-
-   „Apple silicon“ (M serijos „Mac“):
-
-   ```sh
-   docker compose -f docker-compose.macos.yml up -d --build
    ```
 
    `php` ir `phpmyadmin` paslaugos laukia, kol duomenų bazė bus parengta;
@@ -180,8 +174,14 @@ PHP failų ir šablonų pakeitimai įsigalioja neatkūrus atvaizdo.
    <http://localhost:8082>, administravimo skydelį –
    <http://localhost:8082/gw_login.php>.
 
-Jei naudojate `docker-compose.macos.yml`, toliau pateiktose komandose po
-`docker compose` taip pat pridėkite `-f docker-compose.macos.yml`.
+**Perėjimas nuo senosios macOS konfigūracijos:** Prieš pereidami sukurkite
+duomenų bazės kopiją toliau pateikta komanda: po `docker compose` įrašykite
+`-f docker-compose.macos.yml` ir naudokite seną konfigūracijos failą.
+Sustabdykite senąsias paslaugas komanda `down` be `-v`. Išsaugokite
+`1.8/db_config.php` ir tomą `glossword_macos_mysql_data`. Paleiskite bendrąją
+konfigūraciją ir prieš atidarydami svetainę atkurkite kopiją tuščioje duomenų
+bazėje tome `glossword_mariadb_data`. Tomai yra atskiri, todėl duomenys
+automatiškai neperkeliami.
 
 ### Kasdienės komandos
 
@@ -199,7 +199,7 @@ docker compose up -d --build php     # atkurti pakeitus Dockerfile arba docker/p
 Duomenų bazės atsarginės kopijos kūrimas ir atkūrimas:
 
 ```sh
-docker compose exec -T db mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --single-transaction --routines --events --triggers --hex-blob glossword18 > backup.sql
 docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
@@ -220,8 +220,7 @@ Tada dar kartą paleiskite diegimo vedlį, kaip aprašyta skyriuje [Pirmasis pal
 | Failas | Paskirtis |
 |---|---|
 | `docker-compose.yml` | Paslaugos, prievadai, prisijungimo duomenys ir MariaDB tomas |
-| `docker-compose.macos.yml` | „Apple silicon“ konfigūracija su MariaDB 11.8 |
-| `Dockerfile` | PHP atvaizdas: `php:8.5.13-apache` su `mysqli`, `gd`, `mbstring`, `xmlreader` |
+| `Dockerfile` | PHP atvaizdas: `php:8.5.13-apache` su `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh` | Suteikia rašymo teises `gw_temp/`, `gw_install/temp/` ir `db_config.php`, tada paleidžia Apache |
 | `docker/php.ini` | PHP nustatymai, kopijuojami į atvaizdą (pakeitus reikia atkurti) |
 | `docker/000-default.conf` | Apache virtualusis kompiuteris; blokuoja HTTP prieigą prie žurnalų, SQL talpyklos ir atsarginių kopijų |
@@ -233,7 +232,6 @@ Jei svarbus suderinamumas su MySQL, pakeitimus tikrinkite ir su MariaDB 11.8,
 ir su MySQL 8.
 
 Norėdami naudoti kitus pagrindinio kompiuterio prievadus, pakeiskite
-naudojamo Compose failo (`docker-compose.yml` arba
-`docker-compose.macos.yml`) `ports` įrašus. Jei po diegimo pakeičiate `php`
+`ports` įrašus faile `docker-compose.yml`. Jei po diegimo pakeičiate `php`
 paslaugos prievadą, atnaujinkite ir `$sys['server_host']` faile
 `1.8/db_config.php`, nes pagal jį programa sudaro absoliučiuosius URL.

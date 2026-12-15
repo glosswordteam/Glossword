@@ -570,6 +570,15 @@ if (GW_DEBUG) {
 /* Compile HTML-template */
 $oTpl->parse();
 $str_output = $oTpl->output();
+/* Version stock stylesheet links in legacy headers without changing saved templates. */
+$css_rev = $oTpl->getVal('v:css_rev');
+if ($css_rev) {
+    $css_query = '/css.php?t=' . $oTpl->getVal('v:visualtheme') . '&amp;dir=' . $oTpl->getVal('v:text_direction');
+    foreach (array_unique([$sys['path_css_script'], $sys['server_dir']]) as $css_path) {
+        $css_href = 'href="' . $css_path . $css_query;
+        $str_output = str_replace($css_href . '"', $css_href . '&amp;v=' . $css_rev . '"', $str_output);
+    }
+}
 /* Process text filters */
 if (!$sys['is_debug_output'] && is_array($sys['filters_output'])) {
     foreach ($sys['filters_output'] as $k => $v) {

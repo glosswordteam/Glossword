@@ -228,6 +228,7 @@ try {
 
     if ($post) {
         $ensure_innodb('settings');
+        $ensure_innodb('theme');
         $ensure_innodb('theme_settings');
         $query('SET SESSION innodb_lock_wait_timeout = 2');
         $query('START TRANSACTION', false, false);
@@ -429,8 +430,33 @@ try {
     };
 
     $status_ready = $status_schema_ready($db);
-    $complete = $source === $target && $status_ready && $this->refresh_gw_admin_search_theme();
-    $refresh_admin_search_theme = function () use ($fail, $t): void {
+    $has_intelligence = static fn (): bool => (bool) $query(
+        'SELECT id_theme FROM ' . $table('theme') . ' WHERE id_theme = ?',
+        ['intelligence']
+    )->row_array();
+    $complete = $source === $target && $status_ready && $has_intelligence() && $this->refresh_gw_admin_search_theme();
+    $finalize_statuses_and_themes = function () use ($query, $table, $quoted_table_name, $has_intelligence, $fail, $t): void {
+        // Match the maintenance recount: scheduled terms do not count before their publication date.
+        $now = $this->g('time_gmt');
+        $cutoff = $now - $now % 60;
+        $dicts = $query('SELECT id, tablename FROM ' . $table('dict'))->result_array();
+        foreach ($dicts as $dict) {
+            if ($dict['tablename'] === '') {
+                continue;
+            }
+            $query(
+                'UPDATE ' . $table('dict') . ' SET int_terms = (SELECT COUNT(*) FROM '
+                . $quoted_table_name($dict['tablename']) . ' WHERE id_status = 1 AND date_created <= ?) WHERE id = ?',
+                [$cutoff, (int) $dict['id']],
+                false
+            );
+        }
+
+        if (!$has_intelligence() && !$this->import_visual_themes_file(
+            __DIR__ . '/../xml/visual-themes_intelligence_2026-12[Dec]-15.xml'
+        )) {
+            $fail($t->_(20111));
+        }
         if (!$this->refresh_gw_admin_search_theme(true)) {
             $fail($t->_(20106));
         }
@@ -452,7 +478,7 @@ try {
                     $ddl->close();
                 }
             }
-            $refresh_admin_search_theme();
+            $finalize_statuses_and_themes();
             $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
             $complete = true;
         } elseif ($progress === null) {
@@ -486,7 +512,6 @@ try {
             $progress['next']++;
             $message = $this->oTkit->_(20089);
         } elseif ($progress['next'] <= count($themes)) {
-            $ensure_innodb('theme');
             if (!$this->import_visual_themes_file($themes[$progress['next'] - 1])) {
                 $fail($t->_(20111));
             }
@@ -511,15 +536,13 @@ try {
             $progress['next'] = count($themes) + 1;
             $message = $t->_(20113);
         } else {
-            // This reviewed transition does not change the dictionary data format.
-            // Future conversions must finish and verify all batches before this commit.
             if ($password_column($db) < 255) {
                 $fail($t->_(20114));
             }
             if (!$has_abbr_flag_column($db)) {
                 $fail($t->_(20115));
             }
-            $refresh_admin_search_theme();
+            $finalize_statuses_and_themes();
             $ensure_innodb('abbr');
             include_once __DIR__ . '/../../inc/func.flags.inc.php';
             foreach (gw_get_default_lang_flags() as $id_abbr => $flag_code) {

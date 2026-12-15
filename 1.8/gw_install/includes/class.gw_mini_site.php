@@ -584,7 +584,7 @@ class gw_mini_site
      *
      * @param string $filename
      *
-     * @return bool
+     * @return bool Whether the topic import succeeded.
      */
     public function import_topics_file($filename)
     {
@@ -594,8 +594,9 @@ class gw_mini_site
             return false;
         }
 
-        $this->oDb->truncate('topics');
-        $this->oDb->truncate('topics_phrase');
+        if (!$this->oDb->truncate('topics') || !$this->oDb->truncate('topics_phrase')) {
+            return false;
+        }
 
         foreach ($ar_data['topic'] as $topic_data) {
             $id_topic = $topic_data['attributes']['id'];
@@ -632,7 +633,9 @@ class gw_mini_site
                                 }
 
                                 $topic_phrase_row['id_lang'] = $id_lang . '-utf8';
-                                $this->oDb->insert('topics_phrase', $topic_phrase_row);
+                                if (!$this->oDb->insert('topics_phrase', $topic_phrase_row)) {
+                                    return false;
+                                }
                             }
                         }
                         break;
@@ -644,7 +647,9 @@ class gw_mini_site
                 $topic_row['date_modified'] = $topic_row['date_created'];
             }
 
-            $this->oDb->insert('topics', $topic_row);
+            if (!$this->oDb->insert('topics', $topic_row)) {
+                return false;
+            }
         }
 
         return true;
@@ -829,7 +834,7 @@ class gw_mini_site
     }
 
     /**
-     * Verify or refresh only the bundled `gw_admin` header, search templates, and assets.
+     * Verify or refresh the bundled `gw_admin` header, search templates, and assets (including the logo).
      *
      * @param bool $write Apply changes rather than checking for drift.
      * @return bool True when the selected templates and assets match.
@@ -838,7 +843,7 @@ class gw_mini_site
     {
         $xml_path = __DIR__ . '/../xml/visual-themes_gw_admin_2012-09[Sep]-30.xml';
         $target_keys = [
-            'binary' => ['admin.css', 'scripts.js', 'style.css'],
+            'binary' => ['admin.css', 'bg_logo.jpg', 'scripts.js', 'style.css'],
             'settings' => ['tpl_header_adm', 'tpl_index_adm', 'tpl_search_results_adm'],
         ];
 
@@ -937,7 +942,7 @@ class gw_mini_site
      *
      * @param string $filename
      *
-     * @return bool
+     * @return bool Whether the alphabetic order import succeeded.
      */
     public function import_custom_az_file($filename)
     {
@@ -967,7 +972,9 @@ class gw_mini_site
         }
 
         $q1['id_profile'] = $id_profile;
-        $this->oDb->insert('custom_az_profiles', $q1);
+        if (!$query || !$this->oDb->insert('custom_az_profiles', $q1)) {
+            return false;
+        }
 
         foreach ($ar_data['custom_az'][0]['value']['entry'] as $entry_index => $entry_data) {
             $q2[$entry_index]['id_profile'] = $id_profile;
@@ -989,11 +996,7 @@ class gw_mini_site
             $q2[$entry_index]['az_int'] = $az_int;
         }
 
-        if (!empty($q2)) {
-            $this->oDb->insert('custom_az', $q2);
-        }
-
-        return true;
+        return empty($q2) || $this->oDb->insert('custom_az', $q2);
     }
 
     /**

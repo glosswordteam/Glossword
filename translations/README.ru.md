@@ -22,6 +22,7 @@ Glossword — бесплатное приложение для самостоя�
 ----------
 
 - PHP 8.5.x с расширениями `mbstring`, `mysqli`, `xml` и `gd`.
+  Для поиска без учёта диакритики рекомендуется необязательное расширение `intl`.
 - MariaDB 11.8 (используется в локальной разработке) или MySQL 8.0.
 - Веб-сервер с поддержкой PHP и разрешением на запись файлов конфигурации и
   временных файлов для установщика и приложения.
@@ -66,8 +67,10 @@ Glossword не создаёт и не требует резервную копи
 
 При обновлении с **1.8.12** мастер повторно импортирует визуальные темы,
 поэтому внесённые в них изменения будут перезаписаны. При обновлении с
-**1.8.13**, **1.8.14** или **1.8.15** публичные темы сохраняются, а обновляются
-только изменённые шаблоны и ресурсы темы `gw_admin`.
+**1.8.13**, **1.8.14** или **1.8.15** мастер автоматически импортирует встроенную
+тему Intelligence (`intelligence`), если её ещё нет в базе данных.
+Существующие публичные темы и выбор активной темы сохраняются. Мастер также
+обновляет встроенные шаблоны и ресурсы `gw_admin`.
 
 Сначала необходимо обновить более старые версии до 1.8.12. Скрипты
 обновления с 1.8.9, 1.8.10 и 1.8.11 доступны в
@@ -97,10 +100,9 @@ Glossword не создаёт и не требует резервную копи
 Локальная разработка с Docker
 -----------------------------
 
-В репозитории есть две конфигурации для локальной разработки:
-`docker-compose.yml` и `docker-compose.macos.yml`. Обе запускают приложение
-из `1.8/` на PHP 8.5 с Apache и используют образ `mariadb:11.8` для сервиса
-базы данных `db`. Для работы с базой доступен phpMyAdmin.
+`docker-compose.yml` запускает приложение из `1.8/` на PHP 8.5 с Apache.
+Сервис базы данных `db` использует `mariadb:11.8`, а для работы с базой
+доступен phpMyAdmin.
 
 > **Только для разработки.** В конфигурации используются фиксированные
 > пароли, phpMyAdmin открыт без входа в систему, а на запись в изменяемые
@@ -111,8 +113,7 @@ Glossword не создаёт и не требует резервную копи
 
 - Docker Engine с плагином Compose (`docker compose`) или Docker Desktop.
 - Свободные порты `8082` и `8182` на хосте.
-- Конфигурация по умолчанию работает на x86-64 и Apple silicon. Отдельная
-  конфигурация для macOS остаётся доступной для существующих установок.
+- Один и тот же Compose-файл работает на x86-64 и Apple silicon.
 
 ### Сервисы
 
@@ -120,7 +121,6 @@ Glossword не создаёт и не требует резервную копи
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
 | `db` | `glossword-db` | не опубликован | MariaDB 11.8; данные в томе `glossword_mariadb_data` |
-| `db` (macOS) | `glossword-macos-db` | не опубликован | MariaDB 11.8; данные в томе `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, выполнен вход как `glossword` |
 
 Учётные данные базы данных, созданные конфигурацией:
@@ -140,16 +140,8 @@ PHP-файлов и шаблонов применяются без пересб�
 
 1. Соберите образ и запустите **одну** конфигурацию из корня репозитория:
 
-   Стандартная конфигурация:
-
    ```sh
    docker compose up -d --build
-   ```
-
-   Apple silicon (Mac с процессором серии M):
-
-   ```sh
-   docker compose -f docker-compose.macos.yml up -d --build
    ```
 
    Сервисы `php` и `phpmyadmin` ждут готовности базы данных; при первом
@@ -182,8 +174,13 @@ PHP-файлов и шаблонов применяются без пересб�
    адресу <http://localhost:8082>, панель администратора — по адресу
    <http://localhost:8082/gw_login.php>.
 
-При использовании `docker-compose.macos.yml` добавляйте
-`-f docker-compose.macos.yml` после `docker compose` и в командах ниже.
+**Переход со старой конфигурации macOS:** Перед переходом сделайте дамп базы
+командой ниже, добавив `-f docker-compose.macos.yml` после `docker compose`
+и используя старый файл конфигурации. Остановите старый стек командой `down`
+без `-v`. Сохраните `1.8/db_config.php` и том `glossword_macos_mysql_data`.
+Запустите общий стек и до открытия сайта восстановите дамп в пустую базу
+в томе `glossword_mariadb_data`. Это разные тома; данные автоматически
+не переносятся.
 
 ### Повседневные команды
 
@@ -201,7 +198,7 @@ docker compose up -d --build php     # пересобрать после изм�
 Создание резервной копии и восстановление базы данных:
 
 ```sh
-docker compose exec -T db mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --single-transaction --routines --events --triggers --hex-blob glossword18 > backup.sql
 docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
@@ -222,8 +219,7 @@ docker compose up -d
 | Файл | Назначение |
 |---|---|
 | `docker-compose.yml` | Сервисы, порты, учётные данные и том MariaDB |
-| `docker-compose.macos.yml` | Конфигурация для Apple silicon с MariaDB 11.8 |
-| `Dockerfile` | Образ PHP: `php:8.5.13-apache` с `mysqli`, `gd`, `mbstring`, `xmlreader` |
+| `Dockerfile` | Образ PHP: `php:8.5.13-apache` с `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh` | Разрешает запись в `gw_temp/`, `gw_install/temp/` и `db_config.php`, затем запускает Apache |
 | `docker/php.ini` | Параметры PHP, копируемые в образ (после изменений образ нужно пересобрать) |
 | `docker/000-default.conf` | Виртуальный хост Apache; блокирует HTTP-доступ к журналам, SQL-кэшу и резервным копиям |
@@ -235,7 +231,6 @@ MariaDB и MySQL различаются поведением SQL и настро
 на MariaDB 11.8 и MySQL 8.
 
 Чтобы использовать другие порты хоста, измените записи `ports` в
-используемом Compose-файле (`docker-compose.yml` или
-`docker-compose.macos.yml`). Если после установки изменить порт сервиса
+`docker-compose.yml`. Если после установки изменить порт сервиса
 `php`, обновите также `$sys['server_host']` в `1.8/db_config.php`, поскольку
 приложение формирует абсолютные URL на его основе.

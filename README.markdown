@@ -25,6 +25,7 @@ Requirements
 ------------
 
 - PHP 8.5.x, with `mbstring`, `mysqli`, `xml`, and `gd` extensions.
+  The optional `intl` extension is recommended for diacritic-insensitive search.
 - MariaDB 11.8 (used by the local development stack) or MySQL 8.0.
 - A web server configured to run PHP, plus permission for the installer and
   application to write their configuration and temporary files.
@@ -68,8 +69,10 @@ changes, so existing installations can update straight to 1.8.16:
 
 When updating from **1.8.12**, the updater imports visual themes again, so
 custom changes to those themes are overwritten. When updating from **1.8.13**,
-**1.8.14**, or **1.8.15**, public themes are kept and only the updated
-`gw_admin` templates and assets are refreshed.
+**1.8.14**, or **1.8.15**, the updater automatically imports the bundled
+Intelligence theme (`intelligence`) if it is not already in the database.
+It preserves existing public themes and does not change the active theme.
+It also refreshes the bundled `gw_admin` templates and assets.
 
 Older versions need an intermediate update to 1.8.12 first. The 1.8.9,
 1.8.10, and 1.8.11 update scripts are available in the
@@ -99,10 +102,8 @@ for changes in this version.
 Local development with Docker
 -----------------------------
 
-The repository includes two Docker Compose configurations for local
-development: `docker-compose.yml` and `docker-compose.macos.yml`. Both run
-the application from `1.8/` on PHP 8.5 with Apache and use `mariadb:11.8`
-for the database service named `db`, alongside phpMyAdmin.
+`docker-compose.yml` runs the application from `1.8/` on PHP 8.5 with Apache,
+with `mariadb:11.8` as the `db` service and phpMyAdmin for database administration.
 
 > **Development only.** The stack uses fixed passwords, opens phpMyAdmin
 > without a login and makes the writable directories world-writable. Do not
@@ -112,8 +113,7 @@ for the database service named `db`, alongside phpMyAdmin.
 
 - Docker Engine with the Compose plugin (`docker compose`), or Docker Desktop.
 - Free ports `8082` and `8182` on the host.
-- The default stack supports both x86-64 and Apple silicon. The macOS Compose
-  configuration is also available for installations already using it.
+- The same Compose file supports both x86-64 and Apple silicon.
 
 ### Services
 
@@ -121,7 +121,6 @@ for the database service named `db`, alongside phpMyAdmin.
 |--------------|------------------------|-------------------------|-------------------------------------------|
 | `php`        | `glossword-php`        | <http://localhost:8082> | Glossword (PHP 8.5 + Apache)              |
 | `db`         | `glossword-db`         | not published           | MariaDB 11.8; data in volume `glossword_mariadb_data` |
-| `db` (macOS) | `glossword-macos-db` | not published        | MariaDB 11.8; data in volume `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, signed in as `glossword`      |
 
 The macOS stack also uses `glossword-macos-php` and
@@ -145,16 +144,8 @@ changes to PHP files and templates take effect without rebuilding the image.
 
 1. Build the image and start **one** stack from the repository root:
 
-   Standard stack:
-
    ```sh
    docker compose up -d --build
-   ```
-
-   Alternative macOS stack (with a separate database volume):
-
-   ```sh
-   docker compose -f docker-compose.macos.yml up -d --build
    ```
 
    The `php` and `phpmyadmin` services wait until the database reports
@@ -186,10 +177,13 @@ changes to PHP files and templates take effect without rebuilding the image.
    <http://localhost:8082> for the site and
    <http://localhost:8082/gw_login.php> for the administration panel.
 
-When using `docker-compose.macos.yml`, add `-f docker-compose.macos.yml`
-after `docker compose` in the commands below as well. In `exec` commands,
-also use the `mariadb` client instead of `mysql`, and `mariadb-dump` instead
-of `mysqldump`.
+**Migrating from the former macOS stack:** Before switching, export the database
+using `docker compose -f docker-compose.macos.yml` with the old configuration
+and the dump command below. Stop the old stack with `down` (without `-v`). Keep
+`1.8/db_config.php` and the old volume `glossword_macos_mysql_data`. Start the
+shared stack and restore the dump into an empty database in its volume
+`glossword_mariadb_data` before opening the site. The volumes are separate;
+the shared stack does not migrate data automatically.
 
 ### Everyday commands
 
@@ -228,8 +222,7 @@ Then run the setup wizard again as described in [First start](#first-start).
 | File                          | Purpose                                                                 |
 |-------------------------------|-------------------------------------------------------------------------|
 | `docker-compose.yml`          | Services, ports, credentials and the MariaDB volume                     |
-| `docker-compose.macos.yml`    | Apple silicon stack using MariaDB 11.8                                   |
-| `Dockerfile`                  | PHP image: `php:8.5.13-apache` with `mysqli`, `gd`, `mbstring`, `xmlreader` |
+| `Dockerfile`                  | PHP image: `php:8.5.13-apache` with `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh`               | Makes `gw_temp/`, `gw_install/temp/` and `db_config.php` writable, then starts Apache |
 | `docker/php.ini`              | PHP settings, copied into the image (rebuild after changes)             |
 | `docker/000-default.conf`     | Apache virtual host; denies HTTP access to logs, SQL cache and backups  |
@@ -240,8 +233,7 @@ MariaDB and MySQL have different SQL behavior and default `sql_mode`
 settings. Test changes against MariaDB 11.8 and MySQL 8 as well when MySQL
 compatibility matters.
 
-To use other host ports, change the `ports` entries in the Compose file you
-use (`docker-compose.yml` or `docker-compose.macos.yml`).
+To use other host ports, change the `ports` entries in `docker-compose.yml`.
 If you change the port of the `php` service after installation, also update
 `$sys['server_host']` in `1.8/db_config.php`, because the application builds
 absolute URLs from it.

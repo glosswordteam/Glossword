@@ -21,6 +21,7 @@ Requisitos
 ----------
 
 - PHP 8.5.x con las extensiones `mbstring`, `mysqli`, `xml` y `gd`.
+  Se recomienda la extensión opcional `intl` para las búsquedas que ignoran los signos diacríticos.
 - MariaDB 11.8 (usado en el desarrollo local) o MySQL 8.0.
 - Un servidor web configurado para ejecutar PHP y permisos para que el
   instalador y la aplicación escriban sus archivos de configuración y
@@ -65,13 +66,16 @@ actualizar directamente a 1.8.16:
    se inicia. Si se interrumpe, vuelve a abrir el asistente para continuar
    desde el último paso guardado.
 4. Cuando termine la actualización, confirma que se haya creado de nuevo
-   `gw_temp/install_lock.txt`.
+   `gw_temp/install_lock.txt` y desactiva el modo de mantenimiento en el
+   servidor web. Para revertir una actualización aplicada parcialmente,
+   restaura tanto la base de datos como los archivos.
 
 Al actualizar desde **1.8.12**, el asistente vuelve a importar los temas
 visuales, por lo que se sobrescriben las personalizaciones de esos temas. Al
-actualizar desde **1.8.13**, **1.8.14** o **1.8.15**, se conservan los temas
-públicos y solo se actualizan las plantillas y recursos modificados de
-`gw_admin`.
+actualizar desde **1.8.13**, **1.8.14** o **1.8.15**, el asistente importa
+automáticamente el tema incluido Intelligence (`intelligence`) si aún no está
+en la base de datos. Conserva los temas públicos existentes y no cambia el
+tema activo. También actualiza las plantillas y los recursos incluidos de `gw_admin`.
 
 Las versiones anteriores deben actualizarse primero a 1.8.12. Los scripts de
 actualización de 1.8.9, 1.8.10 y 1.8.11 están disponibles en el
@@ -101,10 +105,8 @@ para ver los cambios de esta versión.
 Desarrollo local con Docker
 ---------------------------
 
-El repositorio incluye dos configuraciones de Docker Compose para el desarrollo
-local: `docker-compose.yml` y `docker-compose.macos.yml`. Ambas ejecutan la
-aplicación desde `1.8/` con PHP 8.5 y Apache, y usan `mariadb:11.8` para el
-servicio de base de datos `db`, junto con phpMyAdmin.
+`docker-compose.yml` ejecuta la aplicación desde `1.8/` con PHP 8.5 y Apache,
+usa `mariadb:11.8` para el servicio `db` e incluye phpMyAdmin.
 
 > **Solo para desarrollo.** La configuración usa contraseñas fijas, abre
 > phpMyAdmin sin iniciar sesión y permite escritura a todos en los
@@ -114,8 +116,7 @@ servicio de base de datos `db`, junto con phpMyAdmin.
 
 - Docker Engine con el complemento Compose (`docker compose`) o Docker Desktop.
 - Puertos `8082` y `8182` disponibles en el equipo anfitrión.
-- La configuración predeterminada funciona en x86-64 y Apple silicon. La
-  configuración de macOS sigue disponible para las instalaciones que ya la usan.
+- El mismo archivo Compose funciona en x86-64 y Apple silicon.
 
 ### Servicios
 
@@ -123,7 +124,6 @@ servicio de base de datos `db`, junto con phpMyAdmin.
 |---|---|---|---|
 | `php` | `glossword-php` | <http://localhost:8082> | Glossword (PHP 8.5 + Apache) |
 | `db` | `glossword-db` | no publicado | MariaDB 11.8; datos en el volumen `glossword_mariadb_data` |
-| `db` (macOS) | `glossword-macos-db` | no publicado | MariaDB 11.8; datos en el volumen `glossword_macos_mysql_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, con sesión iniciada como `glossword` |
 
 Credenciales de base de datos creadas por la configuración:
@@ -145,16 +145,8 @@ imagen.
 1. Compila la imagen e inicia **una** configuración desde la raíz del
    repositorio:
 
-   Configuración estándar:
-
    ```sh
    docker compose up -d --build
-   ```
-
-   Apple silicon (Mac con procesador M):
-
-   ```sh
-   docker compose -f docker-compose.macos.yml up -d --build
    ```
 
    Los servicios `php` y `phpmyadmin` esperan a que la base de datos esté
@@ -187,8 +179,14 @@ imagen.
    <http://localhost:8082> para el sitio y
    <http://localhost:8082/gw_login.php> para el panel de administración.
 
-Si usas `docker-compose.macos.yml`, añade `-f docker-compose.macos.yml`
-después de `docker compose` también en los comandos siguientes.
+**Migración desde la antigua configuración de macOS:** Antes del cambio,
+exporta la base de datos con el comando de copia de abajo, añadiendo
+`-f docker-compose.macos.yml` después de `docker compose` y usando el archivo
+antiguo. Detén esa configuración con `down` sin `-v`. Conserva
+`1.8/db_config.php` y el volumen `glossword_macos_mysql_data`. Inicia la
+configuración común y, antes de abrir el sitio, restaura la copia en una base
+de datos vacía del volumen `glossword_mariadb_data`. Los volúmenes son
+distintos y los datos no se migran automáticamente.
 
 ### Comandos habituales
 
@@ -206,7 +204,7 @@ docker compose up -d --build php     # reconstruir tras cambiar Dockerfile o doc
 Crear y restaurar una copia de seguridad de la base de datos:
 
 ```sh
-docker compose exec -T db mariadb-dump -uglossword -pglossword --no-tablespaces glossword18 > backup.sql
+docker compose exec -T db mariadb-dump -uglossword -pglossword --single-transaction --routines --events --triggers --hex-blob glossword18 > backup.sql
 docker compose exec -T db mariadb -uglossword -pglossword glossword18 < backup.sql
 ```
 
@@ -228,8 +226,7 @@ Después, vuelve a ejecutar el asistente como se describe en [Primer inicio](#pr
 | Archivo | Propósito |
 |---|---|
 | `docker-compose.yml` | Servicios, puertos, credenciales y volumen MariaDB |
-| `docker-compose.macos.yml` | Configuración para Apple silicon con MariaDB 11.8 |
-| `Dockerfile` | Imagen PHP: `php:8.5.13-apache` con `mysqli`, `gd`, `mbstring`, `xmlreader` |
+| `Dockerfile` | Imagen PHP: `php:8.5.13-apache` con `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh` | Permite escritura en `gw_temp/`, `gw_install/temp/` y `db_config.php`, luego inicia Apache |
 | `docker/php.ini` | Configuración de PHP, copiada a la imagen (reconstruir tras cambios) |
 | `docker/000-default.conf` | Host virtual de Apache; bloquea el acceso HTTP a registros, caché SQL y copias |
@@ -240,9 +237,8 @@ MariaDB y MySQL difieren en el comportamiento de SQL y en los valores
 predeterminados de `sql_mode`. Si necesitas compatibilidad con MySQL, prueba
 también los cambios en MariaDB 11.8 y MySQL 8.
 
-Para usar otros puertos del equipo anfitrión, cambia las entradas `ports` del
-archivo Compose que utilices (`docker-compose.yml` o
-`docker-compose.macos.yml`). Si cambias el puerto del servicio `php` después
+Para usar otros puertos del equipo anfitrión, cambia las entradas `ports` en
+`docker-compose.yml`. Si cambias el puerto del servicio `php` después
 de la instalación, actualiza también `$sys['server_host']` en
 `1.8/db_config.php`, ya que la aplicación genera URL absolutas a partir de
 ese valor.
