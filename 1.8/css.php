@@ -84,20 +84,19 @@ define('PHP_VERSION_INT', intval(sprintf('%d%02d%02d', $tmp['arPhpVer'][0], $tmp
 /* --------------------------------------------------------
  * Additional functions
  * ----------------------------------------------------- */
+/** Replace CSS template tags with their configured values. */
 function gw_text_tpl_compile($t = '', $ar = [])
 {
-	$arCmd = [];
+	$matches = [];
 	/* Search for template tags */
 	$preg = "/({)([ A-Za-z0-9:\/\-_]+)(})/i";
-	if (preg_match_all($preg, $t, $tmp['tpl_matches'])) {
-		foreach ($tmp['tpl_matches'][2] as $k => $cmd_src) {
-			$arCmd[] = $tmp['tpl_matches'][1][$k] . $cmd_src . $tmp['tpl_matches'][3][$k];
-			$tmp['cmd'] = trim($cmd_src);
-			$tmp['cmd'] = isset($ar[$tmp['cmd']]) ? $ar[$tmp['cmd']] : '';
-			$arRpl[] = $tmp['cmd'];
+	if (preg_match_all($preg, $t, $matches)) {
+		$replacements = [];
+		foreach ($matches[2] as $cmd_src) {
+			$replacements[] = $ar[trim($cmd_src)] ?? '';
 		}
 		/* replaces variables only */
-		$t = str_replace($arCmd, $arRpl, $t);
+		$t = str_replace($matches[0], $replacements, $t);
 	}
 	return $t;
 }
@@ -205,4 +204,3 @@ if ($gv['vars']['is_gzip']) {
 $oHdr->output();
 #prn_r( $oTimer->end(), __LINE__ );
 print $gv['vars']['css_contents'];
-

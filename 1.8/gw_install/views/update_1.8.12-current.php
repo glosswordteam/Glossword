@@ -45,7 +45,7 @@ $source = '';
 $t = $this->oTkit;
 $message = '';
 $form_open = '<form accept-charset="utf-8" action="' . $escape($this->g('file_index'))
-    . '" id="form-install" method="post">';
+    . '" id="form-install" class="upgrade-form" method="post">';
 $form_route = '<input type="hidden" name="arg[target]" value="update">'
     . '<input type="hidden" name="arg[action]" value="1.8.12-current">'
     . '<input type="hidden" name="arg[il]" value="' . $escape($this->gv['il']) . '">';
@@ -173,12 +173,21 @@ try {
             http_response_code(403);
         }
         $this->oTpl->addVal('v:text_before', $form_open);
+        $show_password = $escape($t->_(20076));
+        $hide_password = $escape($t->_(20077));
+        $required = '&#160;<strong class="state-warning">*</strong>';
         $this->oTpl->addVal('v:text_inside', $form_route . $token_field($token)
-            . ($post ? '<p>' . $escape($t->_(20099)) . '</p>' : '')
-            . '<p><label>' . $escape($this->oTkit->_(20057))
-            . ' <input name="upgrade_username" autocomplete="username" required></label></p>'
-            . '<p><label>' . $escape($this->oTkit->_(20058))
-            . ' <input type="password" name="upgrade_password" autocomplete="current-password" required></label></p>');
+            . ($post ? '<p class="state-warning" role="alert">' . $escape($t->_(20099)) . '</p>' : '')
+            . '<fieldset><legend>' . $escape($t->_(20068)) . '</legend>'
+            . '<label for="upgrade-username"><em>' . $escape($t->_(20057)) . $required . '</em>'
+            . '<input id="upgrade-username" class="inp w50" name="upgrade_username" autocomplete="username" required></label>'
+            . '<label for="upgrade-password"><em>' . $escape($t->_(20058)) . $required . '</em>'
+            . '<span class="password-field w50">'
+            . '<input id="upgrade-password" type="password" class="inp" name="upgrade_password" autocomplete="current-password" required>'
+            . '<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)"'
+            . ' title="' . $show_password . '" aria-label="' . $show_password . '" aria-pressed="false"'
+            . ' data-input-id="upgrade-password" data-label-show="' . $show_password . '" data-label-hide="' . $hide_password . '">'
+            . '&#128065;</button></span></label></fieldset>');
         $this->oTpl->addVal('v:text_after', '<div class="center"><button type="submit" class="submitok"'
             . ' name="upgrade_login" value="1">' . $escape($this->oTkit->_(20085)) . '</button></div></form>');
         return;
@@ -596,7 +605,7 @@ if ($show_form) {
         'v:text_after',
         '<div class="center">'
         . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(20007) . '</a>'
-        . ' <a href="#" class="submitok" onclick="document.forms[0].submit();return false">' . $escape($label) . '</a>'
+        . ' <button type="submit" class="submitok">' . $escape($label) . '</button>'
         . '</div></form>'
     );
 } else {
