@@ -1286,6 +1286,19 @@ function text2keywords_crc($text, $min_length = 1, $max_length = 25, $encoding =
 function text_normalize($t)
 {
     $t = str_replace(['<![CDATA', ']]>'], ' ', $t);
+
+    // Unicode normalization via PHP intl (ICU) for consistent search and indexing.
+    // Handles compatibility forms and diacritics (e.g. ḥ → h after stripping marks).
+    // Falls back silently if the intl extension is not available.
+    if (class_exists('Normalizer')) {
+        $normalized = Normalizer::normalize($t, Normalizer::FORM_KD);
+        if ($normalized !== false) {
+            $t = $normalized;
+            // Remove combining marks for diacritic-insensitive matching
+            $t = preg_replace('/\p{M}/u', '', $t);
+        }
+    }
+
     global $oCase;
     return $oCase->nc($oCase->rm_($t));
 }
@@ -1839,3 +1852,4 @@ function htmlFormSelectDate($name, $val)
     }
     return $str;
 }
+
