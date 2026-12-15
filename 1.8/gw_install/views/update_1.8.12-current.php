@@ -16,7 +16,7 @@ if (!defined('IN_GW')) {
 
 // Only approve the next patch after the last reviewed source. Bumping the file
 // version alone must never approve a transition with unknown data changes.
-$sources = ['1.8.12', '1.8.13', '1.8.14', '1.8.15'];
+$sources = ['1.8.12', '1.8.13', '1.8.14', '1.8.15', '1.8.16'];
 $last_source = explode('.', end($sources));
 $last_source[2] = (int) $last_source[2] + 1;
 $target = $this->g('version');

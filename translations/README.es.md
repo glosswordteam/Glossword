@@ -10,8 +10,8 @@ diccionarios multilingües, glosarios y enciclopedias. Su panel de
 administración web permite gestionar términos, temas y traducciones, además
 de personalizar el aspecto del sitio con temas visuales.
 
-- Última versión: [1.8.16](https://github.com/glosswordteam/Glossword/releases/tag/1.8.16)
-- Descargar el código fuente: [archivo ZIP 1.8.16](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.16.zip)
+- Última versión: [1.8.17](https://github.com/glosswordteam/Glossword/releases/tag/1.8.17)
+- Descargar el código fuente: [archivo ZIP 1.8.17](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.17.zip)
 
 El archivo de código fuente contiene todo el repositorio. La aplicación
 independiente está en `1.8/`; sube el **contenido** de ese directorio a la
@@ -30,7 +30,7 @@ Requisitos
 Instalación
 -----------
 
-1. Descarga y extrae el [archivo de código fuente de la última versión](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.16.zip).
+1. Descarga y extrae el [archivo de código fuente de la última versión](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.17.zip).
 2. Sube el contenido del directorio `1.8/` a la raíz de documentos de tu sitio.
    No expongas la raíz del repositorio como sitio web.
 3. Crea una base de datos MySQL vacía y un usuario con permisos para crear y
@@ -51,15 +51,15 @@ desbloqueado. Glossword no crea ni exige copias de seguridad: el operador
 gestiona las copias y la recuperación fuera de la aplicación con las
 herramientas que prefiera.
 
-El asistente de instalación de 1.8.16 actualiza directamente las versiones
-**1.8.12**, **1.8.13**, **1.8.14** y **1.8.15**. Comprueba el esquema de la
-base de datos y aplica solo los cambios que faltan, por lo que se puede
-actualizar directamente a 1.8.16:
+El asistente de instalación de 1.8.17 actualiza directamente las versiones
+**1.8.12**, **1.8.13**, **1.8.14**, **1.8.15** y **1.8.16**. Comprueba el
+esquema de la base de datos y aplica solo los cambios que faltan, por lo que se puede
+actualizar directamente a 1.8.17:
 
-1. Sube los archivos de 1.8.16, conservando `db_config.php` y tus archivos
+1. Sube los archivos de 1.8.17, conservando `db_config.php` y tus archivos
    personalizados.
 2. Elimina `gw_temp/install_lock.txt`.
-3. Abre `gw_install/index.php` y ejecuta **Update from 1.8.12 to 1.8.16**.
+3. Abre `gw_install/index.php` y ejecuta **Update from 1.8.12 to 1.8.17**.
    Inicia sesión con una cuenta de administrador cuando se solicite y continúa
    hasta que el asistente indique que ha finalizado. Hasta que termine la
    actualización, la versión de la base de datos no cambia y la aplicación no
@@ -72,8 +72,8 @@ actualizar directamente a 1.8.16:
 
 Al actualizar desde **1.8.12**, el asistente vuelve a importar los temas
 visuales, por lo que se sobrescriben las personalizaciones de esos temas. Al
-actualizar desde **1.8.13**, **1.8.14** o **1.8.15**, el asistente importa
-automáticamente el tema incluido Intelligence (`intelligence`) si aún no está
+actualizar desde **1.8.13**, **1.8.14**, **1.8.15** o **1.8.16**, el asistente
+importa automáticamente el tema incluido Intelligence (`intelligence`) si aún no está
 en la base de datos. Conserva los temas públicos existentes y no cambia el
 tema activo. También actualiza las plantillas y los recursos incluidos de `gw_admin`.
 
@@ -88,7 +88,7 @@ actualización de 1.8.9, 1.8.10 y 1.8.11 están disponibles en el
 Copia los scripts necesarios, en orden, en `gw_install/views/`. Para cada
 actualización, elimina `gw_temp/install_lock.txt`, abre `gw_install/index.php`
 y ejecuta la siguiente actualización. Cuando llegues a 1.8.12, elimina los
-scripts copiados y ejecuta la actualización de 1.8.12 a 1.8.16.
+scripts copiados y ejecuta la actualización de 1.8.12 a 1.8.17.
 
 Ayuda y personalización
 ----------------------
@@ -99,7 +99,7 @@ Incluye las versiones de Glossword, PHP y MySQL, los pasos para reproducir el
 problema y cualquier mensaje de error pertinente. No publiques contraseñas,
 credenciales de bases de datos ni otra información privada.
 
-Consulta las [notas de la versión 1.8.16](https://github.com/glosswordteam/Glossword/releases/tag/1.8.16)
+Consulta las [notas de la versión 1.8.17](https://github.com/glosswordteam/Glossword/releases/tag/1.8.17)
 para ver los cambios de esta versión.
 
 Desarrollo local con Docker
