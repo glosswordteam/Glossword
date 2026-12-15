@@ -857,7 +857,7 @@ INSERT INTO `{prefix}settings` (`settings_key`, `settings_val`) VALUES
 ('txt\\_sep\\_breadcrump_db', 0x203a3a20),
 ('txt\\_sep\\_htmltitle', 0x202d20),
 ('version', 0x20),
-('visualtheme', 0x67775c5f626564726f6f6d),
+('visualtheme', 0x696e74656c6c6967656e6365),
 ('y\\_email', 0x20),
 ('y\\_name', 0x20),
 ('is\\_mod\\_rewrite', 0x31),

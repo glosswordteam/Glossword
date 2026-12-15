@@ -1025,7 +1025,7 @@ start_timer_full_path();
             ['settings_val' => $this->gv['arp']['admin_email']],
             ['settings_key' => 'site\_email\_from']
         );
-        $this->oDb->update('settings', ['settings_val' => 'gw\_brand'], ['settings_key' => 'visualtheme']);
+        $this->oDb->update('settings', ['settings_val' => 'intelligence'], ['settings_key' => 'visualtheme']);
         $this->oDb->update('settings', ['settings_val' => $this->g('site_name')], ['settings_key' => 'site\_name']);
         $this->oDb->update('settings', ['settings_val' => $this->g('site_desc')], ['settings_key' => 'site\_desc']);
 

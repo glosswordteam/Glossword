@@ -50,7 +50,7 @@ $oSqlQ->set_suffix('-' . $sys['db_type'] . '410');
 /* Append system settings */
 $sys = array_merge($sys, gw_get_settings());
 /* Fill empty settings */
-$sys['visualtheme'] = isset($sys['visualtheme']) ? $sys['visualtheme'] : 'gw_brand';
+$sys['visualtheme'] = isset($sys['visualtheme']) ? $sys['visualtheme'] : 'intelligence';
 /* Auto time for server  */
 $sys['time_now'] = isset($_SERVER['REQUEST_TIME']) ? $_SERVER['REQUEST_TIME'] : time();
 $sys['time_now_gmt_unix'] = $sys['time_now'] - date('Z');

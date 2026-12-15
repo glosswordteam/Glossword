@@ -2,10 +2,10 @@
 <style
  id_theme="gw_bedroom"
  theme_name="Bedroom"
- theme_author="Dmitry N. Shilnikov"
+ theme_author="Glossword Team"
  theme_email="team@glossword.biz"
  theme_url="https://github.com/glosswordteam/Glossword"
- version="1.8.13">
+ version="1.8.15">
 	<group id="settings">
 		<setting key="color_1"><![CDATA[#F6FCFD]]></setting>
 		<setting key="color_2"><![CDATA[#E7F1F8]]></setting>

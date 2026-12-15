@@ -775,6 +775,7 @@ class gw_mini_site
         unset($q1['version']);
 
         $theme_dir = $q1['id_theme'];
+        $theme_path = $this->g('path_temp_app') . '/t/' . $theme_dir;
 
         /* Compatibility with old database */
         $q1['id_theme'] = str_replace('_', '\\_', $q1['id_theme']);
@@ -807,7 +808,10 @@ class gw_mini_site
                             break;
 
                         case 'binary':
-                            $binary_filename = $this->g('path_temp_app') . '/t/' . $theme_dir . '/' . $ar_v3['attributes']['key'];
+                            if (!is_dir($theme_path) && (!@mkdir($theme_path, 0777, true) && !is_dir($theme_path))) {
+                                return false;
+                            }
+                            $binary_filename = $theme_path . '/' . $ar_v3['attributes']['key'];
                             $binary_value = isset($ar_v3['value']) ? (string) $ar_v3['value'] : '';
                             $binary_data = hex2bin($binary_value);
                             if ($binary_data === false
