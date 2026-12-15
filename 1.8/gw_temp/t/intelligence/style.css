@@ -119,8 +119,8 @@ input[type=submit]:hover, input[type=button]:hover, button:hover { background: #
 .int-list-pager + .termlist > dt:first-child { margin-block-start: 0; }
 .termlist:has(+ .int-list-pager) { margin-block-end: .8rem; }
 .termlist:has(+ .int-list-pager) > dd:last-child { margin-block-end: 0; }
-.termlist dt { margin-block-start: 1.2em; font-weight: 700; font-size: 1.2rem; }
-.termlist dd { margin: .2rem 0 1.25rem; }
+.termlist > dt { margin-block-start: 1.2em; font-weight: 700; font-size: 1.2rem; }
+.termlist > dd { margin: .2rem 0 1.25rem; }
 .term { margin-block: .5em .35em; }
 .defnblock, .defn, .defnpreview { max-width: 72ch; }
 
