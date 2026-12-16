@@ -710,3 +710,46 @@ fieldset.admform legend.xt {
 	border: 1px solid #ffe7a9;
 	border-inline-start: 3px solid #ffa452;
 }
+
+/* File upload fields: the same button with an upload icon in every browser */
+input[type="file"] {
+	box-sizing: border-box;
+	max-width: 100%;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	font: 85% "Segoe UI", arial, sans-serif;
+	color: #555;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	cursor: pointer;
+}
+input[type="file"]::file-selector-button {
+	margin: 0;
+	margin-inline-end: 8px;
+	padding: 4px 10px;
+	padding-inline-start: 28px;
+	font: inherit;
+	color: #344c01;
+	background: #eaf8ce url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23344c01' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10.5v-8M4.5 6 8 2.5 11.5 6M2.5 10v3.5h11V10'/%3E%3C/svg%3E") no-repeat left 8px center / 14px 14px;
+	border-top: 1px solid #e6ffaf;
+	border-left: 1px solid #e6ffaf;
+	border-right: 1px solid #acc872;
+	border-bottom: 1px solid #acc872;
+	border-radius: 0;
+	cursor: pointer;
+}
+input[type="file"]:hover::file-selector-button {
+	color: #077cae;
+	background-color: #d1eefb;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23077cae' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10.5v-8M4.5 6 8 2.5 11.5 6M2.5 10v3.5h11V10'/%3E%3C/svg%3E");
+	border: 1px solid #a5def6;
+}
+input[type="file"]:focus-visible {
+	outline: 2px solid #a5def6;
+	outline-offset: 2px;
+}
+input[type="file"]:dir(rtl)::file-selector-button {
+	background-position: right 8px center;
+}
