@@ -383,7 +383,7 @@ if ($gw_this['vars']['k']) {
             $sys['site_email_from'],
             $arSql['user_name'],
             $arSql['user_email'],
-            $sys['mail_subject_prefix'] . ' ' . $str_subject,
+            $sys['mail_subject_prefix'] . $str_subject,
             $oMail->create_message($str_subject, $str_body),
             $sys['is_debug_mail']
         )) {
@@ -476,7 +476,7 @@ if ($gw_this['vars']['post'] == '') {
                     $sys['site_email_from'],
                     $arSql['user_name'],
                     $arSql['user_email'],
-                    $sys['mail_subject_prefix'] . ' ' . $str_subject,
+                    $sys['mail_subject_prefix'] . $str_subject,
                     $oMail->create_message($str_subject, $str_body),
                     $sys['is_debug_mail']
                 )) {

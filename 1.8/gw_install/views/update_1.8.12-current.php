@@ -542,6 +542,14 @@ try {
             ['is_use_xhtml', 'is\\_use\\_xhtml'],
             false
         );
+        // 1.8.17: the e-mail subject prefix carries its own separator and mail code no longer adds a space.
+        // Store the space in a prefix that has none, so existing subjects keep it. Keys may be stored legacy-encoded.
+        $query(
+            'UPDATE ' . $table('settings') . " SET settings_val = CONCAT(settings_val, ' ')"
+            . " WHERE settings_key IN (?, ?) AND settings_val <> '' AND settings_val NOT LIKE '% '",
+            ['mail_subject_prefix', 'mail\\_subject\\_prefix'],
+            false
+        );
     };
     $reindex_search_index = static function (int $cursor) use ($query, $table): array {
         require_once __DIR__ . '/../../lib/class.case.php';

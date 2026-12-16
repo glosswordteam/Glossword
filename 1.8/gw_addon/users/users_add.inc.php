@@ -204,7 +204,7 @@ if ($this->gw_this['vars']['post'] == '') {
                 $this->sys['site_email_from'],
                 $arPost['user_fname'] . ' ' . $arPost['user_sname'],
                 $arPost['user_email'],
-                $this->sys['mail_subject_prefix'] . ' ' . $str_subject,
+                $this->sys['mail_subject_prefix'] . $str_subject,
                 $oMail->create_message($str_subject, $str_body),
                 $this->sys['is_debug_mail']
             );

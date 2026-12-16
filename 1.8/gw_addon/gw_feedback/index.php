@@ -315,7 +315,7 @@ class gw_addon_feedback extends gw_addon
                     gw_htmlspecialchars_ltgt($vars['email']),
                     $this->sys['site_name'],
                     $this->sys['site_email'],
-                    $this->sys['mail_subject_prefix'] . ' ' . $mail_subject,
+                    $this->sys['mail_subject_prefix'] . $mail_subject,
                     $oMail->create_message($mail_subject, $mail_body),
                     $this->sys['is_debug_mail']
                 );
