@@ -308,6 +308,64 @@ try {
         $row = $result->row_array();
         return ($row['Field'] ?? '') === $column;
     };
+    $pages_schema_ready = static function ($connection) use ($table, $column_exists) {
+        $pages_table = $table('pages');
+        return $column_exists($connection, $pages_table, 'page_handler')
+            && !$column_exists($connection, $pages_table, 'page_php_1')
+            && !$column_exists($connection, $pages_table, 'page_php_2');
+    };
+    // 1.8.17: replace custom page PHP columns with a fixed allowlist handler identifier.
+    $apply_pages_schema = static function ($connection) use ($table, $column_exists, $pages_schema_ready, $fail, $t) {
+        if ($pages_schema_ready($connection)) {
+            return;
+        }
+        $pages_table = $table('pages');
+        if (!$column_exists($connection, $pages_table, 'page_handler')) {
+            $connection->query(
+                'ALTER TABLE ' . $pages_table . " ADD COLUMN `page_handler` varchar(32) NOT NULL DEFAULT '' AFTER `page_uri`",
+                false,
+                false
+            );
+        }
+        if ($column_exists($connection, $pages_table, 'page_php_1')) {
+            $rows = $connection->query('SELECT `id_page`, `page_php_1`, `page_handler` FROM ' . $pages_table);
+            if ($rows === false) {
+                $fail($t->_(20123));
+            }
+            foreach ($rows->result_array() as $page_row) {
+                if (($page_row['page_handler'] ?? '') !== '') {
+                    continue;
+                }
+                $legacy_php = trim((string) ($page_row['page_php_1'] ?? ''));
+                $handler = '';
+                if ($legacy_php !== '') {
+                    if (stripos($legacy_php, 'gw_feedback') !== false) {
+                        $handler = 'feedback';
+                    } elseif (stripos($legacy_php, 'gw_get_top10') !== false) {
+                        $handler = 'top10';
+                    } elseif (stripos($legacy_php, 'getDictList') !== false) {
+                        $handler = 'catalog';
+                    } elseif (stripos($legacy_php, 'gwtk_header(') !== false && stripos($legacy_php, 'file_admin') !== false) {
+                        $handler = 'redirect-admin';
+                    }
+                }
+                if ($handler !== '') {
+                    $connection->query(
+                        'UPDATE ' . $pages_table . ' SET `page_handler` = ? WHERE `id_page` = ?',
+                        [$handler, (int) $page_row['id_page']],
+                        false
+                    );
+                }
+            }
+            $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_1`', false, false);
+        }
+        if ($column_exists($connection, $pages_table, 'page_php_2')) {
+            $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_2`', false, false);
+        }
+        if (!$pages_schema_ready($connection)) {
+            $fail($t->_(20123));
+        }
+    };
     $quoted_table_name = static function ($name) use ($fail, $t) {
         $name = str_replace('\\_', '_', $name);
         if (!preg_match('/\A[A-Za-z0-9_]+\z/', $name)) {
@@ -457,7 +515,8 @@ try {
         'SELECT id_theme FROM ' . $table('theme') . ' WHERE id_theme = ?',
         ['intelligence']
     )->row_array();
-    $complete = $source === $target && $status_ready && $has_captcha_token_column($db) && $has_intelligence()
+    $complete = $source === $target && $status_ready && $has_captcha_token_column($db)
+        && $pages_schema_ready($db) && $has_intelligence()
         && $this->refresh_gw_admin_search_theme();
     // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
     // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
@@ -636,6 +695,7 @@ try {
                     }
                 }
                 $apply_captcha_schema($ddl);
+                $apply_pages_schema($ddl);
             } finally {
                 $ddl->close();
             }
@@ -668,6 +728,7 @@ try {
                     }
                 }
                 $apply_captcha_schema($ddl);
+                $apply_pages_schema($ddl);
             } finally {
                 $ddl->close();
             }

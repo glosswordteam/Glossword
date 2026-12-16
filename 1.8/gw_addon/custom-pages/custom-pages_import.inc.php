@@ -36,8 +36,7 @@ if ($this->gw_this['vars']['post'] == '') {
         . '<br />&lt;glossword&gt;'
         . '<br />&lt;custom_page id="1"&gt;'
         . '<br />&#160;&lt;parameters&gt;&#8230;&lt;/parameters&gt;'
-        . '<br />&#160;&lt;page_php_1&gt;&#8230;&lt;/page_php_1&gt;'
-        . '<br />&#160;&lt;page_php_2&gt;&#8230;&lt;/page_php_2&gt;'
+        . '<br />&#160;&lt;page_handler&gt;&#8230;&lt;/page_handler&gt;'
         . '<br />&#160;&lt;entry&gt;'
         . '<br />&#160;&#160;&lt;lang xml:lang="en"&gt;'
         . '<br />&#160;&#160;&#160;&lt;page_title&gt;&#8230;&lt;/page_title&gt;'
@@ -95,8 +94,7 @@ if ($this->gw_this['vars']['post'] == '') {
         'date_modified' => 1,
         'page_icon' => 1,
         'page_uri' => 1,
-        'page_php_1' => 1,
-        'page_php_2' => 1,
+        'page_handler' => 1,
     ];
     $ar_allowed_phrase_fields = [
         'id_page_phrase' => 1,
@@ -216,11 +214,21 @@ if ($this->gw_this['vars']['post'] == '') {
                     }
                     break;
 
-                case 'page_php_1':
-                case 'page_php_2':
-                    $q_page[$page_node_tag] = isset($xml_page_node['value'])
+                case 'page_handler':
+                    $raw_handler = isset($xml_page_node['value'])
                         ? $xml_page_node['value']
                         : $oDom->get_content($xml_page_node);
+                    $q_page['page_handler'] = gw_custom_page_normalize_handler($raw_handler);
+                    break;
+
+                case 'page_php_1':
+                    /* Map legacy bundled PHP snippets to built-in handlers; ignore arbitrary code. */
+                    if (empty($q_page['page_handler'])) {
+                        $legacy_php = isset($xml_page_node['value'])
+                            ? $xml_page_node['value']
+                            : $oDom->get_content($xml_page_node);
+                        $q_page['page_handler'] = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
+                    }
                     break;
             }
         }
@@ -240,6 +248,9 @@ if ($this->gw_this['vars']['post'] == '') {
 
         /* Custom pages are flat now. */
         $q_page['id_parent'] = 0;
+        $q_page['page_handler'] = isset($q_page['page_handler'])
+            ? gw_custom_page_normalize_handler($q_page['page_handler'])
+            : '';
 
         $ar_queries[] = gw_sql_replace($q_page, $tbl_pages);
         $cnt_pages++;

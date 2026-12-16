@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><glossword version="1.8.10">
 <custom_page id="1">
 	<parameters><![CDATA[{"id_user":"2","is_active":"1","int_sort":"40","id_parent":"0","date_created":"1110191523","date_modified":"1206163573","page_icon":"icon_16_fb.gif","page_uri":"feedback"}]]></parameters>
-	<page_php_1><![CDATA[include_once($sys['path_addon'].'/gw_feedback/index.php');]]></page_php_1>
-	<page_php_2><![CDATA[]]></page_php_2>
+	<page_handler><![CDATA[feedback]]></page_handler>
 	<entry>
 		<lang xml:lang="en">
 			<page_title><![CDATA[Feedback]]></page_title>
@@ -36,53 +35,7 @@
 </custom_page>
 <custom_page id="2">
 	<parameters><![CDATA[{"id_user":"2","is_active":"1","int_sort":"20","id_parent":"0","date_created":"1112663721","date_modified":"1206163630","page_icon":"icon_16_top10.gif","page_uri":"top10"}]]></parameters>
-	<page_php_1><![CDATA[$arV['page_title'] = sprintf($arV['page_title'], $sys['max_dict_top']);
-
-/* Average hits per dictionary */
-$oTpl->addVal( 'block:average_hits',
-  gw_html_block_small(
-    $oL->m('r_dict_averagehits'), 
-    gw_get_top10('DICT_AVERAGEHITS', $sys['max_dict_top'], 1))
-);
-
-/* Newest dictionaries */
-$oTpl->addVal( 'block:dict_newest', 
-  gw_html_block_small(
-    $oL->m('r_dict_newest'), 
-    gw_get_top10('DICT_NEWEST', $sys['max_dict_top'], 1))
-);
-
-/* Last updated dictionaries */
-$oTpl->addVal( 'block:dict_updated', 
-  gw_html_block_small(
-    $oL->m('r_dict_updated'), 
-    gw_get_top10('DICT_UPDATED', $sys['max_dict_top'], 0))
-);
-
-/* The last search queries.*/
-$oTpl->addVal( 'block:search_last', 
-  gw_html_block_small(
-    $oL->m('1159'), 
-    gw_get_top10('SEARCH_LAST', $sys['max_dict_top'], 0))
-);
-
-/* Top authors */
-$oTpl->addVal( 'block:user_top', 
-  gw_html_block_small(
-    $oL->m('1112'), 
-    gw_get_top10('USER_ACTIVE', $sys['max_dict_top'], 0))
-);
-
-/* Last updated terms
-$oTpl->addVal( 'block:term_updated', 
-  gw_html_block_small(
-    $oL->m('r_term_updated'), 
-    gw_get_top10('TERM_UPDATED', $sys['max_dict_top'] , 1),
-    0, 0, $sys['css_align_left'])
-);
-*/
-]]></page_php_1>
-	<page_php_2><![CDATA[]]></page_php_2>
+	<page_handler><![CDATA[top10]]></page_handler>
 	<entry>
 		<lang xml:lang="en">
 			<page_title><![CDATA[Top 10]]></page_title>
@@ -148,8 +101,7 @@ $oTpl->addVal( 'block:term_updated',
 </custom_page>
 <custom_page id="4">
 	<parameters><![CDATA[{"id_user":"2","is_active":"1","int_sort":"50","id_parent":"0","date_created":"1110352429","date_modified":"1207556588","page_icon":"icon_16_login.gif","page_uri":"login"}]]></parameters>
-	<page_php_1><![CDATA[gwtk_header($sys['server_dir'].'/'.$sys['file_admin']);]]></page_php_1>
-	<page_php_2><![CDATA[]]></page_php_2>
+	<page_handler><![CDATA[redirect-admin]]></page_handler>
 	<entry>
 		<lang xml:lang="en">
 			<page_title><![CDATA[Login]]></page_title>
@@ -183,8 +135,7 @@ $oTpl->addVal( 'block:term_updated',
 </custom_page>
 <custom_page id="5">
 	<parameters><![CDATA[{"id_user":"2","is_active":"0","int_sort":"30","id_parent":"0","date_created":"1117810844","date_modified":"1204978288","page_icon":"icon_16_catalog.gif","page_uri":"dictionaries"}]]></parameters>
-	<page_php_1><![CDATA[$oTpl->addVal( 'block:catalog', getDictList('', 999, 2, 999 ) );]]></page_php_1>
-	<page_php_2><![CDATA[]]></page_php_2>
+	<page_handler><![CDATA[catalog]]></page_handler>
 	<entry>
 		<lang xml:lang="en">
 			<page_title><![CDATA[Dictionaries]]></page_title>
@@ -218,8 +169,7 @@ $oTpl->addVal( 'block:term_updated',
 </custom_page>
 <custom_page id="6">
 	<parameters><![CDATA[{"id_user":"2","is_active":"1","int_sort":"10","id_parent":"0","date_created":"1187866866","date_modified":"1218977366","page_icon":"icon_16_about.gif","page_uri":"about"}]]></parameters>
-	<page_php_1><![CDATA[]]></page_php_1>
-	<page_php_2><![CDATA[]]></page_php_2>
+	<page_handler><![CDATA[]]></page_handler>
 	<entry>
 		<lang xml:lang="en">
 			<page_title><![CDATA[About]]></page_title>

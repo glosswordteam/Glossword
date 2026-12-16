@@ -221,31 +221,24 @@ class gw_addon_custom_pages_admin extends gw_addon
             '</tr>';
         $oForm->setTag('input', 'onkeyup', '');
 
+        $ar_handler_options = [];
+        foreach (gw_custom_page_handlers() as $handler_key => $handler_phrase) {
+            $ar_handler_options[$handler_key] = $this->oL->m($handler_phrase);
+        }
+        $selected_handler = isset($vars['page_handler'])
+            ? gw_custom_page_normalize_handler($vars['page_handler'])
+            : '';
         $str_form .= '<tr>' .
-            '<td class="' . $v_class_1 . '">' . $this->oL->m('1059') . ' 1:</td>' .
-            '<td class="' . $v_class_2 . '">&lt;?' . 'php<br />' . $oForm->field(
-                'textarea',
-                'arPre[page_php_1]',
-                gw_fix_db_to_field(
-                    $vars['page_php_1']
-                ),
-                $this->oFunc->getFormHeight(
-                    $vars['page_php_1']
-                )
-            ) . '<br />?&gt;</td>' .
-            '</tr>';
-        $str_form .= '<tr>' .
-            '<td class="' . $v_class_1 . '">' . $this->oL->m('1059') . ' 2:</td>' .
-            '<td class="' . $v_class_2 . '">&lt;?' . 'php<br />' . $oForm->field(
-                'textarea',
-                'arPre[page_php_2]',
-                gw_fix_db_to_field(
-                    $vars['page_php_2']
-                ),
-                $this->oFunc->getFormHeight(
-                    $vars['page_php_2']
-                )
-            ) . '<br />?&gt;</td>' .
+            '<td class="' . $v_class_1 . '">' . $this->oL->m('custom_page_handler') . ':</td>' .
+            '<td class="' . $v_class_2 . '">' . $oForm->field(
+                'select',
+                'arPre[page_handler]',
+                $selected_handler,
+                0,
+                $ar_handler_options,
+                '',
+                'input50'
+            ) . '</td>' .
             '</tr>';
 
         $str_form .= '</tbody></table>';

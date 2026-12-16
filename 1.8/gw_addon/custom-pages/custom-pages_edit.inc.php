@@ -151,12 +151,12 @@ if ($this->gw_this['vars']['post'] == '') {
 
     /* Editing tips. */
     $ar_help_map = [
-        'dict_name' => 'tip028',
-        'announce'  => 'tip029',
-        '1058'      => 'tip030',
-        'keywords'  => 'tip007',
-        '1073'      => 'tip031',
-        '1059'      => 'tip032',
+        'dict_name'           => 'tip028',
+        'announce'            => 'tip029',
+        '1058'                => 'tip030',
+        'keywords'            => 'tip007',
+        '1073'                => 'tip031',
+        'custom_page_handler' => 'tip_custom_page_handler',
     ];
 
     $str_help = '<dl>';
@@ -181,8 +181,9 @@ if ($this->gw_this['vars']['post'] == '') {
     $q_page = [
         'is_active'     => ($ar_pre['is_active'] ? 1 : 0),
         'page_icon'     => isset($ar_pre['page_icon']) ? (string) $ar_pre['page_icon'] : '',
-        'page_php_1'    => isset($ar_pre['page_php_1']) ? (string) $ar_pre['page_php_1'] : '',
-        'page_php_2'    => isset($ar_pre['page_php_2']) ? (string) $ar_pre['page_php_2'] : '',
+        'page_handler'  => isset($ar_pre['page_handler'])
+            ? gw_custom_page_normalize_handler($ar_pre['page_handler'])
+            : '',
         'page_uri'      => $page_uri,
         'id_user'       => $this->oSess->id_user,
         'date_modified' => $this->sys['time_now_gmt_unix'],
