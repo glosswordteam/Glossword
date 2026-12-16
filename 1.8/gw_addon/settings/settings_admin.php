@@ -116,9 +116,9 @@ class gw_addon_settings_admin extends gw_addon
 		$str_form .= '<thead><tr><td style="width:'.$v_td1_width.'"></td><td></td></tr></thead><tbody>';
 		/* 1.8.7 */
 		$ar_link_modes = array(
-			GW_PAGE_LINK_ID => $this->oL->m('1300').' (&amp;id=123)',
-			GW_PAGE_LINK_URI => $this->oL->m('1301').' (&amp;id=term-123)',
-			GW_PAGE_LINK_NAME => $this->oL->m('1302').' (&amp;id=Term)'
+			GW_PAGE_LINK_ID => $this->oL->m('1300').' (id=123)',
+			GW_PAGE_LINK_URI => $this->oL->m('1301').' (id=term-123)',
+			GW_PAGE_LINK_NAME => $this->oL->m('1302').' (id=Term)'
 		);
 		$str_form .= '<tr>'.
 					'<td class="'.$v_class_1.'">' . $oForm->field('checkbox', 'arPost[is_mod_rewrite]', $vars['is_mod_rewrite']) . '</td>'.
