@@ -142,6 +142,7 @@ $lang['2_page_22'] = 'Смена пароля';
 $lang['contact_email'] = 'Контактный e-mail';
 $lang['contact_name'] = 'Контактное лицо';
 $lang['user_location'] = 'Страна, город';
+$lang['user_affiliation'] = 'Организация, отдел / кафедра';
 $lang['online'] = 'На линии';
 $lang['3_login'] = 'Войти';
 $lang['2_login'] = 'Для авторов';

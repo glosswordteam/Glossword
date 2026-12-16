@@ -155,6 +155,7 @@ $lang['2_page_22'] = 'პაროლის შეცვლა';
 $lang['contact_email'] = 'საკონტაქტო ელფოსტა';
 $lang['contact_name'] = 'საკონტაქტო პირი';
 $lang['user_location'] = 'ქვეყანა, ქალაქი';
+$lang['user_affiliation'] = 'ორგანიზაცია, განყოფილება / კათედრა';
 $lang['online'] = 'ონლაინ';
 $lang['3_login'] = 'შესვლა';
 $lang['2_login'] = 'რეგისტრირებული ავტორები';

@@ -770,3 +770,10 @@ fieldset.admform legend.xt {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+/* User profile: no avatar yet, an empty frame of the maximum avatar size */
+.user-avatar-empty {
+	box-sizing: border-box;
+	max-width: 100%;
+	background: #f6f6f6;
+	border: 1px dashed #b6b6b6;
+}

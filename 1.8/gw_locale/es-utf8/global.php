@@ -142,6 +142,7 @@ $lang['2_page_22'] = 'Cambiando la clave de acceso';
 $lang['contact_email'] = 'Email de contacto';
 $lang['contact_name'] = 'Nombre de contacto';
 $lang['user_location'] = 'País, ciudad';
+$lang['user_affiliation'] = 'Organización, departamento';
 $lang['online'] = 'Conectado';
 $lang['3_login'] = 'Entrar';
 $lang['2_login'] = 'Autores registrados';

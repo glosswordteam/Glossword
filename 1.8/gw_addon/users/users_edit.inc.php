@@ -46,6 +46,7 @@ $ar_user_settings = [
     'locale_name'   => $this->gw_this['vars']['locale_name'],
     'visualtheme'   => 'intelligence',
     'location'      => '',
+    'affiliation'   => '',
     'avatar_img'    => '',
     'is_use_avatar' => 0,
     'is_htmled'     => '1',

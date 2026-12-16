@@ -126,6 +126,7 @@ $lang['2_page_22'] = 'Keičiame slaptažodį';
 $lang['contact_email'] = 'Kontaktinis el. paštas';
 $lang['contact_name'] = 'Kontaktinis vardas';
 $lang['user_location'] = 'Šalis, miestas';
+$lang['user_affiliation'] = 'Organizacija, skyrius / katedra';
 $lang['online'] = 'Prisijungęs';
 $lang['3_login'] = 'Įvesti';
 $lang['2_login'] = 'Registruoti autoriai';
