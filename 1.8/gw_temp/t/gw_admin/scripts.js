@@ -269,3 +269,43 @@ function term_move_dictionary(dictionary_select) {
 	document.forms['term-browse'].submit();
 	return false;
 }
+/* Show or hide the password typed into the field linked to the "eye" button */
+function gw_toggle_password(button) {
+	var password = document.getElementById(button.getAttribute('data-input-id'));
+	var is_hidden = password.type == 'password';
+	password.type = is_hidden ? 'text' : 'password';
+	button.className = is_hidden ? button.className + ' is-visible' : button.className.replace(' is-visible', '');
+	button.setAttribute('aria-pressed', is_hidden ? 'true' : 'false');
+	button.title = is_hidden ? button.getAttribute('data-label-hide') : button.getAttribute('data-label-show');
+	button.setAttribute('aria-label', button.title);
+}
+/* Lock the submit buttons marked with data-wait while the form is being sent; they show a spinner */
+function gw_submit_wait(form) {
+	if (form.getAttribute('data-sending')) {
+		return false;
+	}
+	form.setAttribute('data-sending', '1');
+	var buttons = form.querySelectorAll('[data-wait]');
+	for (var i = 0; i < buttons.length; i++) {
+		buttons[i].disabled = true;
+		buttons[i].className += ' is-waiting';
+		buttons[i].setAttribute('aria-busy', 'true');
+	}
+	return true;
+}
+/* A page restored with the "Back" button keeps the locked state: unlock it */
+window.addEventListener('pageshow', function (e) {
+	if (!e.persisted) {
+		return;
+	}
+	var forms = document.querySelectorAll('form[data-sending]');
+	for (var i = 0; i < forms.length; i++) {
+		forms[i].removeAttribute('data-sending');
+		var buttons = forms[i].querySelectorAll('[data-wait]');
+		for (var j = 0; j < buttons.length; j++) {
+			buttons[j].disabled = false;
+			buttons[j].className = buttons[j].className.replace(' is-waiting', '');
+			buttons[j].removeAttribute('aria-busy');
+		}
+	}
+});

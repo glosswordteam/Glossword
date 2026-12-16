@@ -38,8 +38,13 @@ function gw_str_random($alphabet, $maxchar = 8)
     return substr(str_shuffle($alphabet), 0, $maxchar);
 }
 
-/* */
-function gw_make_captcha()
+/**
+ * Draw a CAPTCHA image and store its code for the given token.
+ *
+ * @param string $token Token of the form that shows the image: 32 lowercase hex characters.
+ * @return void
+ */
+function gw_make_captcha($token)
 {
     /* font settings */
     $alphabet = 'QWRUSDFGZ23456789';
@@ -203,17 +208,25 @@ function gw_make_captcha()
     try {
         /* Clean old entries */
         $oDb->sqlExec('DELETE FROM `' . $sys['tbl_prefix'] . 'captcha` WHERE date_created < ' . ($sys['time_gmt'] - 3600));
+        /* One code per token: "Refresh image" replaces the previous code */
+        $oDb->sqlExec('DELETE FROM `' . $sys['tbl_prefix'] . 'captcha` WHERE `token` = \'' . $token . '\'');
         /* Insert number */
-        $oDb->sqlExec('INSERT INTO `' . $sys['tbl_prefix'] . 'captcha` (`date_created`, `captcha`) VALUES (\'' . $sys['time_gmt'] . '\',\'' . $chars . '\')');
+        $oDb->sqlExec('INSERT INTO `' . $sys['tbl_prefix'] . 'captcha` (`date_created`, `captcha`, `token`) VALUES (\'' . $sys['time_gmt'] . '\',\'' . $chars . '\',\'' . $token . '\')');
     } catch (\Throwable $e) {
         error_log('CAPTCHA store failed: ' . $e->getMessage());
     }
 }
 
+/* The form passes its token; the code is accepted only together with it */
+$token = isset($_GET['t']) && is_string($_GET['t']) ? $_GET['t'] : '';
+if (!preg_match('/^[0-9a-f]{32}$/', $token)) {
+    http_response_code(400);
+    exit;
+}
 /* Auto time for server */
 $maketimes = time();
 $offset = date('Z');
 $sys['time_gmt'] = $maketimes - (date('I') ? ($offset - 3600) : $offset);
 /* */
-gw_make_captcha();
+gw_make_captcha($token);
 

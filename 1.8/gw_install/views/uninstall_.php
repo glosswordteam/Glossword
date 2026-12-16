@@ -197,7 +197,7 @@ switch ($step) {
             '<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)"' .
             ' title="' . $escape($t->_(20076)) . '" aria-label="' . $escape($t->_(20076)) . '" aria-pressed="false"' .
             ' data-input-id="uninstall-password" data-label-show="' . $escape($t->_(20076)) .
-            '" data-label-hide="' . $escape($t->_(20077)) . '">&#128065;</button></span></label></fieldset>' .
+            '" data-label-hide="' . $escape($t->_(20077)) . '">' . self::PASSWORD_TOGGLE_ICON . '</button></span></label></fieldset>' .
             '<div>' . $this->oTkit->_(20006, '<samp>' . $ar_params['db_name'] . '</samp>') . ':</div><br />' .
             '(' . sizeof($ar_tables) . ') ' . implode(', ', $ar_tables)
         );

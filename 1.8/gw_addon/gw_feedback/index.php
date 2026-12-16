@@ -155,18 +155,20 @@ class gw_addon_feedback extends gw_addon
         }
         $oForm->setTag('input', 'class', 'input50');
         $oForm->setTag('input', 'style', 'font-size:200%;text-transform:uppercase');
-        /* CAPTCHA, 20 june 2007 */
+        /* CAPTCHA, 20 june 2007. Each form gets a new image; the code is accepted only with its token. */
         if (function_exists('imagecreatefrompng')) {
-            $this->oHtml->setTag('a', 'onclick', 'gw_getElementById(\'captcha\').src=\'' . $this->sys['server_dir'] . '/' . $this->sys['path_addon'] . '/gw_feedback/make_img.php?' . '\'+Math.random();return false');
+            $str_captcha_token = gw_captcha_token();
+            $url_captcha = htmlspecialchars(gw_captcha_url($str_captcha_token), ENT_QUOTES, 'UTF-8');
             $oForm->setTag('input', 'maxlength', '5');
             $oForm->setTag('input', 'oninput', 'this.value=this.value.toUpperCase()');
-            $url_page_refresh = $this->oHtml->a('#', $this->oL->m('1279'));
+            $url_page_refresh = '<a href="#" onclick="gw_getElementById(\'captcha\').src=\'' . $url_captcha . '\'+Math.random();return false">' . $this->oL->m('1279') . '</a>';
             $str_form .= '<tr>' .
                 '<td class="td1">' . $this->oL->m('1269') . ':' . $ar_req_msg['captcha'] . '</td>' .
                 '<td class="td2">' .
                 '<span style="float:right;margin:2em 2em 0 0">' . $url_page_refresh . '</span>' .
-                '<img id="captcha" src="' . $this->sys['server_dir'] . '/' . $this->sys['path_addon'] . '/gw_feedback/make_img.php?' . time() . '" width="175" height="60" alt="CAPTCHA" />' .
+                '<img id="captcha" src="' . $url_captcha . '0" width="175" height="60" alt="CAPTCHA" />' .
                 '<br />' . $ar_broken_msg['captcha'] . $oForm->field('input', 'arPost[captcha]', textcodetoform($vars['captcha'])) .
+                $oForm->field('hidden', 'arPost[captcha_token]', $str_captcha_token) .
                 '</td>' .
                 '</tr>';
             $oForm->setTag('input', 'maxlength', '');
@@ -246,15 +248,8 @@ class gw_addon_feedback extends gw_addon
             }
             $is_post_error = 1;
             /* Check captcha, 20 june 2007 */
-            $vars['captcha'] = strtoupper(preg_replace("/[^a-zA-Z0-9]/", '', $vars['captcha']));
-            $arSql = $this->oDb->sqlExec('SELECT id FROM `' . $this->sys['tbl_prefix'] . 'captcha` WHERE `captcha` = "' . $vars['captcha'] . '"');
-            $id_captcha = 0;
-            foreach ($arSql as $arK => $arV) {
-                $id_captcha = $arV['id'];
-            }
-            if ($id_captcha) {
+            if (gw_captcha_verify($vars['captcha'], $this->gw_this['vars']['arPost']['captcha_token'] ?? '')) {
                 $is_post_error = 0;
-                $this->oDb->sqlExec('DELETE FROM `' . $this->sys['tbl_prefix'] . 'captcha` WHERE id = ' . $id_captcha);
             } else {
                 $ar_broken['captcha'] = '';
                 $this->str .= $this->str_before;

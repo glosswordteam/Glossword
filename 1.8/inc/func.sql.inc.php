@@ -1505,3 +1505,58 @@ function gw_get_tbl_name($table_key)
 
     return $tbl_prefix . $table_key;
 }
+
+/**
+ * Create a token for a new CAPTCHA image.
+ *
+ * The form sends the token back with the code: a code is accepted only with the token of its image.
+ *
+ * @return string 32 lowercase hex characters.
+ */
+function gw_captcha_token()
+{
+    return bin2hex(random_bytes(16));
+}
+
+/**
+ * Return the URL of the CAPTCHA image drawn for a token.
+ *
+ * @param string $token Token from gw_captcha_token().
+ *
+ * @return string URL with the trailing `&r=` parameter that "Refresh image" fills with a random number.
+ */
+function gw_captcha_url($token)
+{
+    global $sys;
+
+    return $sys['server_dir'] . '/' . $sys['path_addon'] . '/gw_feedback/make_img.php?t=' . $token . '&r=';
+}
+
+/**
+ * Check a CAPTCHA code drawn by gw_addon/gw_feedback/make_img.php.
+ *
+ * Each image allows one attempt: its code is removed whether the answer is right or wrong.
+ *
+ * @param string $code Code typed by the user; case and non-alphanumeric characters are ignored.
+ * @param string $token Token of the image, sent by the form.
+ *
+ * @return bool True when the code matches the image of the token.
+ */
+function gw_captcha_verify($code, $token)
+{
+    global $oDb;
+
+    $token = (string)$token;
+    if (!preg_match('/^[0-9a-f]{32}$/', $token)) {
+        return false;
+    }
+    $table = gw_get_tbl_name('captcha');
+    $arSql = $oDb->sqlExec('SELECT id, captcha FROM `' . $table . '` WHERE `token` = "' . $token . '" LIMIT 1');
+    if (empty($arSql[0]['id'])) {
+        return false;
+    }
+    $oDb->sqlExec('DELETE FROM `' . $table . '` WHERE id = ' . (int)$arSql[0]['id']);
+    $code = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', (string)$code));
+
+    return $code !== '' && hash_equals((string)$arSql[0]['captcha'], $code);
+}

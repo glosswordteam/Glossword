@@ -117,7 +117,10 @@ textarea.w75, input.w75, select.w75 { width: 75%; }
 .password-field { position: relative; display: inline-block; width: 25%; vertical-align: middle; }
 .password-field.w50 { width: 50%; }
 .password-field input.inp { box-sizing: border-box; width: 100%; padding-right: 28px; }
-.password-toggle { position: absolute; top: 50%; right: 6px; width: 24px; height: 24px; transform: translateY(-50%); border: 0; padding: 0; background: transparent; color: #777; font: 16px sans-serif; line-height: 1; cursor: pointer; }
+.password-toggle { position: absolute; top: 50%; right: 6px; width: 24px; height: 24px; transform: translateY(-50%); border: 0; padding: 0; background: transparent; color: #777; cursor: pointer; }
+.password-toggle svg { display: block; margin: auto; }
+/* The form has its own "eye" button: hide the browser one */
+.password-field input::-ms-reveal, .password-field input::-ms-clear { display: none; }
 .password-toggle:hover, .password-toggle:focus { border: 0; background: transparent; color: #000; }
 .password-toggle.is-visible:after { content: ""; position: absolute; top: 50%; left: 50%; width: 22px; border-top: 2px solid currentColor; transform: translate(-50%, -50%) rotate(-45deg); }
 textarea.inp:hover, input.inp:hover, select.inp:hover {

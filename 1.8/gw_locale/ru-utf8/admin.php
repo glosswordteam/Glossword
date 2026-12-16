@@ -44,6 +44,8 @@ $lang['pass_current'] = 'Текущий пароль';
 $lang['2_page__'] = 'Панель управления';
 $lang['securenote'] = 'Для служебного пользования';
 $lang['tpl_cache_bytes'] = 'Кэш скомпилированных шаблонов, байт';
+$lang['password_show'] = 'Показать пароль';
+$lang['password_hide'] = 'Скрыть пароль';
 /**
  * The end of translation file.
  */

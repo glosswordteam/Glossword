@@ -50,8 +50,10 @@ CREATE TABLE IF NOT EXISTS `{prefix}captcha` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `date_created` int(10) unsigned NOT NULL,
   `captcha` varchar(5) NOT NULL,
+  `token` char(32) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
-  KEY `captcha` (`captcha`)
+  KEY `captcha` (`captcha`),
+  KEY `token` (`token`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------

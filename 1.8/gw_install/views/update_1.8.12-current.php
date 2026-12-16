@@ -187,7 +187,7 @@ try {
             . '<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)"'
             . ' title="' . $show_password . '" aria-label="' . $show_password . '" aria-pressed="false"'
             . ' data-input-id="upgrade-password" data-label-show="' . $show_password . '" data-label-hide="' . $hide_password . '">'
-            . '&#128065;</button></span></label></fieldset>');
+            . self::PASSWORD_TOGGLE_ICON . '</button></span></label></fieldset>');
         $this->oTpl->addVal('v:text_after', '<div class="center"><button type="submit" class="submitok"'
             . ' name="upgrade_login" value="1">' . $escape($this->oTkit->_(20085)) . '</button></div></form>');
         return;
@@ -278,6 +278,27 @@ try {
         $result = $connection->query('SHOW COLUMNS FROM ' . $table('abbr') . " LIKE 'flag_code'");
         $row = $result ? $result->row_array() : [];
         return ($row['Field'] ?? '') === 'flag_code';
+    };
+    $has_captcha_token_column = static function ($connection) use ($table) {
+        $result = $connection->query('SHOW COLUMNS FROM ' . $table('captcha') . " LIKE 'token'");
+        $row = $result ? $result->row_array() : [];
+        return ($row['Field'] ?? '') === 'token';
+    };
+    // A CAPTCHA code is accepted only together with the token of its image.
+    $apply_captcha_schema = static function ($connection) use ($table, $has_captcha_token_column, $fail, $t) {
+        if ($has_captcha_token_column($connection)) {
+            return;
+        }
+        // Old codes have no token and can no longer be accepted.
+        $connection->query('DELETE FROM ' . $table('captcha'), false, false);
+        $connection->query(
+            'ALTER TABLE ' . $table('captcha') . " ADD COLUMN `token` char(32) NOT NULL DEFAULT '', ADD KEY `token` (`token`)",
+            false,
+            false
+        );
+        if (!$has_captcha_token_column($connection)) {
+            $fail($t->_(20122));
+        }
     };
     $column_exists = static function ($connection, $quoted_table, $column) {
         $result = $connection->query('SHOW COLUMNS FROM ' . $quoted_table . " LIKE '" . $column . "'");
@@ -436,7 +457,8 @@ try {
         'SELECT id_theme FROM ' . $table('theme') . ' WHERE id_theme = ?',
         ['intelligence']
     )->row_array();
-    $complete = $source === $target && $status_ready && $has_intelligence() && $this->refresh_gw_admin_search_theme();
+    $complete = $source === $target && $status_ready && $has_captcha_token_column($db) && $has_intelligence()
+        && $this->refresh_gw_admin_search_theme();
     $finalize_statuses_and_themes = function () use ($query, $table, $quoted_table_name, $has_intelligence, $fail, $t): void {
         // Match the maintenance recount: scheduled terms do not count before their publication date.
         $now = $this->g('time_gmt');
@@ -539,16 +561,17 @@ try {
     }
     if ($post && !$complete) {
         if ($source === $target) {
-            if (!$status_ready) {
-                $ddl = $this->_init_db($params);
-                try {
+            $ddl = $this->_init_db($params);
+            try {
+                if (!$status_ready) {
                     $apply_status_schema($ddl);
                     if (!$status_schema_ready($ddl)) {
                         $fail($t->_(20108));
                     }
-                } finally {
-                    $ddl->close();
                 }
+                $apply_captcha_schema($ddl);
+            } finally {
+                $ddl->close();
             }
             $finalize_statuses_and_themes();
             $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
@@ -578,6 +601,7 @@ try {
                         $fail($t->_(20110));
                     }
                 }
+                $apply_captcha_schema($ddl);
             } finally {
                 $ddl->close();
             }

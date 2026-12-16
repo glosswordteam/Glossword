@@ -516,3 +516,197 @@ fieldset.admform legend.xt {
 .term-editor-shell .term-editor-toolbar input.btn {
 	font: 9.9pt "arial unicode ms", Arial, sans-serif;
 }
+
+/* Login page */
+.login-page {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 380px;
+	margin: 48px auto;
+	padding: 0 12px;
+}
+.login-form {
+	background: #f4fdff;
+	border: 1px solid #c9eeea;
+	border-top: 2px solid #3ab3ba;
+}
+.login-form .login-title {
+	margin: 0;
+	padding: 10px 16px;
+	font: 120% "Segoe UI", arial, sans-serif;
+	letter-spacing: 0;
+	color: #222;
+	background: #c9eeea;
+}
+.login-body {
+	padding: 16px;
+}
+.login-field {
+	margin: 0 0 14px;
+}
+.login-field label {
+	display: block;
+	margin: 0 0 4px;
+	font: 85% "Segoe UI", arial, sans-serif;
+	color: #333;
+}
+.login-field-error {
+	display: block;
+	margin: 0 0 4px;
+	font: 80% "Segoe UI", arial, sans-serif;
+}
+.login-form input.input,
+.login-form select.input {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	height: 32px;
+	margin: 0;
+	padding: 4px 8px;
+	font: 95% "Segoe UI", arial, sans-serif;
+	color: #000;
+	background: #fff;
+	border: 1px solid #92cddc;
+	border-radius: 0;
+}
+.login-form input.input:focus,
+.login-form select.input:focus {
+	border-color: #3ab3ba;
+	outline: 1px solid #3ab3ba;
+	outline-offset: 0;
+}
+/* CAPTCHA: image, "Refresh image" link, code field as wide as the image */
+.login-captcha {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	margin: 0 0 6px;
+	font: 85% "Segoe UI", arial, sans-serif;
+}
+.login-captcha img {
+	display: block;
+	border: 1px solid #92cddc;
+}
+.login-form input.login-captcha-input {
+	width: 177px;
+	font-size: 130%;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+/* Password field with the "eye" button */
+.password-field {
+	position: relative;
+	display: block;
+}
+.login-form .password-field input.input {
+	padding-inline-end: 34px;
+}
+/* The form has its own "eye" button: hide the browser one */
+.password-field input::-ms-reveal,
+.password-field input::-ms-clear {
+	display: none;
+}
+.password-toggle {
+	position: absolute;
+	top: 50%;
+	inset-inline-end: 4px;
+	width: 26px;
+	height: 26px;
+	transform: translateY(-50%);
+	margin: 0;
+	padding: 0;
+	color: #777;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	cursor: pointer;
+}
+.password-toggle svg {
+	display: block;
+	margin: auto;
+}
+.password-toggle:hover,
+.password-toggle:focus {
+	color: #000;
+	background: transparent;
+	border: 0;
+}
+.password-toggle.is-visible:after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 22px;
+	border-top: 2px solid currentColor;
+	transform: translate(-50%, -50%) rotate(-45deg);
+}
+.login-form button.login-submit {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	height: 34px;
+	margin: 18px 0 0;
+	padding: 0 8px;
+	font: 95% "Segoe UI", arial, sans-serif;
+	color: #000;
+	background: #ffd976 url("bg_button_ok.png") repeat-x;
+	border-top: 1px solid #fff2a6;
+	border-left: 1px solid #fff2a6;
+	border-right: 1px solid #ffa452;
+	border-bottom: 1px solid #ffa452;
+	border-radius: 0;
+	cursor: pointer;
+}
+.login-form button.login-submit:hover:enabled,
+.login-form button.login-submit:focus:enabled {
+	color: #077cae;
+	background: #d1eefb url("bg_button_hover.png") repeat-x;
+	border: 1px solid #a5def6;
+}
+/* The form is being sent: the button is locked and shows a spinner */
+.login-form button.login-submit:disabled {
+	cursor: wait;
+	opacity: 0.75;
+}
+.login-spinner {
+	display: none;
+	box-sizing: border-box;
+	width: 14px;
+	height: 14px;
+	border: 2px solid rgba(0, 0, 0, 0.2);
+	border-top-color: #000;
+	border-radius: 50%;
+	animation: login-spin 0.7s linear infinite;
+}
+.login-submit.is-waiting .login-spinner {
+	display: inline-block;
+}
+@keyframes login-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.login-spinner {
+		animation-duration: 2s;
+	}
+}
+.login-links {
+	padding: 10px 16px;
+	font: 85% "Segoe UI", arial, sans-serif;
+	background: #f9fdf6;
+	border-top: 1px solid #c9eeea;
+}
+.login-status {
+	margin: 0 0 12px;
+	padding: 10px 12px;
+	font: 85% "Segoe UI", arial, sans-serif;
+	color: #222;
+	background: #f9fdf6;
+	border: 1px solid #ffe7a9;
+	border-inline-start: 3px solid #ffa452;
+}
