@@ -250,6 +250,8 @@ $lang['theme_section_translations'] = 'თარგმანები და გ
 $lang['theme_section_crossrefs'] = 'ჯვარედინი მითითებები და ბმულები';
 $lang['theme_section_keyboard'] = 'ვირტუალური კლავიატურა';
 $lang['theme_section_other'] = 'სხვა ცვლადები';
+$lang['file_choose'] = 'ფაილის არჩევა';
+$lang['file_none'] = 'ფაილი არ არის არჩეული';
 /**
  * The end of translation file.
  */

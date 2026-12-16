@@ -237,6 +237,8 @@ $lang['theme_section_translations'] = 'Переводы и определени�
 $lang['theme_section_crossrefs'] = 'Перекрёстные ссылки и связи';
 $lang['theme_section_keyboard'] = 'Виртуальная клавиатура';
 $lang['theme_section_other'] = 'Другие параметры';
+$lang['file_choose'] = 'Выбрать файл';
+$lang['file_none'] = 'Файл не выбран';
 /**
  * The end of translation file.
  */

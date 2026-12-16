@@ -231,3 +231,5 @@ $lang['theme_section_translations'] = 'Vertimai ir apibrėžimai';
 $lang['theme_section_crossrefs'] = 'Kryžminės nuorodos ir saitai';
 $lang['theme_section_keyboard'] = 'Virtualioji klaviatūra';
 $lang['theme_section_other'] = 'Kiti kintamieji';
+$lang['file_choose'] = 'Pasirinkti failą';
+$lang['file_none'] = 'Failas nepasirinktas';
