@@ -20,9 +20,8 @@
 		<setting key="color_a_visited"><![CDATA[#077cae]]></setting>
 		<setting key="color_a_hover"><![CDATA[#ae074e]]></setting>
 		<setting key="color_a_active"><![CDATA[#FFE547]]></setting>
-		<setting key="tpl_header_adm"><![CDATA[<?xml version="1.0" encoding="{v:charset}"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html dir="{v:text_direction}" xml:lang="{v:language}" xmlns="http://www.w3.org/1999/xhtml">
+		<setting key="tpl_header_adm"><![CDATA[<!doctype html>
+<html dir="{v:text_direction}" lang="{v:language}">
 <head>
 <title>{v:html_title}</title>
 <meta content="{v:content_type}; charset={v:charset}" http-equiv="Content-Type" />

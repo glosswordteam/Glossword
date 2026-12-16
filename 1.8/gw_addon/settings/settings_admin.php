@@ -223,10 +223,6 @@ class gw_addon_settings_admin extends gw_addon
 					'<td class="'.$v_class_1.'">' . $arBrokenMsg['int_max_char_defn'] . $oForm->field('input', "arPost[int_max_char_defn]", $vars['int_max_char_defn']) .  '</td>'.
 					'<td class="'.$v_class_2.'">' . $this->oL->m('1133') . $arReqMsg["int_max_char_defn"] . '</td>'.
 					'</tr>';
-		$str_form .= '<tr>'.
-					'<td class="'.$v_class_1.'">' . $oForm->field('checkbox', 'arPost[is_use_xhtml]', $vars['is_use_xhtml']) . '</td>'.
-					'<td class="'.$v_class_2.'"><label for="arPost_is_use_xhtml_">' . $this->oL->m('1197') . '</label></td>'.
-					'</tr>';
 		$str_form .= '</tbody></table>';
 		$str_form .= '</fieldset>';
 

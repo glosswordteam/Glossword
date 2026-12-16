@@ -831,7 +831,6 @@ INSERT INTO `{prefix}settings` (`settings_key`, `settings_val`) VALUES
 ('is\\_log\\_ref', 0x30),
 ('is\\_log\\_search', 0x31),
 ('is\\_show\\_topic\\_descr', 0x30),
-('is\\_use\\_xhtml', 0x30),
 ('keywords', 0x676c6f7373776f72642c2064696374696f6e6172792c20676c6f73736172792c20656e6379636c6f7065646961),
 ('locale\\_name', 0x656e2d75746638),
 ('max\\_days\\_history\\_terms', 0x3630),

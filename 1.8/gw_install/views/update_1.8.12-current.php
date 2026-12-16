@@ -459,7 +459,58 @@ try {
     )->row_array();
     $complete = $source === $target && $status_ready && $has_captcha_token_column($db) && $has_intelligence()
         && $this->refresh_gw_admin_search_theme();
-    $finalize_statuses_and_themes = function () use ($query, $table, $quoted_table_name, $has_intelligence, $fail, $t): void {
+    // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
+    // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
+    // A template without an XHTML DOCTYPE keeps its prologue.
+    $xhtml_to_html5 = static function (string $html): string {
+        $doctype = '/<!DOCTYPE\s+html\s+PUBLIC\s+"-\/\/W3C\/\/DTD XHTML[^>]*>/i';
+        if (preg_match($doctype, $html)) {
+            $html = preg_replace('/^\s*<\?xml\b[^>]*\?>\s*/i', '', $html, 1);
+            $html = preg_replace($doctype, '<!doctype html>', $html, 1);
+            $html = preg_replace_callback('/<html\b[^>]*>/i', static function (array $m): string {
+                $tag = preg_replace('/\s+xmlns\s*=\s*"http:\/\/www\.w3\.org\/1999\/xhtml"/i', '', $m[0]);
+                // Keep an existing `lang` attribute; otherwise rename `xml:lang` to `lang`.
+                return preg_match('/\slang\s*=/i', $tag)
+                    ? preg_replace('/\s+xml:lang\s*=\s*"[^"]*"/i', '', $tag)
+                    : preg_replace('/\sxml:lang(\s*=)/i', ' lang$1', $tag);
+            }, $html, 1);
+        }
+        // Footer link of the bundled themes: the validator checks HTML now. Keys may be stored legacy-encoded.
+        return preg_replace(
+            '/(\{href:valid\\\\?_xhtml\}\x27\);return false">)XHTML(<\/a>)/',
+            '$1HTML$2',
+            $html
+        );
+    };
+    $convert_theme_templates = static function (int $now) use ($query, $table, $xhtml_to_html5): void {
+        $rows = $query(
+            'SELECT id, settings_value FROM ' . $table('theme_settings')
+            . ' WHERE settings_value LIKE ? OR settings_value LIKE ?',
+            ['%DTD XHTML%', '%>XHTML</a>%']
+        )->result_array();
+        foreach ($rows as $row) {
+            $value = $xhtml_to_html5((string) $row['settings_value']);
+            if ($value === $row['settings_value']) {
+                continue;
+            }
+            // Reset the compiled code so the template is compiled again.
+            $query(
+                'UPDATE ' . $table('theme_settings') . ' SET settings_value = ?, date_modified = ?,'
+                . ' date_compiled = 0, code = ?, code_i = ? WHERE id = ?',
+                [$value, $now, '', '', (int) $row['id']],
+                false
+            );
+        }
+    };
+    $finalize_statuses_and_themes = function () use (
+        $query,
+        $table,
+        $quoted_table_name,
+        $has_intelligence,
+        $convert_theme_templates,
+        $fail,
+        $t
+    ): void {
         // Match the maintenance recount: scheduled terms do not count before their publication date.
         $now = $this->g('time_gmt');
         $cutoff = $now - $now % 60;
@@ -484,6 +535,13 @@ try {
         if (!$this->refresh_gw_admin_search_theme(true)) {
             $fail($t->_(20106));
         }
+        $convert_theme_templates($now);
+        // 1.8.17: the XHTML Content-Type option was removed. Keys may be stored legacy-encoded.
+        $query(
+            'DELETE FROM ' . $table('settings') . ' WHERE settings_key IN (?, ?)',
+            ['is_use_xhtml', 'is\\_use\\_xhtml'],
+            false
+        );
     };
     $reindex_search_index = static function (int $cursor) use ($query, $table): array {
         require_once __DIR__ . '/../../lib/class.case.php';

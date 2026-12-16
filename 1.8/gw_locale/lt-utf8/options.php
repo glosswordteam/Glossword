@@ -72,7 +72,6 @@ $lang[1259] = 'Leisti taisyti kitų naudojų terminus';
 $lang[1258] = 'Leista kurti ir taisyti savo žodynus';
 $lang[1257] = 'Leista kurti ir taisyti savo temas';
 $lang[1256] = 'Leisti nuorodas terminams šiame laukelyje';
-$lang[1197] = 'Naudokitės XHTML 1.1 palaikančių naršyklių privalumais';
 $lang[1158] = 'Sulieti naujas reiškmes su esamomis';
 $lang[1154] = 'Rodyti temų aprašymus kataloge';
 $lang[1153] = 'Įtraukti kūrimo ir modifikavimo datą';

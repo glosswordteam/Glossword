@@ -86,7 +86,6 @@ $lang['1259'] = 'Autorizado a editar los términos de otros usuarios';
 $lang['1258'] = 'Autorizado a crear y editar sus propios diccionarios';
 $lang['1257'] = 'Autorizado a crear y editar sus propias categorías';
 $lang['1256'] = 'Activar enlaces para los términos de este campo';
-$lang['1197'] = 'Aprovechar Content-Type para navegadores compatibles con XHTML 1.1';
 $lang['1158'] = 'Combinar los valores nuevos con los existentes';
 $lang['1154'] = 'Mostrar las descripciones de las categorías en el catálogo';
 $lang['1153'] = 'Incluir la fecha de creación y modificación';

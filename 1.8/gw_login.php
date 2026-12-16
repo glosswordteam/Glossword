@@ -563,8 +563,6 @@ $oTpl->addVal('non::objStatus', $gw_this['str_status'] === '' ? '' : '<div class
 /* Render page. The login page has no footer: tpl_login closes the document itself. */
 $oTpl->set_tpl(GW_TPL_LOGIN, '', ['tpl_footer_adm']);
 
-/* Content-type for XHTML 1.1 */
-#$sys['content_type'] = preg_match("/application\/xhtml\+xml/", $_SERVER['HTTP_ACCEPT']) ? 'application/xhtml+xml' : $sys['content_type'];
 $oTpl->addVal('v:content_type', $sys['content_type']);
 $oTpl->parse();
 

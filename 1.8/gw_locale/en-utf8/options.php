@@ -86,7 +86,6 @@ $lang['1259'] = 'Allowed editing other users\' terms';
 $lang['1258'] = 'Allowed creating and editing own dictionaries';
 $lang['1257'] = 'Allowed creating and editing own topics';
 $lang['1256'] = 'Enable links for terms in this field';
-$lang['1197'] = 'Take advantage of Content-Type for XHTML 1.1-compatible browsers';
 $lang['1158'] = 'Merge new values with an existent values';
 $lang['1154'] = 'Show topic descriptions in the catalog';
 $lang['1153'] = 'Include the date of creation and modification';

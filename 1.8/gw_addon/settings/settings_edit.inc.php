@@ -70,7 +70,6 @@ if ($this->gw_this['vars']['post'] == '') {
         'is_log_ref',
         'is_log_mail',
         'is_show_topic_descr',
-        'is_use_xhtml',
         'is_mod_rewrite',
         'is_sitemap',
     ];
