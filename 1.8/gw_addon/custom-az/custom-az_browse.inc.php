@@ -15,6 +15,7 @@ if (!defined('IN_GW')) {
 }
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_custom_az_admin $this */
 $tid                = $this->gw_this['vars'][GW_TARGET_ID];
 $selected_letter_id = $this->gw_this['vars']['w1'];
 $page_admin_url     = $this->sys['page_admin'];

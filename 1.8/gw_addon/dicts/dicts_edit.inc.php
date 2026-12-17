@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_dicts_admin $this */
 $this->str .= $this->_get_nav();
 
 /* The list of allowed dictionaries */

@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_custom_az_admin $this */
 $target_id = (int)$this->gw_this['vars'][GW_TARGET_ID];
 $ar_query = [];
 

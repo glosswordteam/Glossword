@@ -20,6 +20,7 @@ if (!defined('IN_GW')) {
 
 $table_pages = gw_get_tbl_name('pages');
 $table_pages_phrase = gw_get_tbl_name('pages_phrase');
+/** @var gw_addon_custom_pages_admin $this */
 $page_id = (int) $this->gw_this['vars'][GW_TARGET_ID];
 $mode = (string) $this->gw_this['vars']['mode'];
 $ar_queries = [];

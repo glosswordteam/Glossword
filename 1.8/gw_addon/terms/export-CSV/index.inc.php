@@ -201,6 +201,7 @@ $intSplit = 500;
 if (!isset($arPost[GW_TARGET])) {
     $post = '';
 }
+/** @var gw_addon_terms_admin $this */
 if ($this->gw_this['vars']['w1'] == '2') {
     /** not saved */
 #	$vars['str_separator'] = ';';

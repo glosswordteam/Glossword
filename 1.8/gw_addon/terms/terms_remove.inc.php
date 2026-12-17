@@ -16,6 +16,7 @@ if (!defined('IN_GW')) {
 }
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_terms_admin $this */
 if (!$this->gw_this['vars']['isConfirm']) {
     /* Deletion must be confirmed */
     return;

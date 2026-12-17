@@ -19,6 +19,7 @@ if (!defined('IN_GW')) {
 #$this->sys['isDebugQ'] = 1;
 $arQ = [];
 
+/** @var gw_addon_visual_themes_admin $this */
 switch ($this->gw_this['vars']['mode']) {
     case 'off':
         /* Prevent disabling admin theme */

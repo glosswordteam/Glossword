@@ -15,4 +15,5 @@ if (!defined('IN_GW')) {
     die('<!-- Not in App -->');
 }
 
+/** @var gw_addon_users_admin $this */
 include($this->sys['path_addon'].'/'.$this->gw_this['vars'][GW_TARGET].'/users_edit.inc.php');

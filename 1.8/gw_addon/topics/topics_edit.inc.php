@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* Check permission to edit the topic */
+/** @var gw_addon_topic_admin $this */
 $arSql = $this->oDb->sqlExec($this->oSqlQ->getQ('get-topics-adm', $this->gw_this['vars']['tid']), 'page');
 $arParsed = isset($arSql[0]) ? $arSql[0] : [];
 /* No such topic */
