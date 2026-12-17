@@ -322,6 +322,7 @@ try {
         // Reuse the application-side legacy snippet mapping so updater and
         // XML import produce identical handlers.
         require_once __DIR__ . '/../../inc/func.browse.inc.php';
+        require_once __DIR__ . '/../../inc/func.sql.inc.php';
         $pages_table = $table('pages');
         $pages_phrase_table = $table('pages_phrase');
         if (!$column_exists($connection, $pages_table, 'page_handler')) {
@@ -340,23 +341,33 @@ try {
                 if (($page_row['page_handler'] ?? '') !== '') {
                     continue;
                 }
-                $legacy_php = trim((string) ($page_row['page_php_1'] ?? ''));
+                // Snippets saved through the admin form carry legacy escaping
+                // of underscores, which the installer driver does not strip.
+                $legacy_php = trim(gw_db_legacy_decode((string) ($page_row['page_php_1'] ?? '')));
                 $handler = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
                 if ($handler !== '') {
-                    $connection->query(
+                    $result = $connection->query(
                         'UPDATE ' . $pages_table . ' SET `page_handler` = ? WHERE `id_page` = ?',
                         [$handler, (int) $page_row['id_page']],
                         false
                     );
+                    if ($result === false) {
+                        // Do not drop the source column until every row is migrated.
+                        $fail($t->_(20123));
+                    }
                 } elseif ($legacy_php !== '') {
                     // Arbitrary legacy PHP can no longer run. Keep the snippet
                     // as a comment in the page content so it is not lost silently.
-                    $connection->query(
+                    $result = $connection->query(
                         'UPDATE ' . $pages_phrase_table . ' SET `page_content` = CONCAT(`page_content`, ?)'
                         . ' WHERE `id_page` = ?',
                         ['\n<!-- Legacy custom page PHP code, no longer executed:\n' . $legacy_php . '\n-->', (int) $page_row['id_page']],
                         false
                     );
+                    if ($result === false) {
+                        // Do not drop the source column until every row is migrated.
+                        $fail($t->_(20123));
+                    }
                 }
             }
             $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_1`', false, false);
@@ -771,6 +782,17 @@ try {
                 $message = $t->_(20120);
             }
         } else {
+            // A resumed run can reach this final step from saved progress
+            // without ever passing the pages schema step. Apply it here so
+            // completion never records the version with the schema missing.
+            if (!$pages_schema_ready($db)) {
+                $ddl = $this->_init_db($params);
+                try {
+                    $apply_pages_schema($ddl);
+                } finally {
+                    $ddl->close();
+                }
+            }
             if ($password_column($db) < 255) {
                 $fail($t->_(20114));
             }
