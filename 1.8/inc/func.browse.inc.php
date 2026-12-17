@@ -544,6 +544,166 @@ function gw_build_abbr_preview_text(array $preview_values, array $ar_theme)
 
 
 
+/**
+ * Return the list of supported built-in custom page handlers.
+ *
+ * Keys are stored in `pages.page_handler`; values are locale phrase keys
+ * used in the custom pages admin UI.
+ *
+ * @return array<string, string>
+ */
+function gw_custom_page_handlers()
+{
+    return [
+        ''               => 'custom_page_handler_none',
+        'feedback'       => 'custom_page_handler_feedback',
+        'top10'          => 'custom_page_handler_top10',
+        'catalog'        => 'custom_page_handler_catalog',
+        'redirect-admin' => 'custom_page_handler_redirect_admin',
+    ];
+}
+
+/**
+ * Validate and normalize a custom page handler identifier.
+ *
+ * @param mixed $page_handler Raw handler identifier.
+ * @return string Known handler key or empty string.
+ */
+function gw_custom_page_normalize_handler($page_handler)
+{
+    $page_handler = trim((string) $page_handler);
+    $ar_handlers = gw_custom_page_handlers();
+
+    return isset($ar_handlers[$page_handler]) ? $page_handler : '';
+}
+
+/**
+ * Map a legacy `page_php_1` snippet from older exports or databases to a built-in handler.
+ *
+ * @param string $page_php_1 Legacy PHP snippet.
+ * @return string Known handler key or empty string.
+ */
+function gw_custom_page_infer_handler_from_legacy_php($page_php_1)
+{
+    $page_php_1 = trim((string) $page_php_1);
+    if ($page_php_1 === '') {
+        return '';
+    }
+    if (stripos($page_php_1, 'gw_feedback') !== false) {
+        return 'feedback';
+    }
+    if (stripos($page_php_1, 'gw_get_top10') !== false) {
+        return 'top10';
+    }
+    if (stripos($page_php_1, 'getDictList') !== false) {
+        return 'catalog';
+    }
+    if (stripos($page_php_1, 'gwtk_header(') !== false && stripos($page_php_1, 'file_admin') !== false) {
+        return 'redirect-admin';
+    }
+
+    return '';
+}
+
+/**
+ * Populate built-in template blocks referenced in custom page content and execute a known handler.
+ *
+ * @param array $arV Custom page row (modified in place when a handler updates `page_title`).
+ * @return void
+ */
+function gw_custom_page_run_handler(array &$arV)
+{
+    global $oTpl, $oL, $sys;
+
+    $page_handler = isset($arV['page_handler'])
+        ? gw_custom_page_normalize_handler($arV['page_handler'])
+        : '';
+
+    if ($page_handler === 'redirect-admin') {
+        gwtk_header($sys['server_dir'] . '/' . $sys['file_admin'], $sys['is_delay_redirect'], __FILE__, __LINE__);
+    }
+
+    $page_content = isset($arV['page_content']) ? (string) $arV['page_content'] : '';
+    $is_feedback = ($page_handler === 'feedback') || (strpos($page_content, '{block:feedback}') !== false);
+    if ($is_feedback) {
+        include_once($sys['path_addon'] . '/gw_feedback/index.php');
+    }
+
+    $is_top10 = ($page_handler === 'top10');
+    if ($is_top10) {
+        // Replace only the explicit term-count placeholders (%d, %s); a plain
+        // percent sign in the title must stay literal instead of breaking sprintf.
+        $arV['page_title'] = preg_replace('/%[ds]/', (string) $sys['max_dict_top'], $arV['page_title']);
+    }
+
+    if ($is_top10 || strpos($page_content, '{block:average_hits}') !== false) {
+        $oTpl->addVal(
+            'block:average_hits',
+            gw_html_block_small(
+                $oL->m('r_dict_averagehits'),
+                gw_get_top10('DICT_AVERAGEHITS', $sys['max_dict_top'], 1)
+            )
+        );
+    }
+
+    if ($is_top10 || strpos($page_content, '{block:dict_newest}') !== false) {
+        $oTpl->addVal(
+            'block:dict_newest',
+            gw_html_block_small(
+                $oL->m('r_dict_newest'),
+                gw_get_top10('DICT_NEWEST', $sys['max_dict_top'], 1)
+            )
+        );
+    }
+
+    if ($is_top10 || strpos($page_content, '{block:dict_updated}') !== false) {
+        $oTpl->addVal(
+            'block:dict_updated',
+            gw_html_block_small(
+                $oL->m('r_dict_updated'),
+                gw_get_top10('DICT_UPDATED', $sys['max_dict_top'], 0)
+            )
+        );
+    }
+
+    if ($is_top10 || strpos($page_content, '{block:search_last}') !== false) {
+        $oTpl->addVal(
+            'block:search_last',
+            gw_html_block_small(
+                $oL->m('1159'),
+                gw_get_top10('SEARCH_LAST', $sys['max_dict_top'], 0)
+            )
+        );
+    }
+
+    if ($is_top10 || strpos($page_content, '{block:user_top}') !== false) {
+        $oTpl->addVal(
+            'block:user_top',
+            gw_html_block_small(
+                $oL->m('1112'),
+                gw_get_top10('USER_ACTIVE', $sys['max_dict_top'], 0)
+            )
+        );
+    }
+
+    if (strpos($page_content, '{block:term_updated}') !== false) {
+        $oTpl->addVal(
+            'block:term_updated',
+            gw_html_block_small(
+                $oL->m('r_term_updated'),
+                gw_get_top10('TERM_UPDATED', $sys['max_dict_top'], 1),
+                0,
+                0,
+                $sys['css_align_left']
+            )
+        );
+    }
+
+    if ($page_handler === 'catalog' || strpos($page_content, '{block:catalog}') !== false) {
+        $oTpl->addVal('block:catalog', getDictList('', 999, 2, 999));
+    }
+}
+
 /* Create custom page */
 function gw_custom_page($id_page)
 {
@@ -617,8 +777,8 @@ function gw_custom_page($id_page)
             /* Custom content */
             $oTpl->addVal('block:page_content', $arV['page_content']);
             $oTpl->addVal('block:page_descr', $arV['page_descr']);
-            /* Custom PHP-code */
-            eval($arV['page_php_1']);
+            /* Built-in page handler and blocks */
+            gw_custom_page_run_handler($arV);
             $gw_this['ar_breadcrumb'][] = $gw_this['arTitle'][] = $str_current_section = strip_tags($arV['page_title']);
         }
     }

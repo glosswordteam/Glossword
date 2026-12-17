@@ -273,8 +273,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages` (
   `date_modified` int(10) unsigned NOT NULL DEFAULT '0',
   `page_icon` varchar(64) NOT NULL DEFAULT '',
   `page_uri` varchar(255) NOT NULL DEFAULT '',
-  `page_php_1` mediumblob NOT NULL,
-  `page_php_2` tinyblob NOT NULL,
+  `page_handler` varchar(32) NOT NULL DEFAULT '',
   PRIMARY KEY (`id_page`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 

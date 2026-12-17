@@ -731,19 +731,18 @@ class gw_mini_site
                         }
                         break;
 
+                    case 'page_handler':
+                        $page_row['page_handler'] = (string) $page_item['value'];
+                        break;
+
                     default:
-                        /* page_php_1, page_php_2 */
-                        $page_row[$page_item['tag']] = $page_item['value'];
+                        /* Ignore unknown or legacy tags */
                         break;
                 }
             }
 
-            if (!isset($page_row['page_php_1'])) {
-                $page_row['page_php_1'] = '';
-            }
-
-            if (!isset($page_row['page_php_2'])) {
-                $page_row['page_php_2'] = '';
+            if (!isset($page_row['page_handler'])) {
+                $page_row['page_handler'] = '';
             }
 
             /* Imported by admin */

@@ -7,7 +7,7 @@ $tmp['ar_queries'] = [
 						AND gp.id_page = gpph.id_page
 					',
     'get-custompages-adm'      => 'SELECT gp.is_active, gp.date_created, gp.date_modified, 
-						gp.page_php_1, gp.page_php_2, gp.page_icon, gp.page_uri, gp.id_user
+						gp.page_handler, gp.page_icon, gp.page_uri, gp.id_user
 						FROM `' . gw_get_tbl_name('pages') . '` AS gp
 						WHERE gp.id_page = %d
 					',

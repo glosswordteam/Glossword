@@ -938,8 +938,6 @@ foreach ($arSql2 as $arV) {
 		$ar_keys = array_keys( $arV );
 		$arV = $arV[$ar_keys[0]];
 	}
-	/* Custom PHP-code */
-	@eval( $arV['page_php_2'] );
 	$icon = '';
 	if ( $arV['page_icon'] )
 	{

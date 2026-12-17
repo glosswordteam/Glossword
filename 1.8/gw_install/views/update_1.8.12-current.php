@@ -308,6 +308,77 @@ try {
         $row = $result->row_array();
         return ($row['Field'] ?? '') === $column;
     };
+    $pages_schema_ready = static function ($connection) use ($table, $column_exists) {
+        $pages_table = $table('pages');
+        return $column_exists($connection, $pages_table, 'page_handler')
+            && !$column_exists($connection, $pages_table, 'page_php_1')
+            && !$column_exists($connection, $pages_table, 'page_php_2');
+    };
+    // 1.8.17: replace custom page PHP columns with a fixed allowlist handler identifier.
+    $apply_pages_schema = static function ($connection) use ($table, $column_exists, $pages_schema_ready, $fail, $t) {
+        if ($pages_schema_ready($connection)) {
+            return;
+        }
+        // Reuse the application-side legacy snippet mapping so updater and
+        // XML import produce identical handlers.
+        require_once __DIR__ . '/../../inc/func.browse.inc.php';
+        require_once __DIR__ . '/../../inc/func.sql.inc.php';
+        $pages_table = $table('pages');
+        $pages_phrase_table = $table('pages_phrase');
+        if (!$column_exists($connection, $pages_table, 'page_handler')) {
+            $connection->query(
+                'ALTER TABLE ' . $pages_table . " ADD COLUMN `page_handler` varchar(32) NOT NULL DEFAULT '' AFTER `page_uri`",
+                false,
+                false
+            );
+        }
+        if ($column_exists($connection, $pages_table, 'page_php_1')) {
+            $rows = $connection->query('SELECT `id_page`, `page_php_1`, `page_handler` FROM ' . $pages_table);
+            if ($rows === false) {
+                $fail($t->_(20123));
+            }
+            foreach ($rows->result_array() as $page_row) {
+                if (($page_row['page_handler'] ?? '') !== '') {
+                    continue;
+                }
+                // Snippets saved through the admin form carry legacy escaping
+                // of underscores, which the installer driver does not strip.
+                $legacy_php = trim(gw_db_legacy_decode((string) ($page_row['page_php_1'] ?? '')));
+                $handler = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
+                if ($handler !== '') {
+                    $result = $connection->query(
+                        'UPDATE ' . $pages_table . ' SET `page_handler` = ? WHERE `id_page` = ?',
+                        [$handler, (int) $page_row['id_page']],
+                        false
+                    );
+                    if ($result === false) {
+                        // Do not drop the source column until every row is migrated.
+                        $fail($t->_(20123));
+                    }
+                } elseif ($legacy_php !== '') {
+                    // Arbitrary legacy PHP can no longer run. Keep the snippet
+                    // as a comment in the page content so it is not lost silently.
+                    $result = $connection->query(
+                        'UPDATE ' . $pages_phrase_table . ' SET `page_content` = CONCAT(`page_content`, ?)'
+                        . ' WHERE `id_page` = ?',
+                        ['\n<!-- Legacy custom page PHP code, no longer executed:\n' . $legacy_php . '\n-->', (int) $page_row['id_page']],
+                        false
+                    );
+                    if ($result === false) {
+                        // Do not drop the source column until every row is migrated.
+                        $fail($t->_(20123));
+                    }
+                }
+            }
+            $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_1`', false, false);
+        }
+        if ($column_exists($connection, $pages_table, 'page_php_2')) {
+            $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_2`', false, false);
+        }
+        if (!$pages_schema_ready($connection)) {
+            $fail($t->_(20123));
+        }
+    };
     $quoted_table_name = static function ($name) use ($fail, $t) {
         $name = str_replace('\\_', '_', $name);
         if (!preg_match('/\A[A-Za-z0-9_]+\z/', $name)) {
@@ -457,7 +528,8 @@ try {
         'SELECT id_theme FROM ' . $table('theme') . ' WHERE id_theme = ?',
         ['intelligence']
     )->row_array();
-    $complete = $source === $target && $status_ready && $has_captcha_token_column($db) && $has_intelligence()
+    $complete = $source === $target && $status_ready && $has_captcha_token_column($db)
+        && $pages_schema_ready($db) && $has_intelligence()
         && $this->refresh_gw_admin_search_theme();
     // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
     // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
@@ -636,6 +708,7 @@ try {
                     }
                 }
                 $apply_captcha_schema($ddl);
+                $apply_pages_schema($ddl);
             } finally {
                 $ddl->close();
             }
@@ -668,6 +741,7 @@ try {
                     }
                 }
                 $apply_captcha_schema($ddl);
+                $apply_pages_schema($ddl);
             } finally {
                 $ddl->close();
             }
@@ -708,6 +782,17 @@ try {
                 $message = $t->_(20120);
             }
         } else {
+            // A resumed run can reach this final step from saved progress
+            // without ever passing the pages schema step. Apply it here so
+            // completion never records the version with the schema missing.
+            if (!$pages_schema_ready($db)) {
+                $ddl = $this->_init_db($params);
+                try {
+                    $apply_pages_schema($ddl);
+                } finally {
+                    $ddl->close();
+                }
+            }
             if ($password_column($db) < 255) {
                 $fail($t->_(20114));
             }
