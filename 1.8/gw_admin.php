@@ -138,12 +138,6 @@ $gw_this['vars'][GW_ACTION] = strtolower(trim($gw_this['vars'][GW_ACTION]));
 $gw_this['vars'][GW_TARGET] = strtolower(trim($gw_this['vars'][GW_TARGET]));
 $gw_this['vars'][GW_ACTION] = preg_replace('/[^a-z0-9_\-]/', '', $gw_this['vars'][GW_ACTION]);
 $gw_this['vars'][GW_TARGET] = preg_replace('/[^a-z0-9_\-]/', '', $gw_this['vars'][GW_TARGET]);
-/* 1.8.17: The e-mail subject prefix carries its own separator, so keep its trailing spaces */
-if (isset($_POST['arPost']['mail_subject_prefix']) && is_string($_POST['arPost']['mail_subject_prefix'])) {
-    $gw_this['vars']['arPost']['mail_subject_prefix'] = ltrim(
-        str_replace(["\r", "\n"], '', $_POST['arPost']['mail_subject_prefix'])
-    );
-}
 
 /* used for Session class */
 $sys['uri'] =& $gw_this['vars']['uri'];
