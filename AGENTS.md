@@ -30,6 +30,7 @@ latest-release badge for this purpose: it can show a different branch's release.
 - Prefer minimal, localized, and backward-compatible changes over broad rewrites.
 - Preserve existing project conventions unless the task explicitly requires changing them.
 - For Glossword commits, use only `glosswordteam <team@glossword.biz>` as both author and committer. Verify both identities before pushing.
+- Always run all available tests and checks independently before creating a Pull Request, including PHP syntax checks (`php -l`), functional/migration checks on the local Docker stack when relevant, and CI security checks (such as Semgrep from `.github/workflows/security.yml`). Do not open a PR until all checks pass.
 
 ---
 
