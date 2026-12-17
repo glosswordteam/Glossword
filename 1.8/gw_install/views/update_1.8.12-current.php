@@ -319,7 +319,11 @@ try {
         if ($pages_schema_ready($connection)) {
             return;
         }
+        // Reuse the application-side legacy snippet mapping so updater and
+        // XML import produce identical handlers.
+        require_once __DIR__ . '/../../inc/func.browse.inc.php';
         $pages_table = $table('pages');
+        $pages_phrase_table = $table('pages_phrase');
         if (!$column_exists($connection, $pages_table, 'page_handler')) {
             $connection->query(
                 'ALTER TABLE ' . $pages_table . " ADD COLUMN `page_handler` varchar(32) NOT NULL DEFAULT '' AFTER `page_uri`",
@@ -337,22 +341,20 @@ try {
                     continue;
                 }
                 $legacy_php = trim((string) ($page_row['page_php_1'] ?? ''));
-                $handler = '';
-                if ($legacy_php !== '') {
-                    if (stripos($legacy_php, 'gw_feedback') !== false) {
-                        $handler = 'feedback';
-                    } elseif (stripos($legacy_php, 'gw_get_top10') !== false) {
-                        $handler = 'top10';
-                    } elseif (stripos($legacy_php, 'getDictList') !== false) {
-                        $handler = 'catalog';
-                    } elseif (stripos($legacy_php, 'gwtk_header(') !== false && stripos($legacy_php, 'file_admin') !== false) {
-                        $handler = 'redirect-admin';
-                    }
-                }
+                $handler = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
                 if ($handler !== '') {
                     $connection->query(
                         'UPDATE ' . $pages_table . ' SET `page_handler` = ? WHERE `id_page` = ?',
                         [$handler, (int) $page_row['id_page']],
+                        false
+                    );
+                } elseif ($legacy_php !== '') {
+                    // Arbitrary legacy PHP can no longer run. Keep the snippet
+                    // as a comment in the page content so it is not lost silently.
+                    $connection->query(
+                        'UPDATE ' . $pages_phrase_table . ' SET `page_content` = CONCAT(`page_content`, ?)'
+                        . ' WHERE `id_page` = ?',
+                        ['\n<!-- Legacy custom page PHP code, no longer executed:\n' . $legacy_php . '\n-->', (int) $page_row['id_page']],
                         false
                     );
                 }

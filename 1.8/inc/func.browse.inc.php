@@ -613,8 +613,7 @@ function gw_custom_page_infer_handler_from_legacy_php($page_php_1)
  */
 function gw_custom_page_run_handler(array &$arV)
 {
-    global $oTpl, $oL, $oHtml, $oFunc, $oDb, $oSqlQ;
-    global $gw_this, $sys, $arDictParam, $arPost, $ar_theme, $ar_tpl_construct, $layout, $str_current_section;
+    global $oTpl, $oL, $sys;
 
     $page_handler = isset($arV['page_handler'])
         ? gw_custom_page_normalize_handler($arV['page_handler'])
