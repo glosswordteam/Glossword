@@ -630,8 +630,10 @@ function gw_custom_page_run_handler(array &$arV)
     }
 
     $is_top10 = ($page_handler === 'top10');
-    if ($is_top10 && strpos($arV['page_title'], '%') !== false) {
-        $arV['page_title'] = sprintf($arV['page_title'], $sys['max_dict_top']);
+    if ($is_top10) {
+        // Replace only the explicit term-count placeholders (%d, %s); a plain
+        // percent sign in the title must stay literal instead of breaking sprintf.
+        $arV['page_title'] = preg_replace('/%[ds]/', (string) $sys['max_dict_top'], $arV['page_title']);
     }
 
     if ($is_top10 || strpos($page_content, '{block:average_hits}') !== false) {
