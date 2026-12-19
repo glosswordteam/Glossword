@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_terms_admin $this */
 $this->str .= $this->_get_nav();
 
 if (empty($this->gw_this['ar_dict_list'])) {

@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_users_admin $this */
 $this->str .= $this->_get_nav();
 
 /* Load user settings */

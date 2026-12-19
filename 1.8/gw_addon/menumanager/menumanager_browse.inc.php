@@ -19,6 +19,7 @@ if (!defined('IN_GW')) {
 
 # switch($w1)
 
+/** @var gw_addon_menumanager_admin $this */
 $arSql = $this->oDb->sqlRun($this->oSqlQ->getQ('get-components-actions', '1=1', '1=1'));
 $arMenu = [];
 /* Re-arrange array */

@@ -143,6 +143,7 @@ function gw_do_task($id_old, $id_new, $is_visible = 1)
 
 $ar_req_fields = ['id_new', 'id_old'];
 
+/** @var gw_addon_settings_admin $this */
 if ($this->gw_this['vars']['post'] == '') {
     $vars['id_new'] = $vars['id_old'] = 1;
     /* Default settings */

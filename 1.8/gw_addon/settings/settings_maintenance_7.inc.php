@@ -67,6 +67,7 @@ function gw_get_html_code()
 }
 
 /* Script action below */
+/** @var gw_addon_settings_admin $this */
 $this->str .= gw_get_form_title_nav($this->oL->m(1007));
 
 $this->str .= '<div>';

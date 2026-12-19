@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 $arVar = [];
 
 /* */
+/** @var gw_addon_dicts_admin $this */
 $this->str .= $this->_get_nav();
 
 /* The list of dictionaries */

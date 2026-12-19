@@ -16,6 +16,7 @@ if (!defined('IN_GW')) {
 }
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_custom_pages_admin $this */
 $this->str .= $this->_get_nav();
 
 $ar_pre = isset($this->gw_this['vars']['arPre']) ? $this->gw_this['vars']['arPre'] : null;

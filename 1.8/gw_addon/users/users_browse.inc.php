@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_users_admin $this */
 $this->str .= $this->_get_nav();
 
 $sql = $this->oSqlQ->getQ('cnt-users', $this->oSess->id_user, $this->oSess->id_guest);

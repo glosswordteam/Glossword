@@ -158,6 +158,16 @@ If these areas are changed, there must be a clear reason such as protocol redesi
 - Inside loops over DB result rows, do **not** add redundant key existence checks for columns that are already selected by the query.
 - Preserve existing public API names, request keys, and protocol-level parameter names unless the task explicitly requires changing them.
 
+### Included Add-on Action Files
+
+- Action files in `1.8/gw_addon/<target>/` (for example `dicts_add.inc.php`) are included inside a method of the matching `gw_addon_*_admin` class declared in the same directory's `*_admin.php`.
+- Every included file in that context (including nested includes such as `settings_maintenance_*.inc.php`, `terms/export-*/index.inc.php`, and `users_edit-own.inc.php`) must declare the type of `$this` at the top of the file, right after the `IN_GW` guard and the `Included from $oAddonAdm->alpha();` comment:
+  ```php
+  /** @var gw_addon_dicts_admin $this */
+  ```
+- Keep the annotation at the top of the file so code added later is also covered; do not place it in the middle of the file.
+- Use the class declared in the matching `*_admin.php`. Some class names differ from the directory name: `topics` → `gw_addon_topic_admin`, `virtual-keyboards` → `gw_addon_vkbd_admin`, `visual-themes` → `gw_addon_visual_themes_admin`.
+
 ### `$this->gw_this` Structure
 
 - `$gw_this` is a global associative array that stores project-wide runtime variables, settings, and internal structures.

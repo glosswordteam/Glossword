@@ -138,6 +138,7 @@ function gw_parse_tree($path, $is_clean = false)
 }
 
 /* Script action below */
+/** @var gw_addon_settings_admin $this */
 $this->str .= gw_get_form_title_nav($this->oL->m(1004));
 $arStatus = [];
 $arStatus = array_merge($arStatus, gw_get_sql_cache());

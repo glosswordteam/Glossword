@@ -153,6 +153,7 @@ function gw_dict_merge($vars)
 /* Script action below */
 
 
+/** @var gw_addon_settings_admin $this */
 $arPost =& $this->gw_this['vars']['arPost'];
 
 $arPost['is_empty'] = isset($arPost['is_empty']) ? 1 : 0;

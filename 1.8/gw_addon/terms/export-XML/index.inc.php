@@ -177,6 +177,7 @@ $intSplit = 500;
 if (!isset($arPost[GW_TARGET])) {
     $post = '';
 }
+/** @var gw_addon_terms_admin $this */
 if ($this->gw_this['vars']['w1'] == '2') {
     /* Get the number of terms */
     $arSql = $oDb->sqlRun($oSqlQ->getQ('cnt-dict-date', $arDictParam['tablename'], $vars['min'], $vars['max']));

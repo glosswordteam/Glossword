@@ -22,6 +22,7 @@ $isDebugQ = 0;
 $table_virtual_keyboard = gw_get_tbl_name('virtual_keyboard');
 
 /* Page ID is not defined */
+/** @var gw_addon_vkbd_admin $this */
 if (!$this->gw_this['vars'][GW_TARGET_ID]) {
     /* Change heading */
     $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) . ': ' . $this->oL->m('3_browse');

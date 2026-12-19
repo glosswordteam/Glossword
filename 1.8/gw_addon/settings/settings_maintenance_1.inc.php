@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 
 $ar_req_fields = 'message';
 
+/** @var gw_addon_settings_admin $this */
 $this->ar_msg_topics = [
     1 => $this->oL->m('1029'),
     2 => $this->oL->m('1030'),

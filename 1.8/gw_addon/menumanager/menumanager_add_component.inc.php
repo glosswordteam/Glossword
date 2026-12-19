@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 }
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_menumanager_admin $this */
 $this->gw_this['vars']['w1'] = 'primary';
 
 $ar_req_fields = ['id_component_name', 'cname'];
