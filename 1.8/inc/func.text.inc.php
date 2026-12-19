@@ -1529,12 +1529,12 @@ function gw_html_forms_select(
         $title = '';
 
         if ($is_lang_key_mode) {
-            if ($max_char_combobox > 0 && strlen($option_label) > $max_char_combobox) {
+            if ($max_char_combobox > 0) {
                 if (strpos($option_label, '&') !== false) {
                     $option_label = htmlspecialchars_decode($option_label, ENT_QUOTES);
                 }
                 $trimmed_label = trim($option_label);
-                if (strlen($trimmed_label) > $max_char_combobox && mb_strlen($trimmed_label) > $max_char_combobox) {
+                if (mb_strlen($trimmed_label) > $max_char_combobox) {
                     $title = $escape_html($option_label);
                 }
             }
@@ -1547,11 +1547,10 @@ function gw_html_forms_select(
             /*
              * Cut long names for proper display.
              * trim() is used to handle values loaded from legacy MySQL data.
-             * Byte length is checked before mb_strlen() to skip it for short labels.
              */
-            if ($max_char_combobox > 0 && strlen($option_label) > $max_char_combobox) {
+            if ($max_char_combobox > 0) {
                 $trimmed_label = trim($option_label);
-                if (strlen($trimmed_label) > $max_char_combobox && mb_strlen($trimmed_label) > $max_char_combobox) {
+                if (mb_strlen($trimmed_label) > $max_char_combobox) {
                     $title        = $escape_html($option_label);
                     $option_label = mb_substr($option_label, 0, $max_char_combobox) . '…';
                 }
