@@ -860,12 +860,20 @@ function gw_regex_url2($url)
         ) . '">' . $str_show . '</a>' . $url['end'];
 }
 
-/* Function to highlight words inside a text */
+/**
+ * Highlights words inside a text.
+ *
+ * @param string $t Text to highlight.
+ * @param string $q Query string with keywords and wildcards.
+ * @param string $encoding Character encoding (defaults to UTF-8).
+ * @return string Highlighted text with <strong> tags.
+ */
 function text_highlight($t, $q, $encoding = 'UTF-8')
 {
-#@header("content-type: text/html; charset=utf-8");
-    $t = strip_tags($t);
-    if ($q == '') {
+    $t = strip_tags((string) $t);
+    $q = (string) $q;
+
+    if ($t === '' || $q === '') {
         return $t;
     }
 
@@ -875,59 +883,68 @@ function text_highlight($t, $q, $encoding = 'UTF-8')
     $strong_start = '\x00';
     $strong_end   = '\x01';
 
-    $is_center = $is_left = 0;
-    $is_left   = preg_match("/^\*/", $q);
-    $is_right  = preg_match("/\*$/", $q);
-    $is_both   = preg_match("/^\*(.*?)\*$/", $q);
-    $is_center = (!$is_left && !$is_right) ? 1 : 0;
-    $is_both   = (!$is_center && preg_match("/\?/", $q)) ? 1 : $is_both;
+    $is_left   = str_starts_with($q, '*');
+    $is_right  = str_ends_with($q, '*');
+    $is_both   = $is_left && $is_right && strlen($q) >= 2;
+    $is_center = (!$is_left && !$is_right);
+    if (!$is_center && str_contains($q, '?')) {
+        $is_both = true;
+    }
 
-    $q        = str_replace("*", ' ', $q);
-    $q        = str_replace("?", ' ', $q);
+    $q        = str_replace(['*', '?'], ' ', $q);
     $ar_words = explode(' ', $q);
 
-    foreach ($ar_words as $k => $v) {
-        if ($v == '') {
+    $has_match = false;
+    foreach ($ar_words as $v) {
+        if ($v === '') {
             continue;
         }
-        $v = str_replace("/", ' ', $v);
-        $v = htmlspecialchars($v);
-        /* */
+        $v        = str_replace('/', ' ', $v);
+        $v        = htmlspecialchars($v);
+        $quoted_v = preg_quote($v, '/');
+
         if ($is_both) {
-            $t = preg_replace('#(' . preg_quote($v, '/') . ')#i', $strong_start . '\\1' . $strong_end, $t);
+            $pattern     = '#(' . $quoted_v . ')#i';
+            $replacement = $strong_start . '\\1' . $strong_end;
         } elseif ($is_center) {
-            $t = preg_replace(
-                '#(^|[\x09-\xff])(' . preg_quote($v, '/') . ')([\x09-\xff]|$)#iu',
-                '\\1' . $strong_start . '\\2' . $strong_end . '\\3',
-                $t
-            );
+            $pattern     = '#(^|[\x09-\xff])(' . $quoted_v . ')([\x09-\xff]|$)#iu';
+            $replacement = '\\1' . $strong_start . '\\2' . $strong_end . '\\3';
         } elseif ($is_right) {
-            $t = preg_replace(
-                '#(^|[\x09-\xff])(' . preg_quote($v, '/') . ')#iu',
-                '\\1' . $strong_start . '\\2' . $strong_end,
-                $t
-            );
+            $pattern     = '#(^|[\x09-\xff])(' . $quoted_v . ')#iu';
+            $replacement = '\\1' . $strong_start . '\\2' . $strong_end;
         } elseif ($is_left) {
-            $t = preg_replace(
-                '#(' . preg_quote($v, '/') . ')([\x09-\xff]|$)#iu',
-                $strong_start . '\\1' . $strong_end,
-                $t
-            );
+            $pattern     = '#(' . $quoted_v . ')([\x09-\xff]|$)#iu';
+            $replacement = $strong_start . '\\1' . $strong_end;
         } else {
-            $t = preg_replace('#(' . preg_quote($v, '/') . ')#i', $strong_start . '\\1' . $strong_end, $t);
+            $pattern     = '#(' . $quoted_v . ')#i';
+            $replacement = $strong_start . '\\1' . $strong_end;
+        }
+
+        $new_t = preg_replace($pattern, $replacement, $t);
+        if ($new_t !== null && $new_t !== $t) {
+            $t         = $new_t;
+            $has_match = true;
         }
     }
-    /* fix &#xn<span class="highlight">n</span>nn; */
-    preg_match_all('/&(#)?([0-9a-z="<>\/ ]+);/u', $t, $ar);
-    foreach ($ar[0] as $k => $v) {
-        $t = str_replace($v, strip_tags($v), $t);
-    }
-    $t = str_replace($strong_start, '<strong class="' . $classname . '">', $t);
-    $t = str_replace($strong_end, '</strong>', $t);
 
-#	prn_r( $ar );
-#	prn_r( $t, __LINE__ );
-    return $t;
+    if (!$has_match) {
+        return $t;
+    }
+
+    /* Fix &#xn<span class="highlight">n</span>nn; */
+    if (str_contains($t, '&') && str_contains($t, ';')) {
+        if (preg_match_all('/&(#)?([0-9a-z="<>\/ ]+);/u', $t, $ar)) {
+            foreach (array_unique($ar[0]) as $v) {
+                $t = str_replace($v, strip_tags($v), $t);
+            }
+        }
+    }
+
+    return str_replace(
+        [$strong_start, $strong_end],
+        ['<strong class="' . $classname . '">', '</strong>'],
+        $t
+    );
 }
 
 /* Clear value for a specified key, recursive */
