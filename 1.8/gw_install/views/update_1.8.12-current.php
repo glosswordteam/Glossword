@@ -361,7 +361,7 @@ try {
                     $result = $connection->query(
                         'UPDATE ' . $pages_phrase_table . ' SET `page_content` = CONCAT(`page_content`, ?)'
                         . ' WHERE `id_page` = ?',
-                        ['\n<!-- Legacy custom page PHP code, no longer executed:\n' . $legacy_php . '\n-->', (int) $page_row['id_page']],
+                        ["\n<!-- Legacy custom page PHP code, no longer executed:\n" . $legacy_php . "\n-->", (int) $page_row['id_page']],
                         false
                     );
                     if ($result === false) {
@@ -578,7 +578,6 @@ try {
         $query,
         $table,
         $quoted_table_name,
-        $has_intelligence,
         $convert_theme_templates,
         $fail,
         $t
@@ -599,9 +598,9 @@ try {
             );
         }
 
-        if (!$has_intelligence() && !$this->import_visual_themes_file(
-            __DIR__ . '/../xml/visual-themes_intelligence_2026-12[Dec]-15.xml'
-        )) {
+        // The bundled theme is re-imported unconditionally; the import is
+        // idempotent and replaces the stored theme with the release copy.
+        if (!$this->import_visual_themes_file(__DIR__ . '/../xml/visual-themes_intelligence_2026-12[Dec]-15.xml')) {
             $fail($t->_(20111));
         }
         if (!$this->refresh_gw_admin_search_theme(true)) {
