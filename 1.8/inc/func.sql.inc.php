@@ -737,6 +737,91 @@ function gw_handle_empty_keyword_index($dictId, $oldTermId, $isClean)
 
 
 /**
+ * Static word cache for wordlist lookups and ID generation during batch operations.
+ *
+ * @param string $action 'get', 'set', 'set_new', 'get_next_id', 'reset'
+ * @param mixed  $data   Action-specific payload
+ *
+ * @return mixed
+ */
+function gw_wordlist_cache($action, $data = null)
+{
+    global $oDb;
+    static $cache = [];
+    static $nextWordId = null;
+    static $disabled = false;
+
+    switch ($action) {
+        case 'disable':
+            $disabled = (bool) $data;
+            return null;
+
+        case 'get':
+            if ($disabled) {
+                return [[], $data];
+            }
+            // $data is array of keywords
+            $found = [];
+            $missing = [];
+            foreach ($data as $kw) {
+                if (isset($cache[$kw])) {
+                    if ($cache[$kw] !== null) {
+                        $found[$kw] = $cache[$kw];
+                    }
+                } else {
+                    $missing[] = $kw;
+                }
+            }
+            return [$found, $missing];
+
+        case 'set':
+            // $data is array [word_text => word_id]
+            foreach ($data as $wordText => $wordId) {
+                $cache[$wordText] = (int) $wordId;
+            }
+            return null;
+
+        case 'set_missing':
+            // $data is array of keywords not found in DB
+            foreach ($data as $kw) {
+                if (!isset($cache[$kw])) {
+                    $cache[$kw] = null;
+                }
+            }
+            return null;
+
+        case 'get_next_id':
+            if ($disabled) {
+                return (int) $oDb->NextId(TBL_WORDLIST, 'word_id') + 1;
+            }
+            if ($nextWordId === null) {
+                $nextWordId = (int) $oDb->NextId(TBL_WORDLIST, 'word_id');
+            }
+            $nextWordId++;
+            return $nextWordId;
+
+        case 'reset':
+            $cache = [];
+            $nextWordId = null;
+            return null;
+    }
+
+    return null;
+}
+
+
+/**
+ * Reset static keyword and wordlist cache.
+ *
+ * @return void
+ */
+function gw_reset_keyword_cache()
+{
+    gw_wordlist_cache('reset');
+}
+
+
+/**
  * Get existing words from wordlist.
  *
  * @param array $keywords Keyword list.
@@ -751,17 +836,28 @@ function gw_get_existing_words(array $keywords)
         return [];
     }
 
-    $wordTextSql = "'" . implode("', '", $keywords) . "'";
-    $rows = $oDb->sqlExec($oSqlQ->getQ('get-word', TBL_WORDLIST, $wordTextSql));
+    [$existingWords, $missingKeywords] = gw_wordlist_cache('get', $keywords);
 
-    if (empty($rows)) {
-        return [];
+    if (empty($missingKeywords)) {
+        return $existingWords;
     }
 
-    $existingWords = [];
+    $escaped = array_map('gw_text_sql', $missingKeywords);
+    $wordTextSql = "'" . implode("', '", $escaped) . "'";
+    $rows = $oDb->sqlExec($oSqlQ->getQ('get-word', TBL_WORDLIST, $wordTextSql));
 
-    foreach ($rows as $row) {
-        $existingWords[$row['word_text']] = $row['word_id'];
+    $foundWords = [];
+    if (!empty($rows)) {
+        foreach ($rows as $row) {
+            $foundWords[$row['word_text']] = (int) $row['word_id'];
+            $existingWords[$row['word_text']] = (int) $row['word_id'];
+        }
+        gw_wordlist_cache('set', $foundWords);
+    }
+
+    $notFound = array_diff($missingKeywords, array_keys($foundWords));
+    if (!empty($notFound)) {
+        gw_wordlist_cache('set_missing', $notFound);
     }
 
     return $existingWords;
@@ -823,8 +919,6 @@ function gw_build_existing_wordmap_queries(array $existingWords, array &$keyword
  */
 function gw_build_new_word_queries(array $keywordIndex, $dictId, $termId, $dateCreated)
 {
-    global $oDb;
-
     $wordQueries = [];
     $mapQueries = [];
 
@@ -835,12 +929,13 @@ function gw_build_new_word_queries(array $keywordIndex, $dictId, $termId, $dateC
         ];
     }
 
-    $nextWordId = $oDb->NextId(TBL_WORDLIST, 'word_id');
     $wordInsertIndex = 0;
     $mapInsertIndex = 0;
+    $newWordsCache = [];
 
     foreach ($keywordIndex as $keyword => $fieldIds) {
-        $nextWordId++;
+        $nextWordId = gw_wordlist_cache('get_next_id');
+        $newWordsCache[$keyword] = $nextWordId;
 
         $wordQueryData = [
             'word_id' => $nextWordId,
@@ -862,6 +957,10 @@ function gw_build_new_word_queries(array $keywordIndex, $dictId, $termId, $dateC
             $mapQueries[] = gw_sql_insert($mapQueryData, TBL_WORDMAP, 1, $mapInsertIndex);
             $mapInsertIndex++;
         }
+    }
+
+    if (!empty($newWordsCache)) {
+        gw_wordlist_cache('set', $newWordsCache);
     }
 
     return [
