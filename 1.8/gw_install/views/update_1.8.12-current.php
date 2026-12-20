@@ -361,7 +361,7 @@ try {
                     $result = $connection->query(
                         'UPDATE ' . $pages_phrase_table . ' SET `page_content` = CONCAT(`page_content`, ?)'
                         . ' WHERE `id_page` = ?',
-                        ["\n<!-- Legacy custom page PHP code, no longer executed:\n" . $legacy_php . "\n-->", (int) $page_row['id_page']],
+                        [gw_custom_page_legacy_php_comment($legacy_php), (int) $page_row['id_page']],
                         false
                     );
                     if ($result === false) {

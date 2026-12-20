@@ -129,6 +129,8 @@ if ($this->gw_this['vars']['post'] == '') {
             'id_page' => $page_id,
             'id_parent' => 0,
         ];
+        /* Unrecognized legacy PHP is kept as a comment in the page content. */
+        $str_legacy_php_note = '';
 
         foreach ($xml_page['children'] as $xml_page_node) {
             if (!is_array($xml_page_node) || !isset($xml_page_node['tag'])) {
@@ -211,6 +213,12 @@ if ($this->gw_this['vars']['post'] == '') {
                                 : $oDom->get_content($xml_phrase_node);
                         }
 
+                        /* Preserve unknown legacy PHP in the page content, the same as the database updater does. */
+                        if ($str_legacy_php_note !== '') {
+                            $q_phrase['page_content'] = (isset($q_phrase['page_content']) ? $q_phrase['page_content'] : '')
+                                . $str_legacy_php_note;
+                        }
+
                         $ar_queries[] = gw_sql_replace($q_phrase, $tbl_pages_phrase);
                     }
                     break;
@@ -223,12 +231,15 @@ if ($this->gw_this['vars']['post'] == '') {
                     break;
 
                 case 'page_php_1':
-                    /* Map legacy bundled PHP snippets to built-in handlers; ignore arbitrary code. */
+                    /* Map legacy bundled PHP snippets to built-in handlers; keep unrecognized code as a comment. */
                     if (empty($q_page['page_handler'])) {
                         $legacy_php = isset($xml_page_node['value'])
                             ? $xml_page_node['value']
                             : $oDom->get_content($xml_page_node);
                         $q_page['page_handler'] = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
+                        if ($q_page['page_handler'] == '' && trim((string) $legacy_php) !== '') {
+                            $str_legacy_php_note = gw_custom_page_legacy_php_comment($legacy_php);
+                        }
                     }
                     break;
             }

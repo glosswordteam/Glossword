@@ -606,6 +606,27 @@ function gw_custom_page_infer_handler_from_legacy_php($page_php_1)
 }
 
 /**
+ * Format a legacy `page_php_1` snippet for storage in page content as a comment.
+ *
+ * The snippet is no longer executed. Comment terminators inside the snippet are
+ * neutralized, so it cannot break out of the HTML comment.
+ *
+ * @param string $legacy_php Legacy PHP snippet.
+ * @return string HTML comment with the snippet, or an empty string for empty input.
+ */
+function gw_custom_page_legacy_php_comment($legacy_php)
+{
+    $legacy_php = trim((string) $legacy_php);
+    if ($legacy_php === '') {
+        return '';
+    }
+    /* `-->` and `--!>` would close the comment early; keep them literal. */
+    $legacy_php = str_replace(['-->', '--!>'], '-- >', $legacy_php);
+
+    return "\n<!-- Legacy custom page PHP code, no longer executed:\n" . $legacy_php . "\n-->";
+}
+
+/**
  * Populate built-in template blocks referenced in custom page content and execute a known handler.
  *
  * @param array $arV Custom page row (modified in place when a handler updates `page_title`).

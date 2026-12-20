@@ -764,7 +764,8 @@ function gw_wordlist_cache($action, $data = null)
             $found = [];
             $missing = [];
             foreach ($data as $kw) {
-                if (isset($cache[$kw])) {
+                /* `null` marks a keyword that is known to be absent; use array_key_exists() to keep it cached. */
+                if (array_key_exists($kw, $cache)) {
                     if ($cache[$kw] !== null) {
                         $found[$kw] = $cache[$kw];
                     }
@@ -1635,6 +1636,8 @@ function gw_captcha_url($token)
  * Check a CAPTCHA code drawn by gw_addon/gw_feedback/make_img.php.
  *
  * Each image allows one attempt: its code is removed whether the answer is right or wrong.
+ * The code is consumed by a conditional DELETE, so two simultaneous requests
+ * cannot accept the same image twice.
  *
  * @param string $code Code typed by the user; case and non-alphanumeric characters are ignored.
  * @param string $token Token of the image, sent by the form.
@@ -1645,17 +1648,22 @@ function gw_captcha_verify($code, $token)
 {
     global $oDb;
 
-    $token = (string)$token;
+    $token = strtolower((string)$token);
     if (!preg_match('/^[0-9a-f]{32}$/', $token)) {
         return false;
     }
-    $table = gw_get_tbl_name('captcha');
-    $arSql = $oDb->sqlExec('SELECT id, captcha FROM `' . $table . '` WHERE `token` = "' . $token . '" LIMIT 1');
-    if (empty($arSql[0]['id'])) {
+    $code = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', (string)$code));
+    if ($code === '') {
         return false;
     }
-    $oDb->sqlExec('DELETE FROM `' . $table . '` WHERE id = ' . (int)$arSql[0]['id']);
-    $code = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', (string)$code));
+    $table = gw_get_tbl_name('captcha');
+    /* $code holds only alphanumerics and $token only lowercase hex, both are safe in SQL. */
+    $oDb->sqlExec('DELETE FROM `' . $table . '` WHERE `token` = "' . $token . '" AND `captcha` = "' . $code . '"');
+    if ($oDb->affected_rows()) {
+        return true;
+    }
+    /* A wrong or already used code also removes the row: one attempt per image. */
+    $oDb->sqlExec('DELETE FROM `' . $table . '` WHERE `token` = "' . $token . '"');
 
-    return $code !== '' && hash_equals((string)$arSql[0]['captcha'], $code);
+    return false;
 }
