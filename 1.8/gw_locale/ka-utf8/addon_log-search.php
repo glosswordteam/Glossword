@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['log_search'] = 'საძიებო მოთხოვნების ჟურნალი';
 $lang['log_search_recent'] = 'ბოლო მოთხოვნები';

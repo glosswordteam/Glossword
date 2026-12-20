@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1157'] = 'ამ გვერდის წაშლა';
 $lang['1156'] = 'მშობელი გვერდი';

@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['ed_tagopen'] = 'გამხსნელი ტეგი';
 $lang['ed_tagclose'] = 'დამხურავი ტეგი';

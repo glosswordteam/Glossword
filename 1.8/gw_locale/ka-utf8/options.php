@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1401'] = 'ნაგულისხმევად ჩვენება';
 $lang['1374'] = 'ცვლილებების ისტორიაში შენახვა';

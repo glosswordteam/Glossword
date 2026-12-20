@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['tip032'] = 'გვერდისთვის შესასრულებელი საკუთარი PHP-კოდი. მაგალითად:
 <ul class="noindent">

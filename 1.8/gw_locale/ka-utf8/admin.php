@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1086'] = 'აქტიური გამოწერები არ არის.';
 $lang['3_subscription'] = 'გამოწერები';

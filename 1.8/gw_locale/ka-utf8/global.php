@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1400'] = 'ადმინისტრატორს აქვს წვდომა ყველა ლექსიკონზე.';
 $lang['1379'] = 'ბეჭდვა';

@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1358'] = 'სისტემური ფაილები';
 $lang['1357'] = 'მენიუს პუნქტი';
