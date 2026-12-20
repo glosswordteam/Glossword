@@ -26,6 +26,7 @@ latest-release badge for this purpose: it can show a different branch's release.
 
 - Respond to the user in Russian unless explicitly asked otherwise.
 - Keep code comments, commit messages, and Pull Request titles/descriptions in English.
+- Do not track or commit files from `/docs/` into git (the directory is ignored for local notes).
 - When analyzing code, explain risks, edge cases, and possible decomposition.
 - Prefer minimal, localized, and backward-compatible changes over broad rewrites.
 - Preserve existing project conventions unless the task explicitly requires changing them.
