@@ -225,7 +225,7 @@ docker compose up -d
 | ფაილი | დანიშნულება |
 |---|---|
 | `docker-compose.yml` | სერვისები, პორტები, ანგარიშის მონაცემები და MariaDB-ის ტომი |
-| `Dockerfile` | PHP გამოსახულება: `php:8.5.13-apache` `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` მოდულებით |
+| `Dockerfile` | PHP გამოსახულება: `php:8.5.14-apache` `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` მოდულებით |
 | `entrypoint.sh` | ჩაწერის უფლების მინიჭება `gw_temp/`, `gw_install/temp/` და `db_config.php`-ზე, შემდეგ Apache-ის გაშვება |
 | `docker/php.ini` | PHP-ის პარამეტრები, რომლებიც გამოსახულებაში კოპირდება (ცვლილების შემდეგ ხელახლა ააგეთ) |
 | `docker/000-default.conf` | Apache-ის ვირტუალური ჰოსტი; კრძალავს HTTP-ით ჟურნალებზე, SQL ქეშსა და სარეზერვო ასლებზე წვდომას |

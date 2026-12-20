@@ -226,7 +226,7 @@ Después, vuelve a ejecutar el asistente como se describe en [Primer inicio](#pr
 | Archivo | Propósito |
 |---|---|
 | `docker-compose.yml` | Servicios, puertos, credenciales y volumen MariaDB |
-| `Dockerfile` | Imagen PHP: `php:8.5.13-apache` con `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
+| `Dockerfile` | Imagen PHP: `php:8.5.14-apache` con `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh` | Permite escritura en `gw_temp/`, `gw_install/temp/` y `db_config.php`, luego inicia Apache |
 | `docker/php.ini` | Configuración de PHP, copiada a la imagen (reconstruir tras cambios) |
 | `docker/000-default.conf` | Host virtual de Apache; bloquea el acceso HTTP a registros, caché SQL y copias |

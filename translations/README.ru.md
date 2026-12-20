@@ -219,7 +219,7 @@ docker compose up -d
 | Файл | Назначение |
 |---|---|
 | `docker-compose.yml` | Сервисы, порты, учётные данные и том MariaDB |
-| `Dockerfile` | Образ PHP: `php:8.5.13-apache` с `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
+| `Dockerfile` | Образ PHP: `php:8.5.14-apache` с `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh` | Разрешает запись в `gw_temp/`, `gw_install/temp/` и `db_config.php`, затем запускает Apache |
 | `docker/php.ini` | Параметры PHP, копируемые в образ (после изменений образ нужно пересобрать) |
 | `docker/000-default.conf` | Виртуальный хост Apache; блокирует HTTP-доступ к журналам, SQL-кэшу и резервным копиям |

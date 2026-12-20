@@ -230,7 +230,7 @@ Then run the setup wizard again as described in [First start](#first-start).
 | File                          | Purpose                                                                 |
 |-------------------------------|-------------------------------------------------------------------------|
 | `docker-compose.yml`          | Services, ports, credentials and the MariaDB volume                     |
-| `Dockerfile`                  | PHP image: `php:8.5.13-apache` with `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
+| `Dockerfile`                  | PHP image: `php:8.5.14-apache` with `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh`               | Makes `gw_temp/`, `gw_install/temp/` and `db_config.php` writable, then starts Apache |
 | `docker/php.ini`              | PHP settings, copied into the image (rebuild after changes)             |
 | `docker/000-default.conf`     | Apache virtual host; denies HTTP access to logs, SQL cache and backups  |

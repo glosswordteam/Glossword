@@ -220,7 +220,7 @@ Tada dar kartą paleiskite diegimo vedlį, kaip aprašyta skyriuje [Pirmasis pal
 | Failas | Paskirtis |
 |---|---|
 | `docker-compose.yml` | Paslaugos, prievadai, prisijungimo duomenys ir MariaDB tomas |
-| `Dockerfile` | PHP atvaizdas: `php:8.5.13-apache` su `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
+| `Dockerfile` | PHP atvaizdas: `php:8.5.14-apache` su `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh` | Suteikia rašymo teises `gw_temp/`, `gw_install/temp/` ir `db_config.php`, tada paleidžia Apache |
 | `docker/php.ini` | PHP nustatymai, kopijuojami į atvaizdą (pakeitus reikia atkurti) |
 | `docker/000-default.conf` | Apache virtualusis kompiuteris; blokuoja HTTP prieigą prie žurnalų, SQL talpyklos ir atsarginių kopijų |
