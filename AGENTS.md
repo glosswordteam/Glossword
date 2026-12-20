@@ -25,7 +25,7 @@ latest-release badge for this purpose: it can show a different branch's release.
 ## Agent Response Rules
 
 - Respond to the user in Russian unless explicitly asked otherwise.
-- Keep code comments in English.
+- Keep code comments, commit messages, and Pull Request titles/descriptions in English.
 - When analyzing code, explain risks, edge cases, and possible decomposition.
 - Prefer minimal, localized, and backward-compatible changes over broad rewrites.
 - Preserve existing project conventions unless the task explicitly requires changing them.
