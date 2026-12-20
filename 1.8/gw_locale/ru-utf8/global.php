@@ -142,6 +142,7 @@ $lang['2_page_22'] = 'Смена пароля';
 $lang['contact_email'] = 'Контактный e-mail';
 $lang['contact_name'] = 'Контактное лицо';
 $lang['user_location'] = 'Страна, город';
+$lang['user_affiliation'] = 'Организация, отдел / кафедра';
 $lang['online'] = 'На линии';
 $lang['3_login'] = 'Войти';
 $lang['2_login'] = 'Для авторов';
@@ -237,6 +238,8 @@ $lang['theme_section_translations'] = 'Переводы и определени�
 $lang['theme_section_crossrefs'] = 'Перекрёстные ссылки и связи';
 $lang['theme_section_keyboard'] = 'Виртуальная клавиатура';
 $lang['theme_section_other'] = 'Другие параметры';
+$lang['file_choose'] = 'Выбрать файл';
+$lang['file_none'] = 'Файл не выбран';
 /**
  * The end of translation file.
  */

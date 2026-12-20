@@ -198,7 +198,7 @@ $tmp['ar_queries'] = [
 						AND gp.is_active = "1"
 						GROUP BY gpph.id_lang
 					',
-    'get-pages-list'              => 'SELECT gpph.page_title, gpph.id_lang, gp.id_page, gp.page_uri, gp.page_icon, gp.page_php_2, gp.int_sort, gp.id_user
+    'get-pages-list'              => 'SELECT gpph.page_title, gpph.id_lang, gp.id_page, gp.page_uri, gp.page_icon, gp.page_handler, gp.int_sort, gp.id_user
 						FROM ' . $sys['tbl_prefix'] . 'pages AS gp, ' . $sys['tbl_prefix'] . 'pages_phrase AS gpph
 						WHERE gp.id_page = gpph.id_page
 						AND gp.is_active = "1"
@@ -206,7 +206,7 @@ $tmp['ar_queries'] = [
 						ORDER BY gp.int_sort ASC
 					',
     'get-custompages-list'        => 'SELECT gpph.page_title AS title, gpph.page_descr, gpph.id_lang, gp.id_page, gp.is_active,
-						gp.page_uri, gp.id_parent as p, gp.page_icon, gp.page_php_2, gp.int_sort, gp.id_user
+						gp.page_uri, gp.id_parent as p, gp.page_icon, gp.page_handler, gp.int_sort, gp.id_user
 						FROM `' . $sys['tbl_prefix'] . 'pages` AS gp, `' . $sys['tbl_prefix'] . 'pages_phrase` AS gpph
 						WHERE gp.id_page = gpph.id_page
 						%s
@@ -225,7 +225,7 @@ $tmp['ar_queries'] = [
 						GROUP BY gp.id_page
 						ORDER BY gpph.id_lang, gpph.page_title
 					',
-    'get-custompages'             => 'SELECT gp.id_page, gp.date_created, gp.date_modified, gp.page_php_1, gp.page_php_2, gp.page_icon, gp.page_uri,
+    'get-custompages'             => 'SELECT gp.id_page, gp.date_created, gp.date_modified, gp.page_handler, gp.page_icon, gp.page_uri,
 						gpph.page_title, gpph.page_descr, gpph.page_content, gpph.id_lang
 						FROM ' . $sys['tbl_prefix'] . 'pages AS gp, ' . $sys['tbl_prefix'] . 'pages_phrase AS gpph
 						WHERE %s
@@ -302,7 +302,7 @@ $tmp['ar_queries'] = [
 						LIMIT %d, %d
 					',
     /* XML sitemap: active custom pages, one row per language */
-    'get-sitemap-pages'           => 'SELECT gp.id_page, gp.page_uri, gp.date_modified, gp.page_php_1, gpph.page_title, gpph.id_lang
+    'get-sitemap-pages'           => 'SELECT gp.id_page, gp.page_uri, gp.date_modified, gp.page_handler, gpph.page_title, gpph.id_lang
 						FROM `' . $sys['tbl_prefix'] . 'pages` AS gp, `' . $sys['tbl_prefix'] . 'pages_phrase` AS gpph
 						WHERE gp.id_page = gpph.id_page
 						AND gp.is_active = "1"

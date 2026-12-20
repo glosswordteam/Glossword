@@ -170,22 +170,23 @@ function gw_import_xml()
 			$rule_spaces = '[\x09\x0a\x0d\x20]';
 			$rule_attr_regex = '/(?:^|'.$rule_spaces.')('.$rule_attr.'+)'.'('.$rule_spaces.'*=)(.*?[\'"])(?='.$rule_spaces.'|$)/xs';
 			/* fix attributes */
-			preg_match_all('/<term(.*?)>/', $gw_this['vars']['arPost']['xml'], $arTermParam);
-			foreach ($arTermParam[1] as $k1 => $v1)
-			{
-				if (!$v1){ continue; }
-				$str_param = '';
-				$ar_attr = $ar_newattr = [];
+			$gw_this['vars']['arPost']['xml'] = preg_replace_callback('/<term(.*?)>/s', static function ($matches) use ($rule_attr_regex) {
+				$v1 = $matches[1];
+				if (!$v1 || trim($v1) === '')
+				{
+					return $matches[0];
+				}
 				if (!preg_match_all($rule_attr_regex, $v1, $ar_pairs, PREG_SET_ORDER))
 				{
-					continue;
+					return $matches[0];
 				}
-				foreach ($ar_pairs as $v )
+				$ar_attr = [];
+				foreach ($ar_pairs as $v)
 				{
-					$attr = strtolower( $v[1] );
+					$attr = strtolower($v[1]);
 					$val = trim($v[3]);
-					$val = preg_replace('/(^["\'])/', "", $val);
-					$val = preg_replace('/(["\']$)/', "", $val);
+					$val = preg_replace('/(^["\'])/', '', $val);
+					$val = preg_replace('/(["\']$)/', '', $val);
 					$val = trim($val);
 					$val = gw_htmlspecials_amp(gw_unhtmlspecials_amp($val));
 					/* fix repeated attributes */
@@ -198,13 +199,18 @@ function gw_import_xml()
 						$ar_attr[$attr] = $val;
 					}
 				}
+				if (empty($ar_attr))
+				{
+					return $matches[0];
+				}
 				ksort($ar_attr);
+				$ar_newattr = [];
 				foreach ($ar_attr as $attr => $val)
 				{
-					$ar_newattr[] = $attr . '="' . $val.'"';
+					$ar_newattr[] = $attr . '="' . $val . '"';
 				}
-				$gw_this['vars']['arPost']['xml'] = str_replace($v1, ' '.implode(' ', $ar_newattr), $gw_this['vars']['arPost']['xml']);
- 			}
+				return '<term ' . implode(' ', $ar_newattr) . '>';
+			}, $gw_this['vars']['arPost']['xml']);
  			/* Import from old Glossword versions */
 			$gw_this['vars']['arPost']['xml'] = str_replace('<defn>', '<defn><![CDATA[', str_replace('</defn>', ']]></defn>', $gw_this['vars']['arPost']['xml']));
 			$gw_this['vars']['arPost']['xml'] = preg_replace('/<term(.*?)>/', '<term\\1><![CDATA[', str_replace('</term>', ']]></term>', $gw_this['vars']['arPost']['xml']));
@@ -264,12 +270,18 @@ function gw_import_xml()
 	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.(int)$arDictParam['id_custom_az'].'"';
 	$arCustomAZOrder = $oDb->sqlRun($sql, 'st');
 
+	/* Cache next available term ID before the loop */
+	$next_term_id = (int) $oDb->NextId($arDictParam['tablename'], 'id');
+
 	/* Parsing time */
 	$time_spend = $oT->end('parse');
 	/* Memory usage */
 	$sys['memory_spend'] = memory_get_usage();
 	
 	$arStatus = [];
+
+	/* Reset keyword cache for batch import */
+	gw_reset_keyword_cache();
 
 	/* Do import using DOM model */
 	$oDom = new gw_domxml;
@@ -291,6 +303,15 @@ function gw_import_xml()
 		return;
 	}
 	[$lang_ids] = gw_get_xml_lang_maps((int) $arDictParam['id'], (string) $arDictParam['lang']);
+
+	$in_transaction = false;
+	$tx_items_count = 0;
+	if (empty($sys['isDebugQ']))
+	{
+		$oDb->sqlExec('START TRANSACTION');
+		$in_transaction = true;
+	}
+
 	/* For each raw <line> */
 	foreach ($ar_lines_raw as $k_raw => $v_raw)
 	{
@@ -304,236 +325,428 @@ function gw_import_xml()
 			break;
 		}
 		
-		/* Create new DOM object */
-		$oDom->strData = '<xml><line>'.$v_raw.'</xml>';
-		$oDom->parse();
-		$arXmlLine = $oDom->get_elements_by_tagname('line');
-		if ( !isset($arXmlLine[0]) )
+		$parsed_line = gw_parse_xml_line($v_raw);
+		if ($parsed_line === false)
 		{
-			$arBroken['xml'] = 1;
-			$gw_this['vars']['arPost']['file_location'] = '';
-			$gw_this['vars']['arPost']['csv'] = '';
-			$gw_this['vars']['arPost']['xml'] = '<line>'.implode(CRLF.'<line>', $ar_lines_raw);
-			$str .= '<p class="xt red">'.$oDom->msg_error.'</p>';
-			$oDom->strData = '';
-			/* Call HTML-form again */
-			$str .= getFormImport($gw_this['vars']['arPost'], 1, $arBroken, array('xml'));
-			$str .= '<br />';
-			return;
-		}
-		$arXmlLine = $arXmlLine[0];
-		$qT = $arTermMap = $arQ = [];
-		$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
-		$id_status_import_prev = null;
-		$ar_keywords_raw = $ar_keywords = [];
-		if (!isset($arXmlLine['children'])) { continue; }
-		foreach ($arXmlLine['children'] as $k2 => $v2)
-		{
-			if (!is_array($v2)){ continue; }
-			switch ($v2['tag'])
+			/* Fallback to DOM object */
+			$oDom->strData = '<xml><line>'.$v_raw.'</xml>';
+			$oDom->parse();
+			$arXmlLine = $oDom->get_elements_by_tagname('line');
+			if ( !isset($arXmlLine[0]) )
 			{
-				case 'term':
-					/* 22 jul 2003, 26 june 2005: Custom Term ID */
-					$qT['id'] = $oDom->get_attribute('id', $v2['tag'], $v2);
-					$qT['id'] = preg_replace("/[^0-9]/", '', trim($qT['id']));
-					$id_term_db = $oDb->NextId($arDictParam['tablename'], 'id');
-					/* Use a custom term ID or the next available one */
-					$qT['id'] = ($qT['id'] == '') ? $id_term_db : $qT['id'];
-
-					/* Used for keywords */
-					$str_term_filtered = trim(gw_unhtmlspecials_amp($oDom->get_content($v2)));
-					/* Used in database */
-					$str_term_src = gw_htmlspecials_amp($str_term_filtered);
-
-					$qT['date_modified'] = $oDom->get_attribute('date_modified', $v2['tag'], $v2);
-					$qT['date_modified'] = ($qT['date_modified'] == '') ? $sys['time_now_gmt_unix'] - 60 : $qT['date_modified'];
-					$qT['date_created'] = $oDom->get_attribute('date_created', $v2['tag'], $v2);
-					$qT['date_created'] = ($qT['date_created'] == '') ? $sys['time_now_gmt_unix'] - 60 : $qT['date_created'];
-					$qT['term_3'] = $oDom->get_attribute('t3', $v2['tag'], $v2);
-					$qT['term_2'] = $oDom->get_attribute('t2', $v2['tag'], $v2);
-					$qT['term_1'] = $oDom->get_attribute('t1', $v2['tag'], $v2);
-
-					/* 23 apr 2008: Even better URI. Added transliteration. */
-					$qT['term_uri'] = $oDom->get_attribute( 'uri', $v2['tag'], $v2 );
-					$qT['term_uri'] = ($qT['term_uri'] == '') ? $qT['id'].'-'.$oCase->translit( $oCase->lc($str_term_filtered)) : $qT['term_uri'];
-					$qT['term_uri'] = $oCase->rm_entity($qT['term_uri']);
-					$qT['term_uri'] = preg_replace('/[^0-9A-Za-z_-]/', '-', $qT['term_uri']);
-					$qT['term_uri'] = preg_replace('/-{2,}/', '-', $qT['term_uri']);
-					if ($qT['term_uri'] == '-')
-					{
-						$qT['term_uri'] = $qT['id'].'-';
-					}
-					/* */
-					$id_status_attr = $oDom->get_attribute('id_status', $v2['tag'], $v2);
-					if ($id_status_attr === '') {
-						$id_status_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
-						$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
-						$legacy_status = ($id_status_attr === '') ? 1 : (int) $id_status_attr;
-						if ($is_complete_attr !== '' && (int) $is_complete_attr === 0 && $legacy_status !== 3) {
-							$id_status_attr = 2;
-						}
-					}
-					$qT['id_status'] = ($id_status_attr === '') ? 1 : intval($id_status_attr);
-					// Import without publishing must not change an already non-public status.
-					if ($qT['id_status'] === 1 && empty($gw_this['vars']['arPost']['is_active'])) {
-						$qT['id_status'] = 0;
-					}
-#prn_r( $qT );
-					$str_term_filtered = $oCase->nc($str_term_filtered);
-					$str_term_filtered = gw_text_wildcards($str_term_filtered);
-					$ar_keywords[1] = text2keywords($oCase->rm_($str_term_filtered), $arDictParam['min_srch_length'], 25);
-
-					if ($gw_this['vars']['arPost']['is_check_exist'])
-					{
-						/* Strict search for an existent term including special chars */
-						$is_strict_search = ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[1]));
-						if ($is_strict_search)
+				if ($in_transaction)
+				{
+					$oDb->sqlExec('ROLLBACK');
+					$in_transaction = false;
+				}
+				$arBroken['xml'] = 1;
+				$gw_this['vars']['arPost']['file_location'] = '';
+				$gw_this['vars']['arPost']['csv'] = '';
+				$gw_this['vars']['arPost']['xml'] = '<line>'.implode(CRLF.'<line>', $ar_lines_raw);
+				$str .= '<p class="xt red">'.$oDom->msg_error.'</p>';
+				$oDom->strData = '';
+				/* Call HTML-form again */
+				$str .= getFormImport($gw_this['vars']['arPost'], 1, $arBroken, array('xml'));
+				$str .= '<br />';
+				return;
+			}
+			$arXmlLine = $arXmlLine[0];
+			$qT = $arTermMap = $arQ = [];
+			$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
+			$id_status_import_prev = null;
+			$ar_keywords_raw = $ar_keywords = [];
+			if (!isset($arXmlLine['children'])) { continue; }
+			foreach ($arXmlLine['children'] as $k2 => $v2)
+			{
+				if (!is_array($v2)){ continue; }
+				switch ($v2['tag'])
+				{
+					case 'term':
+						/* 22 jul 2003, 26 june 2005: Custom Term ID */
+						$qT['id'] = $oDom->get_attribute('id', $v2['tag'], $v2);
+						$qT['id'] = preg_replace("/[^0-9]/", '', trim($qT['id']));
+						/* Use a custom term ID or the next available one */
+						if ($qT['id'] === '')
 						{
-                            $sql = $oSqlQ->getQ(
-                                'get-term-exists-spec',
-                                $arDictParam['tablename'],
-                                gw_text_sql($str_term_src),
-                                $qT['id']
-                            );
+							$qT['id'] = $next_term_id;
+							$next_term_id++;
 						}
 						else
 						{
-                            /* Search for an existent term by matched keywords */
-                            $sql_word_search = "k.word_text IN ('" . implode("', '", $ar_keywords[1]) . "')";
-                            $sql = $oSqlQ->getQ(
-                                'get-term-exists',
-                                TBL_WORDLIST,
-                                $arDictParam['tablename'],
-                                $arDictParam['id'],
-                                1,
-                                $sql_word_search
-                            );
-						}
-						$arSql = $oDb->sqlExec($sql);
-                        #prn_r( $arSql );
-						/* Compare founded values with imported values */
-						foreach ($arSql as $arK => $arV)
-						{
-							/* Imported Term ID and an existent Term ID are the same */
-							if ($arV['id'] == $qT['id'])
+							$custom_term_id = (int) $qT['id'];
+							if ($custom_term_id >= $next_term_id)
 							{
-								/* Use old Term ID:
-									1) to keep old links to a term
-									2) to prevent SQL-table defragmentation
-								*/
-								$id_term_old = $arV['id'];
-								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
-								$is_term_exists = 1;
-								break;
+								$next_term_id = $custom_term_id + 1;
 							}
-							/* Strict search returns only the same term */
+						}
+
+						/* Used for keywords */
+						$str_term_filtered = trim(gw_unhtmlspecials_amp($oDom->get_content($v2)));
+						/* Used in database */
+						$str_term_src = gw_htmlspecials_amp($str_term_filtered);
+
+						$qT['date_modified'] = $oDom->get_attribute('date_modified', $v2['tag'], $v2);
+						$qT['date_modified'] = ($qT['date_modified'] == '') ? $sys['time_now_gmt_unix'] - 60 : $qT['date_modified'];
+						$qT['date_created'] = $oDom->get_attribute('date_created', $v2['tag'], $v2);
+						$qT['date_created'] = ($qT['date_created'] == '') ? $sys['time_now_gmt_unix'] - 60 : $qT['date_created'];
+						$qT['term_3'] = $oDom->get_attribute('t3', $v2['tag'], $v2);
+						$qT['term_2'] = $oDom->get_attribute('t2', $v2['tag'], $v2);
+						$qT['term_1'] = $oDom->get_attribute('t1', $v2['tag'], $v2);
+
+						/* 23 apr 2008: Even better URI. Added transliteration. */
+						$qT['term_uri'] = $oDom->get_attribute( 'uri', $v2['tag'], $v2 );
+						$qT['term_uri'] = ($qT['term_uri'] == '') ? $qT['id'].'-'.$oCase->translit( $oCase->lc($str_term_filtered)) : $qT['term_uri'];
+						$qT['term_uri'] = $oCase->rm_entity($qT['term_uri']);
+						$qT['term_uri'] = preg_replace('/[^0-9A-Za-z_-]/', '-', $qT['term_uri']);
+						$qT['term_uri'] = preg_replace('/-{2,}/', '-', $qT['term_uri']);
+						if ($qT['term_uri'] == '-')
+						{
+							$qT['term_uri'] = $qT['id'].'-';
+						}
+						/* */
+						$id_status_attr = $oDom->get_attribute('id_status', $v2['tag'], $v2);
+						if ($id_status_attr === '') {
+							$id_status_attr = $oDom->get_attribute('is_active', $v2['tag'], $v2);
+							$is_complete_attr = $oDom->get_attribute('is_complete', $v2['tag'], $v2);
+							$legacy_status = ($id_status_attr === '') ? 1 : (int) $id_status_attr;
+							if ($is_complete_attr !== '' && (int) $is_complete_attr === 0 && $legacy_status !== 3) {
+								$id_status_attr = 2;
+							}
+						}
+						$qT['id_status'] = ($id_status_attr === '') ? 1 : intval($id_status_attr);
+						// Import without publishing must not change an already non-public status.
+						if ($qT['id_status'] === 1 && empty($gw_this['vars']['arPost']['is_active'])) {
+							$qT['id_status'] = 0;
+						}
+	#prn_r( $qT );
+						$str_term_filtered = $oCase->nc($str_term_filtered);
+						$str_term_filtered = gw_text_wildcards($str_term_filtered);
+						$ar_keywords[1] = text2keywords($oCase->rm_($str_term_filtered), $arDictParam['min_srch_length'], 25);
+
+						if ($gw_this['vars']['arPost']['is_check_exist'])
+						{
+							/* Strict search for an existent term including special chars */
+							$is_strict_search = ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[1]));
 							if ($is_strict_search)
 							{
-								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
-								$is_term_exists = 1;
-								break;
+	                            $sql = $oSqlQ->getQ(
+	                                'get-term-exists-spec',
+	                                $arDictParam['tablename'],
+	                                gw_text_sql($str_term_src),
+	                                $qT['id']
+	                            );
 							}
-							/* Compare using keywords, with the same minimum length as for the imported term */
-							$ar_kw_existent_term = text2keywords( text_normalize($arV['term']), $arDictParam['min_srch_length'], 25, 'UTF-8' );
-							sort($ar_keywords[1]);
-							sort($ar_kw_existent_term);
-							/* Keywords from imported Term ID and from existent Term ID are the same */
-							if (implode('', $ar_keywords[1]) == implode('', $ar_kw_existent_term))
+							else
 							{
-								$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
-								$is_term_exists = 1;
-								break;
+	                            /* Search for an existent term by matched keywords */
+	                            $sql_word_search = "k.word_text IN ('" . implode("', '", $ar_keywords[1]) . "')";
+	                            $sql = $oSqlQ->getQ(
+	                                'get-term-exists',
+	                                TBL_WORDLIST,
+	                                $arDictParam['tablename'],
+	                                $arDictParam['id'],
+	                                1,
+	                                $sql_word_search
+	                            );
 							}
-						} /* END for each matched keywords in a term */
-					}
-					if ($is_term_exists && $gw_this['vars']['arPost']['is_overwrite'])
+							$arSql = $oDb->sqlExec($sql);
+	                        #prn_r( $arSql );
+							/* Compare founded values with imported values */
+							foreach ($arSql as $arK => $arV)
+							{
+								/* Imported Term ID and an existent Term ID are the same */
+								if ($arV['id'] == $qT['id'])
+								{
+									/* Use old Term ID:
+										1) to keep old links to a term
+										2) to prevent SQL-table defragmentation
+									*/
+									$id_term_old = $arV['id'];
+									$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
+									$is_term_exists = 1;
+									break;
+								}
+								/* Strict search returns only the same term */
+								if ($is_strict_search)
+								{
+									$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
+									$is_term_exists = 1;
+									break;
+								}
+								/* Compare using keywords, with the same minimum length as for the imported term */
+								$ar_kw_existent_term = text2keywords( text_normalize($arV['term']), $arDictParam['min_srch_length'], 25, 'UTF-8' );
+								sort($ar_keywords[1]);
+								sort($ar_kw_existent_term);
+								/* Keywords from imported Term ID and from existent Term ID are the same */
+								if (implode('', $ar_keywords[1]) == implode('', $ar_kw_existent_term))
+								{
+									$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
+									$is_term_exists = 1;
+									break;
+								}
+							} /* END for each matched keywords in a term */
+						}
+						if ($is_term_exists && $gw_this['vars']['arPost']['is_overwrite'])
+						{
+							$qT['id'] = $arV['id'];
+							/* $id_term_old is used in gwAddNewKeywords() */
+							$id_term_old = $arV['id'];
+							$is_clean_map = 1;
+							$is_term_exists = 0;
+	#						$arQ[] = $oSqlQ->getQ('del-term_id', $arDictParam['tablename'], $id_term_old, $arDictParam['id']);
+						}
+						/* */
+						$qT['term'] = $str_term_src;
+
+						/* -- Custom Alphabetic Toolbar -- */
+						/* Select custom rules for uppercasing */
+						foreach ($arCustomAZOrder as $arK => $arV)
+						{
+							$str_term_src = str_replace($arV['az_value_lc'], $arV['az_value'], $str_term_src);
+						}
+						/* Unicode uppercase */
+						$str_term_src_uc = $oCase->uc( $str_term_src );
+						$qT['term_order'] = $str_term_src_uc;
+						$qT['term_a'] = $qT['term_b'] = $qT['term_c'] = $qT['term_d'] = $qT['term_e'] = $qT['term_f'] = 0;
+						$qT['term_3'] = ($qT['term_3'] == '') ? mb_substr($str_term_src_uc, 2, 1) : $qT['term_3'];
+						$qT['term_2'] = ($qT['term_2'] == '') ? mb_substr($str_term_src_uc, 1, 1) : $qT['term_2'];
+						$qT['term_1'] = ($qT['term_1'] == '') ? mb_substr($str_term_src_uc, 0, 1) : $qT['term_1'];
+						/* 1.8.7 */
+						$ar_field_names = array('a','b','c','d','e','f');
+						preg_match_all("/./u", $str_term_src_uc, $ar_letters);
+						foreach ($ar_letters[0] as $cnt_letter => $letter)
+						{
+							if (isset($ar_field_names[$cnt_letter]))
+							{
+								$qT['term_'.$ar_field_names[$cnt_letter]] = text_str2ord($letter);
+							}
+						}
+
+						/* Store definition contents (raw XML-data) */
+						$qT['defn'] = $v_raw;
+						$qT['defn'] = preg_replace("/<term(.*?)>(.*?)<\/term>/", '', $qT['defn']);
+						$qT['defn'] = str_replace('</line>', '', $qT['defn']);
+						$qT['defn'] = str_replace('</glossword>', '', $qT['defn']);
+						$qT['defn'] = str_replace('<glossword>', '', $qT['defn']);
+						$qT['defn'] = preg_replace("/<glossword(.*?)>/", '', $qT['defn']);
+						$qT['defn'] = gw_replace_xml_lang_labels(trim($qT['defn']), $lang_ids, false);
+
+						/* Fix htmlspecial characters */
+						$qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
+						$qT['term_2'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_2']));
+						$qT['term_3'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_3']));
+
+						$qT['int_bytes'] = strlen($qT['defn']);
+						/* 1.8.10: Create checksum for terms only. Not unsigned. */
+						$qT['crc32u'] = gw_crc32_signed($str_term_src_uc);
+
+						$qT['id_user'] = $oSess->id_user;
+
+	#prn_r( $qT );
+						/* Add relation `user to term' */
+						if (!$is_term_exists)
+						{
+							$arTermMap['user_id'] = $oSess->id_user;
+							$arTermMap['term_id'] = $qT['id'];
+							$arTermMap['dict_id'] = $arDictParam['id'];
+						}
+					break;
+					case 'defn':
+						$ar_keywords_raw[$v2['tag']][] = $v2['value'];
+							if (!isset($v2['children']))
+							{
+								continue 2;
+							}
+						foreach ($v2['children'] as $k3 => $v3)
+						{
+							/* no contents for definition */
+							if (!is_array($v3) && trim($v3) == '')
+							{
+								continue 3;
+							}
+							elseif (!is_array($v3))
+							{
+								$ar_keywords_raw[$v2['tag']][] = ' ' . $v3;
+								continue;
+							}
+							/* for each tag */
+							#prn_r( $v3, __LINE__ );
+							$ar_keywords_raw[$v3['tag']][] = $v3['value'];
+						}
+					break;
+				}
+			}
+		}
+		else
+		{
+			[$term_parsed, $ar_keywords_raw] = $parsed_line;
+			$qT = $arTermMap = $arQ = [];
+			$id_term = $id_term_old = $is_clean_map = $is_term_exists = 0;
+			$id_status_import_prev = null;
+			$ar_keywords = [];
+
+			/* Custom Term ID */
+			$qT['id'] = preg_replace("/[^0-9]/", '', trim($term_parsed['id']));
+			if ($qT['id'] === '')
+			{
+				$qT['id'] = $next_term_id;
+				$next_term_id++;
+			}
+			else
+			{
+				$custom_term_id = (int) $qT['id'];
+				if ($custom_term_id >= $next_term_id)
+				{
+					$next_term_id = $custom_term_id + 1;
+				}
+			}
+
+			/* Used for keywords */
+			$str_term_filtered = trim(gw_unhtmlspecials_amp($term_parsed['content']));
+			/* Used in database */
+			$str_term_src = gw_htmlspecials_amp($str_term_filtered);
+
+			$qT['date_modified'] = $term_parsed['date_modified'];
+			$qT['date_modified'] = ($qT['date_modified'] == '') ? $sys['time_now_gmt_unix'] - 60 : $qT['date_modified'];
+			$qT['date_created'] = $term_parsed['date_created'];
+			$qT['date_created'] = ($qT['date_created'] == '') ? $sys['time_now_gmt_unix'] - 60 : $qT['date_created'];
+			$qT['term_3'] = $term_parsed['t3'];
+			$qT['term_2'] = $term_parsed['t2'];
+			$qT['term_1'] = $term_parsed['t1'];
+
+			/* Transliteration & URI */
+			$qT['term_uri'] = $term_parsed['uri'];
+			$qT['term_uri'] = ($qT['term_uri'] == '') ? $qT['id'].'-'.$oCase->translit( $oCase->lc($str_term_filtered)) : $qT['term_uri'];
+			$qT['term_uri'] = $oCase->rm_entity($qT['term_uri']);
+			$qT['term_uri'] = preg_replace('/[^0-9A-Za-z_-]/', '-', $qT['term_uri']);
+			$qT['term_uri'] = preg_replace('/-{2,}/', '-', $qT['term_uri']);
+			if ($qT['term_uri'] == '-')
+			{
+				$qT['term_uri'] = $qT['id'].'-';
+			}
+
+			$id_status_attr = $term_parsed['id_status'];
+			if ($id_status_attr === '') {
+				$id_status_attr = $term_parsed['is_active'];
+				$is_complete_attr = $term_parsed['is_complete'];
+				$legacy_status = ($id_status_attr === '') ? 1 : (int) $id_status_attr;
+				if ($is_complete_attr !== '' && (int) $is_complete_attr === 0 && $legacy_status !== 3) {
+					$id_status_attr = 2;
+				}
+			}
+			$qT['id_status'] = ($id_status_attr === '') ? 1 : intval($id_status_attr);
+			if ($qT['id_status'] === 1 && empty($gw_this['vars']['arPost']['is_active'])) {
+				$qT['id_status'] = 0;
+			}
+
+			$str_term_filtered = $oCase->nc($str_term_filtered);
+			$str_term_filtered = gw_text_wildcards($str_term_filtered);
+			$ar_keywords[1] = text2keywords($oCase->rm_($str_term_filtered), $arDictParam['min_srch_length'], 25);
+
+			if ($gw_this['vars']['arPost']['is_check_exist'])
+			{
+				$is_strict_search = ($gw_this['vars']['arPost']['is_specialchars'] || empty($ar_keywords[1]));
+				if ($is_strict_search)
+				{
+					$sql = $oSqlQ->getQ(
+						'get-term-exists-spec',
+						$arDictParam['tablename'],
+						gw_text_sql($str_term_src),
+						$qT['id']
+					);
+				}
+				else
+				{
+					$sql_word_search = "k.word_text IN ('" . implode("', '", $ar_keywords[1]) . "')";
+					$sql = $oSqlQ->getQ(
+						'get-term-exists',
+						TBL_WORDLIST,
+						$arDictParam['tablename'],
+						$arDictParam['id'],
+						1,
+						$sql_word_search
+					);
+				}
+				$arSql = $oDb->sqlExec($sql);
+				foreach ($arSql as $arK => $arV)
+				{
+					if ($arV['id'] == $qT['id'])
 					{
-						$qT['id'] = $arV['id'];
-						/* $id_term_old is used in gwAddNewKeywords() */
 						$id_term_old = $arV['id'];
-						$is_clean_map = 1;
-						$is_term_exists = 0;
-#						$arQ[] = $oSqlQ->getQ('del-term_id', $arDictParam['tablename'], $id_term_old, $arDictParam['id']);
+						$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
+						$is_term_exists = 1;
+						break;
 					}
-					/* */
-					$qT['term'] = $str_term_src;
-
-					/* -- Custom Alphabetic Toolbar -- */
-					/* Select custom rules for uppercasing */
-					foreach ($arCustomAZOrder as $arK => $arV)
+					if ($is_strict_search)
 					{
-						$str_term_src = str_replace($arV['az_value_lc'], $arV['az_value'], $str_term_src);
+						$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
+						$is_term_exists = 1;
+						break;
 					}
-					/* Unicode uppercase */
-					$str_term_src_uc = $oCase->uc( $str_term_src );
-					$qT['term_order'] = $str_term_src_uc;
-					$qT['term_a'] = $qT['term_b'] = $qT['term_c'] = $qT['term_d'] = $qT['term_e'] = $qT['term_f'] = 0;
-					$qT['term_3'] = ($qT['term_3'] == '') ? mb_substr($str_term_src_uc, 2, 1) : $qT['term_3'];
-					$qT['term_2'] = ($qT['term_2'] == '') ? mb_substr($str_term_src_uc, 1, 1) : $qT['term_2'];
-					$qT['term_1'] = ($qT['term_1'] == '') ? mb_substr($str_term_src_uc, 0, 1) : $qT['term_1'];
-					/* 1.8.7 */
-					$ar_field_names = array('a','b','c','d','e','f');
-					preg_match_all("/./u", $str_term_src_uc, $ar_letters);
-					foreach ($ar_letters[0] as $cnt_letter => $letter)
+					$ar_kw_existent_term = text2keywords( text_normalize($arV['term']), $arDictParam['min_srch_length'], 25, 'UTF-8' );
+					sort($ar_keywords[1]);
+					sort($ar_kw_existent_term);
+					if (implode('', $ar_keywords[1]) == implode('', $ar_kw_existent_term))
 					{
-						if (isset($ar_field_names[$cnt_letter]))
-						{
-							$qT['term_'.$ar_field_names[$cnt_letter]] = text_str2ord($letter);
-						}
+						$id_status_import_prev = isset($arV['id_status']) ? (int) $arV['id_status'] : null;
+						$is_term_exists = 1;
+						break;
 					}
+				}
+			}
+			if ($is_term_exists && $gw_this['vars']['arPost']['is_overwrite'])
+			{
+				$qT['id'] = $arV['id'];
+				$id_term_old = $arV['id'];
+				$is_clean_map = 1;
+				$is_term_exists = 0;
+			}
 
-					/* Store definition contents (raw XML-data) */
-					$qT['defn'] = $v_raw;
-					$qT['defn'] = preg_replace("/<term(.*?)>(.*?)<\/term>/", '', $qT['defn']);
-					$qT['defn'] = str_replace('</line>', '', $qT['defn']);
-					$qT['defn'] = str_replace('</glossword>', '', $qT['defn']);
-					$qT['defn'] = str_replace('<glossword>', '', $qT['defn']);
-					$qT['defn'] = preg_replace("/<glossword(.*?)>/", '', $qT['defn']);
-					$qT['defn'] = gw_replace_xml_lang_labels(trim($qT['defn']), $lang_ids, false);
+			$qT['term'] = $str_term_src;
 
-					/* Fix htmlspecial characters */
-					$qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
-					$qT['term_2'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_2']));
-					$qT['term_3'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_3']));
+			foreach ($arCustomAZOrder as $arK => $arV)
+			{
+				$str_term_src = str_replace($arV['az_value_lc'], $arV['az_value'], $str_term_src);
+			}
+			$str_term_src_uc = $oCase->uc( $str_term_src );
+			$qT['term_order'] = $str_term_src_uc;
+			$qT['term_a'] = $qT['term_b'] = $qT['term_c'] = $qT['term_d'] = $qT['term_e'] = $qT['term_f'] = 0;
+			$qT['term_3'] = ($qT['term_3'] == '') ? mb_substr($str_term_src_uc, 2, 1) : $qT['term_3'];
+			$qT['term_2'] = ($qT['term_2'] == '') ? mb_substr($str_term_src_uc, 1, 1) : $qT['term_2'];
+			$qT['term_1'] = ($qT['term_1'] == '') ? mb_substr($str_term_src_uc, 0, 1) : $qT['term_1'];
 
-					$qT['int_bytes'] = strlen($qT['defn']);
-					/* 1.8.10: Create checksum for terms only. Not unsigned. */
-					$qT['crc32u'] = gw_crc32_signed($str_term_src_uc);
+			$ar_field_names = array('a','b','c','d','e','f');
+			preg_match_all("/./u", $str_term_src_uc, $ar_letters);
+			foreach ($ar_letters[0] as $cnt_letter => $letter)
+			{
+				if (isset($ar_field_names[$cnt_letter]))
+				{
+					$qT['term_'.$ar_field_names[$cnt_letter]] = text_str2ord($letter);
+				}
+			}
 
-					$qT['id_user'] = $oSess->id_user;
+			$qT['defn'] = $v_raw;
+			$qT['defn'] = preg_replace("/<term(.*?)>(.*?)<\/term>/", '', $qT['defn']);
+			$qT['defn'] = str_replace('</line>', '', $qT['defn']);
+			$qT['defn'] = str_replace('</glossword>', '', $qT['defn']);
+			$qT['defn'] = str_replace('<glossword>', '', $qT['defn']);
+			$qT['defn'] = preg_replace("/<glossword(.*?)>/", '', $qT['defn']);
+			$qT['defn'] = gw_replace_xml_lang_labels(trim($qT['defn']), $lang_ids, false);
 
-#prn_r( $qT );
-					/* Add relation `user to term' */
-					if (!$is_term_exists)
-					{
-						$arTermMap['user_id'] = $oSess->id_user;
-						$arTermMap['term_id'] = $qT['id'];
-						$arTermMap['dict_id'] = $arDictParam['id'];
-					}
-				break;
-				case 'defn':
-					$ar_keywords_raw[$v2['tag']][] = $v2['value'];
-						if (!isset($v2['children']))
-						{
-							continue 2;
-						}
-					foreach ($v2['children'] as $k3 => $v3)
-					{
-						/* no contents for definition */
-						if (!is_array($v3) && trim($v3) == '')
-						{
-							continue 3;
-						}
-						elseif (!is_array($v3))
-						{
-							$ar_keywords_raw[$v2['tag']][] = ' ' . $v3;
-							continue;
-						}
-						/* for each tag */
-						#prn_r( $v3, __LINE__ );
-						$ar_keywords_raw[$v3['tag']][] = $v3['value'];
-					}
-				break;
+			$qT['term_1'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_1']));
+			$qT['term_2'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_2']));
+			$qT['term_3'] = gw_htmlspecials_amp(gw_unhtmlspecials_amp($qT['term_3']));
+
+			$qT['int_bytes'] = strlen($qT['defn']);
+			$qT['crc32u'] = gw_crc32_signed($str_term_src_uc);
+
+			$qT['id_user'] = $oSess->id_user;
+
+			if (!$is_term_exists)
+			{
+				$arTermMap['user_id'] = $oSess->id_user;
+				$arTermMap['term_id'] = $qT['id'];
+				$arTermMap['dict_id'] = $arDictParam['id'];
 			}
 		}
 #		prn_r( $ar_keywords_raw );
@@ -565,33 +778,11 @@ function gw_import_xml()
             gw_add_keywords($arDictParam['id'], $qT['id'], $ar_keywords, $id_term_old, $is_clean_map, $qT['date_created']);
 			$arQ[] = gw_sql_replace($qT, $arDictParam['tablename'], 1);
 			$arQ[] = gw_sql_replace($arTermMap, TBL_MAP_USER_TERM, 1);
-
-			/* 24 Nov 2007: History of changes */
-			$qT['id_term'] = $qT['id'];
-			$qT['id_dict'] = $arDictParam['id'];
-			$qT['keywords'] = serialize($ar_keywords);
-			unset($qT['id']);
-			$arQ[] = gw_sql_insert($qT, $sys['tbl_prefix'].'history_terms', 1);
-
-			/* Record status transition for the audit log (XML import).
-			   Skipped automatically when the new status equals the previous one. */
-			$history_sql = gw_record_status_history(
-				(int) $arDictParam['id'],
-				(int) $qT['id_term'],
-				isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
-				(int) $oSess->user_get('id_user'),
-				(int) $sys['time_now_gmt_unix'],
-				'import_xml',
-				$id_status_import_prev
-			);
-			if ($history_sql !== '') {
-				$arQ[] = $history_sql;
-			}
 		}
 		++$gw_this['vars']['int_items_passed'];
 
 		/* XML import: execute queries */
-		if ($sys['isDebugQ'])
+		if (!empty($sys['isDebugQ']))
 		{
 			$arStatus = array_merge($arQ, $arStatus);
 		}
@@ -601,9 +792,21 @@ function gw_import_xml()
 			foreach ($arQ as $qk => $qv)
 			{
 				if (!$oDb->sqlExec($qv)) {
+					if ($in_transaction)
+					{
+						$oDb->sqlExec('ROLLBACK');
+						$in_transaction = false;
+					}
 					$arStatus[] = $oL->m('import_db_error');
-					break;
+					break 2;
 				}
+			}
+			++$tx_items_count;
+			if ($in_transaction && $tx_items_count >= 200)
+			{
+				$oDb->sqlExec('COMMIT');
+				$oDb->sqlExec('START TRANSACTION');
+				$tx_items_count = 0;
 			}
 		}
 		/* Limit execution time */
@@ -615,6 +818,11 @@ function gw_import_xml()
 			$is_next_part = 1;
 			break;
 		}
+	}
+	if ($in_transaction)
+	{
+		$oDb->sqlExec('COMMIT');
+		$in_transaction = false;
 	}
 	if ($is_next_part)
 	{
@@ -649,7 +857,7 @@ function gw_import_xml()
 		$oFunc->file_put_contents( $sys['path_temporary'].'/import-'.$gw_this['vars']['id_session'], serialize($ar_lines_raw) );
 	}
 	/* XML: Remove a data file */
-	if (!$gw_this['vars']['int_items_left'] && isset($gw_this['vars']['arPost']['id_session']))
+	if (empty($gw_this['vars']['int_items_left']) && isset($gw_this['vars']['arPost']['id_session']))
 	{
 		$file_data = $sys['path_temporary'].'/import-'.$gw_this['vars']['arPost']['id_session'];
 		if (file_exists($file_data))
@@ -658,6 +866,106 @@ function gw_import_xml()
 		}
 	}
 	$sys['memory_spend'] = memory_get_usage();
+}
+
+
+/**
+ * Fast parse of a single <line> XML element using XMLReader.
+ *
+ * @param string $v_raw Raw line XML fragment.
+ *
+ * @return array{0: array, 1: array}|false [termData, keywordsRaw] or false on error.
+ */
+function gw_parse_xml_line($v_raw)
+{
+	$xml = str_contains($v_raw, '</line>') ? '<line>' . $v_raw : '<line>' . $v_raw . '</line>';
+	$reader = new XMLReader();
+	if (!@$reader->XML($xml, 'UTF-8', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING))
+	{
+		return false;
+	}
+
+	$term = [
+		'id' => '', 'date_modified' => '', 'date_created' => '',
+		't3' => '', 't2' => '', 't1' => '', 'uri' => '',
+		'id_status' => '', 'is_active' => '', 'is_complete' => '',
+		'content' => ''
+	];
+	$keywords_raw = [];
+	$has_term = false;
+
+	while (@$reader->read())
+	{
+		if ($reader->nodeType !== XMLReader::ELEMENT)
+		{
+			continue;
+		}
+
+		$tag = strtolower($reader->name);
+		if ($tag === 'term')
+		{
+			$has_term = true;
+			if ($reader->hasAttributes)
+			{
+				while ($reader->moveToNextAttribute())
+				{
+					$term[strtolower($reader->name)] = $reader->value;
+				}
+				$reader->moveToElement();
+			}
+			$term['content'] = trim($reader->readString());
+		}
+		elseif ($tag === 'defn')
+		{
+			$depth = $reader->depth;
+			$has_leading_text = false;
+			while (@$reader->read())
+			{
+				if ($reader->depth <= $depth)
+				{
+					break;
+				}
+				if ($reader->nodeType === XMLReader::ELEMENT)
+				{
+					if (!$has_leading_text)
+					{
+						$keywords_raw['defn'][] = '';
+						$has_leading_text = true;
+					}
+					$childTag = strtolower($reader->name);
+					$keywords_raw[$childTag][] = $reader->readString();
+				}
+				elseif (($reader->nodeType === XMLReader::TEXT || $reader->nodeType === XMLReader::CDATA) && $reader->depth === $depth + 1)
+				{
+					$val = $reader->value;
+					if (!$has_leading_text)
+					{
+						$keywords_raw['defn'][] = $val;
+						$has_leading_text = true;
+					}
+					else
+					{
+						if (trim($val) !== '')
+						{
+							$keywords_raw['defn'][] = ' ' . $val;
+						}
+					}
+				}
+			}
+			if (!$has_leading_text)
+			{
+				$keywords_raw['defn'][] = '';
+			}
+		}
+	}
+	$reader->close();
+
+	if (!$has_term)
+	{
+		return false;
+	}
+
+	return [$term, $keywords_raw];
 }
 
 
@@ -691,6 +999,12 @@ function gw_import_csv()
 	/* Select custom rules for uppercasing */
 	$sql = 'SELECT `az_value`, `az_value_lc` FROM `'.$sys['tbl_prefix'].'custom_az` WHERE `id_profile` = "'.(int)$arDictParam['id_custom_az'].'"';
 	$arCustomAZOrder = $oDb->sqlRun($sql, 'st');
+
+	/* Cache next available term ID before the loop */
+	$next_term_id = (int) $oDb->NextId($arDictParam['tablename'], 'id');
+
+	/* Reset keyword cache for batch import */
+	gw_reset_keyword_cache();
 
 	/* 1.8.4: Partial import */
 	/* 1.8.10: Added import sessions */
@@ -814,7 +1128,7 @@ function gw_import_csv()
 				switch($fV[0])
 				{
 					case 'term':
-						$uid = crc32($ar_line_csv[$fV[5]]);
+						$uid = md5($ar_line_csv[$fV[5]]);
 						if (!isset($arXML[$uid][$fK]))
 						{
 							$arXML[$uid][-1] = $ar_line_csv[$arFields[-1][5]]; /* Term ID */
@@ -943,6 +1257,15 @@ function gw_import_csv()
 	/* Exclude stopwords */
 	$arData = $arQ = $arStatus = [];
 	$arStop = gw_get_stopwords($arDictParam);
+
+	$in_transaction = false;
+	$tx_items_count = 0;
+	if (empty($sys['isDebugQ']))
+	{
+		$oDb->sqlExec('START TRANSACTION');
+		$in_transaction = true;
+	}
+
 #	prn_r( $arXML );
 	foreach ($arXML as $uid => $v1)
 	{
@@ -1014,8 +1337,16 @@ function gw_import_csv()
 		/* The ID is an integer, 0 when the CSV column is empty */
 		if (!$qT['id'])
 		{
-			$id_term_db = $oDb->NextId($arDictParam['tablename'], 'id');
-			$qT['id'] = $id_term_db;
+			$qT['id'] = $next_term_id;
+			$next_term_id++;
+		}
+		else
+		{
+			$custom_term_id = (int) $qT['id'];
+			if ($custom_term_id >= $next_term_id)
+			{
+				$next_term_id = $custom_term_id + 1;
+			}
 		}
 		/* Set time */
 		$qT['date_modified'] = $qT['date_created'] = $sys['time_now_gmt_unix'] - 60;
@@ -1140,28 +1471,6 @@ function gw_import_csv()
             gw_add_keywords($arDictParam['id'], $qT['id'], $ar_keywords[$uid], $id_term_old, $is_clean_map, $qT['date_created']);
 			$arQ[] = gw_sql_replace($qT, $arDictParam['tablename'], 1);
 			$arQ[] = gw_sql_replace($arTermMap, TBL_MAP_USER_TERM, 1);
-
-			/* 24 Nov 2007: History of changes */
-			$qT['id_term'] = $qT['id'];
-			$qT['id_dict'] = $arDictParam['id'];
-			$qT['keywords'] = serialize($ar_keywords);
-			unset($qT['id']);
-			$arQ[] = gw_sql_insert($qT, $sys['tbl_prefix'].'history_terms', 1);
-
-			/* Record status transition for the audit log (CSV import).
-			   Skipped automatically when the new status equals the previous one. */
-			$history_sql = gw_record_status_history(
-				(int) $arDictParam['id'],
-				(int) $qT['id_term'],
-				isset($qT['id_status']) ? (int) $qT['id_status'] : 1,
-				(int) $oSess->user_get('id_user'),
-				(int) $sys['time_now_gmt_unix'],
-				'import_csv',
-				$id_status_import_prev
-			);
-			if ($history_sql !== '') {
-				$arQ[] = $history_sql;
-			}
 		}
 		else
 		{
@@ -1171,7 +1480,7 @@ function gw_import_csv()
 		++$gw_this['vars']['int_items_passed'];
 			
 		/* */
-		if ($sys['isDebugQ'])
+		if (!empty($sys['isDebugQ']))
 		{
 			$arStatus = array_merge($arQ, $arStatus);
 		}
@@ -1181,9 +1490,21 @@ function gw_import_csv()
 			foreach ($arQ as $qk => $qv)
 			{
 				if (!$oDb->sqlExec($qv)) {
+					if ($in_transaction)
+					{
+						$oDb->sqlExec('ROLLBACK');
+						$in_transaction = false;
+					}
 					$arStatus[] = $oL->m('import_db_error');
-					break;
+					break 2;
 				}
+			}
+			++$tx_items_count;
+			if ($in_transaction && $tx_items_count >= 200)
+			{
+				$oDb->sqlExec('COMMIT');
+				$oDb->sqlExec('START TRANSACTION');
+				$tx_items_count = 0;
 			}
 		}
 		unset($ar_keywords[$uid]);
@@ -1198,6 +1519,11 @@ function gw_import_csv()
 			$is_next_part = 1;
 			break;
 		}
+	}
+	if ($in_transaction)
+	{
+		$oDb->sqlExec('COMMIT');
+		$in_transaction = false;
 	}
 
 #	print '<ul class="gwsql"><li>'.implode('</li><li>', $arStatus).'</li></ul>';
@@ -1235,7 +1561,7 @@ function gw_import_csv()
 		$oFunc->file_put_contents( $sys['path_temporary'].'/import-'.$gw_this['vars']['id_session'], serialize(array($arXML, $arDuplicates)) );
 	}
 	/* CSV: Remove a data file */
-	if (!$gw_this['vars']['int_items_left'] && isset($gw_this['vars']['arPost']['id_session']))
+	if (empty($gw_this['vars']['int_items_left']) && isset($gw_this['vars']['arPost']['id_session']))
 	{
 		$file_data = $sys['path_temporary'].'/import-'.$gw_this['vars']['arPost']['id_session'];
 		if (file_exists($file_data))

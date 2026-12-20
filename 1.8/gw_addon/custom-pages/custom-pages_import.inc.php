@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_custom_pages_admin $this */
 $this->str .= $this->_get_nav();
 
 if ($this->gw_this['vars']['post'] == '') {
@@ -36,8 +37,7 @@ if ($this->gw_this['vars']['post'] == '') {
         . '<br />&lt;glossword&gt;'
         . '<br />&lt;custom_page id="1"&gt;'
         . '<br />&#160;&lt;parameters&gt;&#8230;&lt;/parameters&gt;'
-        . '<br />&#160;&lt;page_php_1&gt;&#8230;&lt;/page_php_1&gt;'
-        . '<br />&#160;&lt;page_php_2&gt;&#8230;&lt;/page_php_2&gt;'
+        . '<br />&#160;&lt;page_handler&gt;&#8230;&lt;/page_handler&gt;'
         . '<br />&#160;&lt;entry&gt;'
         . '<br />&#160;&#160;&lt;lang xml:lang="en"&gt;'
         . '<br />&#160;&#160;&#160;&lt;page_title&gt;&#8230;&lt;/page_title&gt;'
@@ -95,8 +95,7 @@ if ($this->gw_this['vars']['post'] == '') {
         'date_modified' => 1,
         'page_icon' => 1,
         'page_uri' => 1,
-        'page_php_1' => 1,
-        'page_php_2' => 1,
+        'page_handler' => 1,
     ];
     $ar_allowed_phrase_fields = [
         'id_page_phrase' => 1,
@@ -130,6 +129,8 @@ if ($this->gw_this['vars']['post'] == '') {
             'id_page' => $page_id,
             'id_parent' => 0,
         ];
+        /* Unrecognized legacy PHP is kept as a comment in the page content. */
+        $str_legacy_php_note = '';
 
         foreach ($xml_page['children'] as $xml_page_node) {
             if (!is_array($xml_page_node) || !isset($xml_page_node['tag'])) {
@@ -212,15 +213,34 @@ if ($this->gw_this['vars']['post'] == '') {
                                 : $oDom->get_content($xml_phrase_node);
                         }
 
+                        /* Preserve unknown legacy PHP in the page content, the same as the database updater does. */
+                        if ($str_legacy_php_note !== '') {
+                            $q_phrase['page_content'] = (isset($q_phrase['page_content']) ? $q_phrase['page_content'] : '')
+                                . $str_legacy_php_note;
+                        }
+
                         $ar_queries[] = gw_sql_replace($q_phrase, $tbl_pages_phrase);
                     }
                     break;
 
-                case 'page_php_1':
-                case 'page_php_2':
-                    $q_page[$page_node_tag] = isset($xml_page_node['value'])
+                case 'page_handler':
+                    $raw_handler = isset($xml_page_node['value'])
                         ? $xml_page_node['value']
                         : $oDom->get_content($xml_page_node);
+                    $q_page['page_handler'] = gw_custom_page_normalize_handler($raw_handler);
+                    break;
+
+                case 'page_php_1':
+                    /* Map legacy bundled PHP snippets to built-in handlers; keep unrecognized code as a comment. */
+                    if (empty($q_page['page_handler'])) {
+                        $legacy_php = isset($xml_page_node['value'])
+                            ? $xml_page_node['value']
+                            : $oDom->get_content($xml_page_node);
+                        $q_page['page_handler'] = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
+                        if ($q_page['page_handler'] == '' && trim((string) $legacy_php) !== '') {
+                            $str_legacy_php_note = gw_custom_page_legacy_php_comment($legacy_php);
+                        }
+                    }
                     break;
             }
         }
@@ -240,6 +260,9 @@ if ($this->gw_this['vars']['post'] == '') {
 
         /* Custom pages are flat now. */
         $q_page['id_parent'] = 0;
+        $q_page['page_handler'] = isset($q_page['page_handler'])
+            ? gw_custom_page_normalize_handler($q_page['page_handler'])
+            : '';
 
         $ar_queries[] = gw_sql_replace($q_page, $tbl_pages);
         $cnt_pages++;

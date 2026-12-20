@@ -20,6 +20,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_settings_admin $this */
 $this->str .= $this->_get_nav();
 /* */
 if (!$this->gw_this['vars']['w1']) {

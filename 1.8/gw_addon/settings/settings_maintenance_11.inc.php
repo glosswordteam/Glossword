@@ -16,6 +16,7 @@ if (!defined('IN_GW')) {
     die('<!-- Not in App -->');
 }
 
+/** @var gw_addon_settings_admin $this */
 if (!$this->oSess->is('is-sys-mnt')) {
     http_response_code(403);
     $this->str .= $this->oL->m('reason_13');

@@ -106,6 +106,37 @@ class gwForms {
         $t = preg_replace("/_{2,}/" , "_", $t);
         return $t;
     }
+    /**
+     * Render a file field with a button and a file name in the interface language.
+     *
+     * The native control shows its text in the language of the operating system,
+     * so it stays in the form for keyboard use but is hidden visually.
+     *
+     * @return string
+     */
+    private function _file_picker()
+    {
+        $oL = $GLOBALS['oL'] ?? null;
+        $str_choose = is_object($oL) ? $oL->m('file_choose') : 'Choose file';
+        $str_none = is_object($oL) ? $oL->m('file_none') : 'No file chosen';
+        $tags = $this->tags['file'];
+        $tags['class'] = trim(($tags['class'] ?? '') . ' file-picker-input');
+        $tags['data-empty'] = $str_none;
+        $tags['onchange'] = 'this.parentNode.querySelector(\'.file-picker-name\').textContent'
+            . ' = this.files.length ? this.files[0].name : this.getAttribute(\'data-empty\')';
+        $id = (string) ($tags['id'] ?? '');
+
+        return '<span class="file-picker">'
+            . sprintf('<input%s />', $this->htmlParamValue($tags))
+            . '<label class="file-picker-button" for="' . gw_html_escape($id) . '">'
+            . '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"'
+            . ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            . '<path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M2.5 10v3.5h11V10"/></svg>'
+            . '<span>' . $str_choose . '</span></label>'
+            . '<span class="file-picker-name">' . $str_none . '</span>'
+            . '</span>';
+    }
+
     /** Render a form control using configured tag attributes. */
     public function field($formtype = 'input', $formname = '', $value = '', $textareaheight = 2, $array = '', $autofocus = 0)
     {
@@ -165,8 +196,7 @@ class gwForms {
                 {
                     $this->setTag($formtype, 'maxlength', $textareaheight);
                 }
-                $extras = $this->htmlParamValue($this->tags[$formtype]);
-                $str = sprintf('<input%s />', $extras);
+                $str = $this->_file_picker();
                 break;
             case "pass":
                 $this->setTag('input', 'name',  $formname);

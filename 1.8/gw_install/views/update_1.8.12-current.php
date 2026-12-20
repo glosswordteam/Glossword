@@ -16,7 +16,7 @@ if (!defined('IN_GW')) {
 
 // Only approve the next patch after the last reviewed source. Bumping the file
 // version alone must never approve a transition with unknown data changes.
-$sources = ['1.8.12', '1.8.13', '1.8.14', '1.8.15'];
+$sources = ['1.8.12', '1.8.13', '1.8.14', '1.8.15', '1.8.16'];
 $last_source = explode('.', end($sources));
 $last_source[2] = (int) $last_source[2] + 1;
 $target = $this->g('version');
@@ -187,7 +187,7 @@ try {
             . '<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)"'
             . ' title="' . $show_password . '" aria-label="' . $show_password . '" aria-pressed="false"'
             . ' data-input-id="upgrade-password" data-label-show="' . $show_password . '" data-label-hide="' . $hide_password . '">'
-            . '&#128065;</button></span></label></fieldset>');
+            . self::PASSWORD_TOGGLE_ICON . '</button></span></label></fieldset>');
         $this->oTpl->addVal('v:text_after', '<div class="center"><button type="submit" class="submitok"'
             . ' name="upgrade_login" value="1">' . $escape($this->oTkit->_(20085)) . '</button></div></form>');
         return;
@@ -279,6 +279,27 @@ try {
         $row = $result ? $result->row_array() : [];
         return ($row['Field'] ?? '') === 'flag_code';
     };
+    $has_captcha_token_column = static function ($connection) use ($table) {
+        $result = $connection->query('SHOW COLUMNS FROM ' . $table('captcha') . " LIKE 'token'");
+        $row = $result ? $result->row_array() : [];
+        return ($row['Field'] ?? '') === 'token';
+    };
+    // A CAPTCHA code is accepted only together with the token of its image.
+    $apply_captcha_schema = static function ($connection) use ($table, $has_captcha_token_column, $fail, $t) {
+        if ($has_captcha_token_column($connection)) {
+            return;
+        }
+        // Old codes have no token and can no longer be accepted.
+        $connection->query('DELETE FROM ' . $table('captcha'), false, false);
+        $connection->query(
+            'ALTER TABLE ' . $table('captcha') . " ADD COLUMN `token` char(32) NOT NULL DEFAULT '', ADD KEY `token` (`token`)",
+            false,
+            false
+        );
+        if (!$has_captcha_token_column($connection)) {
+            $fail($t->_(20122));
+        }
+    };
     $column_exists = static function ($connection, $quoted_table, $column) {
         $result = $connection->query('SHOW COLUMNS FROM ' . $quoted_table . " LIKE '" . $column . "'");
         if ($result === false || $result === true) {
@@ -286,6 +307,77 @@ try {
         }
         $row = $result->row_array();
         return ($row['Field'] ?? '') === $column;
+    };
+    $pages_schema_ready = static function ($connection) use ($table, $column_exists) {
+        $pages_table = $table('pages');
+        return $column_exists($connection, $pages_table, 'page_handler')
+            && !$column_exists($connection, $pages_table, 'page_php_1')
+            && !$column_exists($connection, $pages_table, 'page_php_2');
+    };
+    // 1.8.17: replace custom page PHP columns with a fixed allowlist handler identifier.
+    $apply_pages_schema = static function ($connection) use ($table, $column_exists, $pages_schema_ready, $fail, $t) {
+        if ($pages_schema_ready($connection)) {
+            return;
+        }
+        // Reuse the application-side legacy snippet mapping so updater and
+        // XML import produce identical handlers.
+        require_once __DIR__ . '/../../inc/func.browse.inc.php';
+        require_once __DIR__ . '/../../inc/func.sql.inc.php';
+        $pages_table = $table('pages');
+        $pages_phrase_table = $table('pages_phrase');
+        if (!$column_exists($connection, $pages_table, 'page_handler')) {
+            $connection->query(
+                'ALTER TABLE ' . $pages_table . " ADD COLUMN `page_handler` varchar(32) NOT NULL DEFAULT '' AFTER `page_uri`",
+                false,
+                false
+            );
+        }
+        if ($column_exists($connection, $pages_table, 'page_php_1')) {
+            $rows = $connection->query('SELECT `id_page`, `page_php_1`, `page_handler` FROM ' . $pages_table);
+            if ($rows === false) {
+                $fail($t->_(20123));
+            }
+            foreach ($rows->result_array() as $page_row) {
+                if (($page_row['page_handler'] ?? '') !== '') {
+                    continue;
+                }
+                // Snippets saved through the admin form carry legacy escaping
+                // of underscores, which the installer driver does not strip.
+                $legacy_php = trim(gw_db_legacy_decode((string) ($page_row['page_php_1'] ?? '')));
+                $handler = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
+                if ($handler !== '') {
+                    $result = $connection->query(
+                        'UPDATE ' . $pages_table . ' SET `page_handler` = ? WHERE `id_page` = ?',
+                        [$handler, (int) $page_row['id_page']],
+                        false
+                    );
+                    if ($result === false) {
+                        // Do not drop the source column until every row is migrated.
+                        $fail($t->_(20123));
+                    }
+                } elseif ($legacy_php !== '') {
+                    // Arbitrary legacy PHP can no longer run. Keep the snippet
+                    // as a comment in the page content so it is not lost silently.
+                    $result = $connection->query(
+                        'UPDATE ' . $pages_phrase_table . ' SET `page_content` = CONCAT(`page_content`, ?)'
+                        . ' WHERE `id_page` = ?',
+                        [gw_custom_page_legacy_php_comment($legacy_php), (int) $page_row['id_page']],
+                        false
+                    );
+                    if ($result === false) {
+                        // Do not drop the source column until every row is migrated.
+                        $fail($t->_(20123));
+                    }
+                }
+            }
+            $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_1`', false, false);
+        }
+        if ($column_exists($connection, $pages_table, 'page_php_2')) {
+            $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_2`', false, false);
+        }
+        if (!$pages_schema_ready($connection)) {
+            $fail($t->_(20123));
+        }
     };
     $quoted_table_name = static function ($name) use ($fail, $t) {
         $name = str_replace('\\_', '_', $name);
@@ -436,8 +528,60 @@ try {
         'SELECT id_theme FROM ' . $table('theme') . ' WHERE id_theme = ?',
         ['intelligence']
     )->row_array();
-    $complete = $source === $target && $status_ready && $has_intelligence() && $this->refresh_gw_admin_search_theme();
-    $finalize_statuses_and_themes = function () use ($query, $table, $quoted_table_name, $has_intelligence, $fail, $t): void {
+    $complete = $source === $target && $status_ready && $has_captcha_token_column($db)
+        && $pages_schema_ready($db) && $has_intelligence()
+        && $this->refresh_gw_admin_search_theme();
+    // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
+    // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
+    // A template without an XHTML DOCTYPE keeps its prologue.
+    $xhtml_to_html5 = static function (string $html): string {
+        $doctype = '/<!DOCTYPE\s+html\s+PUBLIC\s+"-\/\/W3C\/\/DTD XHTML[^>]*>/i';
+        if (preg_match($doctype, $html)) {
+            $html = preg_replace('/^\s*<\?xml\b[^>]*\?>\s*/i', '', $html, 1);
+            $html = preg_replace($doctype, '<!doctype html>', $html, 1);
+            $html = preg_replace_callback('/<html\b[^>]*>/i', static function (array $m): string {
+                $tag = preg_replace('/\s+xmlns\s*=\s*"http:\/\/www\.w3\.org\/1999\/xhtml"/i', '', $m[0]);
+                // Keep an existing `lang` attribute; otherwise rename `xml:lang` to `lang`.
+                return preg_match('/\slang\s*=/i', $tag)
+                    ? preg_replace('/\s+xml:lang\s*=\s*"[^"]*"/i', '', $tag)
+                    : preg_replace('/\sxml:lang(\s*=)/i', ' lang$1', $tag);
+            }, $html, 1);
+        }
+        // Footer link of the bundled themes: the validator checks HTML now. Keys may be stored legacy-encoded.
+        return preg_replace(
+            '/(\{href:valid\\\\?_xhtml\}\x27\);return false">)XHTML(<\/a>)/',
+            '$1HTML$2',
+            $html
+        );
+    };
+    $convert_theme_templates = static function (int $now) use ($query, $table, $xhtml_to_html5): void {
+        $rows = $query(
+            'SELECT id, settings_value FROM ' . $table('theme_settings')
+            . ' WHERE settings_value LIKE ? OR settings_value LIKE ?',
+            ['%DTD XHTML%', '%>XHTML</a>%']
+        )->result_array();
+        foreach ($rows as $row) {
+            $value = $xhtml_to_html5((string) $row['settings_value']);
+            if ($value === $row['settings_value']) {
+                continue;
+            }
+            // Reset the compiled code so the template is compiled again.
+            $query(
+                'UPDATE ' . $table('theme_settings') . ' SET settings_value = ?, date_modified = ?,'
+                . ' date_compiled = 0, code = ?, code_i = ? WHERE id = ?',
+                [$value, $now, '', '', (int) $row['id']],
+                false
+            );
+        }
+    };
+    $finalize_statuses_and_themes = function () use (
+        $query,
+        $table,
+        $quoted_table_name,
+        $convert_theme_templates,
+        $fail,
+        $t
+    ): void {
         // Match the maintenance recount: scheduled terms do not count before their publication date.
         $now = $this->g('time_gmt');
         $cutoff = $now - $now % 60;
@@ -454,14 +598,29 @@ try {
             );
         }
 
-        if (!$has_intelligence() && !$this->import_visual_themes_file(
-            __DIR__ . '/../xml/visual-themes_intelligence_2026-12[Dec]-15.xml'
-        )) {
+        // The bundled theme is re-imported unconditionally; the import is
+        // idempotent and replaces the stored theme with the release copy.
+        if (!$this->import_visual_themes_file(__DIR__ . '/../xml/visual-themes_intelligence_2026-12[Dec]-15.xml')) {
             $fail($t->_(20111));
         }
         if (!$this->refresh_gw_admin_search_theme(true)) {
             $fail($t->_(20106));
         }
+        $convert_theme_templates($now);
+        // 1.8.17: the XHTML Content-Type option was removed. Keys may be stored legacy-encoded.
+        $query(
+            'DELETE FROM ' . $table('settings') . ' WHERE settings_key IN (?, ?)',
+            ['is_use_xhtml', 'is\\_use\\_xhtml'],
+            false
+        );
+        // 1.8.17: the e-mail subject prefix carries its own separator and mail code no longer adds a space.
+        // Store the space in a prefix that has none, so existing subjects keep it. Keys may be stored legacy-encoded.
+        $query(
+            'UPDATE ' . $table('settings') . " SET settings_val = CONCAT(settings_val, ' ')"
+            . " WHERE settings_key IN (?, ?) AND settings_val <> '' AND settings_val NOT LIKE '% '",
+            ['mail_subject_prefix', 'mail\\_subject\\_prefix'],
+            false
+        );
     };
     $reindex_search_index = static function (int $cursor) use ($query, $table): array {
         require_once __DIR__ . '/../../lib/class.case.php';
@@ -539,16 +698,18 @@ try {
     }
     if ($post && !$complete) {
         if ($source === $target) {
-            if (!$status_ready) {
-                $ddl = $this->_init_db($params);
-                try {
+            $ddl = $this->_init_db($params);
+            try {
+                if (!$status_ready) {
                     $apply_status_schema($ddl);
                     if (!$status_schema_ready($ddl)) {
                         $fail($t->_(20108));
                     }
-                } finally {
-                    $ddl->close();
                 }
+                $apply_captcha_schema($ddl);
+                $apply_pages_schema($ddl);
+            } finally {
+                $ddl->close();
             }
             $finalize_statuses_and_themes();
             $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
@@ -578,6 +739,8 @@ try {
                         $fail($t->_(20110));
                     }
                 }
+                $apply_captcha_schema($ddl);
+                $apply_pages_schema($ddl);
             } finally {
                 $ddl->close();
             }
@@ -618,6 +781,17 @@ try {
                 $message = $t->_(20120);
             }
         } else {
+            // A resumed run can reach this final step from saved progress
+            // without ever passing the pages schema step. Apply it here so
+            // completion never records the version with the schema missing.
+            if (!$pages_schema_ready($db)) {
+                $ddl = $this->_init_db($params);
+                try {
+                    $apply_pages_schema($ddl);
+                } finally {
+                    $ddl->close();
+                }
+            }
             if ($password_column($db) < 255) {
                 $fail($t->_(20114));
             }

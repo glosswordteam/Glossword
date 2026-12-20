@@ -237,6 +237,7 @@ function gw_backup()
 /* Script action below */
 global $gw_cnt_dicts;
 $int_pbar = 0;
+/** @var gw_addon_settings_admin $this */
 $gw_cnt_dicts = sizeof($this->gw_this['ar_dict_list']);
 
 $str_proc = '';

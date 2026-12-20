@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['2_page_topic_browse'] = 'თემების სია';
 $lang['3_undertopic'] = 'მშობელი თემა';

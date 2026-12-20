@@ -683,7 +683,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 	{
 		return $this->make_see($fieldname, $ar);
 	}
-	/** Render a cross-reference field in the definition grid. */
+	/** Render a cross-reference field (synonyms, see also, antonyms) in the definition grid. */
 	public function make_see($fieldname, $ar = [])
 	{
 		global $oFunc;
@@ -704,7 +704,8 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			'textarea',
 			'placeholder',
 			($fieldname == 'syn') ? $this->oL->m('term_synonyms_placeholder') :
-				(($fieldname == 'see') ? $this->oL->m('term_see_also_placeholder') : '')
+				(($fieldname == 'see') ? $this->oL->m('term_see_also_placeholder') :
+					(($fieldname == 'antonym') ? $this->oL->m('term_antonyms_placeholder') : ''))
 		);
 		/* */
 		$tmp['isLink'] = 0;
@@ -790,7 +791,7 @@ $tmp['strform'] .= '/*]]>*/</script>';
 		$tmp['strform'] .= '</td></tr>';
 		return $tmp['strform'];
 	}
-	/** Render multiline usage examples in a single grid cell. */
+	/** Render multiline usage examples or transcription in a single grid cell, with a field-specific placeholder. */
 	public function make_set_array2textarea($fieldname, $ar = [])
 	{
 		global $oFunc; /* getFormHeight */
@@ -851,11 +852,17 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			$tmp['strform'] .= $oFieldExt->get_js($fieldname, $ar['elK']);
 			$tmp['strform'] .= $oFieldExt->get_html($fieldname, $ar['elK']);
 		}
+		if ($fieldname == 'trsp') {
+			$this->setTag('textarea', 'placeholder', $this->oL->m('term_transcription_placeholder'));
+		} elseif ($fieldname == 'usg') {
+			$this->setTag('textarea', 'placeholder', $this->oL->m('term_usage_placeholder'));
+		}
 		$tmp['strform'] .= $this->field('textarea',
 								$input_name,
 								gw_fix_db_to_field($tmp['str']),
 								(intval($tmp['intFormHeight'] / 2) + 1)
 							);
+		$this->setTag('textarea', 'placeholder', '');
 		$tmp['strform'] .= '</td>';
 		$tmp['strform'] .= '</tr>';
 		return $tmp['strform'];

@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 }
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_menumanager_admin $this */
 $this->gw_this['vars']['w1'] = 'secondary';
 /* */
 $this->str .= $this->_get_nav();

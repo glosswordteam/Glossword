@@ -19,6 +19,7 @@ if (!defined('IN_GW')) {
 
 
 /* */
+/** @var gw_addon_topic_admin $this */
 $this->str .= $this->_get_nav();
 
 

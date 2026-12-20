@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_custom_pages_admin $this */
 $this->str .= $this->_get_nav();
 
 /* Wrap text into XML CDATA and split forbidden CDATA terminator. */
@@ -89,20 +90,19 @@ if (!isset($this->gw_this['vars']['arPost']['fmt'])) {
 
     foreach ($ar_sql as $ar_page) {
         $id_page = (int) $ar_page['id_page'];
-        $page_php_1 = $ar_page['page_php_1'];
-        $page_php_2 = $ar_page['page_php_2'];
+        $page_handler = isset($ar_page['page_handler'])
+            ? gw_custom_page_normalize_handler($ar_page['page_handler'])
+            : '';
 
         unset($ar_page['id_page']);
         unset($ar_page['id_parent']);
-        unset($ar_page['page_php_1']);
-        unset($ar_page['page_php_2']);
+        unset($ar_page['page_handler']);
 
         $xml .= CRLF . '<custom_page id="' . $id_page . '">';
 
         /* Serialize page parameters except legacy nested parent link. */
         $xml .= CRLF . "\t" . '<parameters>' . $cdata(serialize($ar_page)) . '</parameters>';
-        $xml .= CRLF . "\t" . '<page_php_1>' . $cdata($page_php_1) . '</page_php_1>';
-        $xml .= CRLF . "\t" . '<page_php_2>' . $cdata($page_php_2) . '</page_php_2>';
+        $xml .= CRLF . "\t" . '<page_handler>' . $cdata($page_handler) . '</page_handler>';
 
         /* Export page phrases. */
         $xml .= CRLF . "\t" . '<entry>';

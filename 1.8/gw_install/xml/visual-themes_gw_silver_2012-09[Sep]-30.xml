@@ -5,7 +5,7 @@
  theme_author="Glossword Team"
  theme_email="team@glossword.biz"
  theme_url="https://github.com/glosswordteam/Glossword"
- version="1.8.16">
+ version="1.8.17">
 	<group id="settings">
 		<setting key="color_1"><![CDATA[#FFF]]></setting>
 		<setting key="color_2"><![CDATA[#F9FAF8]]></setting>
@@ -49,9 +49,8 @@
 		<setting key="txt_linkmarker"><![CDATA[<span class="linkmark">&#9654;</span>]]></setting>
 		<setting key="txt_linkmarker_ext"><![CDATA[<span class="linkmark">&#9655;</span>]]></setting>
 		<setting key="txt_virtual_keyboard"><![CDATA[<img alt="" height="24" src="{v:path_img}/vkb2.png" width="32" />]]></setting>
-		<setting key="tpl_header_index"><![CDATA[<?xml version="1.0" encoding="{v:charset}"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html dir="{v:text_direction}" xml:lang="{v:language}" xmlns="http://www.w3.org/1999/xhtml">
+		<setting key="tpl_header_index"><![CDATA[<!doctype html>
+<html dir="{v:text_direction}" lang="{v:language}">
 <head>
 <title>{v:html_title}</title>
 <meta content="{v:content_type}; charset={v:charset}" http-equiv="Content-Type" />
@@ -229,7 +228,7 @@
 <td style="text-align:center">
 
 <!-- custom_vars.php -->
-<a href="#" onclick="nw('{href:valid_xhtml}');return false">XHTML</a> |
+<a href="#" onclick="nw('{href:valid_xhtml}');return false">HTML</a> |
 <a href="#" onclick="nw('{href:valid_css}');return false">CSS</a>
 {block:counter_links}
 
@@ -444,9 +443,8 @@
 {v:defn}
 
 </div></div>]]></setting>
-		<setting key="tpl_header_print"><![CDATA[<?xml version="1.0" encoding="{v:charset}"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html dir="{v:text_direction}" xml:lang="{v:language}" xmlns="http://www.w3.org/1999/xhtml">
+		<setting key="tpl_header_print"><![CDATA[<!doctype html>
+<html dir="{v:text_direction}" lang="{v:language}">
 <head>
 <title>{v:html_title} - {l:print_version}</title>
 <meta content="{v:content_type}; charset={v:charset}" http-equiv="Content-Type" />
@@ -516,9 +514,8 @@
 {block:page_content}
 
 </div></div>]]></setting>
-		<setting key="tpl_header"><![CDATA[<?xml version="1.0" encoding="{v:charset}"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<html dir="{v:text_direction}" xml:lang="{v:language}" xmlns="http://www.w3.org/1999/xhtml">
+		<setting key="tpl_header"><![CDATA[<!doctype html>
+<html dir="{v:text_direction}" lang="{v:language}">
 <head>
 <title>{v:html_title}</title>
 <meta content="{v:content_type}; charset={v:charset}" http-equiv="Content-Type" />
@@ -636,7 +633,7 @@
 <td style="text-align:center">
 
 <!-- custom_vars.php -->
-<a href="#" onclick="nw('{href:valid_xhtml}');return false">XHTML</a> |
+<a href="#" onclick="nw('{href:valid_xhtml}');return false">HTML</a> |
 <a href="#" onclick="nw('{href:valid_css}');return false">CSS</a>
 {block:counter_links}
 

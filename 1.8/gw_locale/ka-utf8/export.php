@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['select_format'] = 'აირჩიეთ მონაცემთა ფორმატი';
 $lang['dictdump_split'] = 'სტრიქონების დაყოფა';

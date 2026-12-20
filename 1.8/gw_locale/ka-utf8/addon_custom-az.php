@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1293'] = 'ნაგულისხმევი დალაგების რიგი';
 $lang['1292'] = 'ასო';

@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 
 $table_name = gw_get_tbl_name('custom_az_profiles');
 
+/** @var gw_addon_custom_az_admin $this */
 $this->str .= '<table cellpadding="0" cellspacing="0" width="100%" border="0">';
 $this->str .= '<tbody><tr>';
 $this->str .= '<td style="width:' . $this->left_td_width . ';background:' . $this->ar_theme['color_2'] . ';vertical-align:top">';

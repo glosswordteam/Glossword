@@ -23,6 +23,11 @@ if (!defined('IN_GW')) {
 class gw_mini_site
 {
     /**
+     * Icon of the "Show password" button: an eye drawn in the current text color.
+     */
+    public const PASSWORD_TOGGLE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+
+    /**
      * @var object
      */
     public $oTkit;
@@ -726,19 +731,18 @@ class gw_mini_site
                         }
                         break;
 
+                    case 'page_handler':
+                        $page_row['page_handler'] = (string) $page_item['value'];
+                        break;
+
                     default:
-                        /* page_php_1, page_php_2 */
-                        $page_row[$page_item['tag']] = $page_item['value'];
+                        /* Ignore unknown or legacy tags */
                         break;
                 }
             }
 
-            if (!isset($page_row['page_php_1'])) {
-                $page_row['page_php_1'] = '';
-            }
-
-            if (!isset($page_row['page_php_2'])) {
-                $page_row['page_php_2'] = '';
+            if (!isset($page_row['page_handler'])) {
+                $page_row['page_handler'] = '';
             }
 
             /* Imported by admin */
@@ -834,7 +838,7 @@ class gw_mini_site
     }
 
     /**
-     * Verify or refresh the bundled `gw_admin` header, search templates, and assets (including the logo).
+     * Verify or refresh the bundled `gw_admin` header, footer, login, search templates, and assets (including the logo).
      *
      * @param bool $write Apply changes rather than checking for drift.
      * @return bool True when the selected templates and assets match.
@@ -844,7 +848,7 @@ class gw_mini_site
         $xml_path = __DIR__ . '/../xml/visual-themes_gw_admin_2012-09[Sep]-30.xml';
         $target_keys = [
             'binary' => ['admin.css', 'bg_logo.jpg', 'scripts.js', 'style.css'],
-            'settings' => ['tpl_header_adm', 'tpl_index_adm', 'tpl_search_results_adm'],
+            'settings' => ['tpl_footer_adm', 'tpl_header_adm', 'tpl_index_adm', 'tpl_login', 'tpl_search_results_adm'],
         ];
 
         if (!is_file($xml_path)) {

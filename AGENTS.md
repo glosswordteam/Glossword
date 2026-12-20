@@ -25,11 +25,13 @@ latest-release badge for this purpose: it can show a different branch's release.
 ## Agent Response Rules
 
 - Respond to the user in Russian unless explicitly asked otherwise.
-- Keep code comments in English.
+- Keep code comments, commit messages, and Pull Request titles/descriptions in English.
+- Do not track or commit files from `/docs/` into git (the directory is ignored for local notes).
 - When analyzing code, explain risks, edge cases, and possible decomposition.
 - Prefer minimal, localized, and backward-compatible changes over broad rewrites.
 - Preserve existing project conventions unless the task explicitly requires changing them.
 - For Glossword commits, use only `glosswordteam <team@glossword.biz>` as both author and committer. Verify both identities before pushing.
+- Always run all available tests and checks independently before creating a Pull Request, including PHP syntax checks (`php -l`), functional/migration checks on the local Docker stack when relevant, and CI security checks (such as Semgrep from `.github/workflows/security.yml`). Do not open a PR until all checks pass.
 
 ---
 
@@ -156,6 +158,16 @@ If these areas are changed, there must be a clear reason such as protocol redesi
 - SQL queries must be compatible with MariaDB 11.8 and MySQL 8.
 - Inside loops over DB result rows, do **not** add redundant key existence checks for columns that are already selected by the query.
 - Preserve existing public API names, request keys, and protocol-level parameter names unless the task explicitly requires changing them.
+
+### Included Add-on Action Files
+
+- Action files in `1.8/gw_addon/<target>/` (for example `dicts_add.inc.php`) are included inside a method of the matching `gw_addon_*_admin` class declared in the same directory's `*_admin.php`.
+- Every included file in that context (including nested includes such as `settings_maintenance_*.inc.php`, `terms/export-*/index.inc.php`, and `users_edit-own.inc.php`) must declare the type of `$this` at the top of the file, right after the `IN_GW` guard and the `Included from $oAddonAdm->alpha();` comment:
+  ```php
+  /** @var gw_addon_dicts_admin $this */
+  ```
+- Keep the annotation at the top of the file so code added later is also covered; do not place it in the middle of the file.
+- Use the class declared in the matching `*_admin.php`. Some class names differ from the directory name: `topics` → `gw_addon_topic_admin`, `virtual-keyboards` → `gw_addon_vkbd_admin`, `visual-themes` → `gw_addon_visual_themes_admin`.
 
 ### `$this->gw_this` Structure
 

@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_settings_admin $this */
 $this->str .= $this->_get_nav();
 /* */
 
@@ -70,7 +71,6 @@ if ($this->gw_this['vars']['post'] == '') {
         'is_log_ref',
         'is_log_mail',
         'is_show_topic_descr',
-        'is_use_xhtml',
         'is_mod_rewrite',
         'is_sitemap',
     ];

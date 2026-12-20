@@ -83,7 +83,8 @@ $sys['filters_defn'] = ['gw_text_smooth_defn', 'gw_autolinks'];
 
 $oTpl->addVal('path_img_www', $sys['server_dir'] . '/' . $sys['path_img_www']);
 $oTpl->addVal('url:dev', $oFunc->text_mailto($oHtml->a('mailto:tty01@rambler.ru', '<span id="urldev"></span>')) . '<script type="text/javascript">/*<![CDATA[*/DOM_make_mailto(\'urldev\', \'' . 'Студия Дмитрия Шильникова' . '\');/*]]>*/</script>');
-$oTpl->addVal('href:valid_xhtml', 'http://validator.w3.org/check?uri=' . $sys['server_proto'] . $sys['server_host'] . urlencode(GW_REQUEST_URI) . ';ss=1');
+/* The `href:valid_xhtml` key is kept for custom themes; the link opens the HTML5 validator */
+$oTpl->addVal('href:valid_xhtml', 'https://validator.w3.org/nu/?doc=' . urlencode($sys['server_proto'] . $sys['server_host'] . GW_REQUEST_URI));
 $oTpl->addVal('href:valid_css', 'http://jigsaw.w3.org/css-validator/validator?uri=' . urlencode($sys['path_index_full']) . '&amp;warning=2&amp;profile=css2&amp;usermedium=all');
 $oTpl->addVal('href:feedback', $oHtml->url_normalize($sys['server_dir'] . '/index.php?a=viewpage&amp;id=1'));
 $oTpl->addVal('url:feedback', $oHtml->a($sys['server_dir'] . '/index.php?a=viewpage&amp;id=1', $oL->m('web_m_fb')));

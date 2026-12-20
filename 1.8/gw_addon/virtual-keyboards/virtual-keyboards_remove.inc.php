@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 $ar_query = [];
 
+/** @var gw_addon_vkbd_admin $this */
 if (!$this->gw_this['vars']['isConfirm']) {
     /* Deletion must be confirmed */
     return;

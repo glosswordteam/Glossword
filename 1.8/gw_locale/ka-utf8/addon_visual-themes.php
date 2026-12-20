@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1148'] = 'ახალი ვიზუალური თემის შექმნა';
 $lang['1147'] = 'თემასთან გაერთიანება';

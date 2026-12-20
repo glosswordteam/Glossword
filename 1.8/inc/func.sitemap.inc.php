@@ -107,7 +107,7 @@ function gw_sitemap_get_dicts()
 /**
  * Return active custom pages with the page ID used in URLs.
  *
- * Pages that redirect to another URL from their PHP code are skipped.
+ * Pages whose handler redirects to another URL are skipped.
  *
  * @return array Pages by ID: `id` (URL value), `date_modified`.
  */
@@ -118,8 +118,8 @@ function gw_sitemap_get_pages()
     /* A page has a title per language; links use the title in the default language */
     $ar_pages = [];
     foreach ($oDb->sqlExec($oSqlQ->getQ('get-sitemap-pages')) as $arV) {
-        /* A page whose PHP code redirects (such as Login) has no content of its own */
-        if (stripos($arV['page_php_1'], 'gwtk_header(') !== false) {
+        /* A page that redirects (such as Login) has no content of its own */
+        if ($arV['page_handler'] === 'redirect-admin') {
             continue;
         }
         if (!isset($ar_pages[$arV['id_page']]) || ($arV['id_lang'] == $sys['locale_name'])) {

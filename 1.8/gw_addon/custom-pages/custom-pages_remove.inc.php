@@ -20,6 +20,7 @@ if (!defined('IN_GW')) {
 
 $ar_queries = [];
 
+/** @var gw_addon_custom_pages_admin $this */
 if (!$this->gw_this['vars']['isConfirm']) {
     /* Deletion must be confirmed. */
     return;

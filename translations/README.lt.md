@@ -10,8 +10,8 @@ Glossword – nemokama, savarankiškai talpinama programa daugiakalbiams
 Žiniatinklio administravimo skydelyje galima tvarkyti terminus, temas ir
 vertimus bei keisti svetainės išvaizdą naudojant vizualines temas.
 
-- Naujausia laida: [1.8.16](https://github.com/glosswordteam/Glossword/releases/tag/1.8.16)
-- Atsisiųsti išeities kodą: [1.8.16 ZIP archyvas](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.16.zip)
+- Naujausia laida: [1.8.17](https://github.com/glosswordteam/Glossword/releases/tag/1.8.17)
+- Atsisiųsti išeities kodą: [1.8.17 ZIP archyvas](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.17.zip)
 
 Išeities kodo archyve yra visa saugykla. Atskira programa yra kataloge
 `1.8/`; įkelkite šio katalogo **turinį** į savo svetainės dokumentų šakninį
@@ -29,7 +29,7 @@ Reikalavimai
 Diegimas
 --------
 
-1. Atsisiųskite ir išskleiskite [naujausios laidos išeities kodo archyvą](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.16.zip).
+1. Atsisiųskite ir išskleiskite [naujausios laidos išeities kodo archyvą](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.17.zip).
 2. Įkelkite katalogo `1.8/` turinį į svetainės dokumentų šakninį katalogą.
    Nepaverskite saugyklos šakninio katalogo vieša svetaine.
 3. Sukurkite tuščią MySQL duomenų bazę ir naudotoją, turintį teisę kurti bei
@@ -48,14 +48,14 @@ režimą. Kol vedlys atrakintas, leiskite juo naudotis tik operatoriui.
 Glossword nekuria atsarginių kopijų ir jų nereikalauja. Atsarginėmis kopijomis
 ir atkūrimu operatorius rūpinasi už programos ribų pasirinktomis priemonėmis.
 
-1.8.16 diegimo vedlys gali tiesiogiai atnaujinti **1.8.12**, **1.8.13**,
-**1.8.14** ir **1.8.15**. Jis patikrina duomenų bazės schemą ir atlieka tik
+1.8.17 diegimo vedlys gali tiesiogiai atnaujinti **1.8.12**, **1.8.13**,
+**1.8.14**, **1.8.15** ir **1.8.16**. Jis patikrina duomenų bazės schemą ir atlieka tik
 trūkstamus pakeitimus:
 
-1. Įkelkite 1.8.16 failus, išsaugodami `db_config.php` ir savo failus.
+1. Įkelkite 1.8.17 failus, išsaugodami `db_config.php` ir savo failus.
 2. Ištrinkite `gw_temp/install_lock.txt`.
 3. Atidarykite `gw_install/index.php` ir paleiskite
-   **Update from 1.8.12 to 1.8.16**. Paraginti prisijunkite administratoriaus
+   **Update from 1.8.12 to 1.8.17**. Paraginti prisijunkite administratoriaus
    paskyra ir tęskite, kol vedlys praneš apie pabaigą. Kol atnaujinimas
    nebaigtas, duomenų bazės versija nesikeičia ir programa nepaleidžiama.
    Atnaujinimui nutrūkus, vėl atidarykite vedlį ir tęskite nuo išsaugoto
@@ -66,8 +66,8 @@ trūkstamus pakeitimus:
    duomenų bazę, ir failus.
 
 Atnaujinant iš **1.8.12**, vedlys vizualines temas importuoja iš naujo, todėl
-jų pakeitimai perrašomi. Atnaujinant iš **1.8.13**, **1.8.14** arba **1.8.15**,
-vedlys automatiškai importuoja kartu tiekiamą temą „Intelligence“
+jų pakeitimai perrašomi. Atnaujinant iš **1.8.13**, **1.8.14**, **1.8.15** arba
+**1.8.16**, vedlys automatiškai importuoja kartu tiekiamą temą „Intelligence“
 (`intelligence`), jei jos dar nėra duomenų bazėje. Esamos viešosios temos
 išsaugomos, o aktyvi tema nekeičiama. Taip pat atnaujinami kartu tiekiami
 `gw_admin` šablonai ir ištekliai.
@@ -84,7 +84,7 @@ Nukopijuokite reikiamus scenarijus nurodyta tvarka į `gw_install/views/`.
 Prieš kiekvieną atnaujinimą pašalinkite `gw_temp/install_lock.txt`, atidarykite
 `gw_install/index.php` ir paleiskite kitą atnaujinimą. Pasiekę 1.8.12,
 pašalinkite nukopijuotus scenarijus ir paleiskite atnaujinimą iš 1.8.12 į
-1.8.16.
+1.8.17.
 
 Pagalba ir pritaikymas
 ---------------------
@@ -95,7 +95,7 @@ Nurodykite Glossword, PHP ir MySQL versijas, problemos atkūrimo veiksmus ir
 reikšmingus klaidos pranešimus. Neskelbkite slaptažodžių, duomenų bazės
 prisijungimo duomenų ar kitos privačios informacijos.
 
-Šios versijos pakeitimus rasite [1.8.16 laidos pastabose](https://github.com/glosswordteam/Glossword/releases/tag/1.8.16).
+Šios versijos pakeitimus rasite [1.8.17 laidos pastabose](https://github.com/glosswordteam/Glossword/releases/tag/1.8.17).
 
 Vietinė plėtra naudojant Docker
 -------------------------------
@@ -220,7 +220,7 @@ Tada dar kartą paleiskite diegimo vedlį, kaip aprašyta skyriuje [Pirmasis pal
 | Failas | Paskirtis |
 |---|---|
 | `docker-compose.yml` | Paslaugos, prievadai, prisijungimo duomenys ir MariaDB tomas |
-| `Dockerfile` | PHP atvaizdas: `php:8.5.13-apache` su `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
+| `Dockerfile` | PHP atvaizdas: `php:8.5.14-apache` su `mysqli`, `gd`, `mbstring`, `xmlreader`, `intl` |
 | `entrypoint.sh` | Suteikia rašymo teises `gw_temp/`, `gw_install/temp/` ir `db_config.php`, tada paleidžia Apache |
 | `docker/php.ini` | PHP nustatymai, kopijuojami į atvaizdą (pakeitus reikia atkurti) |
 | `docker/000-default.conf` | Apache virtualusis kompiuteris; blokuoja HTTP prieigą prie žurnalų, SQL talpyklos ir atsarginių kopijų |

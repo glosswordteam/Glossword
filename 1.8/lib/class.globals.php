@@ -102,6 +102,17 @@ if (!class_exists('gw_register_globals')) {
                 }
             }
 
+            /* 1.8.17: The e-mail subject prefix carries its own separator, so keep its trailing spaces */
+            if (
+                isset($tmp['arPost'])
+                && isset($_POST['arPost']['mail_subject_prefix'])
+                && is_string($_POST['arPost']['mail_subject_prefix'])
+            ) {
+                $tmp['arPost']['mail_subject_prefix'] = ltrim(
+                    str_replace(["\r", "\n"], '', $_POST['arPost']['mail_subject_prefix'])
+                );
+            }
+
             return $tmp;
         }
 

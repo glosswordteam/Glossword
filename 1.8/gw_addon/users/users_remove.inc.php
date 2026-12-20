@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_users_admin $this */
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !$this->gw_this['vars']['isConfirm']) {
     /* Deletion must be confirmed */
     return;

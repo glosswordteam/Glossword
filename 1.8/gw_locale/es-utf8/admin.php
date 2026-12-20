@@ -44,6 +44,8 @@ $lang['pass_current'] = 'Contraseña actual';
 $lang['2_page__'] = 'Inicio Panel de Control';
 $lang['securenote'] = 'Sólo para uso interno';
 $lang['tpl_cache_bytes'] = 'Caché de plantillas compiladas, bytes';
+$lang['password_show'] = 'Mostrar contraseña';
+$lang['password_hide'] = 'Ocultar contraseña';
 /**
  * The end of translation file.
  */

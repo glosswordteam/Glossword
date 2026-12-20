@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1350'] = 'ავტომატური შეტყობინება საიტიდან %s';
 $lang['mail_newuser_subj'] = 'კეთილი იყოს თქვენი მობრძანება საიტზე {SITENAME}';

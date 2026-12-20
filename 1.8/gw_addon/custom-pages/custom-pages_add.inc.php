@@ -16,6 +16,7 @@ if (!defined('IN_GW')) {
 }
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_custom_pages_admin $this */
 $this->str .= $this->_get_nav();
 
 $ar_pre = isset($this->gw_this['vars']['arPre']) ? $this->gw_this['vars']['arPre'] : null;
@@ -44,8 +45,7 @@ if ($this->gw_this['vars']['post'] == '') {
     $ar_parsed['id_parent'] = 0;
     $ar_parsed['page_icon'] = '';
     $ar_parsed['page_uri'] = 'page-' . (int)time();
-    $ar_parsed['page_php_1'] = '';
-    $ar_parsed['page_php_2'] = '';
+    $ar_parsed['page_handler'] = '';
 
     $is_first = 1;
 
@@ -59,12 +59,12 @@ if ($this->gw_this['vars']['post'] == '') {
 
     /* Editing tips */
     $ar_help_map = [
-        'dict_name' => 'tip028',
-        'announce'  => 'tip029',
-        '1058'      => 'tip030',
-        'keywords'  => 'tip007',
-        '1073'      => 'tip031',
-        '1059'      => 'tip032',
+        'dict_name'           => 'tip028',
+        'announce'            => 'tip029',
+        '1058'                => 'tip030',
+        'keywords'            => 'tip007',
+        '1073'                => 'tip031',
+        'custom_page_handler' => 'tip_custom_page_handler',
     ];
 
     $str_help = '<dl>';
@@ -103,8 +103,9 @@ if ($this->gw_this['vars']['post'] == '') {
         'page_icon'     => isset($ar_pre['page_icon']) ? (string)$ar_pre['page_icon'] : '',
         'page_uri'      => $page_uri,
         'id_user'       => $this->oSess->id_user,
-        'page_php_1'    => isset($ar_pre['page_php_1']) ? (string)$ar_pre['page_php_1'] : '',
-        'page_php_2'    => isset($ar_pre['page_php_2']) ? (string)$ar_pre['page_php_2'] : '',
+        'page_handler'  => isset($ar_pre['page_handler'])
+            ? gw_custom_page_normalize_handler($ar_pre['page_handler'])
+            : '',
         'date_modified' => $this->sys['time_now_gmt_unix'],
         'date_created'  => $this->sys['time_now_gmt_unix'],
     ];

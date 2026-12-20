@@ -17,6 +17,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_topic_admin $this */
 $this->str .= $this->_get_nav();
 
 $this->filename = 'gw_topics_map_' . date("Y-m[M]-d", $this->sys['time_now_gmt_unix']) . '.xml';

@@ -23,6 +23,7 @@ $ar_query = [];
 $is_mass_tx = false;
 #$this->sys['isDebugQ'] = 1;
 
+/** @var gw_addon_terms_admin $this */
 if (isset($this->gw_this['vars']['arPost']['is_all'])) {
     /* Check for permission */
     $sql_where = ($this->oSess->is('is-terms') ? '' : ' WHERE `id_user` = "' . (int) $this->oSess->user_get('id_user') . '"');

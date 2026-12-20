@@ -860,12 +860,20 @@ function gw_regex_url2($url)
         ) . '">' . $str_show . '</a>' . $url['end'];
 }
 
-/* Function to highlight words inside a text */
+/**
+ * Highlights words inside a text.
+ *
+ * @param string $t Text to highlight.
+ * @param string $q Query string with keywords and wildcards.
+ * @param string $encoding Character encoding (defaults to UTF-8).
+ * @return string Highlighted text with <strong> tags.
+ */
 function text_highlight($t, $q, $encoding = 'UTF-8')
 {
-#@header("content-type: text/html; charset=utf-8");
-    $t = strip_tags($t);
-    if ($q == '') {
+    $t = strip_tags((string) $t);
+    $q = (string) $q;
+
+    if ($t === '' || $q === '') {
         return $t;
     }
 
@@ -875,59 +883,68 @@ function text_highlight($t, $q, $encoding = 'UTF-8')
     $strong_start = '\x00';
     $strong_end   = '\x01';
 
-    $is_center = $is_left = 0;
-    $is_left   = preg_match("/^\*/", $q);
-    $is_right  = preg_match("/\*$/", $q);
-    $is_both   = preg_match("/^\*(.*?)\*$/", $q);
-    $is_center = (!$is_left && !$is_right) ? 1 : 0;
-    $is_both   = (!$is_center && preg_match("/\?/", $q)) ? 1 : $is_both;
+    $is_left   = str_starts_with($q, '*');
+    $is_right  = str_ends_with($q, '*');
+    $is_both   = $is_left && $is_right && strlen($q) >= 2;
+    $is_center = (!$is_left && !$is_right);
+    if (!$is_center && str_contains($q, '?')) {
+        $is_both = true;
+    }
 
-    $q        = str_replace("*", ' ', $q);
-    $q        = str_replace("?", ' ', $q);
+    $q        = str_replace(['*', '?'], ' ', $q);
     $ar_words = explode(' ', $q);
 
-    foreach ($ar_words as $k => $v) {
-        if ($v == '') {
+    $has_match = false;
+    foreach ($ar_words as $v) {
+        if ($v === '') {
             continue;
         }
-        $v = str_replace("/", ' ', $v);
-        $v = htmlspecialchars($v);
-        /* */
+        $v        = str_replace('/', ' ', $v);
+        $v        = htmlspecialchars($v);
+        $quoted_v = preg_quote($v, '/');
+
         if ($is_both) {
-            $t = preg_replace('#(' . preg_quote($v, '/') . ')#i', $strong_start . '\\1' . $strong_end, $t);
+            $pattern     = '#(' . $quoted_v . ')#i';
+            $replacement = $strong_start . '\\1' . $strong_end;
         } elseif ($is_center) {
-            $t = preg_replace(
-                '#(^|[\x09-\xff])(' . preg_quote($v, '/') . ')([\x09-\xff]|$)#iu',
-                '\\1' . $strong_start . '\\2' . $strong_end . '\\3',
-                $t
-            );
+            $pattern     = '#(^|[\x09-\xff])(' . $quoted_v . ')([\x09-\xff]|$)#iu';
+            $replacement = '\\1' . $strong_start . '\\2' . $strong_end . '\\3';
         } elseif ($is_right) {
-            $t = preg_replace(
-                '#(^|[\x09-\xff])(' . preg_quote($v, '/') . ')#iu',
-                '\\1' . $strong_start . '\\2' . $strong_end,
-                $t
-            );
+            $pattern     = '#(^|[\x09-\xff])(' . $quoted_v . ')#iu';
+            $replacement = '\\1' . $strong_start . '\\2' . $strong_end;
         } elseif ($is_left) {
-            $t = preg_replace(
-                '#(' . preg_quote($v, '/') . ')([\x09-\xff]|$)#iu',
-                $strong_start . '\\1' . $strong_end,
-                $t
-            );
+            $pattern     = '#(' . $quoted_v . ')([\x09-\xff]|$)#iu';
+            $replacement = $strong_start . '\\1' . $strong_end;
         } else {
-            $t = preg_replace('#(' . preg_quote($v, '/') . ')#i', $strong_start . '\\1' . $strong_end, $t);
+            $pattern     = '#(' . $quoted_v . ')#i';
+            $replacement = $strong_start . '\\1' . $strong_end;
+        }
+
+        $new_t = preg_replace($pattern, $replacement, $t);
+        if ($new_t !== null && $new_t !== $t) {
+            $t         = $new_t;
+            $has_match = true;
         }
     }
-    /* fix &#xn<span class="highlight">n</span>nn; */
-    preg_match_all('/&(#)?([0-9a-z="<>\/ ]+);/u', $t, $ar);
-    foreach ($ar[0] as $k => $v) {
-        $t = str_replace($v, strip_tags($v), $t);
-    }
-    $t = str_replace($strong_start, '<strong class="' . $classname . '">', $t);
-    $t = str_replace($strong_end, '</strong>', $t);
 
-#	prn_r( $ar );
-#	prn_r( $t, __LINE__ );
-    return $t;
+    if (!$has_match) {
+        return $t;
+    }
+
+    /* Fix &#xn<span class="highlight">n</span>nn; */
+    if (str_contains($t, '&') && str_contains($t, ';')) {
+        if (preg_match_all('/&(#)?([0-9a-z="<>\/ ]+);/u', $t, $ar)) {
+            foreach (array_unique($ar[0]) as $v) {
+                $t = str_replace($v, strip_tags($v), $t);
+            }
+        }
+    }
+
+    return str_replace(
+        [$strong_start, $strong_end],
+        ['<strong class="' . $classname . '">', '</strong>'],
+        $t
+    );
 }
 
 /* Clear value for a specified key, recursive */
@@ -986,7 +1003,7 @@ function gw_text_wildcards($text = '', $mode = 'none')
 /**
  * Generate a random readable string using a limited character set.
  *
- * Characters are picked by random_int() (CSPRNG), because the result is also
+ * Characters are picked by random_bytes() (CSPRNG), because the result is also
  * used for generated passwords and password reset keys. Note that the limited
  * character sets give low entropy for short strings.
  *
@@ -1002,42 +1019,52 @@ function gw_text_wildcards($text = '', $mode = 'none')
  */
 function gw_make_uid($prefix = '', $max_char = 8, $set = 0)
 {
-    $prefix   = (string)$prefix;
-    $max_char = (int)$max_char;
-    $set      = (int)$set;
-
-    if ($max_char <= 0) {
-        return '';
-    }
-
     /*
      * Exclude ambiguous symbols.
      * Group 1 excludes: 0, 1, l, I, Y, V, y, v
      * Group 2 excludes: a, c, e, o, p, x, A, C, E, H, O, K, M, P, X
      */
-    $char_sets = [
+    static $char_pools = [
+        0 => 'bdfghijkmnqrstuwzQWRUSDFGJLZN23456789',
         1 => 'bdfghijkmnqrstuwz',
         2 => 'QWRUSDFGJLZN',
         3 => '23456789',
     ];
 
-    $char_pool = isset($char_sets[$set]) ? $char_sets[$set] : implode('', $char_sets);
+    $prefix   = (string) $prefix;
+    $max_char = (int) $max_char;
+    $set      = (int) $set;
+
+    if ($max_char <= 0) {
+        return '';
+    }
+
+    $prefix_len = strlen($prefix);
+    if ($prefix_len >= $max_char) {
+        return substr($prefix, 0, $max_char);
+    }
+
+    $char_pool = $char_pools[$set] ?? $char_pools[0];
     $pool_len  = strlen($char_pool);
+    $result    = $prefix;
+    $remaining = $max_char - $prefix_len;
 
-    if ($pool_len <= 0) {
-        return substr($prefix, 0, $max_char);
-    }
-
-    if (strlen($prefix) >= $max_char) {
-        return substr($prefix, 0, $max_char);
-    }
-
-    $result     = $prefix;
-    $random_len = $max_char - strlen($prefix);
-
-    for ($i = 0; $i < $random_len; $i++) {
-        $char_index = random_int(0, $pool_len - 1);
-        $result     .= $char_pool[$char_index];
+    /*
+     * Rejection sampling keeps the character distribution uniform while
+     * avoiding a separate random_int() call for every character.
+     */
+    $limit = 256 - (256 % $pool_len);
+    while ($remaining > 0) {
+        $bytes     = random_bytes($remaining * 2);
+        $bytes_len = strlen($bytes);
+        for ($i = 0; $i < $bytes_len && $remaining > 0; $i++) {
+            $byte = ord($bytes[$i]);
+            if ($byte >= $limit) {
+                continue;
+            }
+            $result .= $char_pool[$byte % $pool_len];
+            $remaining--;
+        }
     }
 
     return $result;
@@ -1481,9 +1508,7 @@ function gw_html_forms_select(
     global $sys, $oHtml;
 
     $ar_attr_select    = [];
-    $html              = '';
-    $max_char_combobox = isset($sys['max_char_combobox']) ? (int)$sys['max_char_combobox'] : 0;
-    $is_lang_key_mode  = false;
+    $max_char_combobox = isset($sys['max_char_combobox']) ? (int) $sys['max_char_combobox'] : 0;
     $ar_data           = is_array($ar_data) ? $ar_data : [];
 
     if ($css_class !== '') {
@@ -1502,43 +1527,69 @@ function gw_html_forms_select(
         $ar_attr_select['name'] = $form_name;
     }
 
-    if ((strpos($form_name, 'abbrlang') !== false) || (strpos($form_name, 'trnslang') !== false)) {
-        $is_lang_key_mode = true;
-    }
+    $is_lang_key_mode = (strpos($form_name, 'abbrlang') !== false)
+        || (strpos($form_name, 'trnslang') !== false);
 
-    $html .= '<select' . $oHtml->paramValue($ar_attr_select) . '>';
+    /*
+     * htmlspecialchars() returns the source string unchanged when it has no
+     * special characters and is valid UTF-8; skip the call in that common case.
+     */
+    $escape_html = static function ($text) {
+        return (strpbrk($text, "<>&\"'") === false && mb_check_encoding($text, 'UTF-8'))
+            ? $text
+            : htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    };
+
+    $html = '<select' . $oHtml->paramValue($ar_attr_select) . '>';
 
     foreach ($ar_data as $option_value => $option_label) {
-        $ar_attr_option = [];
-
-        /* Decode quotes to calculate the correct string length */
-        $option_label     = htmlspecialchars_decode($option_label, ENT_QUOTES);
-        $option_label_src = $option_label;
-
-        /*
-         * Cut long names for proper display.
-         * trim() is used to handle values loaded from legacy MySQL data.
-         */
-        if (($max_char_combobox > 0) && (mb_strlen(trim($option_label)) > $max_char_combobox)) {
-            $ar_attr_option['title'] = htmlspecialchars($option_label_src, ENT_QUOTES, 'UTF-8');
-            $option_label            = mb_substr($option_label, 0, $max_char_combobox) . '…';
-        }
-
-        $ar_attr_option['value'] = $option_value;
-
-        if ($option_value == $default) {
-            $ar_attr_option['selected'] = 'selected';
-        }
-
-        $html .= PHP_EOL . '<option' . $oHtml->paramValue($ar_attr_option) . '>';
+        $title = '';
 
         if ($is_lang_key_mode) {
-            $html .= htmlspecialchars($option_value, ENT_QUOTES, 'UTF-8');
+            if ($max_char_combobox > 0) {
+                if (strpos($option_label, '&') !== false) {
+                    $option_label = htmlspecialchars_decode($option_label, ENT_QUOTES);
+                }
+                $trimmed_label = trim($option_label);
+                if (mb_strlen($trimmed_label) > $max_char_combobox) {
+                    $title = $escape_html($option_label);
+                }
+            }
+            $option_text = $escape_html($option_value);
         } else {
-            $html .= htmlspecialchars($option_label, ENT_QUOTES, 'UTF-8');
+            if (strpos($option_label, '&') !== false) {
+                $option_label = htmlspecialchars_decode($option_label, ENT_QUOTES);
+            }
+
+            /*
+             * Cut long names for proper display.
+             * trim() is used to handle values loaded from legacy MySQL data.
+             */
+            if ($max_char_combobox > 0) {
+                $trimmed_label = trim($option_label);
+                if (mb_strlen($trimmed_label) > $max_char_combobox) {
+                    $title        = $escape_html($option_label);
+                    $option_label = mb_substr($option_label, 0, $max_char_combobox) . '…';
+                }
+            }
+            $option_text = $escape_html($option_label);
         }
 
-        $html .= '</option>';
+        /*
+         * Emit option attributes directly in the same order as
+         * gw_html::paramValue() (selected, title, value) to avoid per-option overhead.
+         */
+        $html .= PHP_EOL . '<option';
+        if ($option_value == $default) {
+            $html .= ' selected="selected"';
+        }
+        if ($title != '') {
+            $html .= ' title="' . $title . '"';
+        }
+        if ($option_value != '') {
+            $html .= ' value="' . $option_value . '"';
+        }
+        $html .= '>' . $option_text . '</option>';
     }
 
     $html .= '</select>';
@@ -1728,128 +1779,101 @@ function validatePostWalk($a, $reqFieldsA = [])
  * Render date controls and preserve the selected year even outside the recent range.
  *
  * @param string $name field name
- * @param string $val timestamp
- * @return   string  HTML-code
+ * @param string $val date/time in YmdHis format
+ * @return string HTML-code
  */
 function htmlFormSelectDate($name, $val)
 {
-    global $arLs;
-    // month names
-    $arLs['0'] = "---";
-    // fields width [ year | month | day | (time) ]
-    $cfgWidth = ["33%", "34%", "33%"];
-    // keep zero values?
-    $cfgIsNulls = 0;
-    // keep seconds?
-    $cfgIsSec = 1;
-    $str      = "";
-    if (preg_match("/([0-9]{4})([0-9]{2})([0-9]{2})([0-9]{6})/", $val, $rowDate)) {
-        // variable       -> variableD
-        // variable[]     -> variableD[]
-        // variable[name] -> variable[nameD]
-        if (preg_match("/(.*?)\[(.*?)\]$/", $name, $rowName)) {
-            if ($rowName['2'] != "") {
-                $rowName['1'] = $rowName['1'] . '[' . $rowName['2'];
-                $rowName['2'] = ']';
-            } else {
-                $rowName['2'] = "[]";
-            }
+    if (!preg_match('/([0-9]{4})([0-9]{2})([0-9]{2})([0-9]{6})/', $val, $row_date)) {
+        return 'Invalid date format: ' . $val;
+    }
+    // variable       -> variableD
+    // variable[]     -> variableD[]
+    // variable[name] -> variable[nameD]
+    if (preg_match('/(.*?)\[(.*?)\]$/', $name, $row_name)) {
+        if ($row_name[2] !== '') {
+            $row_name[1] .= '[' . $row_name[2];
+            $row_name[2] = ']';
         } else {
-            $rowName['1'] = $name;
-            $rowName['2'] = "";
-        }
-        if ($cfgIsSec) {
-            $cfgWidth = ["25%", "25%", "25%", "25%"];
-        }
-        // Year select #-------------------------------------------------
-        $strA[0] = '<select name="' . $rowName['1'] . 'Y' . $rowName['2'] . '" class="input">';
-        // for 0000
-        if ($rowDate[1] == "0000") {
-            $strA[0] .= '<option value="0000" selected="selected">0000</option>';
-        } else {
-            if ($cfgIsNulls) {
-                $strA[0] .= '<option value="0000">0000</option>';
-            }
-        }
-        $current_year = (int) date('Y');
-        $years = [2037, 1970, ...range($current_year + 1, $current_year - 6)];
-        if ($rowDate[1] !== '0000') {
-            $years[] = (int) $rowDate[1];
-        }
-        $years = array_unique($years);
-        rsort($years, SORT_NUMERIC);
-        foreach ($years as $year) {
-            $year_label = sprintf('%04d', $year);
-            $selected = $rowDate[1] === $year_label ? ' selected="selected"' : '';
-            $strA[0] .= '<option value="' . $year_label . '"' . $selected . '>' . $year_label . '</option>';
-        }
-        $strA[0] .= '</select>';
-        // Month select #-------------------------------------------------
-        $strA[1] = '<select name="' . $rowName['1'] . 'M' . $rowName['2'] . '" class="input">';
-        // 30 sep 2002
-        $monthsS = explode(' ', ' ' . $GLOBALS['oL']->m('array_month_short'));
-        for ($m = 0; $m <= 12; $m++) {
-            // autoselect
-            if ($rowDate[2] == $m) {
-                $s = ' selected="selected"';
-            } else {
-                $s = "";
-            }
-            // output
-            if ($m == 0) {
-                if ($cfgIsNulls) {
-                    $strA[1] .= '<option value="' . sprintf("%'02s", $m) . '"' . $s . '>' . sprintf(
-                            "%'02s",
-                            $m
-                        ) . " " . $arLs[$m] . '</option>';
-                }
-            } else {
-                $strA[1] .= '<option value="' . sprintf("%'02s", $m) . '"' . $s . '>' . @$monthsS[$m] . '</option>';
-            }
-        }
-        $strA[1] .= "</select>";
-        // Day select #-------------------------------------------------
-        $strA[2] = '<select name="' . $rowName['1'] . 'D' . $rowName['2'] . '" class="input">';
-        for ($d = 0; $d <= 31; $d++) {
-            // autoselect
-            if ($rowDate[3] == $d) {
-                $s = ' selected="selected"';
-            } else {
-                $s = "";
-            }
-            // output
-            if ($d == 0) {
-                if ($cfgIsNulls) {
-                    $strA[2] .= '<option value="' . sprintf("%'02s", $d) . '"' . $s . '>' . sprintf(
-                            "%'02s",
-                            $d
-                        ) . '</option>';
-                }
-            } else {
-                $strA[2] .= '<option value="' . sprintf("%'02s", $d) . '"' . $s . '>' . sprintf(
-                        "%'02s",
-                        $d
-                    ) . '</option>';
-            }
-        }
-        $strA[2] .= '</select>';
-        // field for seconds
-        if ($cfgIsSec) {
-            $rowDate[4] = substr($rowDate[4], 0, 2) . ":" . substr($rowDate[4], 2, 2) . ":" . substr($rowDate[4], 4, 2);
-            $strA[3]    = '<input class="input" size="8" maxlength="8" name="' . $rowName['1'] . 'S' . $rowName['2'] . '" value="' . $rowDate[4] . '" />';
+            $row_name[2] = '[]';
         }
     } else {
-        $str .= "Invalid date format: $val";
+        $row_name[1] = $name;
+        $row_name[2] = '';
     }
-    if (isset($strA) && is_array($strA)) {
-        $str = '<table style="font-size:100%;" cellspacing="0" cellpadding="0" border="0" width="100%"><tbody><tr>';
-        foreach ($strA as $k => $v) {
-            $str .= '<td style="width:' . $cfgWidth[$k] . '">';
-            $str .= $v;
-            $str .= '</td>';
+    $name_prefix = $row_name[1];
+    $name_suffix = $row_name[2];
+
+    static $padded_numbers = null;
+    if ($padded_numbers === null) {
+        $padded_numbers = [];
+        for ($i = 0; $i <= 31; $i++) {
+            $padded_numbers[$i] = sprintf('%02d', $i);
         }
-        $str .= '</tr></tbody></table>';
     }
+
+    $str_a = [];
+
+    // Year select #-------------------------------------------------
+    $str_a[0] = '<select name="' . $name_prefix . 'Y' . $name_suffix . '" class="input">';
+    // for 0000
+    if ($row_date[1] === '0000') {
+        $str_a[0] .= '<option value="0000" selected="selected">0000</option>';
+    }
+    static $cached_year = 0;
+    static $cached_years = [];
+    $current_year = (int) date('Y');
+    if ($cached_year !== $current_year) {
+        $cached_year = $current_year;
+        $cached_years = array_unique([2037, 1970, ...range($current_year + 1, $current_year - 6)]);
+        rsort($cached_years, SORT_NUMERIC);
+    }
+    $years = $cached_years;
+    if ($row_date[1] !== '0000') {
+        $selected_year = (int) $row_date[1];
+        if (!in_array($selected_year, $years, true)) {
+            $years[] = $selected_year;
+            rsort($years, SORT_NUMERIC);
+        }
+    }
+    foreach ($years as $year) {
+        $year_label = sprintf('%04d', $year);
+        $selected = $row_date[1] === $year_label ? ' selected="selected"' : '';
+        $str_a[0] .= '<option value="' . $year_label . '"' . $selected . '>' . $year_label . '</option>';
+    }
+    $str_a[0] .= '</select>';
+
+    // Month select #-------------------------------------------------
+    $str_a[1] = '<select name="' . $name_prefix . 'M' . $name_suffix . '" class="input">';
+    // 30 sep 2002
+    $months = explode(' ', ' ' . $GLOBALS['oL']->m('array_month_short'));
+    for ($m = 1; $m <= 12; $m++) {
+        $mm = $padded_numbers[$m];
+        $selected = $row_date[2] === $mm ? ' selected="selected"' : '';
+        $str_a[1] .= '<option value="' . $mm . '"' . $selected . '>' . ($months[$m] ?? '') . '</option>';
+    }
+    $str_a[1] .= '</select>';
+
+    // Day select #-------------------------------------------------
+    $str_a[2] = '<select name="' . $name_prefix . 'D' . $name_suffix . '" class="input">';
+    for ($d = 1; $d <= 31; $d++) {
+        $dd = $padded_numbers[$d];
+        $selected = $row_date[3] === $dd ? ' selected="selected"' : '';
+        $str_a[2] .= '<option value="' . $dd . '"' . $selected . '>' . $dd . '</option>';
+    }
+    $str_a[2] .= '</select>';
+
+    // Seconds field #-------------------------------------------------
+    $time = substr($row_date[4], 0, 2) . ':' . substr($row_date[4], 2, 2) . ':' . substr($row_date[4], 4, 2);
+    $str_a[3] = '<input class="input" size="8" maxlength="8" name="' . $name_prefix . 'S' . $name_suffix . '" value="' . $time . '" />';
+
+    $widths = ['25%', '25%', '25%', '25%'];
+    $str = '<table style="font-size:100%;" cellspacing="0" cellpadding="0" border="0" width="100%"><tbody><tr>';
+    foreach ($str_a as $k => $v) {
+        $str .= '<td style="width:' . $widths[$k] . '">' . $v . '</td>';
+    }
+    $str .= '</tr></tbody></table>';
+
     return $str;
 }
 

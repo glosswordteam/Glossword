@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1351'] = 'ელფოსტის პარამეტრები';
 $lang['1160'] = 'პოპულარული საძიებო მოთხოვნები';

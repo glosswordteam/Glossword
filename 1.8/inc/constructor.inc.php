@@ -821,6 +821,11 @@ switch ( $gw_this['vars']['layout'] )
 				/* Location is stored as raw user input, escape it for HTML output */
 				$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'user_location' ) . ':</dt><dd>' . htmlspecialchars( $ar_user['user_settings']['location'] ) . '</dd>';
 			}
+			if ( !empty( $ar_user['user_settings']['affiliation'] ) )
+			{
+				/* Affiliation is stored as raw user input, escape it for HTML output */
+				$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'user_affiliation' ) . ':</dt><dd>' . htmlspecialchars( $ar_user['user_settings']['affiliation'] ) . '</dd>';
+			}
 		}
 		$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'date_register' ) . ':</dt><dd>' . date_extract_int( $ar_user['date_reg'], "%d %F %Y" ) . '</dd>';
 		$tmp['str_user_contact'] .= '<dt>' . $oL->m( 'date_logged' ) . ':</dt><dd>' . ((($ar_user['date_login'] / 1) != 0) ? date_extract_int( $ar_user['date_login'], "%d %F %Y" ) : '&#160;') . '</dd>';
@@ -933,8 +938,6 @@ foreach ($arSql2 as $arV) {
 		$ar_keys = array_keys( $arV );
 		$arV = $arV[$ar_keys[0]];
 	}
-	/* Custom PHP-code */
-	@eval( $arV['page_php_2'] );
 	$icon = '';
 	if ( $arV['page_icon'] )
 	{

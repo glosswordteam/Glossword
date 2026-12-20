@@ -127,6 +127,7 @@ function gw_dict_recount($vars)
 
 /* Script action below */
 
+/** @var gw_addon_settings_admin $this */
 $arPost =& $this->gw_this['vars']['arPost'];
 
 $this->str .= gw_get_form_title_nav($this->oL->m(1003));

@@ -225,9 +225,9 @@ class gw_addon_terms_admin extends gw_addon
         $str_form .= $oForm->field('hidden', GW_TARGET, GW_T_TERMS);
         $str_form .= $oForm->field('hidden', 'id', $this->gw_this['vars']['id']);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
-        /* Save button in the form title, the same as in other admin forms */
+        /* Save button in the form title, the same as in other admin forms; edit mode only */
         $str_title_nav = '';
-        if ($oForm->isButtonSubmit) {
+        if ($oForm->isButtonSubmit && $this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
             $str_title_nav = '<span style="float:right">' . $oForm->get_button('submit') . '</span>';
         }
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_ADD) {

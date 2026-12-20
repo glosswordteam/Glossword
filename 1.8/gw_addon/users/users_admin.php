@@ -353,6 +353,10 @@ class gw_addon_users_admin extends gw_addon
             '<td class="' . $v_class_1 . '">' . $this->oL->m('user_location') . ':</td>' .
             '<td class="' . $v_class_2 . '">' . $oForm->field('input', 'arPost[user_settings][location]', textcodetoform($vars['user_settings']['location'])) . '</td>' .
             '</tr>';
+        $str_form .= '<tr>' .
+            '<td class="' . $v_class_1 . '">' . $this->oL->m('user_affiliation') . ':</td>' .
+            '<td class="' . $v_class_2 . '">' . $oForm->field('input', 'arPost[user_settings][affiliation]', textcodetoform($vars['user_settings']['affiliation'])) . '</td>' .
+            '</tr>';
 
         $str_form .= '</tbody></table>';
         $str_form .= '</fieldset>';
@@ -407,7 +411,8 @@ class gw_addon_users_admin extends gw_addon
 
         /* Avatar */
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT || $this->gw_this['vars'][GW_ACTION] == 'edit-own') {
-            $vars['avatar_img_html'] = '&#160;';
+            /* No avatar: an empty frame of the maximum avatar size */
+            $vars['avatar_img_html'] = '<div class="user-avatar-empty" style="width:' . (int) $this->sys['avatar_max_x'] . 'px;height:' . (int) $this->sys['avatar_max_y'] . 'px"></div>';
             if ($vars['user_settings']['avatar_img']) {
                 $vars['avatar_img_html'] = '<div id="user-avatar"><img width="' . $vars['user_settings']['avatar_img_x'] . '" height="' . $vars['user_settings']['avatar_img_y'] . '" src="' . $this->sys['path_temporary'] . '/a/' . $vars['user_settings']['avatar_img'] . '" alt="" /></div>';
             }

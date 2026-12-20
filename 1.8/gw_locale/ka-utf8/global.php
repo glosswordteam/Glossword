@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1400'] = 'ადმინისტრატორს აქვს წვდომა ყველა ლექსიკონზე.';
 $lang['1379'] = 'ბეჭდვა';
@@ -155,6 +156,7 @@ $lang['2_page_22'] = 'პაროლის შეცვლა';
 $lang['contact_email'] = 'საკონტაქტო ელფოსტა';
 $lang['contact_name'] = 'საკონტაქტო პირი';
 $lang['user_location'] = 'ქვეყანა, ქალაქი';
+$lang['user_affiliation'] = 'ორგანიზაცია, განყოფილება / კათედრა';
 $lang['online'] = 'ონლაინ';
 $lang['3_login'] = 'შესვლა';
 $lang['2_login'] = 'რეგისტრირებული ავტორები';
@@ -250,6 +252,8 @@ $lang['theme_section_translations'] = 'თარგმანები და გ
 $lang['theme_section_crossrefs'] = 'ჯვარედინი მითითებები და ბმულები';
 $lang['theme_section_keyboard'] = 'ვირტუალური კლავიატურა';
 $lang['theme_section_other'] = 'სხვა ცვლადები';
+$lang['file_choose'] = 'ფაილის არჩევა';
+$lang['file_none'] = 'ფაილი არ არის არჩეული';
 /**
  * The end of translation file.
  */

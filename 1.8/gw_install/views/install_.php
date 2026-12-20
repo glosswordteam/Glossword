@@ -285,7 +285,7 @@ switch ($this->gv['step']) {
 <label for="arp-db-pass-"' . $ar_class_incorrect['db_pass'] . '><em>' . $this->oTkit->_(20035) . '&#160;<strong class="state-warning">*</strong></em>
 	<span class="password-field">
 		<input id="arp-db-pass-" type="password" class="inp" name="arp[db_pass]" value="' . $this->gv['arp']['db_pass'] . '"/>
-		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-db-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">&#128065;</button>
+		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-db-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">' . self::PASSWORD_TOGGLE_ICON . '</button>
 	</span>
 	<em class="tip">' . $this->oTkit->_(20036) . '</em>
 </label>
@@ -787,7 +787,7 @@ function INSTALL_select_db_name(id)
 <label for="arp-admin-pass-"' . $ar_class_incorrect['admin_pass'] . '><em>' . $this->oTkit->_(20058) . '&#160;<strong class="state-warning">*</strong></em>
 	<span class="password-field w50">
 		<input id="arp-admin-pass-" type="password" class="inp" name="arp[admin_pass]" maxlength="' . $int_password_max_length . '" value="' . htmlspecialchars((string)$this->gv['arp']['admin_pass'], ENT_QUOTES, 'UTF-8') . '" />
-		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-admin-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">&#128065;</button>
+		<button class="password-toggle" type="button" onclick="INSTALL_toggle_password(this)" title="' . $this->oTkit->_(20076) . '" aria-label="' . $this->oTkit->_(20076) . '" aria-pressed="false" data-input-id="arp-admin-pass-" data-label-show="' . $this->oTkit->_(20076) . '" data-label-hide="' . $this->oTkit->_(20077) . '">' . self::PASSWORD_TOGGLE_ICON . '</button>
 	</span>
 </label>
 </fieldset>
@@ -930,6 +930,8 @@ start_timer_full_path();
         $str_file .= CRLF . "\$sys['page_login'] = \$sys['server_dir'] .'/'. \$sys['file_login'];";
         $str_file .= CRLF . "\$sys['token'] = '" . bin2hex(random_bytes(16)) . "';";
         $str_file .= CRLF . "\$sys['is_allow_tech_support'] = 0;";
+        $str_file .= CRLF . "/* CAPTCHA on the login and lost-password forms; 0 turns it off */";
+        $str_file .= CRLF . "\$sys['is_login_captcha'] = 1;";
         $str_file .= CRLF;
 
         /* Connect to database */

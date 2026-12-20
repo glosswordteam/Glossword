@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_users_admin $this */
 $this->str .= $this->_get_nav();
 
 
@@ -29,6 +30,7 @@ $ar_user_settings = [
     'locale_name'     => $this->gw_this['vars']['locale_name'],
     'visualtheme'     => 'intelligence',
     'location'        => '',
+    'affiliation'     => '',
     'avatar_img'      => '',
     'is_use_avatar'   => 0,
     'is_htmled'       => '1',
@@ -204,7 +206,7 @@ if ($this->gw_this['vars']['post'] == '') {
                 $this->sys['site_email_from'],
                 $arPost['user_fname'] . ' ' . $arPost['user_sname'],
                 $arPost['user_email'],
-                $this->sys['mail_subject_prefix'] . ' ' . $str_subject,
+                $this->sys['mail_subject_prefix'] . $str_subject,
                 $oMail->create_message($str_subject, $str_body),
                 $this->sys['is_debug_mail']
             );

@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* */
+/** @var gw_addon_users_admin $this */
 $this->str .= $this->_get_nav();
 
 /* Load user settings */
@@ -46,6 +47,7 @@ $ar_user_settings = [
     'locale_name'   => $this->gw_this['vars']['locale_name'],
     'visualtheme'   => 'intelligence',
     'location'      => '',
+    'affiliation'   => '',
     'avatar_img'    => '',
     'is_use_avatar' => 0,
     'is_htmled'     => '1',

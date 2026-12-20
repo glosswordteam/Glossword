@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 
 /* Included from $oAddonAdm->alpha(); */
 
+/** @var gw_addon_menumanager_admin $this */
 if (!$this->gw_this['vars']['isConfirm']) {
     /* Deletion must be confirmed */
     return;

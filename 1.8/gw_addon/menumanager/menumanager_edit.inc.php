@@ -18,6 +18,7 @@ if (!defined('IN_GW')) {
 /* Included from $oAddonAdm->alpha(); */
 
 /* Sorting order */
+/** @var gw_addon_menumanager_admin $this */
 if ($this->gw_this['vars']['w2']) {
     $sql_sort = 'int_sort';
     switch ($this->gw_this['vars']['w2']) {

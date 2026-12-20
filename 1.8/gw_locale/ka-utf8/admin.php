@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['1086'] = 'აქტიური გამოწერები არ არის.';
 $lang['3_subscription'] = 'გამოწერები';
@@ -41,6 +42,8 @@ $lang['pass_current'] = 'მიმდინარე პაროლი';
 $lang['2_page__'] = 'მართვის პანელის მთავარი გვერდი';
 $lang['securenote'] = 'მხოლოდ შიდა გამოყენებისთვის';
 $lang['tpl_cache_bytes'] = 'კომპილირებული შაბლონების ქეში, ბაიტი';
+$lang['password_show'] = 'პაროლის ჩვენება';
+$lang['password_hide'] = 'პაროლის დამალვა';
 /**
  * The end of translation file.
  */

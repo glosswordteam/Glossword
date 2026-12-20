@@ -12,6 +12,7 @@
  *  ------------------------------------------------------
  *  Translation created by:
  *      - Glossword translators
+ *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
  */
 $lang['2_page_custom_az_browse'] = 'პროფილების დათვალიერება';
 $lang['2_page_term_viewkeywords'] = 'საძიებო საკვანძო სიტყვების ნახვა';

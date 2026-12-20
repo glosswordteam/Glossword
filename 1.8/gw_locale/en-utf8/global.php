@@ -142,6 +142,7 @@ $lang['2_page_22'] = 'Changing password';
 $lang['contact_email'] = 'Contact e-mail';
 $lang['contact_name'] = 'Contact name';
 $lang['user_location'] = 'Country, city';
+$lang['user_affiliation'] = 'Organization, department';
 $lang['online'] = 'Online';
 $lang['3_login'] = 'Enter';
 $lang['2_login'] = 'Registered authors';
@@ -237,6 +238,8 @@ $lang['theme_section_translations'] = 'Translations and definitions';
 $lang['theme_section_crossrefs'] = 'Cross-references and links';
 $lang['theme_section_keyboard'] = 'Virtual keyboard';
 $lang['theme_section_other'] = 'Other variables';
+$lang['file_choose'] = 'Choose file';
+$lang['file_none'] = 'No file chosen';
 /**
  * The end of translation file.
  */

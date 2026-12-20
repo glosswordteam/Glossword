@@ -143,6 +143,8 @@ $oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'])
 $oL->applyCustomPhrases('admin', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $oL->applyCustomPhrases('err', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 $oL->applyCustomPhrases('mail', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
+/* "Refresh image" for the CAPTCHA */
+$oL->applyCustomPhrases('options', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 /* Redirect URL */
 $url_admin = $sys['server_proto'] . $sys['server_host'] . $sys['page_admin'];
 #print $url_admin;
@@ -201,77 +203,124 @@ $oSess->load_settings();
 /* */
 $str_login = '';
 $vars = [];
-/* */
+/**
+ * Check whether the login and lost-password forms ask for a CAPTCHA.
+ *
+ * On by default. Set `$sys['is_login_captcha'] = 0;` in db_config.php to turn it off,
+ * for example when CAPTCHA images cannot be drawn. Without GD there is no CAPTCHA.
+ *
+ * @return bool
+ */
+function gw_login_is_captcha()
+{
+    global $sys;
+
+    return (bool) ($sys['is_login_captcha'] ?? 1) && function_exists('imagecreatefrompng');
+}
+
+/**
+ * Build the "Log in" or "Lost password" form.
+ *
+ * Fields are stacked vertically, a label above each input.
+ * Layout and colors are defined in the gw_admin theme (admin.css, tpl_login).
+ *
+ * Both forms end with the CAPTCHA used by the feedback form, see gw_login_is_captcha().
+ *
+ * @param array $ar_vars Field values: user_name, user_pass, user_email, locale_name.
+ * @param array $ar_broken Fields with invalid values; keys are field names, for example `captcha`.
+ * @param array $ar_req Names of required fields.
+ * @return string HTML code of the form.
+ */
 function gw_login_form($ar_vars, $ar_broken = [], $ar_req = [])
 {
-    global $oL, $oTpl, $oHtml, $oFunc, $oSess;
-    global $sys, $gw_this, $ar_theme;
+    global $oL, $oHtml, $oSess;
+    global $sys, $gw_this;
 
     $oForm = new gwForms();
-    $oForm->action = $sys['page_login'];
-    $oForm->submitok = $oL->m('3_login');
-    $oForm->isButtonCancel = 0;
-    $oForm->Set('charset', 'UTF-8');
+    /* Inputs fill the column; width comes from CSS */
+    $oForm->setTag('input', 'style', '');
+    $oForm->setTag('input', 'size', '64');
 
-    $strForm = '';
-    $v_class_1 = 'td1';
-    $v_class_2 = 'td2';
-
-    /* Mark fields as "REQUIRED" and make error messages */
+    /* One field: label with the "REQUIRED" mark, error message, control */
     $ar_req = array_flip($ar_req);
-    foreach ($ar_vars as $k => $v) {
-        $ar_req_m[$k] = isset($ar_req[$k]) ? '&#160;<span class="red"><strong>*</strong></span>' : '';
-        $ar_broken_m[$k] = isset($ar_broken[$k]) ? ' <span class="red"><strong>' . $oL->m('reason_9') . '</strong></span>' : '';
-    }
-    $oForm->formwidth = '100%';
-    $oForm->formbgcolor = $ar_theme['color_2'];
-    $oForm->formbordercolor = $ar_theme['color_4'];
-    $oForm->setTag('input', 'style', 'width:98%');
-    /* HTML-code */
+    $str_req = '&#160;<span class="red">*</span>';
+    $str_broken = '<span class="login-field-error red">' . $oL->m('reason_9') . '</span>';
+    $field = static function ($name, $label, $control) use ($oForm, $ar_req, $ar_broken, $str_req, $str_broken) {
+        return '<div class="login-field">'
+            . '<label for="' . $oForm->text_field2id('arPost[' . $name . ']') . '">' . $label . (isset($ar_req[$name]) ? $str_req : '') . '</label>'
+            . (isset($ar_broken[$name]) ? $str_broken : '')
+            . $control
+            . '</div>';
+    };
+
+    $url_login = $oSess->url_login . '?' . GW_TARGET . '=' . GW_T_USERS . '&' . GW_ACTION . '=';
+    $str_fields = '';
     if ($gw_this['vars'][GW_ACTION] == 'lostpass') {
         /* "Lost password" page */
-        $str_formtitle = $oL->m('3_password_lost');
-        $oForm->submitok = $oL->m('3_password_send');
-        $oForm->strNotes = '<span class="xt">' . $oHtml->a(
-                $oSess->url_login . '?' . GW_TARGET . '=' . GW_T_USERS . '&' . GW_ACTION . '=login',
-                '&gt; ' . $oL->m('2_login')
-            ) . '</span>';
-        $strForm .= gw_get_form_title_nav($str_formtitle);
-        $strForm .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-        $strForm .= '<table class="gw2TableFieldset" width="100%"><tbody>';
-        $strForm .= '<tr>' . '<td style="width:35%" class="' . $v_class_1 . '">' . $oL->m('login') . ':' . $ar_req_m['user_name'] . '</td>' . '<td class="' . $v_class_2 . '">' . $ar_broken_m['user_name'] . $oForm->field('input', 'arPost[user_name]', textcodetoform($ar_vars['user_name']), 16) . '</td>' . '</tr>';
-        $strForm .= '</tbody></table>';
-        $strForm .= '</fieldset>';
-        $strForm .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-        $strForm .= '<table class="gw2TableFieldset" width="100%"><tbody>';
-        $strForm .= '<tr>' . '<td style="width:35%" class="' . $v_class_1 . '">' . $oL->m('y_email') . ':' . $ar_req_m['user_email'] . '</td>' . '<td class="' . $v_class_2 . '">' . $ar_broken_m['user_email'] . $oForm->field('input', 'arPost[user_email]', textcodetoform($ar_vars['user_email']), 64) . '</td>' . '</tr>';
-        $strForm .= '</tbody></table>';
-        $strForm .= '</fieldset>';
-        $strForm .= $oForm->field('hidden', GW_ACTION, 'lostpass');
+        $str_title = $oL->m('3_password_lost');
+        $str_submit = $oL->m('3_password_send');
+        $str_link = $oHtml->a($url_login . 'login', $oL->m('2_login'));
+        $str_fields .= $field('user_name', $oL->m('login'), $oForm->field('input', 'arPost[user_name]', textcodetoform($ar_vars['user_name'])));
+        $str_fields .= $field('user_email', $oL->m('y_email'), $oForm->field('input', 'arPost[user_email]', textcodetoform($ar_vars['user_email'])));
+        $str_fields .= $oForm->field('hidden', GW_ACTION, 'lostpass');
         $gw_this['str_status'] = $oL->m('1349');
     } else {
-        /* "log in" page */
-        $oForm->strNotes = '<span class="xt">' . $oHtml->a(
-                $oSess->url_login . '?' . GW_TARGET . '=' . GW_T_USERS . '&' . GW_ACTION . '=lostpass',
-                '&gt; ' . $oL->m('3_password_lost')
-            ) . '</span>';
-        $str_formtitle = $oL->m('2_login');
-
+        /* "Log in" page */
+        $str_title = $oL->m('2_login');
+        $str_submit = $oL->m('3_login');
+        $str_link = $oHtml->a($url_login . 'lostpass', $oL->m('3_password_lost'));
         $oForm->setTag('input', 'maxlength', '32');
-        $strForm .= gw_get_form_title_nav($str_formtitle);
-        $strForm .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
-        $strForm .= '<table class="gw2TableFieldset" width="100%">';
-        $strForm .= '<tbody><tr>' . '<td style="width:35%" class="' . $v_class_1 . '"><label for="arPost_user_name_">' . $oL->m('login') . ':' . $ar_req_m['user_name'] . '</label></td>' . '<td class="' . $v_class_2 . '">' . $ar_broken_m['user_name'] . $oForm->field('input', 'arPost[user_name]', textcodetoform($ar_vars['user_name']), 16) . '</td>' . '</tr>';
-        $strForm .= '<tr>' . '<td class="' . $v_class_1 . '"><label for="arPost_user_pass_">' . $oL->m('password') . ':' . $ar_req_m['user_pass'] . '</label></td>' . '<td class="' . $v_class_2 . '">' . $ar_broken_m['user_pass'] . $oForm->field('pass', 'arPost[user_pass]', textcodetoform($ar_vars['user_pass']), gw_session_1_9::PASSWORD_MAX_LENGTH) . '</td>' . '</tr>';
+        $oForm->setTag('input', 'autocomplete', 'username');
+        $str_fields .= $field('user_name', $oL->m('login'), $oForm->field('input', 'arPost[user_name]', textcodetoform($ar_vars['user_name'])));
+        /* The "pass" field resets input tags after use */
+        $oForm->setTag('input', 'autocomplete', 'current-password');
+        /* Password field with the "eye" button that shows the typed password */
+        $str_show = $oL->m('password_show');
+        $str_fields .= $field('user_pass', $oL->m('password'), '<span class="password-field">'
+            . $oForm->field('pass', 'arPost[user_pass]', textcodetoform($ar_vars['user_pass']), gw_session_1_9::PASSWORD_MAX_LENGTH)
+            . '<button class="password-toggle" type="button" onclick="gw_toggle_password(this)"'
+            . ' title="' . $str_show . '" aria-label="' . $str_show . '" aria-pressed="false"'
+            . ' data-input-id="arPost_user_pass_" data-label-show="' . $str_show . '" data-label-hide="' . $oL->m('password_hide') . '">'
+            . '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+            . '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+            . '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>'
+            . '</svg></button>'
+            . '</span>');
         $oForm->setTag('select', 'class', 'input');
-        $oForm->setTag('select', 'style', 'width:98%');
-        $strForm .= '<tr>' . '<td class="' . $v_class_1 . '"><label for="arPost_locale_name_">' . $oL->m('lang') . ':</label></td>' . '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[locale_name]', $ar_vars['locale_name'], 0, $gw_this['vars']['ar_languages']) . '</td>' . '</tr>';
-        $strForm .= '</tbody></table>';
-        $strForm .= '</fieldset>';
-        $strForm .= $oForm->field('hidden', GW_ACTION, 'login');
+        $oForm->setTag('select', 'style', '');
+        $str_fields .= $field('locale_name', $oL->m('lang'), $oForm->field('select', 'arPost[locale_name]', $ar_vars['locale_name'], 0, $gw_this['vars']['ar_languages']));
+        $str_fields .= $oForm->field('hidden', GW_ACTION, 'login');
     }
-    $strForm .= $oForm->field('hidden', 'uri', $gw_this['vars']['uri']);
-    return $oForm->Output($strForm);
+    /* CAPTCHA, the same as in the feedback form. Each form gets a new image; the code is never put back into the field. */
+    if (gw_login_is_captcha()) {
+        $str_token = gw_captcha_token();
+        $url_captcha = htmlspecialchars(gw_captcha_url($str_token), ENT_QUOTES, 'UTF-8');
+        $oForm->setTag('input', 'style', '');
+        $oForm->setTag('input', 'size', '5');
+        $oForm->setTag('input', 'maxlength', '5');
+        $oForm->setTag('input', 'class', 'input login-captcha-input');
+        $oForm->setTag('input', 'autocomplete', 'off');
+        $str_fields .= $field('captcha', $oL->m('1269'), '<div class="login-captcha">'
+            . '<img id="captcha" src="' . $url_captcha . '0" width="175" height="60" alt="CAPTCHA" />'
+            . '<a href="#" onclick="document.getElementById(\'captcha\').src=\'' . $url_captcha . '\'+Math.random();return false">' . $oL->m('1279') . '</a>'
+            . '</div>'
+            . $oForm->field('input', 'arPost[captcha]', ''));
+        $str_fields .= $oForm->field('hidden', 'arPost[captcha_token]', $str_token);
+    }
+    $str_fields .= $oForm->field('hidden', 'uri', $gw_this['vars']['uri']);
+
+    $str = '<form id="vbform" class="login-form" action="' . $sys['page_login'] . '" method="post" accept-charset="UTF-8" onsubmit="return gw_submit_wait(this)">';
+    $str .= '<h1 class="login-title">' . $str_title . '</h1>';
+    $str .= '<div class="login-body">';
+    $str .= $str_fields;
+    /* A disabled button is not sent with the form, so "post" goes in a hidden field */
+    $str .= $oForm->field('hidden', 'post', '1');
+    $str .= '<button id="submit1" class="login-submit" type="submit" data-wait="1">'
+        . '<span class="login-spinner" aria-hidden="true"></span>' . $str_submit . '</button>';
+    $str .= '</div>';
+    $str .= '<div class="login-links">' . $str_link . '</div>';
+    $str .= '</form>';
+    return $str;
 }
 
 /* Activation key */
@@ -334,7 +383,7 @@ if ($gw_this['vars']['k']) {
             $sys['site_email_from'],
             $arSql['user_name'],
             $arSql['user_email'],
-            $sys['mail_subject_prefix'] . ' ' . $str_subject,
+            $sys['mail_subject_prefix'] . $str_subject,
             $oMail->create_message($str_subject, $str_body),
             $sys['is_debug_mail']
         )) {
@@ -353,7 +402,14 @@ if ($gw_this['vars']['post'] == '') {
     $vars['locale_name'] = $gw_this['vars']['locale_name'];
     $str_login .= gw_login_form($vars);
 } else {
-    if ($gw_this['vars'][GW_ACTION] == 'lostpass') {
+    /* Check the CAPTCHA before anything else. A used code is removed, so every form shows a new one. */
+    if (gw_login_is_captcha()
+        && !gw_captcha_verify($gw_this['vars']['arPost']['captcha'] ?? '', $gw_this['vars']['arPost']['captcha_token'] ?? '')
+    ) {
+        $gw_this['vars']['arPost']['locale_name'] = $gw_this['vars']['locale_name'];
+        $str_login .= gw_login_form($gw_this['vars']['arPost'], ['captcha' => 1]);
+        $gw_this['str_status'] = $oL->m('1269') . ': ' . $oL->m('reason_9');
+    } elseif ($gw_this['vars'][GW_ACTION] == 'lostpass') {
         /* Reset password */
         $arSql = [];
         if ($gw_this['vars']['arPost']['user_name'] || $gw_this['vars']['arPost']['user_email']) {
@@ -420,7 +476,7 @@ if ($gw_this['vars']['post'] == '') {
                     $sys['site_email_from'],
                     $arSql['user_name'],
                     $arSql['user_email'],
-                    $sys['mail_subject_prefix'] . ' ' . $str_subject,
+                    $sys['mail_subject_prefix'] . $str_subject,
                     $oMail->create_message($str_subject, $str_body),
                     $sys['is_debug_mail']
                 )) {
@@ -503,12 +559,10 @@ if ($gw_this['vars']['post'] == '') {
 $oTpl->addVal('non::objLogin', $str_login);
 
 /* Current status */
-$oTpl->addVal('non::objStatus', $gw_this['str_status']);
-/* Render page */
-$oTpl->set_tpl(GW_TPL_LOGIN);
+$oTpl->addVal('non::objStatus', $gw_this['str_status'] === '' ? '' : '<div class="login-status">' . $gw_this['str_status'] . '</div>');
+/* Render page. The login page has no footer: tpl_login closes the document itself. */
+$oTpl->set_tpl(GW_TPL_LOGIN, '', ['tpl_footer_adm']);
 
-/* Content-type for XHTML 1.1 */
-#$sys['content_type'] = preg_match("/application\/xhtml\+xml/", $_SERVER['HTTP_ACCEPT']) ? 'application/xhtml+xml' : $sys['content_type'];
 $oTpl->addVal('v:content_type', $sys['content_type']);
 $oTpl->parse();
 

@@ -19,6 +19,13 @@
 $lang['1157'] = 'Eliminar esta página';
 $lang['1156'] = 'Página padre';
 $lang['2_page_custom_pages_browse'] = 'Lista de páginas personalizadas';
+$lang['custom_page_handler'] = 'Controlador de página';
+$lang['custom_page_handler_none'] = 'Página de contenido estándar';
+$lang['custom_page_handler_feedback'] = 'Formulario de contacto ({%block:feedback%})';
+$lang['custom_page_handler_top10'] = 'Bloques de estadísticas Top 10';
+$lang['custom_page_handler_catalog'] = 'Catálogo de diccionarios ({%block:catalog%})';
+$lang['custom_page_handler_redirect_admin'] = 'Redirigir al panel de administración';
+$lang['tip_custom_page_handler'] = 'Comportamiento integrado para la página. También puede insertar bloques compatibles directamente en el contenido: <tt>{%block:feedback%}</tt>, <tt>{%block:catalog%}</tt>, <tt>{%block:average_hits%}</tt>, <tt>{%block:dict_newest%}</tt>, <tt>{%block:dict_updated%}</tt>, <tt>{%block:search_last%}</tt>, <tt>{%block:user_top%}</tt>, <tt>{%block:term_updated%}</tt>.';
 /**
  * The end of translation file.
  */
