@@ -34,7 +34,7 @@
 <link href="{v:path_css}/admin.css?v={v:admin_css_rev}" rel="stylesheet" type="text/css" />
 <script src="{v:path_css_script}/admin-scripts.php" type="text/javascript"></script>
 </head>
-<body>
+<body id="top">
 
 <div class="{v:visualtheme}">]]></setting>
 		<setting key="tpl_login"><![CDATA[<div class="login-page">
@@ -68,7 +68,7 @@
         {v:copyright}{v:glossword_version}
     </td>
 
-    <td class="xt" style="width:33%;text-align:{v:css_align_right}"><a href="#" onclick="scroll(0,0);return false"><img alt="" height="16" src="{v:path_css}/icon16_arrow_top.png" width="16" />{l:top_of_page}</a></td>
+    <td class="xt" style="width:33%;text-align:{v:css_align_right}"><a href="#top" onclick="window.scrollTo(0,0);return false"><img alt="" height="16" src="{v:path_css}/icon16_arrow_top.png" width="16" />{l:top_of_page}</a></td>
 
 </tr>
 </tbody>
