@@ -24,21 +24,9 @@ document root.
 Screenshots
 -----------
 
-#### Public catalog home
-
-![Public catalog home](assets/screenshot-catalog-home.png)
-
-#### Term view
-
-![Dictionary term view](assets/screenshot-term-view.png)
-
-#### Administration control panel
-
-![Admin control panel dashboard](assets/screenshot-admin-dashboard.png)
-
-#### Term editor
-
-![Admin term editor](assets/screenshot-admin-term-edit.png)
+| Catalog Home | Term View | Control Panel | Term Editor |
+|:---:|:---:|:---:|:---:|
+| [![Catalog Home](assets/thumb-catalog-home.png)](assets/screenshot-catalog-home.png) | [![Term View](assets/thumb-term-view.png)](assets/screenshot-term-view.png) | [![Control Panel](assets/thumb-admin-dashboard.png)](assets/screenshot-admin-dashboard.png) | [![Term Editor](assets/thumb-admin-term-edit.png)](assets/screenshot-admin-term-edit.png) |
 
 Requirements
 ------------
