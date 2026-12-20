@@ -21,6 +21,25 @@ The source archive contains the full repository. The standalone application
 is in `1.8/`; upload the **contents** of that directory to your website's
 document root.
 
+Screenshots
+-----------
+
+#### Public catalog home
+
+![Public catalog home](assets/screenshot-catalog-home.png)
+
+#### Term view
+
+![Dictionary term view](assets/screenshot-term-view.png)
+
+#### Administration control panel
+
+![Admin control panel dashboard](assets/screenshot-admin-dashboard.png)
+
+#### Term editor
+
+![Admin term editor](assets/screenshot-admin-term-edit.png)
+
 Requirements
 ------------
 
