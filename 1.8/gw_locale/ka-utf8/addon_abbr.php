@@ -13,6 +13,8 @@
  *  Translation created by:
  *      - Glossword translators
  *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
+ *      - Translator: Nelly Metreveli
+ *      - Technical Editor: Dimitri Gogelia
  */
 $lang['id_dict_help'] = 'ლექსიკონი, რომელშიც გამოყენებული იქნება აბრევიატურა.';
 $lang['id_abbr'] = 'აბრევიატურის ID';

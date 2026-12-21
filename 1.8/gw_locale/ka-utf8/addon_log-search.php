@@ -13,6 +13,8 @@
  *  Translation created by:
  *      - Glossword translators
  *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
+ *      - Translator: Nelly Metreveli
+ *      - Technical Editor: Dimitri Gogelia
  */
 $lang['log_search'] = 'საძიებო მოთხოვნების ჟურნალი';
 $lang['log_search_recent'] = 'ბოლო მოთხოვნები';

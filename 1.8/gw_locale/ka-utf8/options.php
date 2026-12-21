@@ -13,6 +13,8 @@
  *  Translation created by:
  *      - Glossword translators
  *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
+ *      - Translator: Nelly Metreveli
+ *      - Technical Editor: Dimitri Gogelia
  */
 $lang['1401'] = 'ნაგულისხმევად ჩვენება';
 $lang['1374'] = 'ცვლილებების ისტორიაში შენახვა';

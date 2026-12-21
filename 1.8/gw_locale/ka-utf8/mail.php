@@ -13,6 +13,8 @@
  *  Translation created by:
  *      - Glossword translators
  *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
+ *      - Translator: Nelly Metreveli
+ *      - Technical Editor: Dimitri Gogelia
  */
 $lang['1350'] = 'ავტომატური შეტყობინება საიტიდან %s';
 $lang['mail_newuser_subj'] = 'კეთილი იყოს თქვენი მობრძანება საიტზე {SITENAME}';

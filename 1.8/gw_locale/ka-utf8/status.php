@@ -13,6 +13,8 @@
  *  Translation created by:
  *      - Glossword translators
  *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
+ *      - Translator: Nelly Metreveli
+ *      - Technical Editor: Dimitri Gogelia
  */
 $lang['2_page_custom_az_browse'] = 'პროფილების დათვალიერება';
 $lang['2_page_term_viewkeywords'] = 'საძიებო საკვანძო სიტყვების ნახვა';

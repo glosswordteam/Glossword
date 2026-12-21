@@ -13,6 +13,8 @@
  *  Translation created by:
  *      - Glossword translators
  *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
+ *      - Translator: Nelly Metreveli
+ *      - Technical Editor: Dimitri Gogelia
  */
 $lang['1400'] = 'ადმინისტრატორს აქვს წვდომა ყველა ლექსიკონზე.';
 $lang['1379'] = 'ბეჭდვა';

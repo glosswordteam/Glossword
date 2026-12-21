@@ -13,6 +13,8 @@
  *  Translation created by:
  *      - Glossword translators
  *      - Noshre Chkhaidze <noshre at isystemsinstitute.org>
+ *      - Translator: Nelly Metreveli
+ *      - Technical Editor: Dimitri Gogelia
  */
 $lang['1307'] = 'შეიყვანეთ ასოები მძიმით გამოყოფილი (მაგალითად: Ä, Á, Ă)';
 $lang['2_page_virtual_keyboard_browse'] = 'ვირტუალური კლავიატურების სია';
