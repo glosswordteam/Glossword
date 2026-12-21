@@ -22,6 +22,49 @@ latest-release badge for this purpose: it can show a different branch's release.
 
 ---
 
+## Version Branch and Release Version Bump
+
+When starting development of a new release, create a branch named
+`1.8.<NN>-dev` (for example `1.8.18-dev`) from `master`, then bump the
+release version to `1.8.<NN>` in the same commit. The full checklist:
+
+1. `1.8/version.php` — set the new release version. This is the single
+   source of truth; the installer reads it, do not duplicate the number
+   anywhere else.
+2. `1.8/gw_install/views/update_1.8.12-current.php` — append the previous
+   release version (`1.8.<NN-1>`) to the `$sources` array. The update target
+   is computed as the last source plus one patch and validated against
+   `1.8/version.php`, so no other change is required in the updater. Its
+   steps are idempotent; updating from the immediately previous release
+   reuses the same flow.
+3. `1.8/gw_install/xml/visual-themes_*.xml` — set `version="1.8.<NN>"` in
+   every bundled visual theme file.
+4. `README.markdown` and all translations `translations/README.{es,ka,lt,ru}.md`
+   — update: the version badge, the "Latest release" and "Download source"
+   links, the install step 1 download link, the update wizard paragraph (add
+   the previous release to the list of supported source versions and change
+   "Update from 1.8.12 to 1.8.<NN>"), the Intelligence theme import paragraph
+   (add the previous release to its source list), the older-versions
+   paragraph ("run the 1.8.12 to 1.8.<NN> update"), and the release notes
+   link.
+
+Do not change:
+
+- Historical version comments in code (`// 1.8.<NN>: ...` in the updater,
+  libraries, and add-ons) — they mark the release that introduced the change.
+- Installer locale files (`1.8/gw_install/locale/*`) — they contain phrases
+  only, never the release version.
+- `1.8/gw_install/views/welcome_.php` — it discovers update views by globbing
+  `views/update_1*.php`, so no registration is needed.
+
+Validation before committing: `php -l` on `1.8/version.php` and
+`1.8/gw_install/views/update_1.8.12-current.php`; a grep for the previous
+version number must return only source-version lists and historical
+comments. Commit with the `glosswordteam <team@glossword.biz>` identity
+(see Agent Response Rules).
+
+---
+
 ## Agent Response Rules
 
 - Respond to the user in Russian unless explicitly asked otherwise.
