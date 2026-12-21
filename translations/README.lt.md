@@ -48,14 +48,14 @@ režimą. Kol vedlys atrakintas, leiskite juo naudotis tik operatoriui.
 Glossword nekuria atsarginių kopijų ir jų nereikalauja. Atsarginėmis kopijomis
 ir atkūrimu operatorius rūpinasi už programos ribų pasirinktomis priemonėmis.
 
-1.8.18 diegimo vedlys gali tiesiogiai atnaujinti **1.8.12**, **1.8.13**,
-**1.8.14**, **1.8.15**, **1.8.16** ir **1.8.17**. Jis patikrina duomenų bazės schemą ir atlieka tik
+1.8.18 diegimo vedlys gali tiesiogiai atnaujinti **1.8.9**, **1.8.10**, **1.8.11**, **1.8.12**,
+**1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** ir **1.8.17**. Jis patikrina duomenų bazės schemą ir atlieka tik
 trūkstamus pakeitimus:
 
 1. Įkelkite 1.8.18 failus, išsaugodami `db_config.php` ir savo failus.
 2. Ištrinkite `gw_temp/install_lock.txt`.
 3. Atidarykite `gw_install/index.php` ir paleiskite
-   **Update from 1.8.12 to 1.8.18**. Paraginti prisijunkite administratoriaus
+   **Update from 1.8.9 to 1.8.18**. Paraginti prisijunkite administratoriaus
    paskyra ir tęskite, kol vedlys praneš apie pabaigą. Kol atnaujinimas
    nebaigtas, duomenų bazės versija nesikeičia ir programa nepaleidžiama.
    Atnaujinimui nutrūkus, vėl atidarykite vedlį ir tęskite nuo išsaugoto
@@ -65,26 +65,14 @@ trūkstamus pakeitimus:
    režimą. Norėdami atšaukti iš dalies atliktą atnaujinimą, atkurkite ir
    duomenų bazę, ir failus.
 
-Atnaujinant iš **1.8.12**, vedlys vizualines temas importuoja iš naujo, todėl
+Atnaujinant iš **1.8.9**, **1.8.10**, **1.8.11** arba **1.8.12**, vedlys vizualines temas importuoja iš naujo, todėl
 jų pakeitimai perrašomi. Atnaujinant iš **1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** arba
 **1.8.17**, vedlys automatiškai importuoja kartu tiekiamą temą „Intelligence“
 (`intelligence`), jei jos dar nėra duomenų bazėje. Esamos viešosios temos
 išsaugomos, o aktyvi tema nekeičiama. Taip pat atnaujinami kartu tiekiami
 `gw_admin` šablonai ir ištekliai.
 
-Senesnes versijas pirmiausia reikia atnaujinti iki 1.8.12. 1.8.9, 1.8.10 ir
-1.8.11 atnaujinimo scenarijus rasite
-[Git istorijoje](https://github.com/glosswordteam/Glossword/tree/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views):
-
-- [Iš 1.8.9 į 1.8.10](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.9-1.8.10.php)
-- [Iš 1.8.10 į 1.8.11](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.10-1.8.11.php)
-- [Iš 1.8.11 į 1.8.12](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.11-1.8.12.php)
-
-Nukopijuokite reikiamus scenarijus nurodyta tvarka į `gw_install/views/`.
-Prieš kiekvieną atnaujinimą pašalinkite `gw_temp/install_lock.txt`, atidarykite
-`gw_install/index.php` ir paleiskite kitą atnaujinimą. Pasiekę 1.8.12,
-pašalinkite nukopijuotus scenarijus ir paleiskite atnaujinimą iš 1.8.12 į
-1.8.18.
+Diegimo vedlys neatnaujina senesnių nei 1.8.9 versijų.
 
 Pagalba ir pritaikymas
 ---------------------

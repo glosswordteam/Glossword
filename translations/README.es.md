@@ -52,14 +52,14 @@ gestiona las copias y la recuperación fuera de la aplicación con las
 herramientas que prefiera.
 
 El asistente de instalación de 1.8.18 actualiza directamente las versiones
-**1.8.12**, **1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** y **1.8.17**. Comprueba el
+**1.8.9**, **1.8.10**, **1.8.11**, **1.8.12**, **1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** y **1.8.17**. Comprueba el
 esquema de la base de datos y aplica solo los cambios que faltan, por lo que se puede
 actualizar directamente a 1.8.18:
 
 1. Sube los archivos de 1.8.18, conservando `db_config.php` y tus archivos
    personalizados.
 2. Elimina `gw_temp/install_lock.txt`.
-3. Abre `gw_install/index.php` y ejecuta **Update from 1.8.12 to 1.8.18**.
+3. Abre `gw_install/index.php` y ejecuta **Update from 1.8.9 to 1.8.18**.
    Inicia sesión con una cuenta de administrador cuando se solicite y continúa
    hasta que el asistente indique que ha finalizado. Hasta que termine la
    actualización, la versión de la base de datos no cambia y la aplicación no
@@ -70,25 +70,14 @@ actualizar directamente a 1.8.18:
    servidor web. Para revertir una actualización aplicada parcialmente,
    restaura tanto la base de datos como los archivos.
 
-Al actualizar desde **1.8.12**, el asistente vuelve a importar los temas
+Al actualizar desde **1.8.9**, **1.8.10**, **1.8.11** o **1.8.12**, el asistente vuelve a importar los temas
 visuales, por lo que se sobrescriben las personalizaciones de esos temas. Al
 actualizar desde **1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** o **1.8.17**, el asistente
 importa automáticamente el tema incluido Intelligence (`intelligence`) si aún no está
 en la base de datos. Conserva los temas públicos existentes y no cambia el
 tema activo. También actualiza las plantillas y los recursos incluidos de `gw_admin`.
 
-Las versiones anteriores deben actualizarse primero a 1.8.12. Los scripts de
-actualización de 1.8.9, 1.8.10 y 1.8.11 están disponibles en el
-[historial de Git](https://github.com/glosswordteam/Glossword/tree/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views):
-
-- [De 1.8.9 a 1.8.10](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.9-1.8.10.php)
-- [De 1.8.10 a 1.8.11](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.10-1.8.11.php)
-- [De 1.8.11 a 1.8.12](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.11-1.8.12.php)
-
-Copia los scripts necesarios, en orden, en `gw_install/views/`. Para cada
-actualización, elimina `gw_temp/install_lock.txt`, abre `gw_install/index.php`
-y ejecuta la siguiente actualización. Cuando llegues a 1.8.12, elimina los
-scripts copiados y ejecuta la actualización de 1.8.12 a 1.8.18.
+El asistente de instalación no actualiza versiones anteriores a 1.8.9.
 
 Ayuda y personalización
 ----------------------

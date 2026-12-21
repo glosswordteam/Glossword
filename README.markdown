@@ -59,14 +59,14 @@ server. Keep the installer accessible only to the operator while it is
 unlocked. Glossword does not create or require a backup. The operator manages
 backups and recovery outside the application using tools of their choice.
 
-The 1.8.18 setup wizard updates **1.8.12**, **1.8.13**, **1.8.14**,
-**1.8.15**, **1.8.16**, and **1.8.17** directly. It checks the database schema and applies
+The 1.8.18 setup wizard updates **1.8.9**, **1.8.10**, **1.8.11**, **1.8.12**, **1.8.13**,
+**1.8.14**, **1.8.15**, **1.8.16**, and **1.8.17** directly. It checks the database schema and applies
 only any missing changes, so existing installations can update straight to
 1.8.18:
 
 1. Upload the 1.8.18 files, preserving `db_config.php` and your custom files.
 2. Delete `gw_temp/install_lock.txt`.
-3. Open `gw_install/index.php` and run **Update from 1.8.12 to 1.8.18**.
+3. Open `gw_install/index.php` and run **Update from 1.8.9 to 1.8.18**.
    Sign in with an administrator account when prompted and continue until the
    updater reports completion. If interrupted, reopen the same updater and
    continue from its saved progress. Until completion, the database version
@@ -75,25 +75,15 @@ only any missing changes, so existing installations can update straight to
    been created again, then disable web server maintenance mode. To roll
    back a partially applied upgrade, restore both the database and files.
 
-When updating from **1.8.12**, the updater imports visual themes again, so
-custom changes to those themes are overwritten. When updating from **1.8.13**,
+When updating from **1.8.9**, **1.8.10**, **1.8.11**, or **1.8.12**, the
+updater imports visual themes again, so custom changes to those themes are
+overwritten. When updating from **1.8.13**,
 **1.8.14**, **1.8.15**, **1.8.16**, or **1.8.17**, the updater automatically imports the bundled
 Intelligence theme (`intelligence`) if it is not already in the database.
 It preserves existing public themes and does not change the active theme.
 It also refreshes the bundled `gw_admin` templates and assets.
 
-Older versions need an intermediate update to 1.8.12 first. The 1.8.9,
-1.8.10, and 1.8.11 update scripts are available in the
-[Git history](https://github.com/glosswordteam/Glossword/tree/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views):
-
-- [1.8.9 to 1.8.10](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.9-1.8.10.php)
-- [1.8.10 to 1.8.11](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.10-1.8.11.php)
-- [1.8.11 to 1.8.12](https://github.com/glosswordteam/Glossword/blob/abafc291a9ba4aad0c78831af584db7c16fd97b3/1.8/gw_install/views/update_1.8.11-1.8.12.php)
-
-Copy the required scripts, in order, into `gw_install/views/`. For each
-update, remove `gw_temp/install_lock.txt`, open `gw_install/index.php`, and
-run the next update. Remove the copied scripts after reaching 1.8.12, then
-run the 1.8.12 to 1.8.18 update.
+Versions older than 1.8.9 cannot be updated with the setup wizard.
 
 Help and customization
 ----------------------

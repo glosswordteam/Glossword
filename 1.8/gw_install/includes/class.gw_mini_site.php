@@ -1019,7 +1019,7 @@ class gw_mini_site
 
             default:
                 /* Check for locked installation. An unfinished update stays reachable. */
-                if (is_file($this->g('file_lock')) && $this->current_function !== 'update_1.8.12-current') {
+                if (is_file($this->g('file_lock')) && $this->current_function !== 'update_1.8.9-current') {
                     $lock_dir = realpath(dirname($this->g('file_lock')));
                     $real_filename = $lock_dir
                         ? $lock_dir . '/' . basename($this->g('file_lock'))
@@ -1030,7 +1030,7 @@ class gw_mini_site
                         [
                             $this->g('file_index'),
                             'arg[target]' => 'update',
-                            'arg[action]' => '1.8.12-current',
+                            'arg[action]' => '1.8.9-current',
                             'arg[il]' => $this->gv['il'],
                         ],
                         [],

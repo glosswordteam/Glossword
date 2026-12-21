@@ -16,7 +16,7 @@ if (!defined('IN_GW')) {
 
 // Only approve the next patch after the last reviewed source. Bumping the file
 // version alone must never approve a transition with unknown data changes.
-$sources = ['1.8.12', '1.8.13', '1.8.14', '1.8.15', '1.8.16', '1.8.17'];
+$sources = ['1.8.9', '1.8.10', '1.8.11', '1.8.12', '1.8.13', '1.8.14', '1.8.15', '1.8.16', '1.8.17'];
 $last_source = explode('.', end($sources));
 $last_source[2] = (int) $last_source[2] + 1;
 $target = $this->g('version');
@@ -47,7 +47,7 @@ $message = '';
 $form_open = '<form accept-charset="utf-8" action="' . $escape($this->g('file_index'))
     . '" id="form-install" class="upgrade-form" method="post">';
 $form_route = '<input type="hidden" name="arg[target]" value="update">'
-    . '<input type="hidden" name="arg[action]" value="1.8.12-current">'
+    . '<input type="hidden" name="arg[action]" value="1.8.9-current">'
     . '<input type="hidden" name="arg[il]" value="' . $escape($this->gv['il']) . '">';
 $token_field = static fn ($value) => '<input type="hidden" name="upgrade_token" value="' . $escape($value) . '">';
 
@@ -226,10 +226,52 @@ try {
         }
     };
 
+    $column_exists = static function ($connection, $quoted_table, $column) {
+        $result = $connection->query('SHOW COLUMNS FROM ' . $quoted_table . " LIKE '" . $column . "'");
+        if ($result === false || $result === true) {
+            return false;
+        }
+        $row = $result->row_array();
+        return ($row['Field'] ?? '') === $column;
+    };
+    // 1.8.10: topic and dictionary counters. The 1.8.9 to 1.8.10 update checked
+    // int_terms instead of int_terms_total, so int_terms_total can still be missing.
+    $apply_counter_columns = function () use ($params, $db, $table, $column_exists, $fail, $t) {
+        $missing = [];
+        foreach ([['topics', 'int_items', 'int_sort'], ['dict', 'int_terms_total', 'int_terms']] as $spec) {
+            if (!$column_exists($db, $table($spec[0]), $spec[1])) {
+                $missing[] = $spec;
+            }
+        }
+        if (!$missing) {
+            return;
+        }
+        $ddl = $this->_init_db($params);
+        try {
+            foreach ($missing as [$name, $column, $after]) {
+                $ddl->query(
+                    'ALTER TABLE ' . $table($name) . ' ADD COLUMN `' . $column
+                    . "` int(10) unsigned NOT NULL DEFAULT '0' AFTER `" . $after . '`',
+                    false,
+                    false
+                );
+                if (!$column_exists($ddl, $table($name), $column)) {
+                    $fail($t->_(20125, $name . '.' . $column));
+                }
+            }
+        } finally {
+            $ddl->close();
+        }
+    };
+
     if ($post) {
+        // Change every table the transaction writes before it starts: a table
+        // altered after the transaction has begun cannot be used in it (error 1412).
         $ensure_innodb('settings');
         $ensure_innodb('theme');
         $ensure_innodb('theme_settings');
+        $ensure_innodb('abbr');
+        $apply_counter_columns();
         $query('SET SESSION innodb_lock_wait_timeout = 2');
         $query('START TRANSACTION', false, false);
         $in_transaction = true;
@@ -300,13 +342,22 @@ try {
             $fail($t->_(20122));
         }
     };
-    $column_exists = static function ($connection, $quoted_table, $column) {
-        $result = $connection->query('SHOW COLUMNS FROM ' . $quoted_table . " LIKE '" . $column . "'");
-        if ($result === false || $result === true) {
-            return false;
+    // 1.8.12: a flag for the virtual keyboard shown on the index page.
+    // Existing keyboards stay off the index page until an administrator selects one.
+    $apply_vkbd_schema = static function ($connection) use ($table, $column_exists, $fail, $t) {
+        $vkbd_table = $table('virtual_keyboard');
+        if ($column_exists($connection, $vkbd_table, 'is_index_page')) {
+            return;
         }
-        $row = $result->row_array();
-        return ($row['Field'] ?? '') === $column;
+        $connection->query(
+            'ALTER TABLE ' . $vkbd_table
+            . " ADD COLUMN `is_index_page` tinyint(1) unsigned NOT NULL DEFAULT '0' AFTER `is_active`",
+            false,
+            false
+        );
+        if (!$column_exists($connection, $vkbd_table, 'is_index_page')) {
+            $fail($t->_(20124));
+        }
     };
     $pages_schema_ready = static function ($connection) use ($table, $column_exists) {
         $pages_table = $table('pages');
@@ -590,10 +641,14 @@ try {
             if ($dict['tablename'] === '') {
                 continue;
             }
+            // int_terms_total counts every term except removed ones, as the dictionary editor does.
+            $terms_table = $quoted_table_name($dict['tablename']);
             $query(
                 'UPDATE ' . $table('dict') . ' SET int_terms = (SELECT COUNT(*) FROM '
-                . $quoted_table_name($dict['tablename']) . ' WHERE id_status = 1 AND date_created <= ?) WHERE id = ?',
-                [$cutoff, (int) $dict['id']],
+                . $terms_table . ' WHERE id_status = 1 AND date_created <= ?),'
+                . ' int_terms_total = (SELECT COUNT(*) FROM '
+                . $terms_table . ' WHERE id_status <> 3 AND date_created <= ?) WHERE id = ?',
+                [$cutoff, $cutoff, (int) $dict['id']],
                 false
             );
         }
@@ -741,6 +796,7 @@ try {
                 }
                 $apply_captcha_schema($ddl);
                 $apply_pages_schema($ddl);
+                $apply_vkbd_schema($ddl);
             } finally {
                 $ddl->close();
             }
@@ -782,12 +838,13 @@ try {
             }
         } else {
             // A resumed run can reach this final step from saved progress
-            // without ever passing the pages schema step. Apply it here so
-            // completion never records the version with the schema missing.
-            if (!$pages_schema_ready($db)) {
+            // without ever passing the pages and virtual keyboard schema step.
+            // Apply them here so completion never records the version with the schema missing.
+            if (!$pages_schema_ready($db) || !$column_exists($db, $table('virtual_keyboard'), 'is_index_page')) {
                 $ddl = $this->_init_db($params);
                 try {
                     $apply_pages_schema($ddl);
+                    $apply_vkbd_schema($ddl);
                 } finally {
                     $ddl->close();
                 }
@@ -799,7 +856,6 @@ try {
                 $fail($t->_(20115));
             }
             $finalize_statuses_and_themes();
-            $ensure_innodb('abbr');
             include_once __DIR__ . '/../../inc/func.flags.inc.php';
             foreach (gw_get_default_lang_flags() as $id_abbr => $flag_code) {
                 $query(
@@ -809,6 +865,13 @@ try {
                     false
                 );
             }
+            // 1.8.18: an abbreviation bound to a dictionary that no longer exists becomes common.
+            $query(
+                'UPDATE ' . $table('abbr') . ' SET `id_dict` = 0 WHERE `id_dict` <> 0'
+                . ' AND `id_dict` NOT IN (SELECT `id` FROM ' . $table('dict') . ')',
+                false,
+                false
+            );
             $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
             $query('UPDATE ' . $table('settings') . ' SET settings_val = ? WHERE settings_key = ?', [$target, 'version']);
             if ($db->affected_rows() !== 1) {

@@ -31,7 +31,7 @@ release version to `1.8.<NN>` in the same commit. The full checklist:
 1. `1.8/version.php` — set the new release version. This is the single
    source of truth; the installer reads it, do not duplicate the number
    anywhere else.
-2. `1.8/gw_install/views/update_1.8.12-current.php` — append the previous
+2. `1.8/gw_install/views/update_1.8.9-current.php` — append the previous
    release version (`1.8.<NN-1>`) to the `$sources` array. The update target
    is computed as the last source plus one patch and validated against
    `1.8/version.php`, so no other change is required in the updater. Its
@@ -43,9 +43,8 @@ release version to `1.8.<NN>` in the same commit. The full checklist:
    — update: the version badge, the "Latest release" and "Download source"
    links, the install step 1 download link, the update wizard paragraph (add
    the previous release to the list of supported source versions and change
-   "Update from 1.8.12 to 1.8.<NN>"), the Intelligence theme import paragraph
-   (add the previous release to its source list), the older-versions
-   paragraph ("run the 1.8.12 to 1.8.<NN> update"), and the release notes
+   "Update from 1.8.9 to 1.8.<NN>"), the Intelligence theme import paragraph
+   (add the previous release to its source list), and the release notes
    link.
 
 Do not change:
@@ -58,7 +57,7 @@ Do not change:
   `views/update_1*.php`, so no registration is needed.
 
 Validation before committing: `php -l` on `1.8/version.php` and
-`1.8/gw_install/views/update_1.8.12-current.php`; a grep for the previous
+`1.8/gw_install/views/update_1.8.9-current.php`; a grep for the previous
 version number must return only source-version lists and historical
 comments. Commit with the `glosswordteam <team@glossword.biz>` identity
 (see Agent Response Rules).
@@ -241,7 +240,7 @@ Guidelines:
 - Keep schema-related assumptions compatible with legacy import/export and dictionary field definitions.
 - When adding a new database table, update **all** lifecycle touchpoints in the same change:
   - Fresh installation schema: `1.8/gw_install/sql/install-structure.sql` (and `install-data.sql` if seed rows are required).
-  - Upgrade path: `1.8/gw_install/views/update_1.8.12-current.php`.
+  - Upgrade path: `1.8/gw_install/views/update_1.8.9-current.php`.
   - Uninstaller: add the table to `$ar_tables` in `1.8/gw_install/views/uninstall_.php`.
   - Database backup: add the table to `gw_backup()` in `1.8/gw_addon/settings/settings_maintenance_8.inc.php` (and handle special restore requirements such as `NO_AUTO_VALUE_ON_ZERO` in `gw_export_sqltable()` when needed).
   - Dictionary/term maintenance: if the table stores `id_dict` or `id_term` references, also update dictionary removal (`dicts_remove.inc.php`), cleanup (`dicts_clean.inc.php`), merge (`settings_maintenance_5.inc.php`), ID change (`settings_maintenance_10.inc.php`), and term move (`terms_edit.inc.php`).
