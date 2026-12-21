@@ -129,6 +129,7 @@ function gw_backup()
                 'dict',
                 'pages',
                 'pages_phrase',
+                'pages_legacy_php',
                 'search_results',
                 'sessions',
                 'settings',
@@ -274,4 +275,3 @@ $this->str .= gw_get_form_title_nav($this->oL->m('1266'));
 $this->str .= '<div class="margin-inside xu">';
 $this->str .= $str_proc;
 $this->str .= '</div>';
-

@@ -37,6 +37,7 @@ $ar_tables = [
     'map_user_to_term',
     'pages',
     'pages_phrase',
+    'pages_legacy_php',
     'search_results',
     'sessions',
     'settings',

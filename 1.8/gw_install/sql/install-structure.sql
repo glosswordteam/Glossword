@@ -280,6 +280,20 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for `{prefix}pages_legacy_php`
+--
+
+DROP TABLE IF EXISTS `{prefix}pages_legacy_php`;
+CREATE TABLE IF NOT EXISTS `{prefix}pages_legacy_php` (
+  `id_page` int(10) unsigned NOT NULL,
+  `page_php_1` blob NOT NULL,
+  `page_php_2` blob NOT NULL,
+  PRIMARY KEY (`id_page`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for `{prefix}pages_phrase`
 --
 

@@ -21,6 +21,7 @@ $last_source = explode('.', end($sources));
 $last_source[2] = (int) $last_source[2] + 1;
 $target = $this->g('version');
 $progress_key = 'upgrade_progress';
+$completion_key = 'upgrade_completed_version';
 $escape = static fn ($value) => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 // Errors that a retry cannot resolve (for example, a fresh database without
 // tables) must not tell the user to resume from saved progress.
@@ -95,14 +96,15 @@ try {
     $db = $this->oDb = $this->_init_db($params);
     $db->db_debug_q = false;
     $table = static fn ($name) => '`' . str_replace('`', '``', $db->dbprefix($name)) . '`';
-    $query = static function ($sql, $binds = false, $return_object = true) use ($db, $fail, $t) {
-        $result = $db->query($sql, $binds, $return_object);
+    $run_query = static function ($connection, $sql, $binds = false, $return_object = true) use ($fail, $t) {
+        $result = $connection->query($sql, $binds, $return_object);
         if ($result === false) {
-            error_log('Glossword updater: database error ' . $db->_error_number() . ': ' . $db->_error_message());
+            error_log('Glossword updater: database error ' . $connection->_error_number() . ': ' . $connection->_error_message());
             $fail($t->_(20097));
         }
         return $result;
     };
+    $query = static fn ($sql, $binds = false, $return_object = true) => $run_query($db, $sql, $binds, $return_object);
 
     // The updater migrates an existing installation. A freshly created database
     // has no Glossword tables: report that clearly before querying users or settings.
@@ -196,59 +198,40 @@ try {
     $post = $post && !$auth_attempt;
 
     // DDL commits implicitly. Convert on a separate connection so the settings lock is kept.
-    $ensure_innodb = function ($name) use ($params, $db, $table, $fail, $t) {
-        $bare = $db->dbprefix($name);
-        $ddl = $this->_init_db($params);
-        try {
-            $engine = static function ($connection) use ($bare) {
-                $result = $connection->query(
-                    'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
-                    [$bare]
-                );
-                if ($result === false || $result === true) {
-                    return null;
-                }
-                return $result->row_array()['ENGINE'] ?? null;
-            };
-            $current = $engine($ddl);
-            if (strcasecmp((string) $current, 'InnoDB') === 0) {
-                return;
-            }
-            if ($current === null) {
-                $fail($t->_(20100, $name));
-            }
-            $converted = $ddl->query('ALTER TABLE ' . $table($name) . ' ENGINE=InnoDB', false, false);
-            if ($converted === false || strcasecmp((string) $engine($ddl), 'InnoDB') !== 0) {
-                $fail($t->_(20101, $name));
-            }
-        } finally {
-            $ddl->close();
+    $ensure_innodb = static function ($ddl, $name, $prefixed = false) use ($db, $table, $fail, $t) {
+        $bare = $prefixed ? $name : $db->dbprefix($name);
+        $quoted = $prefixed ? '`' . str_replace('`', '``', $name) . '`' : $table($name);
+        $engine = static function () use ($ddl, $bare) {
+            $result = $ddl->query(
+                'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+                [$bare]
+            );
+            return $result ? ($result->row_array()['ENGINE'] ?? null) : null;
+        };
+        $current = $engine();
+        if (strcasecmp((string) $current, 'InnoDB') === 0) {
+            return;
+        }
+        if ($current === null) {
+            $fail($t->_(20100, $name));
+        }
+        $converted = $ddl->query('ALTER TABLE ' . $quoted . ' ENGINE=InnoDB', false, false);
+        if ($converted === false || strcasecmp((string) $engine(), 'InnoDB') !== 0) {
+            $fail($t->_(20101, $name));
         }
     };
 
-    $column_exists = static function ($connection, $quoted_table, $column) {
-        $result = $connection->query('SHOW COLUMNS FROM ' . $quoted_table . " LIKE '" . $column . "'");
-        if ($result === false || $result === true) {
-            return false;
-        }
+    $column_exists = static function ($connection, $quoted_table, $column) use ($run_query) {
+        $result = $run_query($connection, 'SHOW COLUMNS FROM ' . $quoted_table . ' WHERE Field = ?', [$column]);
         $row = $result->row_array();
         return ($row['Field'] ?? '') === $column;
     };
     // 1.8.10: topic and dictionary counters. The 1.8.9 to 1.8.10 update checked
     // int_terms instead of int_terms_total, so int_terms_total can still be missing.
-    $apply_counter_columns = function () use ($params, $db, $table, $column_exists, $fail, $t) {
-        $missing = [];
-        foreach ([['topics', 'int_items', 'int_sort'], ['dict', 'int_terms_total', 'int_terms']] as $spec) {
-            if (!$column_exists($db, $table($spec[0]), $spec[1])) {
-                $missing[] = $spec;
-            }
-        }
-        if (!$missing) {
-            return;
-        }
-        $ddl = $this->_init_db($params);
-        try {
-            foreach ($missing as [$name, $column, $after]) {
+    $counter_columns = [['topics', 'int_items', 'int_sort'], ['dict', 'int_terms_total', 'int_terms']];
+    $apply_counter_columns = static function ($ddl) use ($counter_columns, $table, $column_exists, $fail, $t) {
+        foreach ($counter_columns as [$name, $column, $after]) {
+            if (!$column_exists($ddl, $table($name), $column)) {
                 $ddl->query(
                     'ALTER TABLE ' . $table($name) . ' ADD COLUMN `' . $column
                     . "` int(10) unsigned NOT NULL DEFAULT '0' AFTER `" . $after . '`',
@@ -259,33 +242,34 @@ try {
                     $fail($t->_(20125, $name . '.' . $column));
                 }
             }
-        } finally {
-            $ddl->close();
         }
     };
 
+    $read_setting = static function ($key, $lock = false) use ($query, $table) {
+        $row = $query('SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key = ?'
+            . ($lock ? ' FOR UPDATE' : ''), [$key])->row_array();
+        return $row['settings_val'] ?? null;
+    };
+    $read_version = static function ($lock = false) use ($read_setting, $sources, $target, $fail, $t) {
+        $version = trim($read_setting('version', $lock) ?? '');
+        if (!in_array($version, $sources, true) && $version !== $target) {
+            $fail($t->_(20102), false);
+        }
+        return $version;
+    };
+    $source = $read_version(); // No writes, including the legacy engine conversion, before validation.
+    $schema = $db;
     if ($post) {
-        // Change every table the transaction writes before it starts: a table
-        // altered after the transaction has begun cannot be used in it (error 1412).
-        $ensure_innodb('settings');
-        $ensure_innodb('theme');
-        $ensure_innodb('theme_settings');
-        $ensure_innodb('abbr');
-        $apply_counter_columns();
-        $query('SET SESSION innodb_lock_wait_timeout = 2');
+        $schema = $this->_init_db($params);
+        $ensure_innodb($schema, 'settings');
+        $query('SET SESSION innodb_lock_wait_timeout = 2', false, false);
+        // DDL on the schema connection may change a table before its first use here.
+        $query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED', false, false);
         $query('START TRANSACTION', false, false);
         $in_transaction = true;
+        $source = $read_version(true); // Serialize upgrade steps on the unique version row.
     }
-    // The existing version row is unique. Lock it before reading progress or writing data.
-    $row = $query('SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key = ?'
-        . ($post ? ' FOR UPDATE' : ''), ['version'])->row_array();
-    $source = trim($row['settings_val'] ?? '');
-    if (!in_array($source, $sources, true) && $source !== $target) {
-        $fail($t->_(20102));
-    }
-
-    $row = $query('SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key])->row_array();
-    $progress = isset($row['settings_val']) ? json_decode($row['settings_val'], true) : null;
+    $progress = json_decode($read_setting($progress_key) ?? 'null', true);
     $themes = [];
     if (version_compare($source, '1.8.13', '<')) {
         $themes = glob(__DIR__ . '/../xml/visual-themes_*.xml') ?: [];
@@ -331,8 +315,7 @@ try {
         if ($has_captcha_token_column($connection)) {
             return;
         }
-        // Old codes have no token and can no longer be accepted.
-        $connection->query('DELETE FROM ' . $table('captcha'), false, false);
+        // Old codes receive an empty token and can no longer be accepted.
         $connection->query(
             'ALTER TABLE ' . $table('captcha') . " ADD COLUMN `token` char(32) NOT NULL DEFAULT '', ADD KEY `token` (`token`)",
             false,
@@ -366,7 +349,24 @@ try {
             && !$column_exists($connection, $pages_table, 'page_php_2');
     };
     // 1.8.17: replace custom page PHP columns with a fixed allowlist handler identifier.
-    $apply_pages_schema = static function ($connection) use ($table, $column_exists, $pages_schema_ready, $fail, $t) {
+    $apply_pages_schema = static function ($connection) use (
+        $table,
+        $column_exists,
+        $pages_schema_ready,
+        $ensure_innodb,
+        $run_query,
+        $fail,
+        $t
+    ) {
+        $pages_table = $table('pages');
+        $archive_table = $table('pages_legacy_php');
+        $run = static fn ($sql, $binds = false, $return_object = true) => $run_query($connection, $sql, $binds, $return_object);
+        $run('CREATE TABLE IF NOT EXISTS ' . $archive_table . ' (
+            `id_page` int(10) unsigned NOT NULL,
+            `page_php_1` blob NOT NULL,
+            `page_php_2` blob NOT NULL,
+            PRIMARY KEY (`id_page`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8', false, false);
         if ($pages_schema_ready($connection)) {
             return;
         }
@@ -374,57 +374,53 @@ try {
         // XML import produce identical handlers.
         require_once __DIR__ . '/../../inc/func.browse.inc.php';
         require_once __DIR__ . '/../../inc/func.sql.inc.php';
-        $pages_table = $table('pages');
-        $pages_phrase_table = $table('pages_phrase');
         if (!$column_exists($connection, $pages_table, 'page_handler')) {
-            $connection->query(
+            $run(
                 'ALTER TABLE ' . $pages_table . " ADD COLUMN `page_handler` varchar(32) NOT NULL DEFAULT '' AFTER `page_uri`",
                 false,
                 false
             );
         }
-        if ($column_exists($connection, $pages_table, 'page_php_1')) {
-            $rows = $connection->query('SELECT `id_page`, `page_php_1`, `page_handler` FROM ' . $pages_table);
-            if ($rows === false) {
-                $fail($t->_(20123));
-            }
-            foreach ($rows->result_array() as $page_row) {
-                if (($page_row['page_handler'] ?? '') !== '') {
-                    continue;
+        $legacy_columns = array_filter(
+            ['page_php_1', 'page_php_2'],
+            static fn ($column) => $column_exists($connection, $pages_table, $column)
+        );
+        if ($legacy_columns) {
+            $ensure_innodb($connection, 'pages');
+            $ensure_innodb($connection, 'pages_legacy_php');
+            $run('START TRANSACTION', false, false);
+            foreach ($legacy_columns as $column) {
+                $first = $column === 'page_php_1' ? 'p.`page_php_1`' : "''";
+                $second = $column === 'page_php_2' ? 'p.`page_php_2`' : "''";
+                $run('INSERT INTO ' . $archive_table . ' (`id_page`, `page_php_1`, `page_php_2`)'
+                    . ' SELECT p.`id_page`, ' . $first . ', ' . $second . ' FROM ' . $pages_table . ' AS p'
+                    . ' WHERE OCTET_LENGTH(p.`' . $column . '`) > 0'
+                    . ' ON DUPLICATE KEY UPDATE `' . $column . '` = p.`' . $column . '`', false, false);
+                if ($run('SELECT p.`id_page` FROM ' . $pages_table . ' AS p LEFT JOIN ' . $archive_table . ' AS a'
+                    . ' ON a.`id_page` = p.`id_page` WHERE OCTET_LENGTH(p.`' . $column . '`) > 0'
+                    . ' AND NOT (a.`' . $column . '` <=> p.`' . $column . '`) LIMIT 1')->row_array()) {
+                    $fail($t->_(20123));
                 }
-                // Snippets saved through the admin form carry legacy escaping
-                // of underscores, which the installer driver does not strip.
-                $legacy_php = trim(gw_db_legacy_decode((string) ($page_row['page_php_1'] ?? '')));
-                $handler = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
-                if ($handler !== '') {
-                    $result = $connection->query(
-                        'UPDATE ' . $pages_table . ' SET `page_handler` = ? WHERE `id_page` = ?',
-                        [$handler, (int) $page_row['id_page']],
-                        false
-                    );
-                    if ($result === false) {
-                        // Do not drop the source column until every row is migrated.
-                        $fail($t->_(20123));
-                    }
-                } elseif ($legacy_php !== '') {
-                    // Arbitrary legacy PHP can no longer run. Keep the snippet
-                    // as a comment in the page content so it is not lost silently.
-                    $result = $connection->query(
-                        'UPDATE ' . $pages_phrase_table . ' SET `page_content` = CONCAT(`page_content`, ?)'
-                        . ' WHERE `id_page` = ?',
-                        [gw_custom_page_legacy_php_comment($legacy_php), (int) $page_row['id_page']],
-                        false
-                    );
-                    if ($result === false) {
-                        // Do not drop the source column until every row is migrated.
-                        $fail($t->_(20123));
+            }
+            if (in_array('page_php_1', $legacy_columns, true)) {
+                $rows = $run('SELECT `id_page`, `page_php_1` FROM ' . $pages_table . " WHERE `page_handler` = ''");
+                foreach ($rows->result_array() as $page_row) {
+                    // Snippets saved through the admin form carry legacy escaping.
+                    $legacy_php = trim(gw_db_legacy_decode($page_row['page_php_1']));
+                    $handler = gw_custom_page_infer_handler_from_legacy_php($legacy_php);
+                    if ($handler !== '') {
+                        $run(
+                            'UPDATE ' . $pages_table . ' SET `page_handler` = ? WHERE `id_page` = ?',
+                            [$handler, (int) $page_row['id_page']],
+                            false
+                        );
                     }
                 }
             }
-            $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_1`', false, false);
-        }
-        if ($column_exists($connection, $pages_table, 'page_php_2')) {
-            $connection->query('ALTER TABLE ' . $pages_table . ' DROP COLUMN `page_php_2`', false, false);
+            // Commit the verified archive before attempting any destructive DDL.
+            $run('COMMIT', false, false);
+            $drops = array_map(static fn ($column) => 'DROP COLUMN `' . $column . '`', $legacy_columns);
+            $run('ALTER TABLE ' . $pages_table . ' ' . implode(', ', $drops), false, false);
         }
         if (!$pages_schema_ready($connection)) {
             $fail($t->_(20123));
@@ -437,15 +433,9 @@ try {
         }
         return '`' . str_replace('`', '``', $name) . '`';
     };
-    $apply_status_schema = static function ($connection) use ($table, $fail, $t, $column_exists, $quoted_table_name) {
-        $run = static function ($sql, $binds = false) use ($connection, $fail, $t) {
-            $result = $connection->query($sql, $binds);
-            if ($result === false) {
-                $fail($t->_(20097));
-            }
-            return $result;
-        };
-        $rename = static function ($quoted) use ($run, $column_exists, $connection) {
+    $apply_status_schema = static function ($connection) use ($table, $column_exists, $quoted_table_name, $ensure_innodb, $run_query) {
+        $run = static fn ($sql, $binds = false, $return_object = true) => $run_query($connection, $sql, $binds, $return_object);
+        $rename = static function ($quoted) use ($run, $column_exists, $connection, $ensure_innodb) {
             $has_active = $column_exists($connection, $quoted, 'is_active');
             $has_status = $column_exists($connection, $quoted, 'id_status');
             if ($has_active && $has_status) {
@@ -459,6 +449,7 @@ try {
             }
             if ($column_exists($connection, $quoted, 'is_complete')) {
                 if ($column_exists($connection, $quoted, 'id_status')) {
+                    $ensure_innodb($connection, substr($quoted, 1, -1), true);
                     // is_active 0/1/3 stay draft/published/deleted. 3 is reserved and is not reassigned.
                     // is_complete = 0 becomes in_review, except deleted rows. Approved (4) has no legacy source.
                     $run(
@@ -493,14 +484,15 @@ try {
             KEY `status` (`id_status`,`date_changed`),
             KEY `user` (`id_user`,`date_changed`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-        $run("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO')");
-        $run('DELETE FROM ' . $table('statuses'));
+        $run("SET SESSION sql_mode = CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'NO_AUTO_VALUE_ON_ZERO')", false, false);
+        $ensure_innodb($connection, 'statuses');
         $run("INSERT INTO " . $table('statuses') . " (`id_status`, `status_code`, `is_public`, `is_system`, `int_sort`, `color`) VALUES
             (0, 'draft', 0, 1, 10, '#6c757d'),
             (2, 'in_review', 0, 1, 20, '#ffc107'),
             (4, 'approved', 0, 1, 30, '#17a2b8'),
             (1, 'published', 1, 1, 40, '#28a745'),
-            (3, 'removed', 0, 1, 90, '#dc3545')");
+            (3, 'removed', 0, 1, 90, '#dc3545')
+            ON DUPLICATE KEY UPDATE `id_status` = `id_status`");
         $rename($table('history_terms'));
         $dicts = $run('SELECT tablename FROM ' . $table('dict'))->result_array();
         foreach ($dicts as $d) {
@@ -574,14 +566,74 @@ try {
         return true;
     };
 
-    $status_ready = $status_schema_ready($db);
-    $has_intelligence = static fn (): bool => (bool) $query(
+    $status_ready = $status_schema_ready($schema);
+    $has_intelligence = static fn ($connection): bool => (bool) $run_query($connection,
         'SELECT id_theme FROM ' . $table('theme') . ' WHERE id_theme = ?',
         ['intelligence']
     )->row_array();
-    $complete = $source === $target && $status_ready && $has_captcha_token_column($db)
-        && $pages_schema_ready($db) && $has_intelligence()
-        && $this->refresh_gw_admin_search_theme();
+    $orphan_abbr = '`id_dict` <> 0 AND `id_dict` NOT IN (SELECT `id` FROM ' . $table('dict') . ')';
+    $has_orphan_abbr = static fn ($connection): bool => (bool) $run_query($connection,
+        'SELECT `id_abbr` FROM ' . $table('abbr') . ' WHERE ' . $orphan_abbr . ' LIMIT 1'
+    )->row_array();
+    $basic_schema_ready = static function ($connection) use (
+        $table,
+        $column_exists,
+        $password_column,
+        $has_abbr_flag_column,
+        $has_captcha_token_column,
+        $pages_schema_ready,
+        $counter_columns,
+        $db,
+        $run_query
+    ): bool {
+        if ($password_column($connection) < 255 || !$has_abbr_flag_column($connection)
+            || !$has_captcha_token_column($connection) || !$pages_schema_ready($connection)
+            || !$column_exists($connection, $table('virtual_keyboard'), 'is_index_page')) {
+            return false;
+        }
+        foreach ($counter_columns as [$name, $column]) {
+            if (!$column_exists($connection, $table($name), $column)) {
+                return false;
+            }
+        }
+        return (bool) $run_query($connection,
+            'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+            [$db->dbprefix('pages_legacy_php')]
+        )->row_array();
+    };
+    $apply_basic_schema = static function ($connection) use (
+        $password_column,
+        $has_abbr_flag_column,
+        $table,
+        $apply_counter_columns,
+        $apply_captcha_schema,
+        $apply_pages_schema,
+        $apply_vkbd_schema,
+        $fail,
+        $t
+    ) {
+        if ($password_column($connection) < 255) {
+            $connection->forge->modify_column('users', [
+                'password' => ['name' => 'password', 'type' => 'varchar', 'constraint' => 255, 'null' => false],
+            ]);
+            if ($password_column($connection) < 255) {
+                $fail($t->_(20109));
+            }
+        }
+        if (!$has_abbr_flag_column($connection)) {
+            $connection->query('ALTER TABLE ' . $table('abbr') . " ADD COLUMN `flag_code` varchar(16) NOT NULL DEFAULT ''", false, false);
+            if (!$has_abbr_flag_column($connection)) {
+                $fail($t->_(20110));
+            }
+        }
+        $apply_counter_columns($connection);
+        $apply_captcha_schema($connection);
+        $apply_pages_schema($connection);
+        $apply_vkbd_schema($connection);
+    };
+    $marked_complete = $source === $target && $read_setting($completion_key) === $target;
+    $complete = $marked_complete && $status_ready && $basic_schema_ready($schema)
+        && $has_intelligence($schema) && !$has_orphan_abbr($schema);
     // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
     // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
     // A template without an XHTML DOCTYPE keeps its prologue.
@@ -625,7 +677,7 @@ try {
             );
         }
     };
-    $finalize_statuses_and_themes = function () use (
+    $finalize_statuses_and_themes = function (bool $import_intelligence) use (
         $query,
         $table,
         $quoted_table_name,
@@ -653,9 +705,8 @@ try {
             );
         }
 
-        // The bundled theme is re-imported unconditionally; the import is
-        // idempotent and replaces the stored theme with the release copy.
-        if (!$this->import_visual_themes_file(__DIR__ . '/../xml/visual-themes_intelligence_2026-12[Dec]-15.xml')) {
+        // Repairing an already-current installation preserves its existing theme.
+        if ($import_intelligence && !$this->import_visual_themes_file(__DIR__ . '/../xml/visual-themes_intelligence_2026-12[Dec]-15.xml')) {
             $fail($t->_(20111));
         }
         if (!$this->refresh_gw_admin_search_theme(true)) {
@@ -752,57 +803,16 @@ try {
         $message = $t->_(20107);
     }
     if ($post && !$complete) {
-        if ($source === $target) {
-            $ddl = $this->_init_db($params);
-            try {
-                if (!$status_ready) {
-                    $apply_status_schema($ddl);
-                    if (!$status_schema_ready($ddl)) {
-                        $fail($t->_(20108));
-                    }
-                }
-                $apply_captcha_schema($ddl);
-                $apply_pages_schema($ddl);
-            } finally {
-                $ddl->close();
-            }
-            $finalize_statuses_and_themes();
-            $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
-            $complete = true;
-        } elseif ($progress === null) {
+        if ($progress === null) {
             $progress = ['source' => $source, 'target' => $target, 'theme_files' => $theme_files, 'next' => 0, 'search_cursor' => 0];
             $message = $this->oTkit->_(20087);
         } elseif ($progress['next'] === 0) {
-            // MySQL DDL commits implicitly. Keep the settings lock on a separate connection.
-            $ddl = $this->_init_db($params);
-            try {
-                if ($password_column($ddl) < 255) {
-                    $ddl->forge->modify_column('users', [
-                        'password' => ['name' => 'password', 'type' => 'varchar', 'constraint' => 255, 'null' => false],
-                    ]);
-                    if ($password_column($ddl) < 255) {
-                        $fail($t->_(20109));
-                    }
-                }
-                if (!$has_abbr_flag_column($ddl)) {
-                    $ddl->query(
-                        'ALTER TABLE ' . $table('abbr') . " ADD COLUMN `flag_code` varchar(16) NOT NULL DEFAULT ''",
-                        false,
-                        false
-                    );
-                    if (!$has_abbr_flag_column($ddl)) {
-                        $fail($t->_(20110));
-                    }
-                }
-                $apply_captcha_schema($ddl);
-                $apply_pages_schema($ddl);
-                $apply_vkbd_schema($ddl);
-            } finally {
-                $ddl->close();
-            }
+            $apply_basic_schema($schema);
             $progress['next']++;
             $message = $this->oTkit->_(20089);
         } elseif ($progress['next'] <= count($themes)) {
+            $ensure_innodb($schema, 'theme');
+            $ensure_innodb($schema, 'theme_settings');
             if (!$this->import_visual_themes_file($themes[$progress['next'] - 1])) {
                 $fail($t->_(20111));
             }
@@ -810,15 +820,11 @@ try {
                 . ' (' . $progress['next'] . '/' . count($themes) . ').';
             $progress['next']++;
         } elseif ($progress['next'] == count($themes) + 1) {
-            // Create status tables and add id_status column to term storage.
-            $ddl = $this->_init_db($params);
-            try {
-                $apply_status_schema($ddl);
-                if (!$status_schema_ready($ddl)) {
+            if (!$status_ready) {
+                $apply_status_schema($schema);
+                if (!$status_schema_ready($schema)) {
                     $fail($t->_(20108));
                 }
-            } finally {
-                $ddl->close();
             }
             $progress['next']++;
             $message = $t->_(20112);
@@ -827,6 +833,9 @@ try {
             $progress['next'] = count($themes) + 1;
             $message = $t->_(20113);
         } elseif ($progress['next'] == count($themes) + 2) {
+            foreach (['wordlist', 'wordmap', 'search_results'] as $name) {
+                $ensure_innodb($schema, $name);
+            }
             $cursor = isset($progress['search_cursor']) ? (int) $progress['search_cursor'] : 0;
             [$cursor, $reindex_done] = $reindex_search_index($cursor);
             $progress['search_cursor'] = $cursor;
@@ -837,25 +846,17 @@ try {
                 $message = $t->_(20120);
             }
         } else {
-            // A resumed run can reach this final step from saved progress
-            // without ever passing the pages and virtual keyboard schema step.
-            // Apply them here so completion never records the version with the schema missing.
-            if (!$pages_schema_ready($db) || !$column_exists($db, $table('virtual_keyboard'), 'is_index_page')) {
-                $ddl = $this->_init_db($params);
-                try {
-                    $apply_pages_schema($ddl);
-                    $apply_vkbd_schema($ddl);
-                } finally {
-                    $ddl->close();
+            // Older checkpoints may have skipped some of the required schema checks.
+            if (!$basic_schema_ready($schema)) {
+                $apply_basic_schema($schema);
+                if (!$basic_schema_ready($schema)) {
+                    $fail($t->_(20117));
                 }
             }
-            if ($password_column($db) < 255) {
-                $fail($t->_(20114));
+            foreach (['dict', 'theme', 'theme_settings', 'abbr'] as $name) {
+                $ensure_innodb($schema, $name);
             }
-            if (!$has_abbr_flag_column($db)) {
-                $fail($t->_(20115));
-            }
-            $finalize_statuses_and_themes();
+            $finalize_statuses_and_themes($source !== $target || !$has_intelligence($schema));
             include_once __DIR__ . '/../../inc/func.flags.inc.php';
             foreach (gw_get_default_lang_flags() as $id_abbr => $flag_code) {
                 $query(
@@ -867,16 +868,22 @@ try {
             }
             // 1.8.18: an abbreviation bound to a dictionary that no longer exists becomes common.
             $query(
-                'UPDATE ' . $table('abbr') . ' SET `id_dict` = 0 WHERE `id_dict` <> 0'
-                . ' AND `id_dict` NOT IN (SELECT `id` FROM ' . $table('dict') . ')',
+                'UPDATE ' . $table('abbr') . ' SET `id_dict` = 0 WHERE ' . $orphan_abbr,
                 false,
                 false
             );
-            $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
-            $query('UPDATE ' . $table('settings') . ' SET settings_val = ? WHERE settings_key = ?', [$target, 'version']);
-            if ($db->affected_rows() !== 1) {
-                $fail($t->_(20090));
+            if (!$has_intelligence($db) || $has_orphan_abbr($db)) {
+                $fail($t->_(20117));
             }
+            if ($source !== $target) {
+                $query('UPDATE ' . $table('settings') . ' SET settings_val = ? WHERE settings_key = ?', [$target, 'version']);
+                if ($db->affected_rows() !== 1) {
+                    $fail($t->_(20090));
+                }
+            }
+            $query('INSERT INTO ' . $table('settings') . ' (settings_key, settings_val) VALUES (?, ?)'
+                . ' ON DUPLICATE KEY UPDATE settings_val = ?', [$completion_key, $target, $target]);
+            $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', [$progress_key]);
             $complete = true;
         }
         if (!$complete) {
@@ -892,7 +899,8 @@ try {
     }
     if ($post && $complete) {
         // A retry after a failed lock-file write only closes the installer; it does not rerun work.
-        if (!is_file($this->g('file_lock')) && !@touch($this->g('file_lock'))) {
+        $lock_file = $this->g('file_lock');
+        if (!is_file($lock_file) && (!@touch($lock_file) || !is_file($lock_file))) {
             $fail($t->_(20116));
         }
         $message = $this->oTkit->_(20016);
@@ -918,6 +926,10 @@ try {
         $message .= ' ' . $t->_(20118);
     }
     http_response_code(503);
+} finally {
+    if (isset($schema) && $schema !== $db) {
+        $schema->close();
+    }
 }
 
 $content = $message !== '' ? '<p>' . $escape($message) . '</p>' : '';
@@ -931,6 +943,7 @@ if ($show_form) {
         $versions = '<strong>' . implode('</strong>, <strong>', $sources) . '</strong>';
         $content .= '<p>' . $this->oTkit->_(20009, $versions) . '</p>';
         $content .= '<p>' . $this->oTkit->_(20008) . '</p>';
+        $content .= '<p class="state-warning">' . $escape($t->_(20126)) . '</p>';
     }
     if (!$complete && version_compare($source, '1.8.13', '<')
         && ($progress === null || $progress['next'] <= count($themes))) {
