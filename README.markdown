@@ -59,10 +59,9 @@ server. Keep the installer accessible only to the operator while it is
 unlocked. Glossword does not create or require a backup. The operator manages
 backups and recovery outside the application using tools of their choice.
 
-The 1.8.18 setup wizard updates **1.8.9**, **1.8.10**, **1.8.11**, **1.8.12**, **1.8.13**,
-**1.8.14**, **1.8.15**, **1.8.16**, and **1.8.17** directly. It checks the database schema and applies
-only any missing changes, so existing installations can update straight to
-1.8.18:
+The 1.8.18 setup wizard directly updates any release from **1.8.9** through
+**1.8.17**. It checks the database schema and applies only the missing
+changes, so existing installations can update straight to 1.8.18:
 
 1. Upload the 1.8.18 files, preserving `db_config.php` and your custom files.
 2. Delete `gw_temp/install_lock.txt`.
@@ -75,13 +74,11 @@ only any missing changes, so existing installations can update straight to
    been created again, then disable web server maintenance mode. To roll
    back a partially applied upgrade, restore both the database and files.
 
-When updating from **1.8.9**, **1.8.10**, **1.8.11**, or **1.8.12**, the
-updater imports visual themes again, so custom changes to those themes are
-overwritten. When updating from **1.8.13**,
-**1.8.14**, **1.8.15**, **1.8.16**, or **1.8.17**, the updater automatically imports the bundled
-Intelligence theme (`intelligence`) if it is not already in the database.
-It preserves existing public themes and does not change the active theme.
-It also refreshes the bundled `gw_admin` templates and assets.
+Updating from **1.8.9**–**1.8.12** reimports the visual themes and overwrites
+custom changes to them. Updating from **1.8.13**–**1.8.17** adds the bundled
+Intelligence theme (`intelligence`) if it is missing and refreshes the bundled
+`gw_admin` templates and assets; other themes and the active theme stay
+unchanged.
 
 Versions older than 1.8.9 cannot be updated with the setup wizard.
 

@@ -51,10 +51,10 @@ desbloqueado. Glossword no crea ni exige copias de seguridad: el operador
 gestiona las copias y la recuperación fuera de la aplicación con las
 herramientas que prefiera.
 
-El asistente de instalación de 1.8.18 actualiza directamente las versiones
-**1.8.9**, **1.8.10**, **1.8.11**, **1.8.12**, **1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** y **1.8.17**. Comprueba el
-esquema de la base de datos y aplica solo los cambios que faltan, por lo que se puede
-actualizar directamente a 1.8.18:
+El asistente de instalación de 1.8.18 actualiza directamente cualquier
+versión desde la **1.8.9** hasta la **1.8.17**. Comprueba el esquema de la base
+de datos y aplica solo los cambios que faltan, por lo que se puede actualizar
+directamente a 1.8.18:
 
 1. Sube los archivos de 1.8.18, conservando `db_config.php` y tus archivos
    personalizados.
@@ -70,12 +70,11 @@ actualizar directamente a 1.8.18:
    servidor web. Para revertir una actualización aplicada parcialmente,
    restaura tanto la base de datos como los archivos.
 
-Al actualizar desde **1.8.9**, **1.8.10**, **1.8.11** o **1.8.12**, el asistente vuelve a importar los temas
-visuales, por lo que se sobrescriben las personalizaciones de esos temas. Al
-actualizar desde **1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** o **1.8.17**, el asistente
-importa automáticamente el tema incluido Intelligence (`intelligence`) si aún no está
-en la base de datos. Conserva los temas públicos existentes y no cambia el
-tema activo. También actualiza las plantillas y los recursos incluidos de `gw_admin`.
+Al actualizar desde las versiones **1.8.9**–**1.8.12**, los temas visuales se
+importan de nuevo y se sobrescriben sus personalizaciones. Al actualizar desde
+las versiones **1.8.13**–**1.8.17**, el asistente añade el tema incluido
+Intelligence (`intelligence`) si falta y actualiza las plantillas y los
+recursos de `gw_admin`; los demás temas y el tema activo no cambian.
 
 El asistente de instalación no actualiza versiones anteriores a 1.8.9.
 

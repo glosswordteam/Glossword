@@ -48,8 +48,8 @@ režimą. Kol vedlys atrakintas, leiskite juo naudotis tik operatoriui.
 Glossword nekuria atsarginių kopijų ir jų nereikalauja. Atsarginėmis kopijomis
 ir atkūrimu operatorius rūpinasi už programos ribų pasirinktomis priemonėmis.
 
-1.8.18 diegimo vedlys gali tiesiogiai atnaujinti **1.8.9**, **1.8.10**, **1.8.11**, **1.8.12**,
-**1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** ir **1.8.17**. Jis patikrina duomenų bazės schemą ir atlieka tik
+1.8.18 diegimo vedlys gali tiesiogiai atnaujinti bet kurią versiją nuo
+**1.8.9** iki **1.8.17**. Jis patikrina duomenų bazės schemą ir atlieka tik
 trūkstamus pakeitimus:
 
 1. Įkelkite 1.8.18 failus, išsaugodami `db_config.php` ir savo failus.
@@ -65,12 +65,11 @@ trūkstamus pakeitimus:
    režimą. Norėdami atšaukti iš dalies atliktą atnaujinimą, atkurkite ir
    duomenų bazę, ir failus.
 
-Atnaujinant iš **1.8.9**, **1.8.10**, **1.8.11** arba **1.8.12**, vedlys vizualines temas importuoja iš naujo, todėl
-jų pakeitimai perrašomi. Atnaujinant iš **1.8.13**, **1.8.14**, **1.8.15**, **1.8.16** arba
-**1.8.17**, vedlys automatiškai importuoja kartu tiekiamą temą „Intelligence“
-(`intelligence`), jei jos dar nėra duomenų bazėje. Esamos viešosios temos
-išsaugomos, o aktyvi tema nekeičiama. Taip pat atnaujinami kartu tiekiami
-`gw_admin` šablonai ir ištekliai.
+Atnaujinant iš **1.8.9**–**1.8.12** versijų, vizualinės temos importuojamos iš
+naujo ir jų pakeitimai perrašomi. Atnaujinant iš **1.8.13**–**1.8.17** versijų,
+vedlys prideda kartu tiekiamą temą „Intelligence“ (`intelligence`), jei jos
+nėra, ir atnaujina `gw_admin` šablonus bei išteklius; kitos temos ir aktyvi
+tema nekeičiamos.
 
 Diegimo vedlys neatnaujina senesnių nei 1.8.9 versijų.
 

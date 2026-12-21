@@ -41,11 +41,13 @@ release version to `1.8.<NN>` in the same commit. The full checklist:
    every bundled visual theme file.
 4. `README.markdown` and all translations `translations/README.{es,ka,lt,ru}.md`
    — update: the version badge, the "Latest release" and "Download source"
-   links, the install step 1 download link, the update wizard paragraph (add
-   the previous release to the list of supported source versions and change
-   "Update from 1.8.9 to 1.8.<NN>"), the Intelligence theme import paragraph
-   (add the previous release to its source list), and the release notes
-   link.
+   links, the install step 1 download link, the update wizard paragraph (set
+   the upper bound of the supported source version range to the previous
+   release, e.g. "from 1.8.9 through 1.8.<NN-1>", and change "Update from
+   1.8.9 to 1.8.<NN>"), the Intelligence theme import paragraph (set the
+   upper bound of its source range to the previous release), and the release
+   notes link. Write source versions as a range, not as a list of every
+   release.
 
 Do not change:
 
