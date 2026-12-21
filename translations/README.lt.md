@@ -174,15 +174,6 @@ PHP failų ir šablonų pakeitimai įsigalioja neatkūrus atvaizdo.
    <http://localhost:8082>, administravimo skydelį –
    <http://localhost:8082/gw_login.php>.
 
-**Perėjimas nuo senosios macOS konfigūracijos:** Prieš pereidami sukurkite
-duomenų bazės kopiją toliau pateikta komanda: po `docker compose` įrašykite
-`-f docker-compose.macos.yml` ir naudokite seną konfigūracijos failą.
-Sustabdykite senąsias paslaugas komanda `down` be `-v`. Išsaugokite
-`1.8/db_config.php` ir tomą `glossword_macos_mysql_data`. Paleiskite bendrąją
-konfigūraciją ir prieš atidarydami svetainę atkurkite kopiją tuščioje duomenų
-bazėje tome `glossword_mariadb_data`. Tomai yra atskiri, todėl duomenys
-automatiškai neperkeliami.
-
 ### Kasdienės komandos
 
 Komandas vykdykite iš saugyklos šakninio katalogo.

@@ -179,15 +179,6 @@ imagen.
    <http://localhost:8082> para el sitio y
    <http://localhost:8082/gw_login.php> para el panel de administración.
 
-**Migración desde la antigua configuración de macOS:** Antes del cambio,
-exporta la base de datos con el comando de copia de abajo, añadiendo
-`-f docker-compose.macos.yml` después de `docker compose` y usando el archivo
-antiguo. Detén esa configuración con `down` sin `-v`. Conserva
-`1.8/db_config.php` y el volumen `glossword_macos_mysql_data`. Inicia la
-configuración común y, antes de abrir el sitio, restaura la copia en una base
-de datos vacía del volumen `glossword_mariadb_data`. Los volúmenes son
-distintos y los datos no se migran automáticamente.
-
 ### Comandos habituales
 
 Ejecuta estos comandos desde la raíz del repositorio.

@@ -131,10 +131,6 @@ with `mariadb:11.8` as the `db` service and phpMyAdmin for database administrati
 | `db`         | `glossword-db`         | not published           | MariaDB 11.8; data in volume `glossword_mariadb_data` |
 | `phpmyadmin` | `glossword-phpmyadmin` | <http://localhost:8182> | phpMyAdmin, signed in as `glossword`      |
 
-The macOS stack also uses `glossword-macos-php` and
-`glossword-macos-phpmyadmin` as container names. Run only one stack at a
-time: both use the same host ports and application files.
-
 Database credentials created by the stack:
 
 | Setting       | Value         |
@@ -184,14 +180,6 @@ changes to PHP files and templates take effect without rebuilding the image.
    belong to the local installation and are ignored by Git. Open
    <http://localhost:8082> for the site and
    <http://localhost:8082/gw_login.php> for the administration panel.
-
-**Migrating from the former macOS stack:** Before switching, export the database
-using `docker compose -f docker-compose.macos.yml` with the old configuration
-and the dump command below. Stop the old stack with `down` (without `-v`). Keep
-`1.8/db_config.php` and the old volume `glossword_macos_mysql_data`. Start the
-shared stack and restore the dump into an empty database in its volume
-`glossword_mariadb_data` before opening the site. The volumes are separate;
-the shared stack does not migrate data automatically.
 
 ### Everyday commands
 
