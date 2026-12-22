@@ -730,7 +730,8 @@ INSERT INTO `{prefix}component` (`id_component`, `id_component_name`, `is_active
 (15, 'virtual-keyboards', 1, 70, 1, 8, 10, 'virtual\\_keyboard'),
 (16, 'custom-az', 1, 80, 1, 8, 10, 'custom\\_az'),
 (22, 'log-search', 1, 90, 1, 8, 10, 'log\\_search'),
-(23, 'users', 1, 100, 1, 8, 10, '1337');
+(23, 'users', 1, 100, 1, 8, 10, '1337'),
+(24, 'tvs', 1, 115, 1, 8, 10, 'tvs\\_phrases');
 
 --
 -- Data for table `{prefix}component_actions`
@@ -809,7 +810,8 @@ INSERT INTO `{prefix}component_map` (`id`, `id_component`, `id_action`, `is_acti
 (94, 23, 1, 1, 1, 20, ':is-users:'),
 (96, 23, 4, 1, 0, 50, ':is-users:'),
 (98, 23, 3, 1, 0, 30, ':is-users:is-sys-settings:'),
-(97, 23, 12, 1, 1, 40, ':is-email:is-login:is-password:is-profile:is-sys-settings:');
+(97, 23, 12, 1, 1, 40, ':is-email:is-login:is-password:is-profile:is-sys-settings:'),
+(99, 24, 2, 1, 1, 10, ':is-sys-settings:');
 
 --
 -- Data for table `{prefix}settings`

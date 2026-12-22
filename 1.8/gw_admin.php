@@ -235,6 +235,9 @@ include_once($sys['path_include'] . '/class.gw_htmlforms.php');
 include_once($sys['path_include'] . '/func.admin.inc.php');
 include_once($sys['path_include'] . '/class.confirm.php');
 
+/* AJAX requests receive JSON from save handlers; everything else stays the same. */
+$sys['is_ajax'] = gw_admin_is_ajax_request();
+
 /* Accept changes only with the form token of the current session */
 if (gw_admin_is_state_changing_request($gw_this['vars'], $_SERVER['REQUEST_METHOD'] ?? 'GET')
     && !$oSess->is_valid_csrf_token($gw_this['vars'][GW_CSRF] ?? '')

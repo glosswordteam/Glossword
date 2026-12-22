@@ -36,6 +36,7 @@ function gw_show_form($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $oForm->Set('formbordercolorL', $ar_theme['color_1']);
     $oForm->Set('align_buttons', $sys['css_align_right']);
     $oForm->Set('charset', 'UTF-8');
+    $oForm->Set('isButtonQuickSave', 0);
 
     ## ----------------------------------------------------
     ##

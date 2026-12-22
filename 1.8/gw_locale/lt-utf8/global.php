@@ -1,5 +1,5 @@
 <?php
-/* global.php | Lithuanian - lietuvių kalba | Phrases: 159 | Generated: 2014-04-20 15:17:10 GMT */
+/* global.php | Lithuanian - lietuvių kalba | Phrases: 223 | Generated: 2014-04-20 15:17:10 GMT */
 
 $lang[1400] = 'Admin vartotojas turi prieigą prie visų žodynų.';
 $lang[1379] = 'Spausdinti';
@@ -115,6 +115,8 @@ $lang['page_fav_tooltip'] = 'Įtraukti šį terminą į Jūsų naršyklės žyme
 $lang['page_fav_help'] = 'Norėdami išsaugoti šio termino žymelę, paspauskite Ctrl+D (Command+D „Mac“ kompiuteryje) arba naudokite naršyklės meniu.';
 $lang['page_link_term'] = 'Nuoroda į terminą';
 $lang['abbr'] = 'Santrumpa';
+$lang['abbr_created'] = 'Santrumpa sukurta';
+$lang['abbr_deleted'] = 'Santrumpa ištrinta';
 $lang['phone'] = 'Telefono nr.';
 $lang['address'] = 'Adresas';
 $lang['usg'] = 'Termino naudojimas';
@@ -198,8 +200,11 @@ $lang['web_m_top10'] = 'Top 10';
 $lang['web_m_fb'] = 'Atsiliepimas';
 $lang['term'] = 'Terminas';
 $lang['topic_created'] = 'Tema sukurta';
+$lang['topic_removed'] = 'Tema ištrinta';
 $lang['vkbd_created'] = 'Virtualioji klaviatūra sukurta';
+$lang['vkbd_deleted'] = 'Virtualioji klaviatūra ištrinta';
 $lang['custom_page_created'] = 'Individualizuotas puslapis sukurtas';
+$lang['custom_page_deleted'] = 'Individualizuotas puslapis pašalintas';
 $lang['dict_in_progress'] = 'Žodynas pildomas';
 $lang['dict_main_page'] = 'Pagrindinis puslapis';
 $lang['term_select_page'] = 'Pažymėti viską puslapyje';
@@ -234,3 +239,4 @@ $lang['theme_section_keyboard'] = 'Virtualioji klaviatūra';
 $lang['theme_section_other'] = 'Kiti kintamieji';
 $lang['file_choose'] = 'Pasirinkti failą';
 $lang['file_none'] = 'Failas nepasirinktas';
+$lang['quick_saved'] = 'Išsaugota';

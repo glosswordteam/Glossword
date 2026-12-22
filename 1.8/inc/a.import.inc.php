@@ -1594,6 +1594,7 @@ function getFormImport($vars, $runtime = 0, $arBroken = [], $arReq = [])
 	$oForm->Set('submitok',        $oL->m('3_import'));
 	$oForm->Set('submitdel',       $oL->m('3_remove'));
 	$oForm->Set('submitcancel',    $oL->m('3_cancel'));
+	$oForm->Set('isButtonQuickSave', 0);
 	$oForm->Set('formbgcolor',     $ar_theme['color_2']);
 	$oForm->Set('formbordercolor', $ar_theme['color_4']);
 	$oForm->Set('formbordercolorL',$ar_theme['color_1']);

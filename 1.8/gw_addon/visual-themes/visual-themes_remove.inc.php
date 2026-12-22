@@ -56,7 +56,15 @@ if ($settings_key !== '') {
 
     $this->str .= postQuery(
         $ar_query,
-        $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->gw_this['vars'][GW_TARGET], ['tid' => $theme_id, 'w1' => $group_id]),
+        $this->oUrlBuilder->build_admin_url(
+            GW_A_EDIT,
+            $this->gw_this['vars'][GW_TARGET],
+            [
+                'tid' => $theme_id,
+                'w1' => $group_id,
+                'note_afterpost' => $this->oL->m('visual_theme_template_deleted'),
+            ]
+        ),
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );
@@ -101,7 +109,9 @@ foreach ((array) $ar_files as $filename) {
 
 $this->str .= postQuery(
     $ar_query,
-    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+        'note_afterpost' => $this->oL->m('visual_theme_deleted'),
+    ]),
     $this->sys['isDebugQ'],
     $this->sys['isPause']
 );

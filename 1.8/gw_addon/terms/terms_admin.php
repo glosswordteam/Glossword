@@ -120,6 +120,7 @@ class gw_addon_terms_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('1168') . ' 2');
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -421,6 +422,9 @@ document.addEventListener("DOMContentLoaded", function () {
             $this->oL->m('term_save_add_another') . '</button>';
         if ($oForm->isButtonSubmit) {
             $str_form .= $oForm->get_button('submit');
+        }
+        if ($oForm->isButtonQuickSave && defined('GW_IS_BROWSE_ADMIN') && GW_IS_BROWSE_ADMIN) {
+            $str_form .= $oForm->get_button('quicksave');
         }
         $str_form .= '</span></span></td></tr></tbody></table>';
         $oForm->isButtonCancel = 0;

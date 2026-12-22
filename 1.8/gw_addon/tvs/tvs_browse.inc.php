@@ -1,0 +1,562 @@
+<?php
+
+/**
+ * Glossword - glossary compiler (http://glossword.biz/)
+ * © 2008-2026 Glossword.biz team <team at glossword dot biz>
+ * © 2002-2008 Dmitry N. Shilnikov
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ * (see `http://creativecommons.org/licenses/GPL/2.0/' for details)
+ */
+
+if (!defined('IN_GW')) {
+    die('<!-- Not in App -->');
+}
+
+/* Included from $oAddonAdm->alpha(); */
+
+/** @var gw_addon_tvs_admin $this */
+
+if (!$this->oSess->is('is-sys-settings')) {
+    if (!empty($this->sys['is_ajax'])) {
+        gw_admin_finish_request('', 'error', $this->oL->m('reason_13'));
+    }
+    $this->str .= '<p class="xu">' . $this->oL->m('reason_13') . '</p>';
+    return;
+}
+
+if (($this->gw_this['vars']['post'] ?? '') !== '') {
+    $this->str .= $this->_save_phrase();
+    return;
+}
+
+/* This page tries the floating notices. The yellow banner stays elsewhere. */
+$toast_notice = trim((string) ($this->gw_this['vars']['note_afterpost'] ?? ''));
+$toast_error = trim((string) ($this->gw_this['vars']['error_afterpost'] ?? ''));
+if ($toast_notice !== '' || $toast_error !== '') {
+    $this->oTpl->addVal('v:note_afterpost', '');
+    if ($toast_notice !== '') {
+        $this->str .= gw_toast($toast_notice, true);
+    }
+    if ($toast_error !== '') {
+        $this->str .= gw_toast($toast_error, false);
+    }
+}
+
+$this->str .= $this->_get_nav();
+
+[$default, $second] = $this->_phrase_columns();
+$languages = (array) $this->oDb->sqlExec($this->oSqlQ->getQ('get-tvs-languages'));
+usort($languages, static function ($left, $right) {
+    $active = (int) $right['is_active'] <=> (int) $left['is_active'];
+    if ($active !== 0) {
+        return $active;
+    }
+    $name = strcasecmp((string) $left['lang_name'], (string) $right['lang_name']);
+    return $name !== 0 ? $name : ((int) $left['id_lang'] <=> (int) $right['id_lang']);
+});
+$known = [];
+foreach ($languages as $language) {
+    $known[(int) $language['id_lang']] = $language;
+}
+$posted_lang1 = (string) ($this->gw_this['vars']['w2'] ?? '');
+$posted_lang2 = (string) ($this->gw_this['vars']['w3'] ?? '');
+$id_lang1 = isset($known[(int) $posted_lang1])
+    ? (int) $posted_lang1
+    : ($default === [] ? 0 : (int) $default['id_lang']);
+/* An empty w3 means the page default. Zero means the second column is turned off. */
+$id_lang2 = $posted_lang2 === ''
+    ? ($second === [] ? 0 : (int) $second['id_lang'])
+    : (isset($known[(int) $posted_lang2]) ? (int) $posted_lang2 : 0);
+if ($id_lang2 === $id_lang1) {
+    $id_lang2 = 0;
+}
+$edit_id = (int) ($this->gw_this['vars']['w1'] ?? 0);
+$has_target = $id_lang2 > 0;
+$default_edit_field = $has_target ? 'tv_value2' : 'tv_value1';
+$per_page = 50;
+$page = max(1, (int) $this->gw_this['vars']['p']);
+$q_raw = $this->gw_this['vars']['q'] ?? '';
+$search_query = is_scalar($q_raw) ? trim(mb_substr((string) $q_raw, 0, 255, 'UTF-8')) : '';
+/* A single-character query is ignored and the full list is shown. */
+if ($search_query !== '' && mb_strlen($search_query, 'UTF-8') < 2) {
+    $search_query = '';
+}
+
+if ($search_query !== '') {
+    $regex_escape = static function ($value) {
+        return preg_replace('/([\.\\\\+\*\?\[\]\^\$\(\)\{\}\|])/', '\\\\$1', (string) $value);
+    };
+    $search_lower = mb_strtolower($search_query, 'UTF-8');
+    $legacy_lower = strtr($search_lower, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']);
+    $q_regex_raw = gw_sql_escape('(^|[^[:alnum:]])' . $regex_escape($search_lower));
+    $q_regex_legacy = gw_sql_escape('(^|[^[:alnum:]])' . $regex_escape($legacy_lower));
+    $count_rows = $this->oDb->sqlExec($this->oSqlQ->getQ(
+        'get-tvs-count-search',
+        $id_lang1,
+        $id_lang2,
+        $q_regex_raw,
+        $q_regex_legacy,
+        $q_regex_raw,
+        $q_regex_legacy,
+        $q_regex_raw,
+        $q_regex_legacy,
+        $q_regex_raw,
+        $q_regex_legacy
+    ));
+} else {
+    $count_rows = $this->oDb->sqlExec($this->oSqlQ->getQ('get-tvs-count'));
+}
+$total = isset($count_rows[0]['cnt']) ? (int) $count_rows[0]['cnt'] : 0;
+$pages = max(1, (int) ceil($total / $per_page));
+if ($page > $pages) {
+    $page = $pages;
+}
+$offset = ($page - 1) * $per_page;
+
+if ($search_query !== '') {
+    $rows = $this->oDb->sqlExec($this->oSqlQ->getQ(
+        'get-tvs-list-search',
+        $id_lang1,
+        $id_lang2,
+        $q_regex_raw,
+        $q_regex_legacy,
+        $q_regex_raw,
+        $q_regex_legacy,
+        $q_regex_raw,
+        $q_regex_legacy,
+        $q_regex_raw,
+        $q_regex_legacy,
+        $offset,
+        $per_page
+    ));
+} else {
+    $rows = $this->oDb->sqlExec($this->oSqlQ->getQ('get-tvs-list', $id_lang1, $id_lang2, $offset, $per_page));
+}
+
+/**
+ * Readable language name for a selector option.
+ *
+ * @param array $language Language row from gw_languages.
+ * @return string
+ */
+$language_label = static function (array $language) {
+    $label = (string) $language['lang_name'];
+    if (($language['lang_native'] ?? '') !== '' && $language['lang_native'] !== $language['lang_name']) {
+        $label .= ' — ' . $language['lang_native'];
+    }
+    $label .= ' (' . (int) ($language['cnt_translated'] ?? 0) . ')';
+    return $label;
+};
+
+/**
+ * Language selector for a column heading. Changing it reloads the list.
+ *
+ * @param string $name Request key, w2 or w3.
+ * @param int $selected Selected language id.
+ * @param int $other Language already used by the other column.
+ * @return string
+ */
+$language_select = function ($name, $selected, $other) use ($languages, $language_label) {
+    $html = '<select form="tvs-langs" class="input tvs-language-select" name="' . $name . '" onchange="this.form.submit()">';
+    if ($name === 'w3') {
+        $html .= '<option value="0">' . $this->oL->m('000') . '</option>';
+    }
+    foreach ($languages as $language) {
+        $id_lang = (int) $language['id_lang'];
+        if ($id_lang === $other) {
+            continue;
+        }
+        $html .= '<option value="' . $id_lang . '"' . ($id_lang === $selected ? ' selected="selected"' : '') . '>'
+            . gw_htmlspecialchars_ltgt($language_label($language)) . '</option>';
+    }
+    $html .= '</select>';
+    return $html;
+};
+
+$this->str .= '<form id="tvs-langs" action="' . $this->sys['page_admin'] . '" method="get" accept-charset="UTF-8">';
+$this->str .= '<input type="hidden" name="' . GW_ACTION . '" value="' . GW_A_BROWSE . '" />';
+$this->str .= '<input type="hidden" name="' . GW_TARGET . '" value="' . GW_T_TVS . '" />';
+$this->str .= '<input type="hidden" name="q" id="tvs-langs-q" value="' . gw_htmlspecialchars_ltgt($search_query) . '" />';
+$this->str .= '</form>';
+$search_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
+    'w2' => $id_lang1,
+    'w3' => $id_lang2,
+]);
+$list_params_base = ['w2' => $id_lang1, 'w3' => $id_lang2];
+if ($search_query !== '') {
+    $list_params_base['q'] = $search_query;
+}
+$page_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, $list_params_base) . '&p=';
+$pagination_pages = $pages > 1
+    ? $this->oL->m('L_pages') . ': ' . gw_get_pagination($pages, $page, $page_url)
+    : '';
+
+$row_list_params = ['p' => $page, 'w2' => $id_lang1, 'w3' => $id_lang2];
+if ($search_query !== '') {
+    $row_list_params['q'] = $search_query;
+}
+$csrf_token = $this->oSess->get_csrf_token();
+$empty_html = '<tr><td class="xt" colspan="5">'
+    . $this->oL->m($search_query !== '' ? 'tvs_no_match' : '1297') . '</td></tr>';
+
+/**
+ * Render one phrase row for the list table.
+ *
+ * @param array $row Row from get-tvs-list or get-tvs-list-search.
+ * @param int $number Row number in the list.
+ * @param bool $include_csrf Include the form token inside the row form.
+ * @return string
+ */
+$render_row = function (array $row, $number, $include_csrf = false) use (
+    $edit_id,
+    $has_target,
+    $default_edit_field,
+    $row_list_params,
+    $id_lang2,
+    $csrf_token
+) {
+    $html = '';
+    $id_pid = (int) $row['id_pid'];
+    $is_open = $id_pid === $edit_id;
+    $is_open_source = $is_open && !$has_target;
+    $is_open_target = $is_open && $has_target;
+    $bgcolor = $number % 2 ? $this->ar_theme['color_1'] : $this->ar_theme['color_2'];
+    $topic = (string) ($row['topic'] ?? '');
+    $key = (string) $row['phrase_key'];
+    $value1 = (string) ($row['tv_value1'] ?? '');
+    $value2 = (string) ($row['tv_value2'] ?? '');
+
+    $list_params = $row_list_params;
+    $form_action = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, $list_params);
+    $edit_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, $list_params + ['w1' => $id_pid]);
+    $cancel_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, $list_params);
+
+    $html .= '<tr id="row-' . $id_pid . '" class="tvs-row" style="background:' . $bgcolor . '">';
+    $html .= '<td class="xt n" style="text-align:' . $this->sys['css_align_right'] . '">' . $number . '</td>';
+    $html .= '<td class="xq"><tt>' . gw_htmlspecialchars_ltgt($key) . '</tt>';
+    if ($topic !== '') {
+        $html .= '<div class="gray xt">' . $this->oL->m('tvs_topic') . ': ' . gw_htmlspecialchars_ltgt($topic) . '</div>';
+    }
+    $html .= '</td>';
+
+    /* The form stays outside the table cells; controls point at it with the form attribute.
+       Languages, page number and search query travel in the action URL. */
+    $form_id = 'tvs-' . $id_pid;
+    $html .= '<form id="' . $form_id . '" class="tvs-save-form" action="' . $form_action
+        . '" method="post" accept-charset="UTF-8" data-error="'
+        . gw_htmlspecialchars_ltgt($this->oL->m('quick_save_error'))
+        . '" onsubmit="return gw_tvs_save(this)"></form>';
+    if ($include_csrf) {
+        $html .= '<input form="' . $form_id . '" type="hidden" name="' . GW_CSRF . '" value="'
+            . gw_htmlspecialchars_ltgt($csrf_token) . '" />';
+    }
+    $html .= '<input form="' . $form_id . '" type="hidden" name="post" value="1" />';
+    $html .= '<input form="' . $form_id . '" type="hidden" name="arPost[id_pid]" value="' . $id_pid . '" />';
+
+    $html .= '<td class="xt tvs-cell" data-field="tv_value1">';
+    $html .= '<div class="gw-tvs-text"' . ($is_open_source ? ' style="display:none"' : '') . '>'
+        . nl2br(gw_htmlspecialchars_ltgt($value1)) . '</div>';
+    $html .= '<textarea form="' . $form_id . '" class="input gw-tvs-field" name="arPost[tv_value1]" rows="'
+        . max(3, substr_count($value1, "\n") + 2) . '" style="width:100%;overflow:hidden'
+        . ($is_open_source ? '' : ';display:none') . '"'
+        . ($is_open_source ? '' : ' disabled="disabled"')
+        . ' oninput="gw_tvs_fit(this)">'
+        . gw_htmlspecialchars_ltgt($value1) . '</textarea>';
+    $html .= '</td>';
+
+    $html .= '<td class="xt tvs-cell" data-field="tv_value2">';
+    if ($id_lang2 < 1) {
+        $html .= '<span class="gray">' . $this->oL->m('tvs_no_second_language') . '</span>';
+    } else {
+        $html .= '<div class="gw-tvs-text"' . ($is_open_target ? ' style="display:none"' : '') . '>'
+            . nl2br(gw_htmlspecialchars_ltgt($value2)) . '</div>';
+        $html .= '<textarea form="' . $form_id . '" class="input gw-tvs-field" name="arPost[tv_value2]" rows="'
+            . max(3, substr_count($value2, "\n") + 2) . '" style="width:100%;overflow:hidden'
+            . ($is_open_target ? '' : ';display:none') . '"'
+            . ($is_open_target ? '' : ' disabled="disabled"')
+            . ' oninput="gw_tvs_fit(this)">'
+            . gw_htmlspecialchars_ltgt($value2) . '</textarea>';
+    }
+    $html .= '</td>';
+
+    $html .= '<td class="actions-third" style="text-align:center"><div class="btn-group">';
+    if (!$is_open) {
+        $html .= '<button type="button" class="btn" data-field="' . $default_edit_field . '" onclick="return gw_tvs_edit(this)">'
+            . $this->oL->m('3_edit') . '</button>';
+        $html .= '<noscript>' . $this->oHtml->a($edit_url, $this->oL->m('3_edit')) . '</noscript>';
+    }
+    if ($is_open) {
+        $html .= '<a class="btn submitcancel" href="' . $cancel_url . '">' . $this->oL->m('3_cancel') . '</a>';
+    } else {
+        $html .= '<button type="button" class="btn submitcancel" style="display:none" onclick="return gw_tvs_cancel(this)">'
+            . $this->oL->m('3_cancel') . '</button>';
+    }
+    $html .= '<button form="' . $form_id . '" type="submit" class="btn submitok"'
+        . ($is_open ? '' : ' style="display:none"') . '>' . $this->oL->m('3_save') . '</button>';
+    $html .= '</div></td></tr>';
+
+    return $html;
+};
+
+if (!empty($this->sys['is_ajax'])) {
+    $rows_json = [];
+    $number = $offset;
+    foreach ((array) $rows as $row) {
+        $number++;
+        $rows_json[] = [
+            'id_pid' => (int) $row['id_pid'],
+            'phrase_key' => (string) ($row['phrase_key'] ?? ''),
+            'topic' => (string) ($row['topic'] ?? ''),
+            'tv_value1' => (string) ($row['tv_value1'] ?? ''),
+            'tv_value2' => (string) ($row['tv_value2'] ?? ''),
+            'html' => $render_row($row, $number, true),
+        ];
+    }
+    gw_admin_json_response([
+        'status' => 'ok',
+        'query' => $search_query,
+        'page' => $page,
+        'pages' => $pages,
+        'total' => $total,
+        'per_page' => $per_page,
+        'rows' => $rows_json,
+        'pagination' => $pagination_pages,
+        'empty' => $empty_html,
+    ]);
+}
+
+$rows_html = '';
+$number = $offset;
+foreach ((array) $rows as $row) {
+    $number++;
+    $rows_html .= $render_row($row, $number, false);
+}
+if ($rows_html === '') {
+    $rows_html = $empty_html;
+}
+
+$search_label = gw_htmlspecialchars_ltgt($this->oL->m('tvs_search'));
+$this->str .= '<div class="tvs-toolbar">'
+    . '<div class="tvs-search">'
+    . '<input type="search" id="tvs-search" class="input tvs-search-input"'
+    . ' data-url="' . gw_htmlspecialchars_ltgt($search_url) . '"'
+    . ' value="' . gw_htmlspecialchars_ltgt($search_query) . '"'
+    . ' aria-label="' . $search_label . '" placeholder="' . $search_label . '"'
+    . ' autocomplete="off" oninput="gw_tvs_search(this.value)" />'
+    . '</div>'
+    . '<div class="xt tvs-pagination" id="tvs-pagination">' . $pagination_pages . '</div>'
+    . '</div>';
+$this->str .= '<table id="tvs-table" class="tbl-browse tvs-table" cellspacing="1" cellpadding="0" border="0" width="100%">';
+$this->str .= '<thead><tr>';
+$this->str .= '<th style="width:4%">N</th>';
+$this->str .= '<th style="width:14%">' . $this->oL->m('tvs_phrase') . '</th>';
+$this->str .= '<th style="width:32%"><div class="tvs-col-head"><span class="xt tvs-col-role">' . $this->oL->m('tvs_source') . '</span>' . $language_select('w2', $id_lang1, $id_lang2) . '</div></th>';
+$this->str .= '<th style="width:32%"><div class="tvs-col-head"><span class="xt tvs-col-role">' . $this->oL->m('tvs_translation') . '</span>' . $language_select('w3', $id_lang2, $id_lang1) . '</div></th>';
+$this->str .= '<th style="width:18%">' . $this->oL->m('action') . '</th>';
+$this->str .= '</tr></thead><tbody id="tvs-tbody">';
+$this->str .= $rows_html;
+$this->str .= '</tbody></table>';
+$this->str .= '<div class="xt tvs-pagination tvs-pagination-bottom" id="tvs-pagination-bottom">' . $pagination_pages . '</div>';
+
+
+$this->str .= '<script type="text/javascript">/*<![CDATA[*/'
+    . 'function gw_tvs_row(node){'
+    . 'var row=node;'
+    . 'while(row&&row.tagName!="TR"){row=row.parentNode;}'
+    . 'return row;'
+    . '}'
+    . 'function gw_tvs_show(row,fieldName){'
+    . 'var cells=row.getElementsByClassName("tvs-cell");'
+    . 'var i,active,text,field;'
+    . 'for(i=0;i<cells.length;i++){'
+    . 'active=fieldName!==""&&cells[i].getAttribute("data-field")===fieldName;'
+    . 'text=cells[i].getElementsByClassName("gw-tvs-text")[0];'
+    . 'if(text){text.style.display=active?"none":"";}'
+    . 'field=cells[i].getElementsByClassName("gw-tvs-field")[0];'
+    . 'if(field){'
+    . 'field.style.display=active?"":"none";'
+    . 'field.disabled=!active;'
+    . 'if(active){gw_tvs_fit(field);}'
+    . '}'
+    . '}'
+
+    . 'var save=row.getElementsByClassName("submitok")[0];'
+    . 'if(save){save.style.display=fieldName!==""?"":"none";}'
+    . 'var cancel=row.getElementsByClassName("submitcancel")[0];'
+    . 'if(cancel){cancel.style.display=fieldName!==""?"":"none";}'
+    . 'var buttons=row.getElementsByClassName("btn");'
+    . 'for(i=0;i<buttons.length;i++){'
+    . 'if(buttons[i].getAttribute("data-field")){buttons[i].style.display=fieldName!==""?"none":"";}'
+    . '}'
+    . '}'
+    . 'function gw_tvs_edit(button){'
+    . 'var row=gw_tvs_row(button);'
+    . 'if(!row){return false;}'
+    . 'var fieldName=button.getAttribute("data-field")||"";'
+    . 'if(!fieldName){return false;}'
+    . 'gw_tvs_show(row,fieldName);'
+    . 'var fields=row.getElementsByClassName("gw-tvs-field");'
+    . 'var i;'
+    . 'for(i=0;i<fields.length;i++){'
+    . 'if(fields[i].style.display!="none"){fields[i].focus();}'
+    . '}'
+    . 'return false;'
+    . '}'
+    . 'function gw_tvs_cancel(button){'
+    . 'var row=gw_tvs_row(button);'
+    . 'if(!row){return false;}'
+    . 'var fields=row.getElementsByClassName("gw-tvs-field");'
+    . 'var i;'
+    . 'for(i=0;i<fields.length;i++){fields[i].value=fields[i].defaultValue;}'
+    . 'gw_tvs_show(row,"");'
+    . 'return false;'
+    . '}'
+    . 'function gw_tvs_line_height(field){'
+    . 'var n=parseFloat(window.getComputedStyle(field).lineHeight);'
+    . 'if(isNaN(n)){var f=parseFloat(window.getComputedStyle(field).fontSize)||13;n=f*1.2;}'
+    . 'return n;'
+    . '}'
+    . 'function gw_tvs_fit(field){'
+    . 'var row=gw_tvs_row(field);'
+    . 'if(!row){return;}'
+    . 'var fields=row.getElementsByClassName("gw-tvs-field");'
+    . 'var i,max=0,h;'
+    . 'for(i=0;i<fields.length;i++){'
+    . 'fields[i].style.height="auto";'
+    . 'h=fields[i].scrollHeight+gw_tvs_line_height(fields[i]);'
+    . 'if(h>max){max=h;}'
+    . '}'
+    . 'for(i=0;i<fields.length;i++){fields[i].style.height=max+"px";}'
+    . '}'
+    . 'var openFields=document.getElementsByClassName("gw-tvs-field");'
+    . 'for(var n=0;n<openFields.length;n++){if(openFields[n].style.display!="none"){gw_tvs_fit(openFields[n]);}}'
+    . 'function gw_tvs_normalize_query(query){'
+    . 'var q=String(query||"").replace(/^\s+|\s+$/g,"");'
+    . 'return q.length<2?"":q;'
+    . '}'
+    . 'var gw_tvs_search_timer=null;'
+    . 'var gw_tvs_search_seq=0;'
+    . 'var gw_tvs_search_input=document.getElementById("tvs-search");'
+    . 'var gw_tvs_applied=gw_tvs_normalize_query(gw_tvs_search_input?gw_tvs_search_input.value:"");'
+    . 'function gw_tvs_search(query){'
+    . 'var q=gw_tvs_normalize_query(query);'
+    . 'var qhidden=document.getElementById("tvs-langs-q");'
+    . 'if(qhidden){qhidden.value=q;}'
+    . 'if(gw_tvs_search_timer){window.clearTimeout(gw_tvs_search_timer);}'
+    . 'if(q===gw_tvs_applied){gw_tvs_search_timer=null;return;}'
+    . 'gw_tvs_search_timer=window.setTimeout(function(){gw_tvs_search_page(q,1);},250);'
+    . '}'
+    . 'function gw_tvs_search_page(query,page){'
+    . 'query=gw_tvs_normalize_query(query);'
+    . 'var input=document.getElementById("tvs-search");'
+    . 'var table=document.getElementById("tvs-table");'
+    . 'if(!input||!table){return;}'
+    . 'var qhidden=document.getElementById("tvs-langs-q");'
+    . 'if(qhidden){qhidden.value=query;}'
+    . 'var base=input.getAttribute("data-url")||"";'
+    . 'if(!base||!window.fetch||typeof FormData==="undefined"){return;}'
+    . 'var url=base+(base.indexOf("?")===-1?"?":"&")+"q="+encodeURIComponent(query||"")+"&p="+encodeURIComponent(String(page||1));'
+    . 'var seq=++gw_tvs_search_seq;'
+    . 'fetch(url,{credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}}).then(function(response){'
+    . 'var type=response.headers.get("Content-Type")||"";'
+    . 'if(type.indexOf("application/json")===-1){throw new Error("not json");}'
+    . 'return response.json();'
+    . '}).then(function(data){'
+    . 'if(seq!==gw_tvs_search_seq){return;}'
+    . 'if(!data||data.status!=="ok"){'
+    . 'if(data&&data.message&&typeof gw_toast==="function"){gw_toast(data.message,true);}'
+    . 'return;'
+    . '}'
+    . 'gw_tvs_applied=query;'
+    . 'var tbody=document.getElementById("tvs-tbody");'
+    . 'if(!tbody){return;}'
+    . 'var html=data.empty||"";'
+    . 'if(data.rows&&data.rows.length){'
+    . 'var parts=[];'
+    . 'var i;'
+    . 'for(i=0;i<data.rows.length;i++){parts.push(data.rows[i].html||"");}'
+    . 'html=parts.join("");'
+    . '}'
+    . 'tbody.innerHTML=html;'
+    . 'var pageTop=document.getElementById("tvs-pagination");'
+    . 'var pageBottom=document.getElementById("tvs-pagination-bottom");'
+    . 'if(pageTop){pageTop.innerHTML=data.pagination||"";}'
+    . 'if(pageBottom){pageBottom.innerHTML=data.pagination||"";}'
+    . '}).catch(function(){});'
+    . '}'
+    . 'document.addEventListener("click",function(event){'
+    . 'var link=event.target;'
+    . 'while(link&&link.tagName!=="A"){link=link.parentNode;}'
+    . 'if(!link){return;}'
+    . 'var node=link;'
+    . 'var inPagination=false;'
+    . 'while(node&&node!==document){'
+    . 'if(node.className&&String(node.className).indexOf("tvs-pagination")!==-1){inPagination=true;break;}'
+    . 'node=node.parentNode;'
+    . '}'
+    . 'if(!inPagination){return;}'
+    . 'var input=document.getElementById("tvs-search");'
+    . 'if(!input){return;}'
+    . 'var query=gw_tvs_normalize_query(input.value);'
+    . 'if(query===""){return;}'
+    . 'var href=link.getAttribute("href")||"";'
+    . 'var match=href.match(/[?&]p=(\d+)/);'
+    . 'if(!match){return;}'
+    . 'event.preventDefault();'
+    . 'gw_tvs_search_page(query,parseInt(match[1],10));'
+    . 'return false;'
+    . '},false);'
+    . 'function gw_tvs_set_text(node,value){'
+    . 'while(node.firstChild){node.removeChild(node.firstChild);}'
+    . 'var lines=String(value).split("\\n");'
+    . 'var i;'
+    . 'for(i=0;i<lines.length;i++){'
+    . 'if(i>0){node.appendChild(document.createElement("br"));}'
+    . 'node.appendChild(document.createTextNode(lines[i]));'
+    . '}'
+    . '}'
+    . 'function gw_tvs_save(form){'
+    . 'if(!window.fetch||typeof FormData==="undefined"||typeof gw_admin_ajax_form!=="function"){return true;}'
+    . 'if(form.getAttribute("data-tvs-saving")){return false;}'
+    . 'var row=gw_tvs_row(form);'
+    . 'if(!row){return true;}'
+    . 'form.setAttribute("data-tvs-saving","1");'
+    . 'var buttons=row.getElementsByClassName("submitok");'
+    . 'var i;'
+    . 'for(i=0;i<buttons.length;i++){buttons[i].disabled=true;}'
+    . 'gw_admin_ajax_form(form).then(function(result){'
+    . 'if(!result.json){'
+    . 'form.removeAttribute("data-tvs-saving");'
+    . 'for(i=0;i<buttons.length;i++){buttons[i].disabled=false;}'
+    . 'form.submit();'
+    . 'return;'
+    . '}'
+    . 'var data=result.data||{};'
+    . 'if(data.status==="ok"){'
+    . 'var cells=row.getElementsByClassName("tvs-cell");'
+    . 'for(i=0;i<cells.length;i++){'
+    . 'var field=cells[i].getElementsByClassName("gw-tvs-field")[0];'
+    . 'var text=cells[i].getElementsByClassName("gw-tvs-text")[0];'
+    . 'if(field&&text){gw_tvs_set_text(text,field.value);field.defaultValue=field.value;}'
+    . '}'
+    . 'gw_tvs_show(row,"");'
+    . 'if(data.message&&typeof gw_toast==="function"){gw_toast(data.message,false);}'
+    . '}else{'
+    . 'if(!data.message){data.message=form.getAttribute("data-error")||"";}'
+    . 'if(data.message&&typeof gw_toast==="function"){gw_toast(data.message,true);}'
+    . '}'
+    . 'form.removeAttribute("data-tvs-saving");'
+    . 'for(i=0;i<buttons.length;i++){buttons[i].disabled=false;}'
+    . '}).catch(function(){'
+    . 'form.removeAttribute("data-tvs-saving");'
+    . 'for(i=0;i<buttons.length;i++){buttons[i].disabled=false;}'
+    . 'var message=form.getAttribute("data-error")||"";'
+    . 'if(message&&typeof gw_toast==="function"){gw_toast(message,true);}'
+    . '});'
+    . 'return false;'
+    . '}'
+    . '/*]]>*/</script>';

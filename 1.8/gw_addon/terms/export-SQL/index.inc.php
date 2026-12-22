@@ -35,6 +35,7 @@ function getFormSql($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $form->Set('submitok', $oL->m('3_next') . ' &gt;');
     $form->Set('submitdel', $oL->m('3_remove'));
     $form->Set('submitcancel', $oL->m('3_cancel'));
+    $form->Set('isButtonQuickSave', 0);
     $form->Set('formbgcolor', $ar_theme['color_2']);
     $form->Set('formbordercolor', $ar_theme['color_4']);
     $form->Set('formbordercolorL', $ar_theme['color_1']);

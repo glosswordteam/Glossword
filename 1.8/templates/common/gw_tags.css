@@ -475,6 +475,210 @@ table.term-definition-fields .term-definition-preview {
 table.term-definition-fields .term-definition-preview > :first-child {
 	margin-top: 0;
 }
+/* Base button and color variants. The contextual selector keeps legacy
+   .actions-third rules from overriding buttons that opt in to .btn. */
+.btn,
+button.btn,
+.actions-third .btn {
+	box-sizing: border-box;
+	display: inline-block;
+	float: none;
+	margin: 0 1px;
+	padding: 2px 9px;
+	border-top: 1px solid #E6FFAF;
+	border-left: 1px solid #E6FFAF;
+	border-right: 1px solid #ACC872;
+	border-bottom: 1px solid #ACC872;
+	background: #EAF8CE url("{v:path_css}/bg_button_edit.png");
+	color: #344C01;
+	cursor: pointer;
+	font: 80% "Segoe UI", Arial, sans-serif;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.btn.submitok {
+	border-top-color: #FFF2A6;
+	border-left-color: #FFF2A6;
+	border-right-color: #FFA452;
+	border-bottom-color: #FFA452;
+	background: #FFD976 url("{v:path_css}/bg_button_ok.png");
+	color: #000;
+}
+.btn.submitcancel {
+	border-top-color: #EEE;
+	border-left-color: #EEE;
+	border-right-color: #B6B6B6;
+	border-bottom-color: #B6B6B6;
+	background: #D9D9D9 url("{v:path_css}/bg_button_cancel.png");
+	color: #000;
+}
+/* A button element keeps the width and padding of an input submit. */
+.btn.btnsubmit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 9em;
+	padding: 2px 0;
+}
+.btn:hover,
+.btn:focus,
+button.btn:hover,
+button.btn:focus,
+.actions-third .btn:hover,
+.actions-third .btn:focus {
+	border-color: #A5DEF6;
+	background: #D1EEFB url("{v:path_css}/bg_button_hover.png");
+	color: #077CAE;
+	text-decoration: none;
+}
+.btn[disabled] {
+	cursor: wait;
+	opacity: .75;
+}
+/* Waiting spinner inside a button, as on the login form. */
+.btn .gw-spinner {
+	display: none;
+	box-sizing: border-box;
+	width: 14px;
+	height: 14px;
+	border: 2px solid rgba(0, 0, 0, 0.2);
+	border-top-color: #000;
+	border-radius: 50%;
+	animation: gw-spin 0.7s linear infinite;
+}
+.btn.is-waiting .gw-spinner {
+	display: inline-block;
+}
+@keyframes gw-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.btn .gw-spinner {
+		animation-duration: 2s;
+	}
+}
+.btn-group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	max-width: 100%;
+	vertical-align: middle;
+}
+.btn-group .btn {
+	margin: 0;
+}
+select.input.tvs-language-select {
+	font-size: 1rem;
+}
+table.tbl-browse.tvs-table {
+	table-layout: fixed;
+}
+table.tbl-browse.tvs-table .xq,
+table.tbl-browse.tvs-table .tvs-cell {
+	overflow-wrap: anywhere;
+}
+table.tbl-browse.tvs-table .tvs-cell .gw-tvs-field {
+	box-sizing: border-box;
+}
+.tvs-col-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.tvs-col-role {
+	flex: 0 0 auto;
+	font-weight: normal;
+	white-space: nowrap;
+}
+.tvs-col-head select.input.tvs-language-select {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto;
+}
+.tvs-pagination {
+	text-align: right;
+	padding: 8px 4px;
+}
+.tvs-pagination-bottom {
+	text-align: center;
+}
+.tvs-pagination:empty {
+	display: none;
+}
+/* Quick save status box fallback. */
+.gw-quick-save-status {
+	margin: 6px 0 0;
+	padding: 4px 8px;
+	border: 1px solid #7B9CBC;
+	background: #FFF4C2;
+	color: #000;
+	font: 14px/1.35 "Segoe UI", Arial, sans-serif;
+	text-align: center;
+}
+.gw-quick-save-status.is-error {
+	border-color: #7A2C2C;
+	background: #4A1212;
+	color: #FFF;
+}
+.tvs-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 4px;
+}
+.tvs-toolbar .tvs-pagination {
+	padding: 0;
+}
+.tvs-search {
+	display: inline-flex;
+	align-items: center;
+	flex: 1 1 16em;
+}
+.tvs-search input.tvs-search-input {
+	width: 16em;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+/* Search results: pagination as plain links, right aligned with padding,
+   matching the Phrases list. Overrides the generic .actions-third button skin. */
+.srch-toolbar-row .srch-toolbar-pages {
+	padding: 8px 4px;
+}
+.actions-third.srch-pager {
+	text-align: center;
+	padding: 8px 4px;
+	font: 15.4px/1.4 "Segoe UI", Arial, sans-serif;
+}
+.srch-toolbar-row .srch-toolbar-pages a,
+.srch-toolbar-row .srch-toolbar-pages a:visited,
+.actions-third.srch-pager a,
+.actions-third.srch-pager a:visited {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: {color_a_link};
+	font: inherit;
+	text-decoration: none;
+}
+.srch-toolbar-row .srch-toolbar-pages a:visited,
+.actions-third.srch-pager a:visited {
+	color: {color_a_visited};
+}
+.srch-toolbar-row .srch-toolbar-pages a:hover,
+.actions-third.srch-pager a:hover {
+	border: 0;
+	background: none;
+	color: {color_a_hover};
+	text-decoration: underline;
+}
 .term-action-main {
 	display: inline-flex;
 	align-items: center;
@@ -707,4 +911,46 @@ fieldset.admform legend.xt {
 	box-shadow: none;
 	object-fit: contain;
 }
-@media print { .non-print { display:none; } }
+/* Floating notices, top right. A newer toast pushes the previous one down. */
+.gw-toasts {
+	position: fixed;
+	top: 16px;
+	right: 16px;
+	z-index: 40;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 8px;
+	width: 16rem;
+	max-width: calc(100vw - 32px);
+	pointer-events: none;
+}
+.gw-toast {
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 0.7em 1em;
+	border: #7B9CBC 1px solid;
+	border-radius: 0;
+	background: #FFF4C2;
+	color: #000;
+	font: 14px/1.35 "Segoe UI", Arial, sans-serif;
+	overflow-wrap: anywhere;
+	opacity: 1;
+	transition: opacity 1.6s linear, transform 0.25s ease;
+}
+.gw-toast.is-error {
+	background: #4a1212;
+	color: #fff;
+}
+.gw-toast.is-fading {
+	opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	.gw-toast {
+		transition: none;
+	}
+}
+@media print {
+	.non-print, .gw-toasts { display: none; }
+}

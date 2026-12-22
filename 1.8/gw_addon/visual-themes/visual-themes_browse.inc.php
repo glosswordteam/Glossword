@@ -18,6 +18,20 @@ if (!defined('IN_GW')) {
 
 /* */
 /** @var gw_addon_visual_themes_admin $this */
+
+/* Show the post-save notice as a floating toast; the yellow banner stays elsewhere. */
+$toast_notice = trim((string) ($this->gw_this['vars']['note_afterpost'] ?? ''));
+$toast_error = trim((string) ($this->gw_this['vars']['error_afterpost'] ?? ''));
+if ($toast_notice !== '' || $toast_error !== '') {
+    $this->oTpl->addVal('v:note_afterpost', '');
+    if ($toast_notice !== '') {
+        $this->str .= gw_toast($toast_notice, true);
+    }
+    if ($toast_error !== '') {
+        $this->str .= gw_toast($toast_error, false);
+    }
+}
+
 $this->str .= $this->_get_nav();
 
 /* Maximum number of a visual themes */

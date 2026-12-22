@@ -74,6 +74,34 @@ function gw_get_note_afterpost($text, $status = 0)
 }
 
 /**
+ * Queue one floating toast. A later toast pushes this one down.
+ *
+ * The message is plain text: the client inserts it with textContent.
+ *
+ * @param mixed $text Notice text.
+ * @param bool $is_ok False paints the toast as an error.
+ * @return string
+ */
+function gw_toast($text, $is_ok = true)
+{
+    $text = is_scalar($text) ? trim((string) $text) : '';
+    if ($text === '') {
+        return '';
+    }
+    $encoded = json_encode(
+        $text,
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
+    );
+    if ($encoded === false) {
+        return '';
+    }
+    $kind = $is_ok ? 'false' : 'true';
+
+    return '<script type="text/javascript">/*<![CDATA[*/gw_toast(' . $encoded . ',' . $kind . ');/*]]>*/</script>' .
+        '<noscript><p class="' . ($is_ok ? 'green' : 'red') . '">' . gw_htmlspecialchars_ltgt($text) . '</p></noscript>';
+}
+
+/**
  * Escape a status message while keeping safe local links.
  *
  * @param mixed $text

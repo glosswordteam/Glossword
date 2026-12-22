@@ -42,7 +42,9 @@ $ar_query[] = gw_sql_update(
 /* Redirect */
 $this->str .= postQuery(
     $ar_query,
-    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+        'note_afterpost' => $this->oL->m('vkbd_deleted'),
+    ]),
     $this->sys['isDebugQ'],
     $this->sys['isPause']
 );

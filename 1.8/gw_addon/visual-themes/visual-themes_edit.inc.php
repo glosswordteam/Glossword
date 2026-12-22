@@ -130,6 +130,19 @@ switch ($this->gw_this['vars']['mode']) {
 }
 
 
+/* Show the post-save notice as a floating toast; the yellow banner stays elsewhere. */
+$toast_notice = trim((string) ($this->gw_this['vars']['note_afterpost'] ?? ''));
+$toast_error = trim((string) ($this->gw_this['vars']['error_afterpost'] ?? ''));
+if ($toast_notice !== '' || $toast_error !== '') {
+    $this->oTpl->addVal('v:note_afterpost', '');
+    if ($toast_notice !== '') {
+        $this->str .= gw_toast($toast_notice, true);
+    }
+    if ($toast_error !== '') {
+        $this->str .= gw_toast($toast_error, false);
+    }
+}
+
 /* */
 $this->str .= $this->_get_nav();
 
@@ -137,6 +150,8 @@ $ar_req_fields = [];
 if ($this->gw_this['vars']['post'] == '') {
     /* Removing */
     if ($this->gw_this['vars']['remove']) {
+        /* Change heading */
+        $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) . ': ' . $this->oL->m('3_remove');
         $str_question = '<p class="xr red"><strong>' . $this->oL->m('9_remove') . '</strong></p>';
         $str_question .= $this->gw_this['vars']['tid'];
         if ($this->gw_this['vars']['w2']) {
@@ -301,5 +316,12 @@ if ($this->gw_this['vars']['post'] == '') {
             $this->gw_this['vars']['tid'] = $q1['id_theme'];
         }
     }
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery(
+        $arQ,
+        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+            'note_afterpost' => $this->oL->m('1332'),
+        ]),
+        $this->sys['isDebugQ'],
+        0
+    );
 }

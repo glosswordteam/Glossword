@@ -1614,22 +1614,40 @@ function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
 
             $str .= ' ';
 
-            $oHtml->setTag('a', 'class', 'submitdel');
-            $oHtml->setTag('a', 'onclick', 'return confirm(\'' . $oL->m('3_remove') . ': &quot;' . htmlspecialchars($title) . '&quot;. ' . $oL->m('9_remove') . '\')');
+            if ($target === GW_T_TOPICS || $target === GW_T_CUSTOMPAGE) {
+                /* Topics and custom pages open the confirmation screen; topics with dictionaries cannot be removed. */
+                if ($is_allow_edit && (int) ($item['int_items'] ?? 0) === 0) {
+                    $oHtml->setTag('a', 'class', 'submitdel');
+                    $str .= $oHtml->a(
+                        $build_url(GW_A_EDIT, [
+                            'remove' => 1,
+                            GW_TARGET_ID => $row_id,
+                            GW_CSRF => $oSess->get_csrf_token(),
+                        ]),
+                        $oL->m('3_remove')
+                    );
+                    $oHtml->setTag('a', 'class', '');
+                } else {
+                    $str .= '<del>' . $oL->m('3_remove') . '</del>';
+                }
+            } else {
+                $oHtml->setTag('a', 'class', 'submitdel');
+                $oHtml->setTag('a', 'onclick', 'return confirm(\'' . $oL->m('3_remove') . ': &quot;' . htmlspecialchars($title) . '&quot;. ' . $oL->m('9_remove') . '\')');
 
-            $str .= $is_allow_edit
-                ? $oHtml->a(
-                    $build_url(GW_A_REMOVE, [
-                        'isConfirm' => 1,
-                        GW_TARGET_ID => $row_id,
-                        GW_CSRF => $oSess->get_csrf_token(),
-                    ]),
-                    $oL->m('3_remove')
-                )
-                : '<del>' . $oL->m('3_remove') . '</del>';
+                $str .= $is_allow_edit
+                    ? $oHtml->a(
+                        $build_url(GW_A_REMOVE, [
+                            'isConfirm' => 1,
+                            GW_TARGET_ID => $row_id,
+                            GW_CSRF => $oSess->get_csrf_token(),
+                        ]),
+                        $oL->m('3_remove')
+                    )
+                    : '<del>' . $oL->m('3_remove') . '</del>';
 
-            $oHtml->setTag('a', 'onclick', '');
-            $oHtml->setTag('a', 'class', '');
+                $oHtml->setTag('a', 'onclick', '');
+                $oHtml->setTag('a', 'class', '');
+            }
 
             $str .= '</td>';
 

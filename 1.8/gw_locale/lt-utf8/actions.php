@@ -1,5 +1,5 @@
 <?php
-/* actions.php | Lithuanian - lietuvių kalba | Phrases: 58 | Generated: 2014-04-20 15:17:10 GMT */
+/* actions.php | Lithuanian - lietuvių kalba | Phrases: 59 | Generated: 2014-04-20 15:17:10 GMT */
 
 $lang[1362] = 'Mano nustatymai';
 $lang[1305] = 'Valyti pakeitimų istoriją';
@@ -59,3 +59,4 @@ $lang['3_add_abbr'] = 'Pridėti santrumpą';
 $lang['3_add'] = 'Pridėti';
 $lang['3_cfg'] = 'Konfigūracija';
 $lang['3_update'] = 'Atnaujinti';
+$lang['quick_save'] = 'Greitas išsaugojimas';

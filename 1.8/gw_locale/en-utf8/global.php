@@ -131,6 +131,8 @@ $lang['page_fav_tooltip'] = 'Add this term to your browser\'s bookmarks.';
 $lang['page_fav_help'] = 'To bookmark this term, press Ctrl+D (Command+D on Mac) or use your browser menu.';
 $lang['page_link_term'] = 'Link to the term';
 $lang['abbr'] = 'Abbreviation';
+$lang['abbr_created'] = 'Abbreviation created';
+$lang['abbr_deleted'] = 'Abbreviation deleted';
 $lang['phone'] = 'Phone number';
 $lang['address'] = 'Address';
 $lang['usg'] = 'Term usage';
@@ -160,8 +162,11 @@ $lang['role_dict_editor'] = 'Dictionary editor';
 $lang['role_moderator'] = 'Moderator';
 $lang['role_administrator'] = 'Administrator';
 $lang['topic_created'] = 'Topic created';
+$lang['topic_removed'] = 'Topic deleted';
 $lang['vkbd_created'] = 'Virtual keyboard created';
+$lang['vkbd_deleted'] = 'Virtual keyboard deleted';
 $lang['custom_page_created'] = 'Custom page created';
+$lang['custom_page_deleted'] = 'Custom page deleted';
 $lang['dict_in_progress'] = 'Dictionary is being filled';
 $lang['dict_main_page'] = 'Main page';
 $lang['y_email'] = 'Your e-mail';
@@ -240,6 +245,7 @@ $lang['theme_section_keyboard'] = 'Virtual keyboard';
 $lang['theme_section_other'] = 'Other variables';
 $lang['file_choose'] = 'Choose file';
 $lang['file_none'] = 'No file chosen';
+$lang['quick_saved'] = 'Saved';
 /**
  * The end of translation file.
  */

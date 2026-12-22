@@ -68,7 +68,8 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->setTag('textarea', 'class', 'input75');
         $oForm->setTag('select', 'class', 'input75');
         $oForm->setTag('select', 'style', '');
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+        $is_edit_form = ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT);
+        if ($is_edit_form) {
             $oForm->isButtonDel = 1;
             $oForm->Set('submitdelname', 'remove');
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
@@ -88,7 +89,13 @@ class gw_addon_topic_admin extends gw_addon
         $fieldname = 'topic';
         $int_topics = sizeof($vars['topic']);
 
-        $str_form .= gw_get_form_title_nav($this->oL->m('1061'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        /* On edit the header button is the quick save; the add form has only the bottom Save. */
+        $oForm->Set('isButtonQuickSave', 0);
+        if ($is_edit_form) {
+            $str_form .= gw_get_form_title_nav($this->oL->m('1061'), '<span style="float:right">' . $oForm->get_button('quicksave', 'submitok') . '</span>');
+        } else {
+            $str_form .= gw_get_form_title_nav($this->oL->m('1061'), '');
+        }
 
         foreach ($vars['topic'] as $elK => $arV) {
             $arV['topic_title'] = str_replace(['{', '}'], ['{%', '%}'], $arV['topic_title']);
@@ -178,6 +185,7 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_export'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -325,6 +333,7 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);

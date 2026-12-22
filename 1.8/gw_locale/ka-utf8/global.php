@@ -147,6 +147,8 @@ $lang['page_fav_tooltip'] = 'ამ ტერმინის დამატე�
 $lang['page_fav_help'] = 'ამ ტერმინის სანიშნედ შესანახად დააჭირეთ Ctrl+D-ს (Mac-ზე Command+D) ან გამოიყენეთ ბრაუზერის მენიუ.';
 $lang['page_link_term'] = 'ბმული ტერმინზე';
 $lang['abbr'] = 'აბრევიატურა';
+$lang['abbr_created'] = 'აბრევიატურა შექმნილია';
+$lang['abbr_deleted'] = 'აბრევიატურა წაშლილია';
 $lang['phone'] = 'ტელეფონის ნომერი';
 $lang['address'] = 'მისამართი';
 $lang['usg'] = 'ტერმინის გამოყენება';
@@ -176,8 +178,11 @@ $lang['role_dict_editor'] = 'ლექსიკონის რედაქტ�
 $lang['role_moderator'] = 'მოდერატორი';
 $lang['role_administrator'] = 'ადმინისტრატორი';
 $lang['topic_created'] = 'თემა შექმნილია';
+$lang['topic_removed'] = 'თემა წაშლილია';
 $lang['vkbd_created'] = 'ვირტუალური კლავიატურა შექმნილია';
+$lang['vkbd_deleted'] = 'ვირტუალური კლავიატურა წაშლილია';
 $lang['custom_page_created'] = 'გვერდი შექმნილია';
+$lang['custom_page_deleted'] = 'გვერდი წაშლილია';
 $lang['dict_in_progress'] = 'ლექსიკონი ივსება';
 $lang['dict_main_page'] = 'მთავარი გვერდი';
 $lang['y_email'] = 'თქვენი ელფოსტა';
@@ -256,6 +261,7 @@ $lang['theme_section_keyboard'] = 'ვირტუალური კლავ�
 $lang['theme_section_other'] = 'სხვა ცვლადები';
 $lang['file_choose'] = 'ფაილის არჩევა';
 $lang['file_none'] = 'ფაილი არ არის არჩეული';
+$lang['quick_saved'] = 'შენახულია';
 /**
  * The end of translation file.
  */

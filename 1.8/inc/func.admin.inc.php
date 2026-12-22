@@ -410,6 +410,8 @@ function htmlspecialchars3($arQuery) {
 /**
  * Post query to database
  *
+ * An AJAX request gets a JSON answer and does not redirect.
+ *
  * @param    array  $arQuery   all database queries
  * @param    string $url       redirect to path if success
  * @param    bool   $debug     if true, display query and errors
@@ -450,7 +452,9 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
             if ($isSelect) {
                 continue;
             }
-
+            if (!empty($sys['is_ajax'])) {
+                gw_admin_finish_request($urlTo, 'error', GW_DEBUG ? ('DB ERROR: ' . $query) : '');
+            }
 
             return '<span class="xt red">DB ERROR:</span>' . htmlspecialchars3($arQuery);
         }
@@ -462,6 +466,9 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
 
     // Return status messages or redirect ofter post
     if ($isPostError) {
+        if (!empty($sys['is_ajax'])) {
+            gw_admin_finish_request($urlTo, 'error', GW_DEBUG ? 'DB ERROR' : '');
+        }
         return '<span class="xt red">DB ERROR:</span>' . $countQuery . htmlspecialchars3($arQuery);
     }
 
@@ -481,6 +488,10 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
     }
 
     /* */
+    if (!empty($sys['is_ajax'])) {
+        $oSess->user_close();
+        gw_admin_finish_request($urlTo);
+    }
     if ($isPause) {
         global $strR;
         $strR .= '<div class="center"><p class="actions-third xw">'
@@ -490,7 +501,7 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
     }
 
     $oSess->user_close();
-    gwtk_header(append_url($urlTo), $sys['is_delay_redirect']);
+    gw_admin_finish_request($urlTo);
 
     return true;
 }
@@ -846,9 +857,108 @@ function gw_admin_add_csrf_fields($html, $token)
 }
 
 /**
+ * Whether the current administration request expects a JSON response.
+ *
+ * Only the response format changes: routing, permissions and the form token
+ * stay the same. The client sends X-Requested-With: XMLHttpRequest.
+ *
+ * @return bool
+ */
+function gw_admin_is_ajax_request()
+{
+    return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+        && strcasecmp((string)$_SERVER['HTTP_X_REQUESTED_WITH'], 'XMLHttpRequest') === 0;
+}
+
+/**
+ * Read a notice from the redirect URL of a save request.
+ *
+ * @param string $url Redirect URL.
+ * @param bool $is_error Read error_afterpost instead of note_afterpost.
+ * @return string
+ */
+function gw_admin_url_notice($url, $is_error = false)
+{
+    $url = html_entity_decode((string)$url, ENT_QUOTES, 'UTF-8');
+    $pos = strpos($url, '?');
+    if ($pos === false) {
+        return '';
+    }
+    $query = substr($url, $pos + 1);
+    $hash = strpos($query, '#');
+    if ($hash !== false) {
+        $query = substr($query, 0, $hash);
+    }
+    parse_str($query, $vars);
+    $key = $is_error ? 'error_afterpost' : 'note_afterpost';
+    if (isset($vars[$key]) && is_string($vars[$key]) && trim($vars[$key]) !== '') {
+        return trim($vars[$key]);
+    }
+    return '';
+}
+
+/**
+ * Send a JSON response and stop the request.
+ *
+ * @param array $payload Response data.
+ * @param int $status_code HTTP status code.
+ * @return never
+ */
+function gw_admin_json_response(array $payload, $status_code = 200)
+{
+    http_response_code($status_code);
+    header('Content-Type: application/json; charset=UTF-8');
+    $encoded = json_encode(
+        $payload,
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
+    );
+    print ($encoded === false ? '{"status":"error","message":"","redirect":""}' : $encoded);
+    exit;
+}
+
+/**
+ * Finish a save request: JSON for an AJAX request, redirect otherwise.
+ *
+ * A normal request keeps the POST-redirect-GET flow. An AJAX request gets
+ * {status, message, redirect} and never navigates by itself.
+ *
+ * @param string $url Redirect URL on success.
+ * @param string $status 'ok' or 'error'.
+ * @param string $message Notice text; read from the URL when empty.
+ * @return never
+ */
+function gw_admin_finish_request($url = '', $status = 'ok', $message = '')
+{
+    global $sys, $oL;
+
+    $url = (string)$url;
+    if ($url === '') {
+        $url = (string)($sys['page_admin'] ?? '');
+    }
+    $is_error = ($status === 'error');
+    if (!empty($sys['is_ajax'])) {
+        $text = is_scalar($message) ? trim((string)$message) : '';
+        if ($text === '') {
+            $text = gw_admin_url_notice($url, $is_error);
+        }
+        if ($text === '' && is_object($oL)) {
+            $text = (string)$oL->m($is_error ? 'quick_save_error' : 'quick_saved');
+        }
+        gw_admin_json_response([
+            'status' => $is_error ? 'error' : 'ok',
+            'message' => $text,
+            'redirect' => str_replace('&amp;', '&', append_url($url)),
+        ]);
+    }
+
+    gwtk_header(append_url($url), $sys['is_delay_redirect'] ?? 0);
+}
+
+/**
  * Stop a request that changes data but has no valid form token.
  *
  * Sends HTTP 403 with a short message and a link to the control panel.
+ * An AJAX request gets the same message as JSON.
  *
  * @return never
  */
@@ -856,6 +966,13 @@ function gw_admin_reject_request()
 {
     global $oL, $sys;
     http_response_code(403);
+    if (!empty($sys['is_ajax'])) {
+        gw_admin_json_response([
+            'status' => 'error',
+            'message' => (string)$oL->m('reason_27'),
+            'redirect' => '',
+        ], 403);
+    }
     header('Content-Type: text/html; charset=UTF-8');
     print '<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>403</title></head><body>'
         . '<p>' . $oL->m('reason_27') . '</p>'

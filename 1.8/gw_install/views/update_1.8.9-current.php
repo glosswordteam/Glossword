@@ -631,9 +631,81 @@ try {
         $apply_pages_schema($connection);
         $apply_vkbd_schema($connection);
     };
+    $tvs_menu_ready = static function () use ($query, $table): bool {
+        $row = $query(
+            'SELECT 1 FROM ' . $table('component') . ' AS c'
+            . ' JOIN ' . $table('component_map') . ' AS cm ON cm.id_component = c.id_component'
+            . ' JOIN ' . $table('component_actions') . ' AS ca ON ca.id_action = cm.id_action'
+            . ' WHERE c.id_component_name = ? AND ca.aname_sys = ? AND cm.is_active_map = 1 LIMIT 1',
+            ['tvs', 'browse']
+        )->row_array();
+        return !empty($row);
+    };
+    $apply_tvs_menu = static function () use ($query, $table): void {
+        $component = $query(
+            'SELECT id_component FROM ' . $table('component') . ' WHERE id_component_name = ? LIMIT 1',
+            ['tvs']
+        )->row_array();
+        if (!$component) {
+            $query(
+                'INSERT INTO ' . $table('component')
+                . ' (id_component_name, is_active, int_sort, vv1, vv2, vv3, cname) VALUES (?, 1, 115, 1, 8, 10, ?)',
+                ['tvs', 'tvs_phrases'],
+                false
+            );
+            $component = $query(
+                'SELECT id_component FROM ' . $table('component') . ' WHERE id_component_name = ? LIMIT 1',
+                ['tvs']
+            )->row_array();
+        }
+        $old_actions = $component ? $query(
+            'SELECT DISTINCT id_action FROM ' . $table('component_map') . ' WHERE id_component = ?',
+            [(int) $component['id_component']]
+        )->result_array() : [];
+        $action = $query(
+            'SELECT id_action FROM ' . $table('component_actions') . ' WHERE aname_sys = ? LIMIT 1',
+            ['browse']
+        )->row_array();
+        if (!$component || !$action) {
+            return;
+        }
+        $query(
+            'UPDATE ' . $table('component_map')
+            . ' SET id_action = ?, is_active_map = 1, is_in_menu = 1, int_sort = 10, req_permission_map = ?'
+            . ' WHERE id_component = ?',
+            [(int) $action['id_action'], ':is-sys-settings:', (int) $component['id_component']],
+            false
+        );
+        $mapping = $query(
+            'SELECT id FROM ' . $table('component_map') . ' WHERE id_component = ? AND id_action = ? LIMIT 1',
+            [(int) $component['id_component'], (int) $action['id_action']]
+        )->row_array();
+        if (!$mapping) {
+            $query(
+                'INSERT INTO ' . $table('component_map')
+                . ' (id_component, id_action, is_active_map, is_in_menu, int_sort, req_permission_map)'
+                . ' VALUES (?, ?, 1, 1, 10, ?)',
+                [(int) $component['id_component'], (int) $action['id_action'], ':is-sys-settings:'],
+                false
+            );
+        }
+        foreach ($old_actions as $old_action) {
+            $old_id = (int) $old_action['id_action'];
+            if ($old_id === (int) $action['id_action']) {
+                continue;
+            }
+            $query(
+                'DELETE ca FROM ' . $table('component_actions') . ' AS ca'
+                . ' LEFT JOIN ' . $table('component_map') . ' AS cm ON cm.id_action = ca.id_action'
+                . ' WHERE ca.id_action = ? AND cm.id IS NULL',
+                [$old_id],
+                false
+            );
+        }
+    };
     $marked_complete = $source === $target && $read_setting($completion_key) === $target;
     $complete = $marked_complete && $status_ready && $basic_schema_ready($schema)
-        && $has_intelligence($schema) && !$has_orphan_abbr($schema);
+        && $has_intelligence($schema) && !$has_orphan_abbr($schema) && $tvs_menu_ready();
     // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
     // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
     // A template without an XHTML DOCTYPE keeps its prologue.
@@ -857,6 +929,10 @@ try {
                 $ensure_innodb($schema, $name);
             }
             $finalize_statuses_and_themes($source !== $target || !$has_intelligence($schema));
+            $apply_tvs_menu();
+            if (!$tvs_menu_ready()) {
+                $fail($t->_(20117));
+            }
             include_once __DIR__ . '/../../inc/func.flags.inc.php';
             foreach (gw_get_default_lang_flags() as $id_abbr => $flag_code) {
                 $query(

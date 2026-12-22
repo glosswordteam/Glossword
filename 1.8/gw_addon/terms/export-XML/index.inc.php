@@ -38,6 +38,7 @@ function getFormXml($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $form->formbordercolor = $ar_theme['color_4'];
     $form->formbordercolorL = $ar_theme['color_1'];
     $form->Set('charset', 'UTF-8');
+    $form->Set('isButtonQuickSave', 0);
     $form->arLtr = ['arPost[split]'];
     ## ----------------------------------------------------
     ##

@@ -78,7 +78,8 @@ $this->str .= postQuery(
     $ar_queries,
     $this->oUrlBuilder->build_admin_url(
         GW_A_BROWSE,
-        $this->gw_this['vars'][GW_TARGET]
+        $this->gw_this['vars'][GW_TARGET],
+        ['note_afterpost' => $this->oL->m('custom_page_deleted')]
     ),
     $this->sys['isDebugQ'],
     $this->sys['isPause']

@@ -131,6 +131,8 @@ $lang['page_fav_tooltip'] = 'Добавить этот термин в закл�
 $lang['page_fav_help'] = 'Чтобы добавить этот термин в закладки, нажмите Ctrl+D (Command+D на Mac) или воспользуйтесь меню браузера.';
 $lang['page_link_term'] = 'Ссылка на этот термин';
 $lang['abbr'] = 'Аббревиатура';
+$lang['abbr_created'] = 'Аббревиатура создана';
+$lang['abbr_deleted'] = 'Аббревиатура удалена';
 $lang['phone'] = 'Телефон';
 $lang['address'] = 'Адрес';
 $lang['usg'] = 'Примеры употребления';
@@ -160,8 +162,11 @@ $lang['role_dict_editor'] = 'Редактор словарей';
 $lang['role_moderator'] = 'Модератор';
 $lang['role_administrator'] = 'Администратор';
 $lang['topic_created'] = 'Тема создана';
+$lang['topic_removed'] = 'Тема удалена';
 $lang['vkbd_created'] = 'Виртуальная клавиатура создана';
+$lang['vkbd_deleted'] = 'Виртуальная клавиатура удалена';
 $lang['custom_page_created'] = 'Страница создана';
+$lang['custom_page_deleted'] = 'Страница удалена';
 $lang['dict_in_progress'] = 'Словарь в процессе наполнения';
 $lang['dict_main_page'] = 'Главная страница';
 $lang['y_email'] = 'Ваш e-mail';
@@ -240,6 +245,7 @@ $lang['theme_section_keyboard'] = 'Виртуальная клавиатура';
 $lang['theme_section_other'] = 'Другие параметры';
 $lang['file_choose'] = 'Выбрать файл';
 $lang['file_none'] = 'Файл не выбран';
+$lang['quick_saved'] = 'Сохранено';
 /**
  * The end of translation file.
  */

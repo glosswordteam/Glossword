@@ -1,5 +1,5 @@
 <?php
-/* err.php | Lithuanian - lietuvių kalba | Phrases: 39 | Generated: 2014-04-20 15:17:10 GMT */
+/* err.php | Lithuanian - lietuvių kalba | Phrases: 41 | Generated: 2014-04-20 15:17:10 GMT */
 
 $lang[1370] = 'Rasta netinkamų laukelių';
 $lang[1348] = 'Niekas nepasirinkta';
@@ -41,3 +41,4 @@ $lang['reason_2'] = 'Šioje temoje yra daugiau temų.';
 $lang['reason_1'] = 'Paskutinė tema. Bent viena tema turi egzsituoti.';
 $lang['reason_7'] = 'Žodynai nerasti.';
 $lang['user_notice_no_email'] = 'Nurodykite el. pašto adresą, kad būtų išsiųstas pranešimas apie registraciją.';
+$lang['quick_save_error'] = 'Nepavyko išsaugoti pakeitimų.';

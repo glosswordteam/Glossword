@@ -1451,7 +1451,14 @@ function gw_sql_escape($value)
 {
     global $oDb;
 
-    return mysqli_real_escape_string($oDb->conn_id, (string)$value);
+    if (is_object($oDb)) {
+        $link = $oDb->connect();
+        if ($link instanceof mysqli) {
+            return mysqli_real_escape_string($link, (string)$value);
+        }
+    }
+
+    return addslashes((string)$value);
 }
 
 /**

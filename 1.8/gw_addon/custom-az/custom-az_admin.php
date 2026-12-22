@@ -197,6 +197,7 @@ class gw_addon_custom_az_admin extends gw_addon
         $oForm = new gwForms();
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_save'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
@@ -289,6 +290,7 @@ class gw_addon_custom_az_admin extends gw_addon
         $oForm = new gwForms();
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_export'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);

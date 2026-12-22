@@ -119,6 +119,7 @@ class gw_addon_abbr_admin extends gw_addon
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->setTag('textarea', 'class', 'input50');
         $oForm->setTag('select', 'class', 'input50');
         $oForm->setTag('select', 'style', '');
@@ -141,7 +142,7 @@ class gw_addon_abbr_admin extends gw_addon
                 $ar_broken_msg[$k] = '<span class="red"><b>' . $this->oL->m('reason_9') . '</b></span><br />';
             }
         }
-        $header_action = $is_edit ? '<span style="float:right">' . $oForm->get_button('submit') . '</span>' : '';
+        $header_action = $is_edit ? '<span style="float:right">' . $oForm->get_button('quicksave', 'submitok') . '</span>' : '';
         $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $header_action);
 
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
@@ -253,6 +254,19 @@ class gw_addon_abbr_admin extends gw_addon
     {
         global $strR;
 
+        /* Show the post-save notice as a floating toast; the yellow banner stays elsewhere. */
+        $toast_notice = trim((string) ($this->gw_this['vars']['note_afterpost'] ?? ''));
+        $toast_error = trim((string) ($this->gw_this['vars']['error_afterpost'] ?? ''));
+        if ($toast_notice !== '' || $toast_error !== '') {
+            $this->oTpl->addVal('v:note_afterpost', '');
+            if ($toast_notice !== '') {
+                $strR .= gw_toast($toast_notice, true);
+            }
+            if ($toast_error !== '') {
+                $strR .= gw_toast($toast_error, false);
+            }
+        }
+
         $strR .= $this->_get_nav();
         $is_languages_group = (int) $this->gw_this['vars']['w2'] === self::LANGUAGE_NAMES_GROUP;
 
@@ -288,7 +302,6 @@ class gw_addon_abbr_admin extends gw_addon
         $remove_url_params = [
             'w1' => $this->gw_this['vars']['w1'],
             'w2' => $this->gw_this['vars']['w2'],
-            'isConfirm' => 1,
             GW_CSRF => $this->oSess->get_csrf_token(),
         ];
 
@@ -369,15 +382,9 @@ class gw_addon_abbr_admin extends gw_addon
 
             $strR .= ' ';
 
-            $this->oHtml->setTag(
-                'a',
-                'onclick',
-                'return confirm(\'' . $this->oL->m('3_remove') . ': &quot;' . htmlspecialchars($arV['abbr_short'] . ' ' . $arV['abbr_long']) . '&quot;. ' . $this->oL->m('9_remove') . '\' )'
-            );
-
+            $this->oHtml->setTag('a', 'class', 'submitdel');
             $strR .= $this->oHtml->a($href_remove, $this->oL->m('3_remove'));
-
-            $this->oHtml->setTag('a', 'onclick', '');
+            $this->oHtml->setTag('a', 'class', '');
             $strR .= '</td>';
 
             $strR .= '<td class="actions-third" style="width:1%;text-align:center">';
@@ -569,7 +576,11 @@ class gw_addon_abbr_admin extends gw_addon
                 $this->oSess->user_set('abbr_id_group', $arPost['id_group']);
                 $this->str .= postQuery(
                     $ar_query,
-                    $this->oUrlBuilder->build_admin_url(GW_A_ADD, $this->addon_name, ['arPost' => ['id_lang' => $id_lang]]),
+                    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
+                        'w1' => $id_lang,
+                        'w2' => $arPost['id_group'],
+                        'note_afterpost' => $this->oL->m('abbr_created'),
+                    ]),
                     $this->sys['isDebugQ'],
                     $this->sys['isPause']
                 );
@@ -631,6 +642,7 @@ class gw_addon_abbr_admin extends gw_addon
                 $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
                     'w1' => $this->gw_this['vars']['w1'],
                     'w2' => $this->gw_this['vars']['w2'],
+                    'note_afterpost' => $this->oL->m('abbr_deleted'),
                 ]),
                 $this->sys['isDebugQ'],
                 $this->sys['isPause']

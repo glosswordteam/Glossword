@@ -18,6 +18,20 @@ if (!defined('IN_GW')) {
 
 /* */
 /** @var gw_addon_vkbd_admin $this */
+
+/* Show the post-save notice as a floating toast; the yellow banner stays elsewhere. */
+$toast_notice = trim((string) ($this->gw_this['vars']['note_afterpost'] ?? ''));
+$toast_error = trim((string) ($this->gw_this['vars']['error_afterpost'] ?? ''));
+if ($toast_notice !== '' || $toast_error !== '') {
+    $this->oTpl->addVal('v:note_afterpost', '');
+    if ($toast_notice !== '') {
+        $this->str .= gw_toast($toast_notice, true);
+    }
+    if ($toast_error !== '') {
+        $this->str .= gw_toast($toast_error, false);
+    }
+}
+
 $this->str .= $this->_get_nav();
 
 /* */
@@ -38,7 +52,7 @@ foreach ($this->ar_profiles as $profileKey => $profile) {
     $bgColor = ($countRow % 2) ? $this->ar_theme['color_1'] : $this->ar_theme['color_2'];
 
     $hrefEdit = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile']]);
-    $hrefRemove = $this->oUrlBuilder->build_admin_url(GW_A_REMOVE, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'isConfirm' => 1, 'remove' => 1, GW_CSRF => $this->oSess->get_csrf_token()]);
+    $hrefRemove = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'remove' => 1, GW_CSRF => $this->oSess->get_csrf_token()]);
     /* 1.8.12: on/off elements */
     $hrefTurnOn = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'on', GW_CSRF => $this->oSess->get_csrf_token()]);
     $hrefTurnOff = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'off', GW_CSRF => $this->oSess->get_csrf_token()]);
@@ -60,14 +74,8 @@ foreach ($this->ar_profiles as $profileKey => $profile) {
     $this->str .= ' ';
 
     $this->oHtml->setTag('a', 'class', 'submitdel');
-    $this->oHtml->setTag(
-        'a',
-        'onclick',
-        'return confirm(\'' . $this->oL->m('3_remove') . ': &quot;' . $profile['vkbd_name'] . '&quot;. ' . $this->oL->m('9_remove') . '\' )'
-    );
-
     $this->str .= $this->oHtml->a($hrefRemove, $this->oL->m('3_remove'));
-    $this->oHtml->setTag('a', 'onclick', '');
+    $this->oHtml->setTag('a', 'class', '');
 
     $this->str .= '</td>';
     $this->str .= '</tr>';

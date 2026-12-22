@@ -89,6 +89,7 @@ class gw_addon_visual_themes_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -169,6 +170,7 @@ class gw_addon_visual_themes_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -199,8 +201,8 @@ function switch2edit(id)
 ';
         /* */
         $str_form .= gw_get_form_title_nav(
-            $this->cur_template,
-            '<strong class="xw">' . $this->gw_this['vars']['tid'] . '</strong>'
+            gw_htmlspecialchars_ltgt($this->gw_this['vars']['tid']),
+            '<span style="float:right">' . $oForm->get_button('quicksave', 'submitok') . '</span>'
         );
 
         /* Page templates cannot be loaded from files when PHP cannot read the configured directory */
@@ -323,7 +325,7 @@ function switch2edit(id)
             } else {
                 /* Controls for the group of templates */
                 $url_tpl_add = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_ADD . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&w2=' . $arV['settings_key'];
-                $url_tpl_remove = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_REMOVE . '&' . GW_TARGET . '=' . $this->component . '&isConfirm=1&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&w2=' . $arV['settings_key'] . '&' . gw_csrf_url_param();
+                $url_tpl_remove = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&remove=1&' . GW_TARGET . '=' . $this->component . '&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&w2=' . $arV['settings_key'] . '&' . gw_csrf_url_param();
 
                 $str_tpl_ctrl = '<span class="actions-third" style="float:right">' . $this->oHtml->a(
                         $url_tpl_add,
@@ -333,17 +335,7 @@ function switch2edit(id)
                     ) . ' ';
 
                 $this->oHtml->setTag('a', 'class', 'submitdel');
-                $this->oHtml->setTag(
-                    'a',
-                    'onclick',
-                    'return confirm(\'' . $this->oL->m(
-                        '3_remove'
-                    ) . ': &quot;' . $arV['settings_key'] . '&quot;. ' . $this->oL->m(
-                        '9_remove'
-                    ) . '\' )'
-                );
                 $str_tpl_ctrl .= $this->oHtml->a($url_tpl_remove, $this->oL->m('3_remove'));
-                $this->oHtml->setTag('a', 'onclick', '');
                 $this->oHtml->setTag('a', 'class', '');
 
                 $str_tpl_ctrl .= '</span>';
@@ -423,6 +415,7 @@ function switch2edit(id)
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_export'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -430,10 +423,7 @@ function switch2edit(id)
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
         /* */
-        $str_form .= gw_get_form_title_nav(
-            $this->oL->m('3_export'),
-            '<strong class="xw">' . $this->gw_this['vars']['tid'] . '</strong>'
-        );
+        $str_form .= gw_get_form_title_nav(gw_htmlspecialchars_ltgt($this->gw_this['vars']['tid']), '');
 
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -548,6 +538,7 @@ function switch2edit(id)
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
+        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -558,10 +549,7 @@ function switch2edit(id)
             $oForm->Set('enctype', 'multipart/form-data');
         }
         /* */
-        $str_form .= gw_get_form_title_nav(
-            $this->oL->m('3_import'),
-            '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
-        );
+        $str_form .= gw_get_form_title_nav($this->oL->m('3_import'), '');
 
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset gray" width="100%">';

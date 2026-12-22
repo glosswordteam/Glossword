@@ -74,6 +74,7 @@ $lang['3_add_abbr'] = 'აბრევიატურის დამატე�
 $lang['3_add'] = 'დამატება';
 $lang['3_cfg'] = 'კონფიგურაცია';
 $lang['3_update'] = 'განახლება';
+$lang['quick_save'] = 'სწრაფი შენახვა';
 /**
  * The end of translation file.
  */

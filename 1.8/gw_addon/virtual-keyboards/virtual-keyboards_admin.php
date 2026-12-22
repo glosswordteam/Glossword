@@ -90,8 +90,10 @@ class gw_addon_vkbd_admin extends gw_addon
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
+        $oForm->Set('isButtonQuickSave', 0);
 
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+        $is_edit = ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT);
+        if ($is_edit) {
             $oForm->isButtonDel = 1;
             $oForm->Set('submitdelname', 'remove');
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
@@ -130,10 +132,10 @@ class gw_addon_vkbd_admin extends gw_addon
         }
 
         /* */
-        $strForm .= gw_get_form_title_nav(
-            $this->oL->m('1137'),
-            '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
-        );
+        $headerAction = $is_edit
+            ? '<span style="float:right">' . $oForm->get_button('quicksave', 'submitok') . '</span>'
+            : '';
+        $strForm .= gw_get_form_title_nav($this->oL->m('1137'), $headerAction);
 
         $strForm .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $strForm .= '<table class="gw2TableFieldset" width="100%">';

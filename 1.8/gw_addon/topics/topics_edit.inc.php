@@ -118,6 +118,22 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) .
             ': ' . $this->oL->m('3_remove');
 
+        /* A topic with dictionaries in its subtree cannot be removed */
+        $ar_tree_keys = gw_ctlg_get_tree($arParsed['ar'], $this->gw_this['vars']['tid']);
+        $sql_ids = implode(', ', array_map('intval', $ar_tree_keys));
+        $ar_sql = $this->oDb->sqlExec(
+            'SELECT COUNT(*) AS n FROM `' . gw_get_tbl_name('dict') . '` WHERE `id_topic` IN (' . $sql_ids . ')'
+        );
+        if (!empty($ar_sql) && (int)$ar_sql[0]['n'] > 0) {
+            $this->str .= '<p class="xr"><span class="red">'
+                . $this->oL->m('reason_11')
+                . '</span> <br />'
+                . $this->oL->m('reason_3')
+                . '</p>';
+
+            return;
+        }
+
         $msg_error = '';
 
         /* warn if selected topic is a parent */
