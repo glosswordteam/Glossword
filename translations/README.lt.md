@@ -71,7 +71,8 @@ vedlys prideda kartu tiekiamą temą „Intelligence“ (`intelligence`), jei jo
 nėra, ir atnaujina `gw_admin` šablonus bei išteklius; kitos temos ir aktyvi
 tema nekeičiamos.
 
-Diegimo vedlys neatnaujina senesnių nei 1.8.9 versijų.
+Diegimo vedlys neatnaujina senesnių nei 1.8.9 versijų. Jei toks atnaujinimas
+vis tiek reikalingas, sukurkite [issue](https://github.com/glosswordteam/Glossword/issues).
 
 Pagalba ir pritaikymas
 ---------------------

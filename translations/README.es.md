@@ -77,6 +77,7 @@ Intelligence (`intelligence`) si falta y actualiza las plantillas y los
 recursos de `gw_admin`; los demás temas y el tema activo no cambian.
 
 El asistente de instalación no actualiza versiones anteriores a 1.8.9.
+Si aun así necesitas esa actualización, abre un [issue](https://github.com/glosswordteam/Glossword/issues).
 
 Ayuda y personalización
 ----------------------

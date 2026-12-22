@@ -80,7 +80,8 @@ Intelligence theme (`intelligence`) if it is missing and refreshes the bundled
 `gw_admin` templates and assets; other themes and the active theme stay
 unchanged.
 
-Versions older than 1.8.9 cannot be updated with the setup wizard.
+Versions older than 1.8.9 cannot be updated with the setup wizard. If you still
+need that update, open an [issue](https://github.com/glosswordteam/Glossword/issues).
 
 Help and customization
 ----------------------
