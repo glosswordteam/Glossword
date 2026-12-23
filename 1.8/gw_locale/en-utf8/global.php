@@ -75,7 +75,7 @@ $lang['antonym'] = 'Antonym';
 $lang['1104'] = 'Time zone';
 $lang['1075'] = '<p><strong>Search help</strong></p>
 <ul>
-<li><p>Search queries are not sensitive to lowercase, uppercase, and diacrtics.</p></li>
+<li><p>Search queries are not sensitive to lowercase, uppercase, and diacritics.</p></li>
 
 <li><p>Default search method is ‘search within all keywords’. 
 You can refine your search by adding more words 
@@ -83,7 +83,7 @@ to the search terms you have already entered.</p></li>
 
 <li><p>You may combine ‘*’ and ‘?’ with your query. For example:</p>
 <ul>
-<li>query ‘ab*’ returns all words begining with letters ‘ab’.</li>
+<li>query ‘ab*’ returns all words beginning with letters ‘ab’.</li>
 <li>query ‘*ca’ returns all words ending by letters ‘ca’.</li>
 <li>query ‘t?me’ returns ‘time’, ‘tome’ and ‘tame’ entries.</li>
 </ul>

@@ -1,7 +1,7 @@
 <?php
 /* mail.php | Lithuanian - lietuvių kalba | Phrases: 6 | Generated: 2014-04-20 15:17:10 GMT */
 
-$lang[1350] = 'Automatinis pranešims iš svetainės %s';
+$lang[1350] = 'Automatinis pranešimas iš svetainės %s';
 $lang['mail_newuser_subj'] = 'Sveiki atvykę į {SITENAME}';
 $lang['mail_newpass_subj'] = 'Naujas slaptažodis aktyvuotas';
 $lang['mail_newuser'] = '<p>Sveiki {USERNAME}.</p>

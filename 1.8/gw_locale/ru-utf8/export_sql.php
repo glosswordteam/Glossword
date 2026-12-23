@@ -14,7 +14,7 @@
  *  Translation created by:
  *      - Dmitry N. Shilnikov <team at glossword.biz>
  */
-$lang['1041'] = 'Использовать шестнадцатиричный формат';
+$lang['1041'] = 'Использовать шестнадцатеричный формат';
 $lang['sql_dict_stats'] = 'Включить информацию о посещаемости';
 $lang['sql_dict_descr'] = 'Включить описание словаря';
 $lang['sql_s_and_d'] = 'Структуру и данные';

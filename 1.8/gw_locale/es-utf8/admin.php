@@ -32,7 +32,7 @@ $lang['1011'] = 'Número de palabras clave no usadas';
 $lang['1010'] = 'Número de palabras clave';
 $lang['1009'] = '<p>Esta tarea comprobará si hay palabras clave no usadas en la base de datos. Si se encontrara alguna, puede usted eliminarla para ahorrar algunos kilobytes en el disco y para mejorar un poco la prestación del mecanismo de búsqueda.</p>
 
-<p>La tarea rquiere un esfuerzo importante de la base de datos. El tiempo total de ejecución depende del número total de palabras clave existentes, así que puede durar varios minutos.</p>
+<p>La tarea requiere un esfuerzo importante de la base de datos. El tiempo total de ejecución depende del número total de palabras clave existentes, así que puede durar varios minutos.</p>
 
 <p>Por favor, tenga en cuenta que las palabras clave no usadas son de gran ayuda para añadir términos en el futuro porque el proceso de importar nuevos términos funciona más rápido con las palabras clave existentes. Mientras tanto, sólo ocupan bytes en la base de datos.</p>';
 $lang['1008'] = 'Comprobar palabras clave no usadas';

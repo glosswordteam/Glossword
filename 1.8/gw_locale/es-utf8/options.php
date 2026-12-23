@@ -15,7 +15,7 @@
  *      - José Marcos <elmoch at telefonica.net>
  */
 $lang['1401'] = 'Mostrar por defecto'; //to translate
-$lang['1374'] = 'Guardar en el hisorial de cambios';
+$lang['1374'] = 'Guardar en el historial de cambios';
 $lang['1369'] = 'Tiempo de ejecución de la tarea';
 $lang['1364'] = 'ID del diccionario';
 $lang['1361'] = 'Permitir acceso simultáneo';
@@ -74,6 +74,7 @@ $lang['1271'] = 'Añadir a búsqueda';
 $lang['1270'] = 'Como en la configuración del sistema';
 $lang['1268'] = 'Listar términos incompletos';
 $lang['1267'] = 'El término está completo';
+$lang['permission_tvs'] = 'Autorizado a editar las traducciones de idioma';
 $lang['1265'] = 'Autorizado a editar la configuración del programa';
 $lang['1264'] = 'Autorizado a exportar términos';
 $lang['1263'] = 'Autorizado a importar términos';

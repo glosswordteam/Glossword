@@ -17,7 +17,7 @@ $lang[1365] = 'Maksimalus vykdymo laikas';
 $lang['mb'] = 'MB';
 $lang[1363] = 'Pakeisti žodyno ID';
 $lang[1353] = 'Siuntėjas';
-$lang[1349] = 'Nurodykite savo el. pašto adresą arba prisijungimo vardą. El. laiškas su slaptažodio atsatymo nuoroda bus išsiųstas Jūsų sąskaitoje nurodytu el. pašto adresu.';
+$lang[1349] = 'Nurodykite savo el. pašto adresą arba prisijungimo vardą. El. laiškas su slaptažodžio atstatymo nuoroda bus išsiųstas Jūsų sąskaitoje nurodytu el. pašto adresu.';
 $lang[1341] = 'Pasirinkti profilį';
 $lang[1340] = 'Vasaros laikas/<acronym title="Vasaros laikas">DST</acronym>';
 $lang[1339] = 'Antras vardas';

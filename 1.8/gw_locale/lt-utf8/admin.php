@@ -19,9 +19,9 @@ $lang[1011] = 'Nenaudojamų raktažodžių kiekis';
 $lang[1010] = 'Bendras raktažodžių kiekis';
 $lang[1009] = '<p>Ši užduotis patikrins nenaudojamus raktažodžus duombazėje. Jei jų bus rasta Jūs galėsite juos ištrinti taip sutaupydami keletą kilobaitų diske ir pagreitindami paieškos mechanizmą.</p> 
 
-<p>Užduotis reikalauja daug pastangų iš duomenų bazės. Bendras proceso laikas priklauso nuo egzistuojančio raktažodžių skaičaus. Būkite pasiruošę keletą minučių palaukti.</p>
+<p>Užduotis reikalauja daug pastangų iš duomenų bazės. Bendras proceso laikas priklauso nuo egzistuojančio raktažodžių skaičiaus. Būkite pasiruošę keletą minučių palaukti.</p>
 
-<p>Atminkite, kad nenaudojami raktažodiai yra naudingi pridedant terminus ateityje, kadangi naujų terminų importavimo procesas veikia geričiau su esamais raktažodžiai. Be to, jie užima tik keletą baitų duomenų bazėje.</p>';
+<p>Atminkite, kad nenaudojami raktažodiai yra naudingi pridedant terminus ateityje, kadangi naujų terminų importavimo procesas veikia geriau su esamais raktažodžiais. Be to, jie užima tik keletą baitų duomenų bazėje.</p>';
 $lang[1008] = 'Tikrinami nenaudojami raktažodžiai';
 $lang['pass_confirm'] = 'Patvirtinti slaptažodį';
 $lang['pass_new'] = 'Naujas slaptažodis';
