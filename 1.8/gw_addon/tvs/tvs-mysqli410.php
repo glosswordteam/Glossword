@@ -8,8 +8,11 @@ $tmp['ar_queries'] = [
 				GROUP BY l.id_lang, l.locale_code, l.lang_name, l.lang_native, l.is_active
 				ORDER BY l.id_lang
 			',
-    'get-tvs-count' => 'SELECT COUNT(*) AS cnt
-				FROM `' . $sys['tbl_prefix'] . 'pid`
+    'get-tvs-count' => 'SELECT COUNT(DISTINCT p.id_pid) AS cnt
+				FROM `' . $sys['tbl_prefix'] . 'pid` AS p
+				LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv2
+					ON tv2.id_pid = p.id_pid AND tv2.id_lang = "%d"
+				%s
 			',
     'get-tvs-list' => 'SELECT p.id_pid, p.phrase_key,
 				tv1.tv_value AS tv_value1, tv2.tv_value AS tv_value2,
@@ -21,6 +24,7 @@ $tmp['ar_queries'] = [
 					ON tv2.id_pid = p.id_pid AND tv2.id_lang = "%d"
 				LEFT JOIN `' . $sys['tbl_prefix'] . 'pid_meta` AS pm
 					ON pm.id_pid = p.id_pid AND pm.meta_type = "topic"
+				%s
 				GROUP BY p.id_pid, p.phrase_key, tv1.tv_value, tv2.tv_value
 				ORDER BY p.phrase_key
 				LIMIT %d, %d
@@ -45,6 +49,7 @@ $tmp['ar_queries'] = [
 								AND (LOWER(pms.meta_value) REGEXP "%s" OR LOWER(pms.meta_value) REGEXP "%s")
 						)
 					)
+					%s
 				',
     'get-tvs-list-search' => 'SELECT p.id_pid, p.phrase_key,
 					tv1.tv_value AS tv_value1, tv2.tv_value AS tv_value2,
@@ -70,6 +75,7 @@ $tmp['ar_queries'] = [
 								AND (LOWER(pms.meta_value) REGEXP "%s" OR LOWER(pms.meta_value) REGEXP "%s")
 						)
 					)
+					%s
 					GROUP BY p.id_pid, p.phrase_key, tv1.tv_value, tv2.tv_value
 					ORDER BY p.phrase_key
 					LIMIT %d, %d

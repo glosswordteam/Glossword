@@ -582,8 +582,64 @@ table.tbl-browse.tvs-table .xq,
 table.tbl-browse.tvs-table .tvs-cell {
 	overflow-wrap: anywhere;
 }
-table.tbl-browse.tvs-table .tvs-cell .gw-tvs-field {
+/* Cell matches a one-line active field, so opening it does not shift the row. */
+table.tbl-browse.tvs-table td {
+	line-height: 1.7;
+	padding-top: 5px;
+	padding-bottom: 5px;
+}
+table.tbl-browse.tvs-table .gw-tvs-text {
+	min-height: calc(1.7em + 4px);
+}
+table.tbl-browse.tvs-table .tvs-cell[data-field="tv_value2"] {
+	padding-left: 3px;
+	padding-right: 3px;
+}
+table.tbl-browse.tvs-table .tvs-cell.tvs-editable .gw-tvs-text {
+	padding: 0 3px;
+}
+table.tbl-browse.tvs-table .tvs-topic {
+	font-size: 115%;
+}
+/* Header labels match Topic: 115% of .xq (66%) ≈ 100% of thead th (76%). */
+table.tbl-browse.tvs-table .tvs-col-role {
+	font-size: 100%;
+}
+table.tbl-browse.tvs-table .tvs-cell textarea.tvs-active-field {
 	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 0 3px;
+	border: 0;
+	outline: 1px solid #3e6a76;
+	outline-offset: -1px;
+	background: #FFF;
+	color: #000;
+	font: inherit;
+	line-height: 1.7;
+	letter-spacing: inherit;
+	min-height: calc(1.7em + 4px);
+	display: block;
+	resize: none;
+	overflow: hidden;
+}
+table.tbl-browse.tvs-table .tvs-cell.tvs-editable {
+	cursor: text;
+}
+table.tbl-browse.tvs-table .tvs-cell.tvs-empty {
+	background: #f3f0e4;
+}
+table.tbl-browse.tvs-table .tvs-row:hover > td,
+table.tbl-browse.tvs-table thead th:hover {
+	background-color: inherit !important;
+	background-image: none !important;
+	color: inherit !important;
+}
+table.tbl-browse.tvs-table .tvs-row:hover > td {
+	border-bottom: 1px solid #E8E8E8 !important;
+}
+table.tbl-browse.tvs-table .tvs-row:hover > td.tvs-empty {
+	background-color: #f3f0e4 !important;
 }
 .tvs-col-head {
 	display: flex;
@@ -625,21 +681,9 @@ table.tbl-browse.tvs-table .tvs-cell .gw-tvs-field {
 	background: #4A1212;
 	color: #FFF;
 }
-.tvs-toolbar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 8px 4px;
-}
-.tvs-toolbar .tvs-pagination {
-	padding: 0;
-}
 .tvs-search {
 	display: inline-flex;
 	align-items: center;
-	flex: 1 1 16em;
 }
 .tvs-search input.tvs-search-input {
 	width: 16em;

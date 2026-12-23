@@ -7,7 +7,7 @@
  *  Topic    : Language phrases
  *  Language : Spanish
  *  Charset  : UTF-8
- *  Phrases  : 12
+ *  Phrases  : 14
  *  Location : locale/es-utf8/addon_tvs.php
  *  Created  : 22 Dec 2026
  *  ------------------------------------------------------
@@ -25,3 +25,5 @@ $lang['tvs_translation'] = 'Traducción';
 $lang['tvs_nothing_to_save'] = 'Nada que guardar.';
 $lang['tvs_search'] = 'Buscar frases';
 $lang['tvs_no_match'] = 'Ninguna frase coincide con la búsqueda.';
+$lang['tvs_untranslated'] = 'Solo sin traducción';
+$lang['tvs_no_missing'] = 'No hay frases sin traducción.';

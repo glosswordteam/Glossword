@@ -7,7 +7,7 @@
  *  Topic    : Language phrases
  *  Language : Georgian
  *  Charset  : UTF-8
- *  Phrases  : 12
+ *  Phrases  : 14
  *  Location : locale/ka-utf8/addon_tvs.php
  *  Created  : 22 Dec 2026
  *  ------------------------------------------------------
@@ -25,3 +25,5 @@ $lang['tvs_translation'] = 'თარგმანი';
 $lang['tvs_nothing_to_save'] = 'შესანახი არაფერია.';
 $lang['tvs_search'] = 'ფრაზების ძიება';
 $lang['tvs_no_match'] = 'არცერთი ფრაზა არ ემთხვევა ძიებას.';
+$lang['tvs_untranslated'] = 'მხოლოდ თარგმნის გარეშე';
+$lang['tvs_no_missing'] = 'თარგმნის გარეშე ფრაზები არ არის.';

@@ -7,7 +7,7 @@
  *  Topic    : Language phrases
  *  Language : Russian
  *  Charset  : UTF-8
- *  Phrases  : 12
+ *  Phrases  : 14
  *  Location : locale/ru-utf8/addon_tvs.php
  *  Created  : 22 Dec 2026
  *  ------------------------------------------------------
@@ -25,3 +25,5 @@ $lang['tvs_translation'] = 'Перевод';
 $lang['tvs_nothing_to_save'] = 'Нечего сохранять.';
 $lang['tvs_search'] = 'Поиск по фразам';
 $lang['tvs_no_match'] = 'Нет фраз, соответствующих запросу.';
+$lang['tvs_untranslated'] = 'Только без перевода';
+$lang['tvs_no_missing'] = 'Непереведённых фраз нет.';

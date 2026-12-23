@@ -163,6 +163,9 @@ class gw_addon_tvs_admin extends gw_addon
             'w3' => $id_lang2,
             'note_afterpost' => $this->oL->m('tvs_saved'),
         ];
+        if ((string) ($this->gw_this['vars']['w4'] ?? '') === '1') {
+            $redirect_params['w4'] = 1;
+        }
         $q_raw = $this->gw_this['vars']['q'] ?? '';
         if (is_scalar($q_raw) && trim((string) $q_raw) !== '') {
             $redirect_params['q'] = trim((string) $q_raw);

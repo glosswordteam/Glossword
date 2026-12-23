@@ -111,6 +111,7 @@ $gw_this['vars'] = $oGlobals->register([
     'w1',
     'w2',
     'w3',
+    'w4',
     'gw_is_save_visualtheme',
     'gw_' . GW_LANG_I,
     'gw_is_save_' . GW_LANG_I,
