@@ -253,9 +253,10 @@ if ($this->gw_this['vars']['post'] == '') {
         }
         $ar_params['note_afterpost'] = $this->oL->m('2_success');
 
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_USERS, $ar_params);
         $this->str .= postQuery(
             $ar_q,
-            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_USERS, $ar_params),
+            $redirect_url,
             $this->sys['isDebugQ'],
             $this->sys['isPause']
         );
@@ -263,4 +264,3 @@ if ($this->gw_this['vars']['post'] == '') {
 
     unset($arPost['is_send_notice']);
 }
-

@@ -54,17 +54,18 @@ if ($settings_key !== '') {
         ]
     );
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(
+        GW_A_EDIT,
+        $this->gw_this['vars'][GW_TARGET],
+        [
+            'tid' => $theme_id,
+            'w1' => $group_id,
+            'note_afterpost' => $this->oL->m('visual_theme_template_deleted'),
+        ]
+    );
     $this->str .= postQuery(
         $ar_query,
-        $this->oUrlBuilder->build_admin_url(
-            GW_A_EDIT,
-            $this->gw_this['vars'][GW_TARGET],
-            [
-                'tid' => $theme_id,
-                'w1' => $group_id,
-                'note_afterpost' => $this->oL->m('visual_theme_template_deleted'),
-            ]
-        ),
+        $redirect_url,
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );
@@ -107,11 +108,12 @@ foreach ((array) $ar_files as $filename) {
 @chmod($path_template, 0777);
 @rmdir($path_template);
 
+$redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+    'note_afterpost' => $this->oL->m('visual_theme_deleted'),
+]);
 $this->str .= postQuery(
     $ar_query,
-    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-        'note_afterpost' => $this->oL->m('visual_theme_deleted'),
-    ]),
+    $redirect_url,
     $this->sys['isDebugQ'],
     $this->sys['isPause']
 );

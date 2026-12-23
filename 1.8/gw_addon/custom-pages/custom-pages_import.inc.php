@@ -283,15 +283,12 @@ if ($this->gw_this['vars']['post'] == '') {
         return;
     }
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+        'note_afterpost' => $this->oL->m('custom_pages') . ': ' . $cnt_pages,
+    ]);
     $this->str .= postQuery(
         $ar_queries,
-        $this->oUrlBuilder->build_admin_url(
-            GW_A_BROWSE,
-            $this->component,
-            [
-                'note_afterpost' => $this->oL->m('custom_pages') . ': ' . $cnt_pages,
-            ]
-        ),
+        $redirect_url,
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );

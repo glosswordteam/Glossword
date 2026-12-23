@@ -49,11 +49,12 @@ if ($this->gw_this['vars']['post'] == '') {
         $q1 =& $arPost;
         $ar_query = [];
         $ar_query[] = gw_sql_insert($q1, $this->sys['tbl_prefix'] . 'virtual_keyboard');
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+            'note_afterpost' => $this->oL->m('2_success'),
+        ]);
         $this->str .= postQuery(
             $ar_query,
-            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-                'note_afterpost' => $this->oL->m('2_success'),
-            ]),
+            $redirect_url,
             $this->sys['isDebugQ'],
             $this->sys['isPause']
         );
@@ -62,4 +63,3 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= $this->get_form_vkbd($arPost, 1, $ar_broken, $ar_req_fields);
     }
 }
-

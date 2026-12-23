@@ -414,7 +414,7 @@ class gw_addon_custom_pages_admin extends gw_addon
     }
 
     /**
-     * Move a custom page one position up or down in flat list.
+     * Move a custom page one position up or down and return to the list.
      *
      * @param int $page_id
      * @param string $mode
@@ -464,12 +464,10 @@ class gw_addon_custom_pages_admin extends gw_addon
             return false;
         }
 
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->gw_this['vars'][GW_TARGET]);
         $this->str .= postQuery(
             $ar_queries,
-            $this->oUrlBuilder->build_admin_url(
-                GW_A_BROWSE,
-                $this->gw_this['vars'][GW_TARGET]
-            ),
+            $redirect_url,
             $this->sys['isDebugQ'],
             $this->sys['isPause']
         );
@@ -585,7 +583,7 @@ class gw_addon_custom_pages_admin extends gw_addon
     }
 
     /**
-     * Set active flag for one flat custom page.
+     * Set the active flag for a custom page and return to the list.
      *
      * @param int $page_id
      * @param string $mode
@@ -609,12 +607,10 @@ class gw_addon_custom_pages_admin extends gw_addon
             . 'WHERE `id_page` = ' . $page_id,
         ];
 
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->gw_this['vars'][GW_TARGET]);
         $this->str .= postQuery(
             $ar_queries,
-            $this->oUrlBuilder->build_admin_url(
-                GW_A_BROWSE,
-                $this->gw_this['vars'][GW_TARGET]
-            ),
+            $redirect_url,
             $this->sys['isDebugQ'],
             $this->sys['isPause']
         );

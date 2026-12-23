@@ -74,13 +74,12 @@ $ar_queries[] = 'DELETE FROM `' . gw_get_tbl_name('pages_phrase') . '` '
     . 'WHERE `id_page` = ' . $page_id;
 
 /* Redirect. */
+$redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->gw_this['vars'][GW_TARGET], [
+    'note_afterpost' => $this->oL->m('custom_page_deleted'),
+]);
 $this->str .= postQuery(
     $ar_queries,
-    $this->oUrlBuilder->build_admin_url(
-        GW_A_BROWSE,
-        $this->gw_this['vars'][GW_TARGET],
-        ['note_afterpost' => $this->oL->m('custom_page_deleted')]
-    ),
+    $redirect_url,
     $this->sys['isDebugQ'],
     $this->sys['isPause']
 );

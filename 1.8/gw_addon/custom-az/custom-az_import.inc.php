@@ -149,12 +149,13 @@ if ($this->gw_this['vars']['post'] == '') {
     }
     $this->str .= '</ul>';
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+        GW_TARGET_ID => $id_profile,
+        'note_afterpost' => $this->oL->m('2_success'),
+    ]);
     $this->str .= postQuery(
         $arQ,
-        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-            GW_TARGET_ID => $id_profile,
-            'note_afterpost' => $this->oL->m('2_success'),
-        ]),
+        $redirect_url,
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );

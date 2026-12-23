@@ -226,13 +226,12 @@ if ($this->gw_this['vars']['post'] == '') {
 
     $ar_queries[] = gw_sql_update($q_page, $table_pages, 'id_page = ' . $page_id);
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->gw_this['vars'][GW_TARGET], [
+        'note_afterpost' => $this->oL->m('1332'),
+    ]);
     $this->str .= postQuery(
         $ar_queries,
-        $this->oUrlBuilder->build_admin_url(
-            GW_A_BROWSE,
-            $this->gw_this['vars'][GW_TARGET],
-            ['note_afterpost' => $this->oL->m('1332')]
-        ),
+        $redirect_url,
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );

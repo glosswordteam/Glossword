@@ -45,18 +45,23 @@ $ar_req_fields = ['title', 'id_topic', 'uid', 'lang', 'cfg', 'visualtheme'];
 global $arDictParam, $topic_mode, $arFields;
 
 $arQ = [];
+$redirect_url = $this->oUrlBuilder->build_admin_url(
+    GW_A_BROWSE,
+    $this->gw_this['vars'][GW_TARGET],
+    ['w1' => $this->gw_this['vars']['w1']]
+);
 /* Switching On/off */
 if ($this->gw_this['vars']['mode'] == 'off') {
     $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'dict`
 						SET `is_active` = "0"
 						WHERE `id` = "' . $this->gw_this['vars']['id'] . '"';
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], $this->sys['isPause']);
+    $this->str .= postQuery($arQ, $redirect_url, $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'on') {
     $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'dict`
 						SET `is_active` = "1"
 						WHERE `id` = "' . $this->gw_this['vars']['id'] . '"';
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], $this->sys['isPause']);
+    $this->str .= postQuery($arQ, $redirect_url, $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'default') {
     $int_dict_id = (int) $this->gw_this['vars']['id'];
@@ -88,7 +93,7 @@ if ($this->gw_this['vars']['mode'] == 'off') {
             'id = "' . $int_item_id . '"'
         );
     }
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], $this->sys['isPause']);
+    $this->str .= postQuery($arQ, $redirect_url, $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 }
 

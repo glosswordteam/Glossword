@@ -165,12 +165,13 @@ if ($this->gw_this['vars']['post'] == '') {
         $ar_user_dict[$q3['dict_id']] = 1;
         $this->oSess->user_set('dictionaries', $ar_user_dict);
         /* */
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, GW_T_DICTS, [
+            'id' => $q['id'],
+            'note_afterpost' => $this->oL->m('2_success'),
+        ]);
         $this->str .= postQuery(
             $queryA,
-            $this->oUrlBuilder->build_admin_url(GW_A_EDIT, GW_T_DICTS, [
-                'id' => $q['id'],
-                'note_afterpost' => $this->oL->m('2_success'),
-            ]),
+            $redirect_url,
             $this->sys['isDebugQ'],
             $this->sys['isPause']
         );

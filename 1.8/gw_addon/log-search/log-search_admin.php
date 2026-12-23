@@ -135,7 +135,7 @@ class gw_addon_log_search_admin extends gw_addon
         $this->_print_report($arSql);
     }
 
-    /* */
+    /** Clear the search log after confirmation and return to the report. */
     public function clean()
     {
         global $strR;
@@ -165,9 +165,12 @@ class gw_addon_log_search_admin extends gw_addon
         } else {
 #			$this->sys['isDebugQ'] = 1;
             $ar_query[] = sprintf('TRUNCATE TABLE %s', $this->sys['tbl_prefix'] . 'stat_search');
+            $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
+                'note_afterpost' => $this->oL->m('2_success'),
+            ]);
             $this->str .= postQuery(
                 $ar_query,
-                $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, ['note_afterpost' => $this->oL->m('2_success')]),
+                $redirect_url,
                 $this->sys['isDebugQ'],
                 $this->sys['isPause']
             );

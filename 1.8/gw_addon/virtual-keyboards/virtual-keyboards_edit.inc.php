@@ -53,9 +53,10 @@ if ($this->gw_this['vars']['mode'] == 'off') {
                     SET `is_index_page` = "0"
                     WHERE `id_profile` = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"';
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]);
     $this->str .= postQuery(
         $ar_query,
-        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]),
+        $redirect_url,
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );
@@ -71,9 +72,10 @@ if ($this->gw_this['vars']['mode'] == 'off') {
                     SET `is_index_page` = "1"
                     WHERE `id_profile` = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"';
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]);
     $this->str .= postQuery(
         $ar_query,
-        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]),
+        $redirect_url,
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );
@@ -143,13 +145,14 @@ if ($this->gw_this['vars']['post'] == '') {
             'id_profile = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"'
         );
 
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+            GW_TARGET_ID => $this->gw_this['vars'][GW_TARGET_ID],
+            'r' => time(),
+            'note_afterpost' => $this->oL->m('1332'),
+        ]);
         $this->str .= postQuery(
             $ar_query,
-            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-                GW_TARGET_ID => $this->gw_this['vars'][GW_TARGET_ID],
-                'r' => time(),
-                'note_afterpost' => $this->oL->m('1332'),
-            ]),
+            $redirect_url,
             $this->sys['isDebugQ'],
             $this->sys['isPause']
         );

@@ -389,7 +389,7 @@ class gw_addon_abbr_admin extends gw_addon
         $strR .= '/*]]>*/</script>';
     }
 
-    /** Edit an abbreviation, allowing a saved flag only for language names. */
+    /** Edit an abbreviation and return to the filtered list after saving. Flags are saved only for language names. */
     public function edit()
     {
         global $strR;
@@ -467,17 +467,16 @@ class gw_addon_abbr_admin extends gw_addon
                 unset($q1['id_dict']);
                 unset($q1['flag_code']);
                 $ar_query[] = gw_sql_update($q1, gw_get_tbl_name('abbr_phrase'), 'id_abbr_phrase = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"');
+                $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
+                    'w1' => $q1['id_lang'],
+                    'w2' => $q2['id_group'],
+                    'r' => time(),
+                    'w3' => $this->gw_this['vars']['w3'],
+                    'note_afterpost' => $this->oL->m('1332'),
+                ]);
                 $this->str .= postQuery(
                     $ar_query,
-                    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name,
-                        [
-                            'w1' => $q1['id_lang'],
-                            'w2' => $q2['id_group'],
-                            'r'  => time(),
-                            'w3' => $this->gw_this['vars']['w3'],
-                            'note_afterpost' => $this->oL->m('1332'),
-                        ]
-                    ),
+                    $redirect_url,
                     $this->sys['isDebugQ'],
                     $this->sys['isPause']
                 );
@@ -489,7 +488,7 @@ class gw_addon_abbr_admin extends gw_addon
         $strR .= $this->str;
     }
 
-    /** Add an abbreviation and its language entries, saving flags only for language names. */
+    /** Add an abbreviation and return to the filtered list. Flags are saved only for language names. */
     public function add()
     {
         global $strR;
@@ -560,13 +559,14 @@ class gw_addon_abbr_admin extends gw_addon
                 $ar_query[] = 'INSERT INTO `' . str_replace('`', '``', $phrase_table) . '` '
                     . '(`id_abbr`, `id_lang`, `abbr_short`, `abbr_long`) VALUES ' . implode(', ', $phrase_rows);
                 $this->oSess->user_set('abbr_id_group', $arPost['id_group']);
+                $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
+                    'w1' => $id_lang,
+                    'w2' => $arPost['id_group'],
+                    'note_afterpost' => $this->oL->m('2_success'),
+                ]);
                 $this->str .= postQuery(
                     $ar_query,
-                    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
-                        'w1' => $id_lang,
-                        'w2' => $arPost['id_group'],
-                        'note_afterpost' => $this->oL->m('2_success'),
-                    ]),
+                    $redirect_url,
                     $this->sys['isDebugQ'],
                     $this->sys['isPause']
                 );
