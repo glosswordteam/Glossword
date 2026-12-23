@@ -15,7 +15,7 @@
  *      - José Marcos <elmoch at telefonica.net>
  */
 $lang['1370'] = 'Algunos campos son incorrectos.';
-$lang['1348'] = 'No hay ítems seleccionados';
+$lang['1348'] = 'No hay elementos seleccionados';
 $lang['1347'] = 'Tiempo máximo de inactividad permitido, minutos: %s';
 $lang['1346'] = 'Minutos transcurridos: %s';
 $lang['1345'] = 'Se requiere autorización. La sesión no existe.';

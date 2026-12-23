@@ -14,7 +14,7 @@
  *  Translation created by:
  *      - José Marcos <elmoch at telefonica.net>
  */
-$lang['1401'] = 'Mostrar por defecto'; //to translate
+$lang['1401'] = 'Mostrar por defecto';
 $lang['1374'] = 'Guardar en el historial de cambios';
 $lang['1369'] = 'Tiempo de ejecución de la tarea';
 $lang['1364'] = 'ID del diccionario';
@@ -97,7 +97,7 @@ $lang['1140'] = 'Autor';
 $lang['1139'] = 'Comprobar si un término ya existe';
 $lang['1128'] = 'Número de días de las búsquedas en caché';
 $lang['1127'] = 'Limpiar los diccionarios seleccionados después de combinar';
-$lang['1126'] = 'Para seleccionar varios ítems use la tecla CTRL y el botón izquierdo del ratón.';
+$lang['1126'] = 'Para seleccionar varios elementos use la tecla CTRL y el botón izquierdo del ratón.';
 $lang['1125'] = 'Seleccione uno o más diccionarios para combinar.';
 $lang['1124'] = 'Los diccionarios seleccionados serán combinados con';
 $lang['1123'] = 'Leer la primera línea';

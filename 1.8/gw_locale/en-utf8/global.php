@@ -7,7 +7,7 @@ $lang['1377'] = 'Include this dictionary among your browser\'s search engines.';
 $lang['1376'] = 'Let us know about any bug you may have found.';
 $lang['1375'] = 'Send a new term for this dictionary.';
 $lang['1373'] = 'Checked';
-$lang['1372'] = 'Are you sure to select all terms in the dictionary?';
+$lang['1372'] = 'Select all terms in the dictionary?';
 $lang['1371'] = 'All terms';
 $lang['term_select_page'] = 'Select all on page';
 $lang['term_selected'] = 'selected';
@@ -84,7 +84,7 @@ to the search terms you have already entered.</p></li>
 <li><p>You may combine ‘*’ and ‘?’ with your query. For example:</p>
 <ul>
 <li>query ‘ab*’ returns all words beginning with letters ‘ab’.</li>
-<li>query ‘*ca’ returns all words ending by letters ‘ca’.</li>
+<li>query ‘*ca’ returns all words ending in letters ‘ca’.</li>
 <li>query ‘t?me’ returns ‘time’, ‘tome’ and ‘tame’ entries.</li>
 </ul>
 &#160;

@@ -3,7 +3,7 @@
 
 $lang[1401] = 'Rodyti pagal nutylėjimą';
 $lang[1374] = 'Išsaugoti pakeitimų istorijoje';
-$lang[1369] = 'Užduotis vykdymo laikas';
+$lang[1369] = 'Užduoties vykdymo laikas';
 $lang[1364] = 'Žodyno ID';
 $lang[1361] = 'Leisti prisijungimus vienu metu';
 $lang[1360] = 'Paskelbti importuotus terminus';
@@ -84,7 +84,7 @@ $lang[1149] = 'Vidutinis greitis';
 $lang[1140] = 'Autorius';
 $lang[1139] = 'Ieškoti esamo termino';
 $lang[1128] = 'Dienų skaičius paieškos užklausų atmintyje';
-$lang[1127] = 'Valyti pasirinkus žodynus po suliejimo';
+$lang[1127] = 'Valyti pasirinktus žodynus po suliejimo';
 $lang[1126] = 'Norint pasirinkti keletą elementų naudokite CTRL klavišą ir kairį pelės mygtuką.';
 $lang[1125] = 'Pasirinkite vieną ar daugiau žodynų suliejimui.';
 $lang[1124] = 'Pasirinkti žodynai bus sulieti į';

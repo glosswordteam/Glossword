@@ -3,7 +3,7 @@
 
 $lang[1370] = 'Rasta netinkamų laukelių';
 $lang[1348] = 'Niekas nepasirinkta';
-$lang[1347] = 'Laikas iki ramybės (min): %s';
+$lang[1347] = 'Neaktyvumo laikas (min): %s';
 $lang[1346] = 'Praėjo minučių: %s';
 $lang[1345] = 'Autorizacija būtina. Sesija baigėsi arba neegzistuoja';
 $lang[1344] = 'Jūs atsijungėte';
