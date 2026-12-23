@@ -149,10 +149,14 @@ if (!empty($ar_sorted)) {
 
 /* Save letter changes */
 if (!empty($ar_query)) {
+    $redirect_params = [GW_TARGET_ID => $tid, 'w1' => $selected_letter_id];
+    if ($mode === 'remove') {
+        $redirect_params['note_afterpost'] = $this->oL->m('2_success');
+    }
     $redirect_url = $this->oUrlBuilder->build_admin_url(
         GW_A_BROWSE,
         $this->component,
-        [GW_TARGET_ID => $tid, 'w1' => $selected_letter_id]
+        $redirect_params
     );
 
     $this->str .= postQuery(
@@ -289,6 +293,7 @@ if (!isset($this->gw_this['vars']['post']) || ($this->gw_this['vars']['post'] ==
             [
                 GW_TARGET_ID => $tid,
                 'r'          => time(),
+                'note_afterpost' => $this->oL->m('1332'),
             ]
         );
 
@@ -301,7 +306,7 @@ if (!isset($this->gw_this['vars']['post']) || ($this->gw_this['vars']['post'] ==
     } else {
         $this->oTpl->addVal(
             'v:note_afterpost',
-            gw_get_note_afterpost($this->oL->m(1370))
+            gw_toast($this->oL->m(1370), false)
         );
 
         $this->str .= $this->get_form_custom_az($ar_post, 1, $ar_broken, $ar_req_fields);

@@ -58,6 +58,7 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->Set('action', $this->sys['page_admin']);
 		$oForm->Set('submitok', $this->oL->m('3_save'));
 		$oForm->Set('submitcancel', $this->oL->m('3_cancel'));
+		$oForm->Set('isButtonQuickSave', 1);
 		$oForm->Set('formbgcolor', $this->ar_theme['color_2']);
 		$oForm->Set('formbordercolor', $this->ar_theme['color_4']);
 		$oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -82,7 +83,7 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->setTag('select', 'class',  'input50');
 		unset($this->gw_this['ar_themes_select']['gw_admin']);
 
-		$str_form .= gw_get_form_title_nav($this->oL->m('1137'), '<span style="float:right">'.$oForm->get_button('submit').'</span>');
+		$str_form .= gw_get_form_title_nav($this->oL->m('1137'), $oForm->get_header_quick_save());
 
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 		$str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -349,7 +350,6 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->Set('action', $this->sys['page_admin']);
 		$oForm->Set('submitok', $this->oL->m('1035'));
 		$oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-		$oForm->Set('isButtonQuickSave', 0);
 		$oForm->Set('formbgcolor', $this->ar_theme['color_2']);
 		$oForm->Set('formbordercolor', $this->ar_theme['color_4']);
 		$oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -445,7 +445,6 @@ class gw_addon_settings_admin extends gw_addon
 		$oForm->Set('action', $this->sys['page_admin']);
 		$oForm->Set('submitok', $this->oL->m('1036'));
 		$oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-		$oForm->Set('isButtonQuickSave', 0);
 		$oForm->Set('formbgcolor', $this->ar_theme['color_2']);
 		$oForm->Set('formbordercolor', $this->ar_theme['color_4']);
 		$oForm->Set('formbordercolorL', $this->ar_theme['color_1']);

@@ -71,6 +71,7 @@ class gw_addon_topic_admin extends gw_addon
         $is_edit_form = ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT);
         if ($is_edit_form) {
             $oForm->isButtonDel = 1;
+            $oForm->Set('isButtonQuickSave', 1);
             $oForm->Set('submitdelname', 'remove');
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
         }
@@ -89,13 +90,7 @@ class gw_addon_topic_admin extends gw_addon
         $fieldname = 'topic';
         $int_topics = sizeof($vars['topic']);
 
-        /* On edit the header button is the quick save; the add form has only the bottom Save. */
-        $oForm->Set('isButtonQuickSave', 0);
-        if ($is_edit_form) {
-            $str_form .= gw_get_form_title_nav($this->oL->m('1061'), '<span style="float:right">' . $oForm->get_button('quicksave', 'submitok') . '</span>');
-        } else {
-            $str_form .= gw_get_form_title_nav($this->oL->m('1061'), '');
-        }
+        $str_form .= gw_get_form_title_nav($this->oL->m('1061'), $oForm->get_header_quick_save());
 
         foreach ($vars['topic'] as $elK => $arV) {
             $arV['topic_title'] = str_replace(['{', '}'], ['{%', '%}'], $arV['topic_title']);
@@ -185,7 +180,6 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_export'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -193,7 +187,7 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
         /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('3_export'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $str_form .= gw_get_form_title_nav($this->oL->m('3_export'), '');
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
         $str_form .= '<tr><td style="width:25%"></td><td></td></tr><tbody>';
 
@@ -333,7 +327,6 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -344,7 +337,7 @@ class gw_addon_topic_admin extends gw_addon
             $oForm->Set('enctype', 'multipart/form-data');
         }
         /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('3_import'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $str_form .= gw_get_form_title_nav($this->oL->m('3_import'), '');
         $str_form .= '<table class="gw2TableFieldset gray" width="100%">';
         $str_form .= '<tbody>';
         $str_form .= '<tr><td style="width:1%"></td><td></td></tr><tbody>';
@@ -509,7 +502,7 @@ class gw_addon_topic_admin extends gw_addon
                 }
                 $this->str .= '</ul>';
             } else {
-                $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ']);
+                $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ'], $this->sys['isPause']);
             }
         }
         $strR .= $this->str;
@@ -580,7 +573,7 @@ class gw_addon_topic_admin extends gw_addon
             } else {
                 $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics` WHERE id_topic = "' . $this->gw_this['vars']['tid'] . '"';
                 $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics_phrase` WHERE id_topic = "' . $this->gw_this['vars']['tid'] . '"';
-                $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ'], 0);
+                $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ'], $this->sys['isPause']);
             }
         }
         global $strR;

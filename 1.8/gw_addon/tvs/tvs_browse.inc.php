@@ -33,19 +33,6 @@ if (($this->gw_this['vars']['post'] ?? '') !== '') {
     return;
 }
 
-/* This page tries the floating notices. The yellow banner stays elsewhere. */
-$toast_notice = trim((string) ($this->gw_this['vars']['note_afterpost'] ?? ''));
-$toast_error = trim((string) ($this->gw_this['vars']['error_afterpost'] ?? ''));
-if ($toast_notice !== '' || $toast_error !== '') {
-    $this->oTpl->addVal('v:note_afterpost', '');
-    if ($toast_notice !== '') {
-        $this->str .= gw_toast($toast_notice, true);
-    }
-    if ($toast_error !== '') {
-        $this->str .= gw_toast($toast_error, false);
-    }
-}
-
 $this->str .= $this->_get_nav();
 
 [$default, $second] = $this->_phrase_columns();

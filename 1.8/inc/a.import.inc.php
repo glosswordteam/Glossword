@@ -1594,7 +1594,6 @@ function getFormImport($vars, $runtime = 0, $arBroken = [], $arReq = [])
 	$oForm->Set('submitok',        $oL->m('3_import'));
 	$oForm->Set('submitdel',       $oL->m('3_remove'));
 	$oForm->Set('submitcancel',    $oL->m('3_cancel'));
-	$oForm->Set('isButtonQuickSave', 0);
 	$oForm->Set('formbgcolor',     $ar_theme['color_2']);
 	$oForm->Set('formbordercolor', $ar_theme['color_4']);
 	$oForm->Set('formbordercolorL',$ar_theme['color_1']);
@@ -2040,6 +2039,11 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 			$this->oTpl->addVal( 'v:meta_refresh', gethtml_metarefresh($this->sys['page_admin'].'?'.$str_url, $this->sys['time_refresh']) );
 			$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'. sprintf("%s+:</td><td><strong>%s</strong></td></tr>", $oL->m('termsamount'), $this->oFunc->number_format($gw_this['vars']['int_items_left'], 0, $oL->languagelist(LOCALE_LANG_RULES)) );
 		}
+		/* Notify about the completed import */
+		if (!$this->gw_this['vars']['int_items_left'] && $str_url !== '')
+		{
+			$str_url .= '&note_afterpost=' . urlencode($oL->m('2_success'));
+		}
 		/* The number of total terms */
 		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'
             .$oL->m('total').':</td><td><strong>'.$this->oFunc->number_format($this->gw_this['vars']['int_items_total'], 0, $oL->languagelist(LOCALE_LANG_RULES)).'</strong></td></tr>';
@@ -2065,7 +2069,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		/* Redirect to... */
 		if ($this->gw_this['vars']['int_items_total'])
 		{
-			$this->str .= postQuery($arQ, $str_url, $sys['isDebugQ'], 1);
+			$this->str .= postQuery($arQ, $str_url, $sys['isDebugQ'], $this->sys['isPause']);
 		}
 		$this->str .= $str_countdown;
 		return;

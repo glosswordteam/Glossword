@@ -60,7 +60,10 @@ if ($this->gw_this['vars']['post'] == '') {
         $redirect_url = $this->oUrlBuilder->build_admin_url(
             GW_A_BROWSE,
             $this->component,
-            [GW_TARGET_ID => (int)$ar_insert['id_profile']]
+            [
+                GW_TARGET_ID => (int)$ar_insert['id_profile'],
+                'note_afterpost' => $this->oL->m('2_success'),
+            ]
         );
 
         $this->str .= postQuery(
@@ -72,7 +75,7 @@ if ($this->gw_this['vars']['post'] == '') {
     } else {
         $this->oTpl->addVal(
             'v:note_afterpost',
-            gw_get_note_afterpost($this->oL->m(1370))
+            gw_toast($this->oL->m(1370), false)
         );
 
         $this->str .= $this->get_form_custom_az(

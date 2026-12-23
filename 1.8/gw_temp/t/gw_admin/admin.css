@@ -475,12 +475,29 @@ div.actions-secondary {
 	height: 8px;
 	margin: 0 0 4px;
 	overflow: hidden;
-	border-radius: 4px;
+	border-radius: 0;
 	background: #eee;
 }
-.term-status-bar span {
+.term-status-bar .term-status-segment {
 	display: block;
+	box-sizing: border-box;
 	height: 8px;
+	border-left: 1px solid rgba(255, 255, 255, 0.8);
+}
+.term-status-bar .term-status-segment:first-child {
+	border-left: 0;
+}
+.term-status-draft {
+	background: linear-gradient(to bottom, #6c757d, #8a9299);
+}
+.term-status-in_review {
+	background: linear-gradient(to bottom, #ffc107, #ffd75a);
+}
+.term-status-approved {
+	background: linear-gradient(to bottom, #17a2b8, #43b7c8);
+}
+.term-status-published {
+	background: linear-gradient(to bottom, #28a745, #56b96b);
 }
 .term-status-counts {
 	display: flex;

@@ -388,12 +388,12 @@ if ($oSess->is('is-users')) {
     $oTpl->addVal('url:browse_users', $oHtml->a($sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . GW_T_USERS, $oL->m(1337), $oL->m(1337) . ': ' . $oL->m('3_browse')));
 }
 $oTpl->addVal('l:term', $oL->m('term'));
-/* Show notice */
+/* Show notice as a floating toast */
 if ($gw_this['vars']['note_afterpost']) {
-    $oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($gw_this['vars']['note_afterpost'], true));
+    $oTpl->addVal('v:note_afterpost', gw_toast($gw_this['vars']['note_afterpost'], true));
 }
 if ($gw_this['vars']['error_afterpost']) {
-    $oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($gw_this['vars']['error_afterpost'], false));
+    $oTpl->addVal('v:note_afterpost', gw_toast($gw_this['vars']['error_afterpost'], false));
 }
 
 /* I request you to retain the copyright notice! */

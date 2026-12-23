@@ -89,7 +89,9 @@ $ar_query[] = gw_sql_update(
 
 $this->str .= postQuery(
     $ar_query,
-    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+        'note_afterpost' => $this->oL->m('2_success'),
+    ]),
     $this->sys['isDebugQ'],
     $this->sys['isPause']
 );

@@ -31,7 +31,6 @@ function gw_dict_list_cnt($vars)
     $oForm->Set('formbordercolorL', $ar_theme['color_1']);
     $oForm->Set('align_buttons', $sys['css_align_right']);
     $oForm->Set('charset', 'UTF-8');
-    $oForm->Set('isButtonQuickSave', 0);
 
     $trClass = '';
     $strForm = '';

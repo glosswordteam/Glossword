@@ -89,7 +89,6 @@ class gw_addon_visual_themes_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -170,7 +169,7 @@ class gw_addon_visual_themes_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
+        $oForm->Set('isButtonQuickSave', 1);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -202,7 +201,7 @@ function switch2edit(id)
         /* */
         $str_form .= gw_get_form_title_nav(
             gw_htmlspecialchars_ltgt($this->gw_this['vars']['tid']),
-            '<span style="float:right">' . $oForm->get_button('quicksave', 'submitok') . '</span>'
+            $oForm->get_header_quick_save()
         );
 
         /* Page templates cannot be loaded from files when PHP cannot read the configured directory */
@@ -415,7 +414,6 @@ function switch2edit(id)
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_export'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -538,7 +536,6 @@ function switch2edit(id)
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);

@@ -251,7 +251,7 @@ if ($this->gw_this['vars']['post'] == '') {
         if ((int) $this->gw_this['vars']['w1'] !== (int) $this->oSess->id_user) {
             $ar_params['w1'] = (int) $this->gw_this['vars']['w1'];
         }
-        $ar_params['note_afterpost'] = $this->oL->m('user_added');
+        $ar_params['note_afterpost'] = $this->oL->m('2_success');
 
         $this->str .= postQuery(
             $ar_q,

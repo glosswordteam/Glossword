@@ -841,9 +841,11 @@ fieldset.admform legend.xt {
 
 .badge-primary {
 	background-color: #47c0c7;
+	background-image: linear-gradient(to bottom, #59c6cc, #47c0c7);
 }
 .badge-secondary {
 	background-color: #738b8c;
+	background-image: linear-gradient(to bottom, #7f9697, #738b8c);
 }
 .badge-status {
 	padding: 0.35em 0.65em;
@@ -852,22 +854,27 @@ fieldset.admform legend.xt {
 .badge-draft {
 	color: #fff;
 	background-color: #6c757d;
+	background-image: linear-gradient(to bottom, #78818a, #6c757d);
 }
 .badge-review {
 	color: #212529;
 	background-color: #ffc107;
+	background-image: linear-gradient(to bottom, #ffca2c, #ffc107);
 }
 .badge-approved {
 	color: #fff;
 	background-color: #17a2b8;
+	background-image: linear-gradient(to bottom, #2aaabd, #17a2b8);
 }
 .badge-published {
 	color: #fff;
 	background-color: #28a745;
+	background-image: linear-gradient(to bottom, #3aad54, #28a745);
 }
 .badge-removed {
 	color: #fff;
 	background-color: #dc3545;
+	background-image: linear-gradient(to bottom, #df4a59, #dc3545);
 }
 
 .gwsee a.href-see,

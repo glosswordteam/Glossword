@@ -110,37 +110,40 @@ check is a defect.
 
 Edit, add, and browse screens share one behavior across add-ons.
 
-- Edit form (`*_edit.inc.php` / add-on edit form): the header button in
-  `gw_get_form_title_nav()` is Quick save, built with
-  `$oForm->get_button('quicksave', 'submitok')`. Set
-  `$oForm->Set('isButtonQuickSave', 0)` so `gwForms::Output()` does not add a
-  second Quick save at the bottom. Bottom buttons are Cancel, Remove (edit),
-  and Save.
-- Add form: no header button and no Quick save. Call
-  `gw_get_form_title_nav($title, '')` and set `isButtonQuickSave` to `0`.
-  Only the bottom Cancel and Save are shown.
+- Edit form (`*_edit.inc.php` / add-on edit form): set
+  `$oForm->Set('isButtonQuickSave', 1)` and pass
+  `$oForm->get_header_quick_save()` as the header action to
+  `gw_get_form_title_nav()`. It returns the yellow Quick save button
+  (`$oForm->get_button('quicksave', 'submitok')`) wrapped for the header, or an
+  empty string when the flag is off. Quick save is never rendered at the
+  bottom of a form; `gwForms::Output()` does not add it. Bottom buttons are
+  Cancel, Remove (edit), and Save.
+- Add form: no header button and no Quick save. Leave `isButtonQuickSave` at
+  its default `0` and call `gw_get_form_title_nav($title, '')`. Only the bottom
+  Cancel and Save are shown.
 - Bottom Save is a normal POST-redirect-GET. The save handler redirects to the
-  list with `note_afterpost` (existing `3_save` / `1332`, or a `*_created` key
-  for adds).
+  list with `note_afterpost`: `3_save` / `1332` for edits, `2_success` for
+  adds. Do not add per-entity created keys.
 - Quick save is an AJAX submit marked with `data-quick-save="1"`. The button is
   a `<button class="btn submitok btnsubmit">` (top yellow Quick save) with a
   `<span class="gw-spinner">`. `gw_quick_save_wait()` adds `is-waiting`, the
   spinner shows, and the result appears as a floating toast. Do not add
   `.submitquicksave` styles. `.btn.btnsubmit` gives a button the width and
   padding of an input submit; `.btn.submitok` is the yellow variant.
-- Browse screen (`*_browse.inc.php`): when `note_afterpost` or
-  `error_afterpost` is present, clear the banner with
-  `$this->oTpl->addVal('v:note_afterpost', '')` and call
-  `gw_toast($text, true)` / `gw_toast($text, false)`. The notice is a floating
-  toast in the top corner, not the yellow banner.
+- Admin notices: `gw_admin.php` renders `note_afterpost` / `error_afterpost`
+  from the request as a floating toast. Add-ons put the notice text in the URL;
+  do not add per-page toast code over `v:note_afterpost`. A validation error
+  that re-renders the form sets `v:note_afterpost` with
+  `gw_toast($text, false)`; never use the old `gw_get_note_afterpost()` banner.
 - Row Remove links in lists (`gw_get_thread_pages()` in
   `1.8/inc/func.catalog.inc.php` for topics and custom pages) must not use
   JavaScript `confirm()` or `isConfirm=1`. Link to the edit screen
   confirmation (`a=edit&...&remove=1`), which renders the `gwConfirmWindow`
   Remove screen. If removal is unavailable (no permission, topic with
   dictionaries where `int_items > 0`), show `<del>Remove</del>`.
-- Remove handlers redirect to the list with a `note_afterpost` key for the
-  deleted message. Add the key next to the created key in all five
+- Remove and clean handlers redirect to the list with `note_afterpost`: a
+  specific deleted/cleared key when one exists, otherwise the universal
+  `2_success` message. Add a new key next to the other keys in all five
   `1.8/gw_locale/*/global.php` files.
 
 ## Request data, URLs, output

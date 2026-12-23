@@ -73,7 +73,7 @@ if ($this->gw_this['vars']['post'] == '') {
     }
     $arQ[] = gw_sql_insert($q1, $this->sys['tbl_prefix'] . 'topics', 'id_topic = "' . $this->gw_this['vars']['tid'] . '"');
     /* @TODO Sorting subpages */
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&note_afterpost=' . urlencode($this->oL->m('topic_created')), $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&note_afterpost=' . urlencode($this->oL->m('2_success')), $this->sys['isDebugQ'], $this->sys['isPause']);
 }
 
 

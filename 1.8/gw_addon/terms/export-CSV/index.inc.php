@@ -38,7 +38,6 @@ function getFormCsv($vars, $runtime = 0, $arBroken = [], $arReq = [])
     $oForm->formbordercolor = $ar_theme['color_4'];
     $oForm->formbordercolorL = $ar_theme['color_1'];
     $oForm->Set('charset', 'UTF-8');
-    $oForm->Set('isButtonQuickSave', 0);
     $oForm->arLtr = ['arPost[split]'];
     // reverse array keys <-- values;
     $arReq = array_flip($arReq);

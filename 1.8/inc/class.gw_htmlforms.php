@@ -188,8 +188,8 @@ class gw_htmlforms extends gwForms
 				$current_status = 1;
 			}
 			$radios = '<style>'
-				. '.term-status-options{display:inline-flex;align-items:center;gap:.7em;vertical-align:middle}'
-				. '.term-status-option{display:inline-flex;align-items:center;box-sizing:border-box;height:1.7em;line-height:1;white-space:nowrap;border:1px solid transparent;border-radius:3px;padding:0 8px}'
+				. '.term-status-options{display:inline-flex;align-items:center;gap:.7em}'
+				. '.term-status-option{display:inline-flex;align-items:center;box-sizing:border-box;height:1.385em;line-height:1;white-space:nowrap;border:1px solid transparent;border-radius:3px;padding:0 8px}'
 				. '.term-status-option input{margin:0 .25em 0 0;vertical-align:middle}'
 				. '.term-status-option label{margin:0;padding:0;line-height:1;font-weight:normal}'
 				. '.term-status-option:has(input:checked){background:#e7f6ea;border-color:#2e7d32}'
@@ -205,8 +205,8 @@ class gw_htmlforms extends gwForms
 			}
 			$radios .= '</span>';
 			$tmp['strform'] .= '<tr>';
-			$tmp['strform'] .= '<td class="td1" style="width:13%">' . $this->oL->m('status') . '</td>';
-			$tmp['strform'] .= '<td class="td2" style="white-space:nowrap">' . $radios . '</td>';
+			$tmp['strform'] .= '<td class="td1" style="width:13%;vertical-align:middle">' . $this->oL->m('status') . '</td>';
+			$tmp['strform'] .= '<td class="td2" style="white-space:nowrap;vertical-align:middle;line-height:0">' . $radios . '</td>';
 			$tmp['strform'] .= '</tr>';
 		}
 		$tmp['strform'] .= '</tbody></table>';

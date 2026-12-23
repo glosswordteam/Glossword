@@ -50,13 +50,13 @@ if ($this->gw_this['vars']['mode'] == 'off') {
     $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'dict`
 						SET `is_active` = "0"
 						WHERE `id` = "' . $this->gw_this['vars']['id'] . '"';
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'on') {
     $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'dict`
 						SET `is_active` = "1"
 						WHERE `id` = "' . $this->gw_this['vars']['id'] . '"';
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'default') {
     $int_dict_id = (int) $this->gw_this['vars']['id'];
@@ -88,7 +88,7 @@ if ($this->gw_this['vars']['mode'] == 'off') {
             'id = "' . $int_item_id . '"'
         );
     }
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 }
 
@@ -196,7 +196,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPost['date_created'] = $arPost['date_createdY'] . $arPost['date_createdM'] . $arPost['date_createdD'] . preg_replace('/[^\d+]/', '', $arPost['date_createdS']);
         $arPost['date_modified'] = $this->sys['time_now_gmt_unix'];
         $arPost['ar_filter_stopwords'] = $arDictParam['ar_filter_stopwords'];
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form_dict($arPost, 1, $arBroken, $ar_req_fields);
     }
     if (!$isPostError) /* Final update */ {
@@ -283,6 +283,6 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Redirect to... */
         $arPost['after'] = GW_AFTER_DICT_UPDATE;
         $str_url = gw_after_redirect_url($arPost['after']);
-        $this->str .= postQuery($arQ, $str_url . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($arQ, $str_url . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], $this->sys['isPause']);
     }
 }

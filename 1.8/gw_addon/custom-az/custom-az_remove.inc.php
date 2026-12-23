@@ -43,7 +43,10 @@ $ar_query[] = gw_sql_delete(gw_get_tbl_name('custom_az_profiles'), ['id_profile'
 /* Replace with the default profile */
 $ar_query[] = gw_sql_update(['id_custom_az' => 1], gw_get_tbl_name('dict'), '`id_custom_az` = ' . $target_id);
 
-$redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['r' => time()]);
+$redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+    'r' => time(),
+    'note_afterpost' => $this->oL->m('2_success'),
+]);
 
 /* Redirect */
 $this->str .= postQuery(

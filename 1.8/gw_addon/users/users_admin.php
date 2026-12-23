@@ -114,6 +114,9 @@ class gw_addon_users_admin extends gw_addon
 
         $oForm->Set('isButtonCancel', 1);
         $oForm->Set('isButtonSubmit', 1);
+        if (!$this->ar_state['is_user_add']) {
+            $oForm->Set('isButtonQuickSave', 1);
+        }
         $ar_req = array_flip($ar_req);
 #		unset($vars['user_settings']);
 #prn_r( $vars );
@@ -129,6 +132,7 @@ class gw_addon_users_admin extends gw_addon
         }
 
         /* */
+        $oForm->setTag('input', 'class', 'input75');
         $oForm->setTag('select', 'class', 'input75');
         /* */
         $ar_timezones = ['-12'   => 'UTC -12',
@@ -175,7 +179,7 @@ class gw_addon_users_admin extends gw_addon
                          '14'    => 'UTC +14',
         ];
         /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('user_reginfo'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $str_form .= gw_get_form_title_nav($this->oL->m('user_reginfo'), $oForm->get_header_quick_save());
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
         $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
@@ -191,7 +195,7 @@ class gw_addon_users_admin extends gw_addon
         } else {
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('login') . ':</td>' .
-                '<td class="disabled">' . $vars['login'] . '</td>' .
+                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . $vars['login'] . '</div></td>' .
                 '</tr>';
         }
         if ($this->ar_state['is_user_edit'] || $this->oSess->is('is-password')) {
@@ -216,7 +220,7 @@ class gw_addon_users_admin extends gw_addon
         } else {
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('y_email') . ':</td>' .
-                '<td class="disabled">' . $vars['user_email'] . '</td>' .
+                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . $vars['user_email'] . '</div></td>' .
                 '</tr>';
         }
         /* Send notice */
@@ -232,15 +236,15 @@ class gw_addon_users_admin extends gw_addon
         if ($this->ar_state['is_user_edit']) {
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_register') . ':</td>' .
-                '<td class="disabled">' . date_extract_int($vars['date_reg'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") . '</td>' .
+                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . date_extract_int($vars['date_reg'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") . '</div></td>' .
                 '</tr>';
             $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_logged') . ':</td>' .
-                '<td class="disabled">' . ((($vars['date_login'] / 1) != 0) ? date_extract_int($vars['date_login'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") : '&#160;') . '</td>' .
+                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . ((($vars['date_login'] / 1) != 0) ? date_extract_int($vars['date_login'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") : '&#160;') . '</div></td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('termsamount') . ':</td>' .
-                '<td class="disabled">' . $this->oFunc->number_format($vars['int_items'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</td>' .
+                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . $this->oFunc->number_format($vars['int_items'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</div></td>' .
                 '</tr>';
             $str_form .= '<tr>';
             $str_form .= '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_active]', $vars['is_active']) . '</td>';

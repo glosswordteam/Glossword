@@ -119,11 +119,11 @@ class gw_addon_abbr_admin extends gw_addon
         $oForm->Set('align_buttons', $this->sys['css_align_right']);
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->setTag('textarea', 'class', 'input50');
         $oForm->setTag('select', 'class', 'input50');
         $oForm->setTag('select', 'style', '');
         if ($is_edit) {
+            $oForm->Set('isButtonQuickSave', 1);
             $oForm->isButtonDel = 1;
             $oForm->Set('submitdelname', 'arControl[remove]');
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
@@ -142,8 +142,7 @@ class gw_addon_abbr_admin extends gw_addon
                 $ar_broken_msg[$k] = '<span class="red"><b>' . $this->oL->m('reason_9') . '</b></span><br />';
             }
         }
-        $header_action = $is_edit ? '<span style="float:right">' . $oForm->get_button('quicksave', 'submitok') . '</span>' : '';
-        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $header_action);
+        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $oForm->get_header_quick_save());
 
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -253,19 +252,6 @@ class gw_addon_abbr_admin extends gw_addon
     public function browse()
     {
         global $strR;
-
-        /* Show the post-save notice as a floating toast; the yellow banner stays elsewhere. */
-        $toast_notice = trim((string) ($this->gw_this['vars']['note_afterpost'] ?? ''));
-        $toast_error = trim((string) ($this->gw_this['vars']['error_afterpost'] ?? ''));
-        if ($toast_notice !== '' || $toast_error !== '') {
-            $this->oTpl->addVal('v:note_afterpost', '');
-            if ($toast_notice !== '') {
-                $strR .= gw_toast($toast_notice, true);
-            }
-            if ($toast_error !== '') {
-                $strR .= gw_toast($toast_error, false);
-            }
-        }
 
         $strR .= $this->_get_nav();
         $is_languages_group = (int) $this->gw_this['vars']['w2'] === self::LANGUAGE_NAMES_GROUP;
@@ -496,7 +482,7 @@ class gw_addon_abbr_admin extends gw_addon
                     $this->sys['isPause']
                 );
             } else {
-                $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+                $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
                 $this->str .= $this->get_form_abbr($arPost, 1, $ar_broken, $ar_req_fields);
             }
         }
@@ -579,7 +565,7 @@ class gw_addon_abbr_admin extends gw_addon
                     $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
                         'w1' => $id_lang,
                         'w2' => $arPost['id_group'],
-                        'note_afterpost' => $this->oL->m('abbr_created'),
+                        'note_afterpost' => $this->oL->m('2_success'),
                     ]),
                     $this->sys['isDebugQ'],
                     $this->sys['isPause']

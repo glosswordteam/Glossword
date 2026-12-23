@@ -64,11 +64,11 @@ class gw_addon_custom_pages_admin extends gw_addon
         $is_edit_form = ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT);
         if ($is_edit_form) {
             $oForm->Set('isButtonDel', 1);
+            $oForm->Set('isButtonQuickSave', 1);
         }
 
         $oForm->Set('isButtonCancel', 1);
         $oForm->Set('isButtonSubmit', 1);
-        $oForm->Set('isButtonQuickSave', 0);
         $ar_req = array_flip($ar_req);
         /* mark fields as "Required" and display error message */
         foreach ((is_array($vars) ? $vars : []) as $k => $v) {
@@ -87,15 +87,7 @@ class gw_addon_custom_pages_admin extends gw_addon
         $fieldname = 'page';
         $int_custom_pages = sizeof($vars['page']);
 
-        /* On edit the header button is the quick save; the add form has only the bottom Save. */
-        if ($is_edit_form) {
-            $str_form .= gw_get_form_title_nav(
-                $this->oL->m('1061'),
-                '<span style="float:right">' . $oForm->get_button('quicksave', 'submitok') . '</span>'
-            );
-        } else {
-            $str_form .= gw_get_form_title_nav($this->oL->m('1061'), '');
-        }
+        $str_form .= gw_get_form_title_nav($this->oL->m('1061'), $oForm->get_header_quick_save());
         foreach ($vars['page'] as $elK => $arV) {
             $tmp['strBtnRemove'] = '';
             $tmp['strBtnAdd'] = '<input type="submit" style="text-align:center;width:24px;height:24px" class="submitcancel" name="' .
@@ -285,7 +277,6 @@ class gw_addon_custom_pages_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('3_export'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -293,10 +284,7 @@ class gw_addon_custom_pages_admin extends gw_addon
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
         /* */
-        $str_form .= gw_get_form_title_nav(
-            $this->oL->m('3_export'),
-            '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
-        );
+        $str_form .= gw_get_form_title_nav($this->oL->m('3_export'), '');
 
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -348,7 +336,6 @@ class gw_addon_custom_pages_admin extends gw_addon
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_save'));
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -359,10 +346,7 @@ class gw_addon_custom_pages_admin extends gw_addon
             $oForm->Set('enctype', 'multipart/form-data');
         }
         /* */
-        $str_form .= gw_get_form_title_nav(
-            $this->oL->m('3_import'),
-            '<strong class="xw">' . $this->gw_this['vars']['tid'] . '</strong>'
-        );
+        $str_form .= gw_get_form_title_nav($this->oL->m('3_import'), '');
         $str_form .= '<table class="gw2TableFieldset gray" width="100%">';
         $str_form .= '<tbody>';
         $str_form .= '<tr><td style="width:1%"></td><td></td></tr><tbody>';

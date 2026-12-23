@@ -49,11 +49,9 @@ if ($this->gw_this['vars']['post'] == '') {
         if (!isset($arPost['is_permissions'])) {
             $arPost['is_permissions'] = ['is-sys-settings'];
         }
-        $arPost['req_permission'] = $arPost['is_permissions'];
-        $arPost['req_permission'] = ':' . implode(':', $arPost['req_permission']) . ':';
+        $req_permission = ':' . implode(':', $arPost['is_permissions']) . ':';
         /* */
-        unset($arPost['id_action_old']);
-        unset($arPost['is_permissions']);
+        unset($arPost['id_action_old'], $arPost['is_permissions'], $arPost['req_permission']);
         $q1 =& $arPost;
         $q1['id_component'] = $this->oDb->NextId($this->sys['tbl_prefix'] . 'component', 'id_component');
         $q1['int_sort'] = 999;
@@ -64,14 +62,23 @@ if ($this->gw_this['vars']['post'] == '') {
         $q2['id_action'] = 2;
         $q2['is_in_menu'] = 1;
         $q2['int_sort'] = 10;
-        $q2['req_permission_map'] = $q1['req_permission'];
+        $q2['req_permission_map'] = $req_permission;
         $ar_query[] = gw_sql_insert($q2, $this->sys['tbl_prefix'] . 'component_map');
 #prn_r( $ar_query );
-        $this->str .= postQuery($ar_query, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component, $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery(
+            $ar_query,
+            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+                'note_afterpost' => $this->oL->m('2_success'),
+            ]),
+            $this->sys['isDebugQ'],
+            $this->sys['isPause']
+        );
     } else {
-        $arPost['req_permission'] = $arPost['is_permissions'];
-        $arPost['req_permission'] = ':' . implode(':', $arPost['req_permission']) . ':';
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        if (!isset($arPost['is_permissions'])) {
+            $arPost['is_permissions'] = ['is-sys-settings'];
+        }
+        $arPost['req_permission'] = ':' . implode(':', $arPost['is_permissions']) . ':';
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form($arPost, 1, $ar_broken, $ar_req_fields);
     }
 }

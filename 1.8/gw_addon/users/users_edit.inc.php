@@ -173,7 +173,7 @@ if ($this->gw_this['vars']['post'] == '') {
 #		$arPost = array_merge_clobber($arPost, $arSql);
 #		$arSql = $this->oSess->user_load_values($this->gw_this['vars']['w1']);
 
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form_user($arSql, 0, $arBroken, $ar_req_fields);
     }
     $file_location = '';
@@ -349,10 +349,10 @@ if ($this->gw_this['vars']['post'] == '') {
         }
 
         /* Redirect */
-        $this->str .= postQuery($ar_q, $url_to . '&note_afterpost=' . urlencode($this->oL->m('1332')), $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($ar_q, $url_to . '&note_afterpost=' . urlencode($this->oL->m('1332')), $this->sys['isDebugQ'], $this->sys['isPause']);
     } else {
         $ar_q = [];
-        $this->str .= postQuery($ar_q, $url_to . '&error_afterpost=' . urlencode($this->oL->m('1255')), $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($ar_q, $url_to . '&error_afterpost=' . urlencode($this->oL->m('1255')), $this->sys['isDebugQ'], $this->sys['isPause']);
     }
 
     unset($arPost['is_send_notice']);

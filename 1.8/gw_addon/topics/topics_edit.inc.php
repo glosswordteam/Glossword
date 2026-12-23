@@ -64,7 +64,7 @@ if ($this->gw_this['vars']['mode'] == 'up' || $this->gw_this['vars']['mode'] == 
 					 WHERE id_topic = ' . $arV['id_topic'];
         $i += 10;
     }
-    $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'reset') {
     $i = 10;
@@ -77,21 +77,21 @@ if ($this->gw_this['vars']['mode'] == 'up' || $this->gw_this['vars']['mode'] == 
         );
         $i += 10;
     }
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'off') {
     $arKeys = gw_ctlg_get_tree($arParsed['ar'], $this->gw_this['vars']['tid']);
     $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'topics`
 						SET `is_active` = "0"
 						WHERE `id_topic` IN (' . implode(',', $arKeys) . ')';
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'on') {
     $arKeys = gw_ctlg_get_tree($arParsed['ar'], $this->gw_this['vars']['tid']);
     $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'topics`
 						SET `is_active` = "1"
 						WHERE `id_topic` IN (' . implode(',', $arKeys) . ')';
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 }
 
@@ -215,5 +215,5 @@ if ($this->gw_this['vars']['post'] == '') {
         $arQ[] = gw_sql_insert($q2, $this->sys['tbl_prefix'] . 'topics_phrase', 'id_topic_phrase = "' . $arV['id_topic_phrase'] . '"');
     }
     $arQ[] = gw_sql_update($q1, $this->sys['tbl_prefix'] . 'topics', 'id_topic = "' . $this->gw_this['vars']['tid'] . '"');
-    $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], $this->sys['isPause']);
 }

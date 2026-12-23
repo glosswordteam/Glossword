@@ -32,7 +32,7 @@ switch ($this->gw_this['vars']['mode']) {
 						WHERE `id_theme` = "' . gw_text_sql($this->gw_this['vars']['tid']) . '"';
 
         /* 28 Sep 2010: Redirect with anchor to theme */
-        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], $this->sys['isPause']);
 
         return;
         break;
@@ -48,7 +48,7 @@ switch ($this->gw_this['vars']['mode']) {
 						WHERE `id_theme` = "' . gw_text_sql($this->gw_this['vars']['tid']) . '"';
 
         /* 28 Sep 2010: Redirect with anchor to theme */
-        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], $this->sys['isPause']);
 
         return;
         break;
@@ -110,7 +110,13 @@ switch ($this->gw_this['vars']['mode']) {
         $this->str .= '</ul>';
 
         /* Redirect to the list of themes and highlight copied theme */
-        $this->str .= postQuery($a_q, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $s_id_theme, $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery(
+            $a_q,
+            GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET]
+                . '&note_afterpost=' . urlencode($this->oL->m('2_success')) . '#theme-' . $s_id_theme,
+            $this->sys['isDebugQ'],
+            $this->sys['isPause']
+        );
 
         return;
         break;
@@ -123,25 +129,12 @@ switch ($this->gw_this['vars']['mode']) {
         $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'settings`
 						SET `settings_val` = "' . gw_text_sql($this->gw_this['vars']['tid']) . '"
 						WHERE `settings_key` = "visualtheme"';
-        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], $this->sys['isPause']);
 
         return;
         break;
 }
 
-
-/* Show the post-save notice as a floating toast; the yellow banner stays elsewhere. */
-$toast_notice = trim((string) ($this->gw_this['vars']['note_afterpost'] ?? ''));
-$toast_error = trim((string) ($this->gw_this['vars']['error_afterpost'] ?? ''));
-if ($toast_notice !== '' || $toast_error !== '') {
-    $this->oTpl->addVal('v:note_afterpost', '');
-    if ($toast_notice !== '') {
-        $this->str .= gw_toast($toast_notice, true);
-    }
-    if ($toast_error !== '') {
-        $this->str .= gw_toast($toast_error, false);
-    }
-}
 
 /* */
 $this->str .= $this->_get_nav();
@@ -322,6 +315,6 @@ if ($this->gw_this['vars']['post'] == '') {
             'note_afterpost' => $this->oL->m('1332'),
         ]),
         $this->sys['isDebugQ'],
-        0
+        $this->sys['isPause']
     );
 }

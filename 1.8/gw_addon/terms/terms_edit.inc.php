@@ -197,7 +197,7 @@ if (!empty($ar_query)) {
     }
     /* Redirect to... */
     $str_url = gw_after_redirect_url(GW_AFTER_SRCH_BACK);
-    $this->str .= postQuery($ar_query, $str_url, $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($ar_query, $str_url, $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 }
 
@@ -354,7 +354,7 @@ if ($this->gw_this['vars']['w1'] == 'viewhistory') {
     gw_term_status_counts_clear((int) $id_dict);
     /* Redirect to... */
     $str_url = GW_ACTION . '=' . GW_A_EDIT . '&w1=viewhistory&id=' . $id_dict . '&amp;' . GW_TARGET . '=' . GW_T_TERMS . '&tid=' . $arTermParam['tid'];
-    $this->str .= postQuery($arQ, $str_url, $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, $str_url, $this->sys['isDebugQ'], $this->sys['isPause']);
 } elseif ($this->gw_this['vars']['w1'] == 'viewkeywords') {
     $arKeywords = $this->oDb->sqlExec($this->oSqlQ->getQ('get-keywords-by-term_id', $this->gw_this['vars']['tid'], $this->gw_this['vars']['id']));
     $this->str .= gw_get_form_title_nav($this->oL->m('term'));
@@ -532,7 +532,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $isPostError = 1;
         $arPre['is_active'] = 1;
         $arPre['date_modified'] = $this->sys['time_now_gmt_unix'];
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form_term($arPre, $is_first, $ar_req_fields);
     }
     if (!$isPostError) {
@@ -614,7 +614,15 @@ if ($this->gw_this['vars']['post'] == '') {
             $this->_save_form_next($arPre);
         }
         /* Redirect to... */
-        $str_url = gw_after_redirect_url($arPost['after'], $this->gw_this['vars']['tid']);
-        $this->str .= postQuery($queryA, $str_url, $this->sys['isDebugQ'], 0);
+        $is_quick_save = !empty($this->sys['is_ajax']);
+        $str_url = gw_after_redirect_url(
+            $arPost['after'],
+            $is_quick_save ? 0 : $this->gw_this['vars']['tid']
+        );
+        if ($is_quick_save) {
+            $str_url .= ($str_url === '' ? '' : '&')
+                . 'note_afterpost=' . urlencode($this->oL->m('1332'));
+        }
+        $this->str .= postQuery($queryA, $str_url, $this->sys['isDebugQ'], $this->sys['isPause']);
     }
 }

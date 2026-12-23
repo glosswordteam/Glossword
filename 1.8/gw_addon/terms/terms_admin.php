@@ -120,7 +120,6 @@ class gw_addon_terms_admin extends gw_addon
         $oForm->Set('submitdel', $this->oL->m('3_remove'));
         $oForm->Set('submitok', $this->oL->m('1168') . ' 2');
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
         $oForm->Set('formbordercolorL', $this->ar_theme['color_1']);
@@ -226,10 +225,11 @@ class gw_addon_terms_admin extends gw_addon
         $str_form .= $oForm->field('hidden', GW_TARGET, GW_T_TERMS);
         $str_form .= $oForm->field('hidden', 'id', $this->gw_this['vars']['id']);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
-        /* Save button in the form title, the same as in other admin forms; edit mode only */
+        /* The header button is Quick save on edit; the add form has no header button. */
         $str_title_nav = '';
-        if ($oForm->isButtonSubmit && $this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
-            $str_title_nav = '<span style="float:right">' . $oForm->get_button('submit') . '</span>';
+        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+            $oForm->Set('isButtonQuickSave', 1);
+            $str_title_nav = $oForm->get_header_quick_save();
         }
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_ADD) {
             $tmp['intFormHeight'] = 8;
@@ -422,9 +422,6 @@ document.addEventListener("DOMContentLoaded", function () {
             $this->oL->m('term_save_add_another') . '</button>';
         if ($oForm->isButtonSubmit) {
             $str_form .= $oForm->get_button('submit');
-        }
-        if ($oForm->isButtonQuickSave && defined('GW_IS_BROWSE_ADMIN') && GW_IS_BROWSE_ADMIN) {
-            $str_form .= $oForm->get_button('quicksave');
         }
         $str_form .= '</span></span></td></tr></tbody></table>';
         $oForm->isButtonCancel = 0;

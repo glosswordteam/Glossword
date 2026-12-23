@@ -121,6 +121,7 @@ class gw_addon_dicts_admin extends gw_addon
         $oForm->setTag('textarea', 'class', 'input75');
 
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+            $oForm->Set('isButtonQuickSave', 1);
             $oForm->isButtonDel = 1;
             $oForm->Set('submitdelname', 'remove');
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
@@ -149,7 +150,7 @@ class gw_addon_dicts_admin extends gw_addon
         $arTopics = gw_create_tree_topics();
 
         /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $oForm->get_header_quick_save());
 
 
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_ADD) {

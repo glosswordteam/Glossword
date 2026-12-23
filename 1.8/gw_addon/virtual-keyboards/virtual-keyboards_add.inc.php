@@ -52,13 +52,13 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= postQuery(
             $ar_query,
             $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-                'note_afterpost' => $this->oL->m('vkbd_created'),
+                'note_afterpost' => $this->oL->m('2_success'),
             ]),
             $this->sys['isDebugQ'],
-            0
+            $this->sys['isPause']
         );
     } else {
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form_vkbd($arPost, 1, $ar_broken, $ar_req_fields);
     }
 }

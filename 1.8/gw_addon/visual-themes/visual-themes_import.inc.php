@@ -137,8 +137,10 @@ if ($this->gw_this['vars']['post'] == '') {
     }
     $this->str .= postQuery(
         $arQ,
-        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+            'note_afterpost' => $this->oL->m('2_success'),
+        ]),
         $this->sys['isDebugQ'],
-        1
+        $this->sys['isPause']
     );
 }

@@ -42,7 +42,7 @@ class gwForms {
     public $isButtonHelp        = 0;
     public $isButtonCancel      = 1;
     public $isButtonSubmit      = 1;
-    public $isButtonQuickSave   = 1;
+    public $isButtonQuickSave   = 0;
     public $submitquicksave     = '';
     public $onclickCancel       = 'history.back(-1);document.getElementById(\'vbcontrol\').style.visibility=\'hidden\'';
     public $onclickSubmit       = 'document.getElementById(\'vbcontrol\').style.visibility=\'hidden\'';
@@ -218,11 +218,19 @@ class gwForms {
                 }
                 $this->setTag('input', 'type', 'password');
                 $this->setTag('input', 'value', $value);
-                $this->setTag('input', 'class', 'input');
+                if (!isset($this->tags['input']['class']))
+                {
+                    $this->setTag('input', 'class', 'input');
+                }
                 $this->setTag('input', 'size', 20);
+                $input_class = isset($this->tags['input']['class']) ? $this->tags['input']['class'] : null;
                 $extras = $this->htmlParamValue($this->tags['input']);
                 $str = sprintf('<input%s />', $extras);
                 $this->unsetTag('input');
+                if ($input_class !== null)
+                {
+                    $this->setTag('input', 'class', $input_class);
+                }
                 break;
             case "input90":
                 $str .= sprintf(
@@ -381,14 +389,6 @@ class gwForms {
         if ($this->isButtonSubmit)
         {
             $str .= '<td>'.$this->get_button('submit').'</td>';
-            if ($this->isButtonQuickSave && defined('GW_IS_BROWSE_ADMIN') && GW_IS_BROWSE_ADMIN)
-            {
-                $quick_save_button = $this->get_button('quicksave');
-                if ($quick_save_button !== '')
-                {
-                    $str .= '<td>'.$quick_save_button.'</td>';
-                }
-            }
         }
         $str .= '</tr></tbody></table>';
         $str .= '</td>';
@@ -397,6 +397,23 @@ class gwForms {
         $str .= '</td></tr></tbody></table>';
         $str .= '</form></div>';
         return $str;
+    }
+    /**
+     * Build the header action with the Quick save button for edit forms.
+     *
+     * Edit forms set isButtonQuickSave to 1; the button is shown in the form
+     * header only and never in the bottom button row.
+     *
+     * @return string
+     */
+    public function get_header_quick_save()
+    {
+        if (!$this->isButtonQuickSave)
+        {
+            return '';
+        }
+        $button = $this->get_button('quicksave', 'submitok');
+        return $button === '' ? '' : '<span style="float:right">' . $button . '</span>';
     }
     /**
      * Build the HTML of a form button.

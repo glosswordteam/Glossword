@@ -142,10 +142,10 @@ class gw_addon_custom_az_admin extends gw_addon
             $ar_broken_msg['profile_name'] = '';
         }
 
-        $str_form .= gw_get_form_title_nav(
-            $this->oL->m('1137'),
-            '<span style="float:right">' . $o_form->get_button('submit') . '</span>'
-        );
+        if ($action == GW_A_EDIT) {
+            $o_form->Set('isButtonQuickSave', 1);
+        }
+        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $o_form->get_header_quick_save());
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
         $str_form .= '<tbody><tr><td style="width:' . $td1_width . '"></td><td></td></tr>';
@@ -197,7 +197,6 @@ class gw_addon_custom_az_admin extends gw_addon
         $oForm = new gwForms();
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_save'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
@@ -224,12 +223,12 @@ class gw_addon_custom_az_admin extends gw_addon
         if ($this->gw_this['vars'][GW_TARGET_ID] && isset($this->ar_profiles[$this->gw_this['vars'][GW_TARGET_ID]])) {
             $str_form .= gw_get_form_title_nav(
                 $this->ar_profiles[$this->gw_this['vars'][GW_TARGET_ID]],
-                '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
+                ''
             );
         } else {
             $str_form .= gw_get_form_title_nav(
                 $this->oL->m('3_profile'),
-                '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
+                ''
             );
         }
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
@@ -290,7 +289,6 @@ class gw_addon_custom_az_admin extends gw_addon
         $oForm = new gwForms();
         $oForm->Set('action', $this->sys['page_admin']);
         $oForm->Set('submitok', $this->oL->m('3_export'));
-        $oForm->Set('isButtonQuickSave', 0);
         $oForm->Set('submitcancel', $this->oL->m('3_cancel'));
         $oForm->Set('formbgcolor', $this->ar_theme['color_2']);
         $oForm->Set('formbordercolor', $this->ar_theme['color_4']);
@@ -313,7 +311,7 @@ class gw_addon_custom_az_admin extends gw_addon
         /* */
         $str_form .= gw_get_form_title_nav(
             $this->ar_profile['profile_name'],
-            '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
+            ''
         );
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';

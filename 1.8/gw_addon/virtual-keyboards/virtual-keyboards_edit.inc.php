@@ -17,8 +17,6 @@ if (!defined('IN_GW')) {
 
 /* Included from $oAddonAdm->alpha(); */
 
-$isPause = 0;
-$isDebugQ = 0;
 $table_virtual_keyboard = gw_get_tbl_name('virtual_keyboard');
 
 /* Page ID is not defined */
@@ -58,8 +56,8 @@ if ($this->gw_this['vars']['mode'] == 'off') {
     $this->str .= postQuery(
         $ar_query,
         $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]),
-        $isDebugQ,
-        $isPause
+        $this->sys['isDebugQ'],
+        $this->sys['isPause']
     );
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'on') {
@@ -76,8 +74,8 @@ if ($this->gw_this['vars']['mode'] == 'off') {
     $this->str .= postQuery(
         $ar_query,
         $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]),
-        $isDebugQ,
-        $isPause
+        $this->sys['isDebugQ'],
+        $this->sys['isPause']
     );
     return;
 }
@@ -152,11 +150,11 @@ if ($this->gw_this['vars']['post'] == '') {
                 'r' => time(),
                 'note_afterpost' => $this->oL->m('1332'),
             ]),
-            $isDebugQ,
-            $isPause
+            $this->sys['isDebugQ'],
+            $this->sys['isPause']
         );
     } else {
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form_vkbd($arPost, 1, $ar_broken, $ar_req_fields);
     }
 }

@@ -74,6 +74,24 @@ function gw_get_note_afterpost($text, $status = 0)
 }
 
 /**
+ * Convert a notice with safe HTML links to plain text for a toast.
+ *
+ * @param mixed $text Notice HTML or plain text.
+ * @return string
+ */
+function gw_note_to_text($text)
+{
+    $text = is_scalar($text) ? (string) $text : '';
+    if ($text === '') {
+        return '';
+    }
+    $text = strip_tags($text);
+    $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = str_replace("\xC2\xA0", ' ', $text);
+    return trim(preg_replace('/\s+/', ' ', $text));
+}
+
+/**
  * Queue one floating toast. A later toast pushes this one down.
  *
  * The message is plain text: the client inserts it with textContent.
@@ -84,7 +102,7 @@ function gw_get_note_afterpost($text, $status = 0)
  */
 function gw_toast($text, $is_ok = true)
 {
-    $text = is_scalar($text) ? trim((string) $text) : '';
+    $text = gw_note_to_text($text);
     if ($text === '') {
         return '';
     }

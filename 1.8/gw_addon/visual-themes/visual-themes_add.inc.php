@@ -83,11 +83,11 @@ if ($this->gw_this['vars']['w2']) {
                 [
                     'tid' => $this->gw_this['vars']['tid'],
                     'w1' => $this->gw_this['vars']['w1'],
-                    'note_afterpost' => $this->oL->m('1332'),
+                    'note_afterpost' => $this->oL->m('2_success'),
                 ]
             ),
             $this->sys['isDebugQ'],
-            0
+            $this->sys['isPause']
         );
     }
 }

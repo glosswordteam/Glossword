@@ -154,5 +154,5 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= $this->get_form_import($arPost);
         return;
     }
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component . '&note_afterpost=' . $this->oL->m('1333') . ': ' . $cnt_topics, $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component . '&note_afterpost=' . $this->oL->m('1333') . ': ' . $cnt_topics, $this->sys['isDebugQ'], $this->sys['isPause']);
 }

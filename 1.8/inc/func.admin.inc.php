@@ -892,7 +892,7 @@ function gw_admin_url_notice($url, $is_error = false)
     parse_str($query, $vars);
     $key = $is_error ? 'error_afterpost' : 'note_afterpost';
     if (isset($vars[$key]) && is_string($vars[$key]) && trim($vars[$key]) !== '') {
-        return trim($vars[$key]);
+        return gw_note_to_text($vars[$key]);
     }
     return '';
 }
@@ -1133,7 +1133,7 @@ function gw_term_status_progress($counts, $dict_id)
         $label = htmlspecialchars($oL->m('status_' . $item['code']), ENT_QUOTES, 'UTF-8');
         $pct = $sum > 0 ? (int) round($n * 100 / $sum) : 0;
         if ($pct > 0) {
-            $bar .= '<span style="width:' . $pct . '%;background:' . $item['color'] . '" title="' . $label . ': ' . $n . '"></span>';
+            $bar .= '<span class="term-status-segment term-status-' . $item['code'] . '" style="width:' . $pct . '%" title="' . $label . ': ' . $n . '"></span>';
         }
         $href = $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH
             . '&id=' . (int) $dict_id . '&q=*&srch[in]=' . $item['search'] . '&t=dicts';
