@@ -506,7 +506,7 @@ if ($this->gw_this['vars']['post'] == '') {
         }
         /* Show HTML-form */
 #		$arParsed['term'][0]['attributes']['is_complete'] = 2;
-        $this->str .= $this->get_form_term($arParsed, $is_first, $ar_req_fields);
+        $this->str .= $this->get_form_term($arParsed, $is_first, [], $ar_req_fields);
     } else {
         /* on error */
         $this->str .= $this->oL->m('reason_13');
@@ -533,7 +533,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPre['is_active'] = 1;
         $arPre['date_modified'] = $this->sys['time_now_gmt_unix'];
         $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
-        $this->str .= $this->get_form_term($arPre, $is_first, $ar_req_fields);
+        $this->str .= $this->get_form_term($arPre, $is_first, ['term' => true], $ar_req_fields);
     }
     if (!$isPostError) {
         /* Changes for custom DOM model */

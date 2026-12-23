@@ -537,16 +537,16 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_created') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="dict-system-value">' . htmlFormSelectDate("arPost[date_created]", date("YmdHis", $vars['date_created'])) . '</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75">' . htmlFormSelectDate("arPost[date_created]", date("YmdHis", $vars['date_created'])) . '</div></td>' .
                 '</tr>';
             $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_modif') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . date_extract_int($vars['date_modified'], "%d %F %Y %H:%i") . '&#160;</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . date_extract_int($vars['date_modified'], "%d %F %Y %H:%i") . '&#160;</div></td>' .
                 '</tr>';
             /* The database table name is set by the system and cannot be changed */
             $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('sysname') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . textcodetoform($vars['tablename']) . '</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . textcodetoform($vars['tablename']) . '</div></td>' .
                 '</tr>';
             $str_form .= '</tbody></table>';
 

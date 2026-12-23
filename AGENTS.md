@@ -85,6 +85,7 @@ target next to the existing ones. Do not invent a parallel router.
 | Custom pages | `custom-pages` |
 | Admin menu | `menumanager` |
 | Abbreviations | `abbr` |
+| Language translations | `tvs` |
 
 Also present: `settings`, `log-search`, `gw_feedback`, `maintenance`.
 

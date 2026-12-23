@@ -40,6 +40,10 @@ class gw_htmlforms extends gwForms
     public $ar_status_options = [];
     /** @var int Selected term status */
     public $id_status = 1;
+    /** @var array Required field names (key => name) */
+    public $ar_req = [];
+    /** @var array Invalid field names */
+    public $ar_broken = [];
     public $is_abbr_short = 0; // [ 0 - abbreviation | 1 - abbr.   ]
 
     // available functions
@@ -216,6 +220,10 @@ class gw_htmlforms extends gwForms
 		$this->setTag('textarea', 'style', 'height:2em;font-size:150%');
 
 #		$tmp['strform'] .= '<div><span class="xt">'.$this->oL->m('term').'</span><span class="red">*</span></div>';
+		/* Invalid mark appears after a failed post. */
+		if (isset($this->ar_broken[$fieldname])) {
+			$tmp['strform'] .= '<span class="red"><b>' . $this->oL->m('reason_9') . '</b></span><br />';
+		}
 		$tmp['strform'] .= $this->field('textarea', 'arPre['.$fieldname.'][0][value]', gw_fix_db_to_field($this->objDom->get_content($this->arEl[$fieldname][0]) ) );
 		$tmp['strform'] .= '</fieldset>';
 		/* */

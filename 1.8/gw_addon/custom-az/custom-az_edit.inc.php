@@ -150,8 +150,13 @@ if (!empty($ar_sorted)) {
 /* Save letter changes */
 if (!empty($ar_query)) {
     $redirect_params = [GW_TARGET_ID => $tid, 'w1' => $selected_letter_id];
-    if ($mode === 'remove') {
-        $redirect_params['note_afterpost'] = $this->oL->m('2_success');
+    $note_afterpost = match ($mode) {
+        'update' => $this->oL->m('1332'),
+        'remove' => $this->oL->m('2_success'),
+        default => '',
+    };
+    if ($note_afterpost !== '') {
+        $redirect_params['note_afterpost'] = $note_afterpost;
     }
     $redirect_url = $this->oUrlBuilder->build_admin_url(
         GW_A_BROWSE,

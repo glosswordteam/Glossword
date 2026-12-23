@@ -307,7 +307,7 @@ class gw_addon_custom_pages_admin extends gw_addon
             '</tr>';
 
         $str_form .= '<tr><td></td>' .
-            '<td class="td2" style="text-align:center;background:' . $this->ar_theme['color_1'] . '">';
+            '<td class="td2" style="text-align:center">';
         $str_form .= '<a href="javascript:setToday();">' . $this->oL->m('today') . '</a>';
         $str_form .= ' • <a href="javascript:setD();">' . $this->oL->m('yesterday') . '</a>';
         $str_form .= ' • <a href="javascript:setM();">' . $this->oL->m('month') . '</a>';

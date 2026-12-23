@@ -39,7 +39,7 @@ if (!$this->gw_this['vars']['w1']) {
 
     $this->str .= '<div class="margin-inside">';
     $this->str .= '<div class="xu">' . $this->oL->m('task_list') . '</div>';
-    $this->str .= '<ul class="gwsql">';
+    $this->str .= '<ul class="gwsql form-value75">';
     foreach ($ar_task as $k => $v) {
         $badge = $k === 11 ? ' <span class="badge badge-primary badge-status">' . $this->oL->m('maintenance_sessions_new') . '</span>' : '';
         $this->str .= sprintf('<li ><a class="xw" href="%s">%s</a>%s</li>',

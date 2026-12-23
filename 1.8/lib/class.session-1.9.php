@@ -138,6 +138,7 @@ class gw_session_1_9
 			'is-terms-export' => 0,
 			'is-cpages-own' => 0,
 			'is-cpages' => 0,
+			'is-tvs' => 0,
 			'is-sys-settings' => 0,
 			'is-sys-mnt' => 0
 		);

@@ -758,12 +758,18 @@ table.gw2TableFieldset td.td2 .input75
 { font-size: 120%; }
 .table-cells td { text-align: {v:css_align_left}; }
 
-/* Dictionary edit: System settings values match .input75 width */
-.dict-system-value {
+/* Form values matching .input50, .input75 and full-width fields */
+.form-value50,
+.form-value75,
+.form-value100 {
 	box-sizing: border-box;
-	width: 75%;
 }
-.dict-system-value.disabled {
+.form-value50 { width: 50%; }
+.form-value75 { width: 75%; }
+.form-value100 { width: 100%; }
+.form-value50.disabled,
+.form-value75.disabled,
+.form-value100.disabled {
 	font-family: consolas,"courier new",courier,monospace;
 	font-size: 150%;
 	color: #888;
@@ -792,6 +798,10 @@ fieldset.admform legend {
 fieldset.admform legend.xt {
 	font-size: 0.8rem;
 }
+	/* Invalid mark sits outside td.td1/td.td2, so it needs the form font. */
+	table.term-root-fields fieldset.admform > .red {
+		font: 80% "Segoe UI", Arial, sans-serif;
+	}
 
 .theme-variable-form fieldset.admform { min-inline-size: 0; }
 .theme-variable-form .gw2TableFieldset { display: block; }

@@ -156,7 +156,8 @@ if ($this->gw_this['vars']['post'] == '') {
             $arPost['user_perm'] = serialize($ar_permissions);
         }
 #prn_r( $arPost );
-        $this->str .= $this->get_form_user($arPost, 0, 0, $ar_req_fields);
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
+        $this->str .= $this->get_form_user($arPost, 0, $arBroken, $ar_req_fields);
     }
 
     /* final update */

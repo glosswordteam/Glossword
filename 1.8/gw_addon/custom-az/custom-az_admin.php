@@ -320,12 +320,9 @@ class gw_addon_custom_az_admin extends gw_addon
         /* */
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $this->oL->m('1068') . '</td>' .
-            '<td class="disabled" style="text-align:left">' . wordwrap(
-                $this->sys['path_export'] . '/' . $this->filename,
-                16,
-                "\xe2\x80\x8b",
-                1
-            ) . '</td>' .
+            '<td class="' . $v_class_2 . '"><div class="form-value100 disabled">' . textcodetoform(
+                $this->sys['path_export'] . '/' . $this->filename
+            ) . '</div></td>' .
             '</tr>';
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $oForm->field(

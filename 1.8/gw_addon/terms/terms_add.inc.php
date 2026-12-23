@@ -108,7 +108,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $arParsed = gw_ParsePre($arParsed, $arPre);
     }
     $oDom->setCustomArray($arParsed);
-    $this->str .= $this->get_form_term($arParsed, $is_first, $ar_req_fields);
+    $this->str .= $this->get_form_term($arParsed, $is_first, [], $ar_req_fields);
 } else {
     /* Debug mode for adding terms */
 #$this->sys['isDebugQ'] = 1;
@@ -131,7 +131,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPre['date_created'] = $arPre['date_modified'] = $this->sys['time_now_gmt_unix'];
 
         $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
-        $this->str .= $this->get_form_term($arPre, $is_first, $ar_req_fields);
+        $this->str .= $this->get_form_term($arPre, $is_first, ['term' => true], $ar_req_fields);
     }
     if (!$isPostError) // final update
     {

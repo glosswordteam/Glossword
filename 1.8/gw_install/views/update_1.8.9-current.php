@@ -636,8 +636,9 @@ try {
             'SELECT 1 FROM ' . $table('component') . ' AS c'
             . ' JOIN ' . $table('component_map') . ' AS cm ON cm.id_component = c.id_component'
             . ' JOIN ' . $table('component_actions') . ' AS ca ON ca.id_action = cm.id_action'
-            . ' WHERE c.id_component_name = ? AND ca.aname_sys = ? AND cm.is_active_map = 1 LIMIT 1',
-            ['tvs', 'browse']
+            . ' WHERE c.id_component_name = ? AND ca.aname_sys = ? AND cm.is_active_map = 1'
+            . ' AND cm.req_permission_map = ? LIMIT 1',
+            ['tvs', 'browse', ':is-tvs:']
         )->row_array();
         return !empty($row);
     };
@@ -673,7 +674,7 @@ try {
             'UPDATE ' . $table('component_map')
             . ' SET id_action = ?, is_active_map = 1, is_in_menu = 1, int_sort = 10, req_permission_map = ?'
             . ' WHERE id_component = ?',
-            [(int) $action['id_action'], ':is-sys-settings:', (int) $component['id_component']],
+            [(int) $action['id_action'], ':is-tvs:', (int) $component['id_component']],
             false
         );
         $mapping = $query(
@@ -685,7 +686,7 @@ try {
                 'INSERT INTO ' . $table('component_map')
                 . ' (id_component, id_action, is_active_map, is_in_menu, int_sort, req_permission_map)'
                 . ' VALUES (?, ?, 1, 1, 10, ?)',
-                [(int) $component['id_component'], (int) $action['id_action'], ':is-sys-settings:'],
+                [(int) $component['id_component'], (int) $action['id_action'], ':is-tvs:'],
                 false
             );
         }
@@ -703,9 +704,59 @@ try {
             );
         }
     };
+    $admin_tvs_ready = static function () use ($query, $table): bool {
+        $rows = $query(
+            'SELECT user_perm FROM ' . $table('users') . ' WHERE is_active = 1 AND id_user > 1'
+        )->result_array();
+        $has_admin = false;
+        foreach ($rows as $row) {
+            $permissions = @unserialize($row['user_perm'], ['allowed_classes' => false]);
+            if (!is_array($permissions)) {
+                continue;
+            }
+            $permissions = array_change_key_case($permissions, CASE_UPPER);
+            if (empty($permissions['IS-SYS-SETTINGS']) || empty($permissions['IS-SYS-MNT'])) {
+                continue;
+            }
+            $has_admin = true;
+            if (empty($permissions['IS-TVS'])) {
+                return false;
+            }
+        }
+
+        return $has_admin;
+    };
+    $grant_admin_tvs = static function () use ($query, $table): void {
+        $rows = $query(
+            'SELECT id_user, user_perm FROM ' . $table('users') . ' WHERE is_active = 1 AND id_user > 1'
+        )->result_array();
+        foreach ($rows as $row) {
+            $permissions = @unserialize($row['user_perm'], ['allowed_classes' => false]);
+            if (!is_array($permissions)) {
+                continue;
+            }
+            $original_keys = array_keys($permissions);
+            $permissions = array_change_key_case($permissions, CASE_UPPER);
+            if (empty($permissions['IS-SYS-SETTINGS']) || empty($permissions['IS-SYS-MNT'])
+                || !empty($permissions['IS-TVS'])) {
+                continue;
+            }
+            $stored = [];
+            foreach ($original_keys as $key) {
+                $stored[strtoupper((string) $key)] = $permissions[strtoupper((string) $key)];
+            }
+            $stored['IS-TVS'] = 1;
+            $query(
+                'UPDATE ' . $table('users') . ' SET user_perm = ? WHERE id_user = ?',
+                [serialize($stored), (int) $row['id_user']],
+                false
+            );
+        }
+    };
     $marked_complete = $source === $target && $read_setting($completion_key) === $target;
     $complete = $marked_complete && $status_ready && $basic_schema_ready($schema)
-        && $has_intelligence($schema) && !$has_orphan_abbr($schema) && $tvs_menu_ready();
+        && $has_intelligence($schema) && !$has_orphan_abbr($schema) && $tvs_menu_ready()
+        && $admin_tvs_ready();
     // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
     // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
     // A template without an XHTML DOCTYPE keeps its prologue.
@@ -931,6 +982,10 @@ try {
             $finalize_statuses_and_themes($source !== $target || !$has_intelligence($schema));
             $apply_tvs_menu();
             if (!$tvs_menu_ready()) {
+                $fail($t->_(20117));
+            }
+            $grant_admin_tvs();
+            if (!$admin_tvs_ready()) {
                 $fail($t->_(20117));
             }
             include_once __DIR__ . '/../../inc/func.flags.inc.php';

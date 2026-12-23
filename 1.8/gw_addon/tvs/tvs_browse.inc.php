@@ -20,7 +20,7 @@ if (!defined('IN_GW')) {
 
 /** @var gw_addon_tvs_admin $this */
 
-if (!$this->oSess->is('is-sys-settings')) {
+if (!$this->oSess->is('is-tvs')) {
     if (!empty($this->sys['is_ajax'])) {
         gw_admin_finish_request('', 'error', $this->oL->m('reason_13'));
     }

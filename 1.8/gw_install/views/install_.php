@@ -1005,7 +1005,7 @@ start_timer_full_path();
                 'user_fname'    => $this->gv['arp']['admin_name'],
                 'user_sname'    => ' ',
                 'user_email'    => $this->gv['arp']['admin_email'],
-                'user_perm'     => 'a:16:{s:8:"IS-EMAIL";i:1;s:8:"IS-LOGIN";i:1;s:11:"IS-PASSWORD";i:1;s:8:"IS-USERS";i:1;s:13:"IS-TOPICS-OWN";i:1;s:9:"IS-TOPICS";i:1;s:12:"IS-DICTS-OWN";i:1;s:8:"IS-DICTS";i:1;s:12:"IS-TERMS-OWN";i:1;s:8:"IS-TERMS";i:1;s:15:"IS-TERMS-IMPORT";i:1;s:15:"IS-TERMS-EXPORT";i:1;s:13:"IS-CPAGES-OWN";i:1;s:9:"IS-CPAGES";i:1;s:15:"IS-SYS-SETTINGS";i:1;s:10:"IS-SYS-MNT";i:1;}',
+                'user_perm'     => 'a:17:{s:8:"IS-EMAIL";i:1;s:8:"IS-LOGIN";i:1;s:11:"IS-PASSWORD";i:1;s:8:"IS-USERS";i:1;s:13:"IS-TOPICS-OWN";i:1;s:9:"IS-TOPICS";i:1;s:12:"IS-DICTS-OWN";i:1;s:8:"IS-DICTS";i:1;s:12:"IS-TERMS-OWN";i:1;s:8:"IS-TERMS";i:1;s:15:"IS-TERMS-IMPORT";i:1;s:15:"IS-TERMS-EXPORT";i:1;s:13:"IS-CPAGES-OWN";i:1;s:9:"IS-CPAGES";i:1;s:15:"IS-SYS-SETTINGS";i:1;s:10:"IS-SYS-MNT";i:1;s:6:"IS-TVS";i:1;}',
                 'user_settings' => serialize([
                     'avatar_img'    => '',
                     'avatar_img_y'  => '',

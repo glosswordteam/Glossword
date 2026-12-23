@@ -306,6 +306,7 @@ gw_menumanager_get_option(\'menu-item-name\', gw_getElementById(\'arPost_id_acti
                 [
                     'is-sys-settings' => '1265',
                     'is-sys-mnt'      => '1313',
+                    'is-tvs'          => 'permission_tvs',
                 ],
             ];
             foreach ($ar_user_permissions as $k => $arV) {

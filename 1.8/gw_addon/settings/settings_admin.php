@@ -81,6 +81,8 @@ class gw_addon_settings_admin extends gw_addon
 		##
 		## ----------------------------------------------------
 		$oForm->setTag('select', 'class',  'input50');
+		$oForm->setTag('input', 'class', 'input75');
+		$oForm->setTag('textarea', 'class', 'input75');
 		unset($this->gw_this['ar_themes_select']['gw_admin']);
 
 		$str_form .= gw_get_form_title_nav($this->oL->m('1137'), $oForm->get_header_quick_save());
@@ -139,9 +141,6 @@ class gw_addon_settings_admin extends gw_addon
 					'<td class="'.$v_class_2.'"><label for="arPost_is_sitemap_">' . $this->oL->m('sitemap_enable') . '</label>'.
 					'<div class="xt gray">' . $this->oL->m('sitemap_url_note') . ' <a href="' . htmlspecialchars($str_url_sitemap, ENT_QUOTES) . '" onclick="window.open(this.href);return false">' . htmlspecialchars($str_url_sitemap, ENT_QUOTES) . '</a></div></td>'.
 					'</tr>';
-		$oForm->setTag('input', 'class', '');
-		$oForm->setTag('input', 'size', '4');
-		$oForm->setTag('input', 'maxlength', '4');
 		$str_form .= '</tbody></table>';
 		$str_form .= '</fieldset>'; 
 		  
@@ -178,8 +177,8 @@ class gw_addon_settings_admin extends gw_addon
 					'<td class="'.$v_class_2.'"><label for="arPost_is_list_announce_">' . $this->oL->m('1066') . '</label></td>'.
 					'</tr>';
 
-        $oForm->setTag('input', 'class', 'input');
-        $oForm->setTag('input', 'size', '11');
+        $oForm->setTag('input', 'class', 'input75');
+        $oForm->setTag('input', 'size', '');
         $oForm->setTag('input', 'maxlength', '22');
         $oForm->setTag('input', 'dir', $this->oL->languagelist(LOCALE_LANG_DIRECTION));
 
@@ -230,7 +229,7 @@ class gw_addon_settings_admin extends gw_addon
 
 		$oForm->setTag('input', 'style', '');
 		$oForm->setTag('input', 'size', '');
-		$oForm->setTag('input', 'class', 'input');
+		$oForm->setTag('input', 'class', 'input75');
 		$oForm->setTag('input', 'maxlength', '');
 		$oForm->setTag('input', 'dir', '');
 		
@@ -323,15 +322,15 @@ class gw_addon_settings_admin extends gw_addon
 					'</tr>';
 		$str_form .= '<tr>'.
 					'<td class="'.$v_class_1.'">' . $this->oL->m('path_log') . ':' .  '</td>'.
-					'<td class="disabled" style="text-align:left">' . textcodetoform($this->sys['path_logs']). '</td>'.
+					'<td class="'.$v_class_2.'"><div class="form-value75 disabled">' . textcodetoform($this->sys['path_logs']). '</div></td>'.
 					'</tr>';
 		$str_form .= '<tr>'.
 					'<td class="'.$v_class_1.'">' . $this->oL->m('path_cache') . ':' .  '</td>'.
-					'<td class="disabled" style="text-align:left">' . textcodetoform($this->sys['path_cache_sql']). '</td>'.
+					'<td class="'.$v_class_2.'"><div class="form-value75 disabled">' . textcodetoform($this->sys['path_cache_sql']). '</div></td>'.
 					'</tr>';
 		$str_form .= '<tr>'.
 					'<td class="'.$v_class_1.'">' . $this->oL->m('1068') . ':' .  '</td>'.
-					'<td class="disabled" style="text-align:left">' . textcodetoform($this->sys['path_export']). '</td>'.
+					'<td class="'.$v_class_2.'"><div class="form-value75 disabled">' . textcodetoform($this->sys['path_export']). '</div></td>'.
 					'</tr>';
 		$str_form .= '</tbody></table>';
 		$str_form .= '</fieldset>';
@@ -376,25 +375,25 @@ class gw_addon_settings_admin extends gw_addon
 					$oForm->field('input', 'email', $this->oSess->user_get("user_email")).
 					'</td></tr>';
 		$str_form .= '<tr><td class="td1">'.$this->oL->m('1025').'</td>';
-		$str_form .= '<td class="disabled">'.
+		$str_form .= '<td class="td2"><div class="form-value75 disabled">'.
 					$this->sys['version'].
 					$oForm->field('hidden', 'arPost[gw_version]', $this->sys['version']).
-					'</td></tr>';
+					'</div></td></tr>';
 		$str_form .= '<tr><td class="td1">'.$this->oL->m('1026').'</td>';
-		$str_form .= '<td class="disabled">'.
+		$str_form .= '<td class="td2"><div class="form-value75 disabled">'.
 					PHP_VERSION.
 					$oForm->field('hidden', 'arPost[php_version]', PHP_VERSION).
-					'</td></tr>';
+					'</div></td></tr>';
 		$str_form .= '<tr><td class="td1">'.$this->oL->m('1027').'</td>';
-		$str_form .= '<td class="disabled">'.
+		$str_form .= '<td class="td2"><div class="form-value75 disabled">'.
 					PHP_OS.
 					$oForm->field('hidden', 'arPost[php_os]', PHP_OS).
-					'</td></tr>';
+					'</div></td></tr>';
 		$str_form .= '<tr><td class="td1">'.$this->oL->m('1028').'</td>';
-		$str_form .= '<td class="disabled">'.
+		$str_form .= '<td class="td2"><div class="form-value75 disabled">'.
 					(isset($arSql[0]['v']) ? $arSql[0]['v'] : '').
 					$oForm->field('hidden', 'arPost[db_version]', (isset($arSql[0]['v']) ? $arSql[0]['v'] : '')).
-					'</td></tr>';
+					'</div></td></tr>';
 		$str_form .= '<tr><td class="td1">'.$this->oL->m('topic').'</td>';
 		$oForm->setTag('select', 'style', 'width:98%');
 		$oForm->setTag('select', 'class', 'input');

@@ -164,7 +164,7 @@ class gw_addon_abbr_admin extends gw_addon
         if ($is_edit) {
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '"><label for="abbr_id_display">' . $this->oL->m('id_abbr') . '</label></td>' .
-                '<td class="' . $v_class_2 . '"><input type="text" id="abbr_id_display" class="input50" disabled="disabled" value="' .
+                '<td class="' . $v_class_2 . '"><input type="text" id="abbr_id_display" class="form-value50 disabled" disabled="disabled" value="' .
                 sprintf('%03d', $vars['id_abbr']) . '" /></td>' .
                 '</tr>';
         }

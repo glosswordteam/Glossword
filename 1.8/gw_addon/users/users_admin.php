@@ -195,7 +195,7 @@ class gw_addon_users_admin extends gw_addon
         } else {
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('login') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . $vars['login'] . '</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . $vars['login'] . '</div></td>' .
                 '</tr>';
         }
         if ($this->ar_state['is_user_edit'] || $this->oSess->is('is-password')) {
@@ -220,7 +220,7 @@ class gw_addon_users_admin extends gw_addon
         } else {
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('y_email') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . $vars['user_email'] . '</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . $vars['user_email'] . '</div></td>' .
                 '</tr>';
         }
         /* Send notice */
@@ -236,15 +236,15 @@ class gw_addon_users_admin extends gw_addon
         if ($this->ar_state['is_user_edit']) {
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_register') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . date_extract_int($vars['date_reg'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") . '</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . date_extract_int($vars['date_reg'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") . '</div></td>' .
                 '</tr>';
             $str_form .= '<tr class="dict-readonly-row">' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('date_logged') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . ((($vars['date_login'] / 1) != 0) ? date_extract_int($vars['date_login'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") : '&#160;') . '</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . ((($vars['date_login'] / 1) != 0) ? date_extract_int($vars['date_login'] + ($this->oSess->user_get_time_seconds()), "%d %FL %Y %H:%i:%s") : '&#160;') . '</div></td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('termsamount') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="dict-system-value disabled">' . $this->oFunc->number_format($vars['int_items'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . $this->oFunc->number_format($vars['int_items'], 0, $this->oL->languagelist(LOCALE_LANG_RULES)) . '</div></td>' .
                 '</tr>';
             $str_form .= '<tr>';
             $str_form .= '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_active]', $vars['is_active']) . '</td>';
@@ -493,6 +493,7 @@ document.forms[\'vbform\'][\'submit1\'].click();
             [
                 'is-sys-settings' => '1265',
                 'is-sys-mnt'      => '1313',
+                'is-tvs'          => 'permission_tvs',
             ],
         ];
         $str_form .= gw_get_form_title_nav($this->oL->m('1037'));
