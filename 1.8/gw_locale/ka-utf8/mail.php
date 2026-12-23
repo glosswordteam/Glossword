@@ -16,7 +16,7 @@
  *      - Translator: Nelly Metreveli
  *      - Technical Editor: Dimitri Gogelia
  */
-$lang['1350'] = 'ავტომატური შეტყობინება საიტიდან %s';
+$lang['1350'] = 'ავტომატური შეტყობინება საიტიდან %1';
 $lang['mail_newuser_subj'] = 'კეთილი იყოს თქვენი მობრძანება საიტზე {SITENAME}';
 $lang['mail_newpass_subj'] = 'ახალი პაროლის აქტივაცია';
 $lang['mail_newuser'] = '<p>გამარჯობა, {USERNAME}.</p>

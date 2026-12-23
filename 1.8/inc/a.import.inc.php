@@ -1071,7 +1071,7 @@ function gw_import_csv()
 		{
 			$is_continue = 0;
 			$ar_lines_csv = [];
-			$gw_this['vars']['arPost']['csv'] = sprintf($oL->m('1254'), $sys['max_lines_csv'], $int_lines);
+			$gw_this['vars']['arPost']['csv'] = $oL->m('1254', $sys['max_lines_csv'], $int_lines);
 			$gw_this['vars']['arPost']['xml'] = '';
 			$arBroken['csv'] = 1;
 			$gw_this['vars']['arPost']['file_location'] = '';

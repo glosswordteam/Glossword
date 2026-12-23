@@ -17,7 +17,7 @@ if (!defined('IN_GW')) {
 }
 
 /**
- * Administration of interface phrases stored in gw_pid, gw_tv and gw_pid_meta.
+ * Administration of interface phrases stored in gw_pid, gw_tvs and gw_pid_meta.
  */
 class gw_addon_tvs_admin extends gw_addon
 {
@@ -130,7 +130,7 @@ class gw_addon_tvs_admin extends gw_addon
         }
 
         $queries = [];
-        $table = gw_get_tbl_name('tv');
+        $table = gw_get_tbl_name('tvs');
         foreach ($allowed as $id_lang => $value) {
             $exists = $this->oDb->sqlExec($this->oSqlQ->getQ('get-tvs-variant', $id_pid, $id_lang));
             if (empty($exists)) {

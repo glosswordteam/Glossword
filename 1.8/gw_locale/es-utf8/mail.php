@@ -14,7 +14,7 @@
  *  Translation created by:
  *      - José Marcos <elmoch at telefonica.net>
  */
-$lang['1350'] = 'Notificación automática del sitio %s';
+$lang['1350'] = 'Notificación automática del sitio %1';
 $lang['mail_newuser_subj'] = 'Bienvenido a {SITENAME}';
 $lang['mail_newpass_subj'] = 'Activación de nueva contraseña';
 $lang['mail_newuser'] = '<p>Estimado usuario: {USERNAME}.</p>

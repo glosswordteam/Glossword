@@ -130,7 +130,7 @@ foreach ($sessions as $session) {
     $elapsed = max(0, $this->oSess->time_now_gmt_unix - $session['date_changed']);
     foreach ($activity_units as [$threshold, $seconds_per_unit, $phrase]) {
         if ($elapsed >= $threshold) {
-            $last_activity = sprintf($this->oL->m($phrase), intdiv($elapsed, $seconds_per_unit));
+            $last_activity = $this->oL->m($phrase, intdiv($elapsed, $seconds_per_unit));
             break;
         }
     }

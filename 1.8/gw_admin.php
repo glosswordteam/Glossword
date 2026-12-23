@@ -639,7 +639,7 @@ if ($gw_this['vars'][GW_ACTION] == GW_A_SEARCH) {
     $oTpl->addVal('l:status_published', $oL->m('status_published'));
     $oTpl->addVal('l:term_clear_selection', $oL->m('term_clear_selection'));
     $oTpl->addVal('l:term_all_terms_in', $oL->m('term_all_terms_in'));
-    $oTpl->addVal('l:term_page_of', $oL->m('term_page_of'));
+
     $ar_search_dict_param = gw_get_dict_param($gw_this['vars']['d']);
     $oTpl->addVal('v:dict_terms_total', isset($ar_search_dict_param['int_terms_total']) ? $ar_search_dict_param['int_terms_total'] : 0);
     $oTpl->addVal('v:dict_title', isset($ar_search_dict_param['title']) ? htmlspecialchars($ar_search_dict_param['title'], ENT_QUOTES, 'UTF-8') : '');
@@ -658,7 +658,12 @@ if ($gw_this['vars'][GW_ACTION] == GW_A_SEARCH) {
     $int_page_limit_search = isset($arDictParam['page_limit_search']) ? max(1, (int)$arDictParam['page_limit_search']) : max(1, (int)$gw_this['arSrchResults']['found']);
     $int_page_range_start = $gw_this['arSrchResults']['found'] ? (($gw_this['vars']['p'] - 1) * $int_page_limit_search) + 1 : 0;
     $int_page_range_end = min($gw_this['vars']['p'] * $int_page_limit_search, $gw_this['arSrchResults']['found']);
-    $str_page_range = $int_page_range_start . '–' . $int_page_range_end . ' ' . $oL->m('term_page_of') . ' ' . $gw_this['arSrchResults']['found'];
+    $str_page_range = $oL->m(
+        'term_page_of',
+        $int_page_range_start,
+        $int_page_range_end,
+        $gw_this['arSrchResults']['found']
+    );
     $oTpl->addVal('v:page_range', $str_page_range);
     if ($intSumPages > 1) {
         $oTpl->addVal('l:pages', $oL->m('L_pages'));

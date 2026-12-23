@@ -220,23 +220,29 @@ if (!defined('IS_CLASS_GWTK')) {
          * Return localized message by phrase key.
          *
          * @param string $t Phrase key or constant name
-         * @param string $key Nested key for phrase variants
+         * @param mixed  ...$args Nested key, then replacement values for %1, %2, ...
          *
          * @return mixed
          */
-        public function m($t, $key = '')
+        public function m($t, ...$args)
         {
             $this->arMessages[] = $t;
 
+            $key = $args[0] ?? '';
             if (isset($this->lang[$t]) && is_array($this->lang[$t]) && $key !== '' && isset($this->lang[$t][$key])) {
-                return $this->lang[$t][$key];
+                $value = $this->lang[$t][$key];
+                $args = array_slice($args, 1);
+            } elseif (isset($this->lang[$t]) && !is_array($this->lang[$t])) {
+                $value = $this->lang[$t];
+            } else {
+                return $t;
             }
 
-            if (isset($this->lang[$t])) {
-                return $this->lang[$t];
+            foreach ($args as $n => $arg) {
+                $value = str_replace('%' . ($n + 1), (string) $arg, $value);
             }
 
-            return $t;
+            return $value;
         }
 
         /**

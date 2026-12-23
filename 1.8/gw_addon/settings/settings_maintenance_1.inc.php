@@ -82,7 +82,7 @@ if ($this->gw_this['vars']['post'] == '') {
         )) {
             $this->str = '<br />' . $this->oL->m('fb_complete');
         } else {
-            $this->str .= sprintf('<br /><span class="red xu">' . $this->oL->m('reason_17') . '</span>', $v_mailto);
+            $this->str .= '<br /><span class="red xu">' . $this->oL->m('reason_17', $v_mailto) . '</span>';
             $this->str .= '<br /><br /><div class="xt">';
             $this->str .= $str_mail_body;
             $this->str .= '</div>';

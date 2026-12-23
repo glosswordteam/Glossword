@@ -278,8 +278,8 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 	}
 	$oTpl->addVal( 'v:terms_on_page', $oFunc->number_format($strA[1], 0, $oL->languagelist(LOCALE_LANG_RULES)) );
 	$oTpl->addVal( 'l:terms_on_page', $oL->m('str_on_page') );
-	$oTpl->addVal( 'v:page_of_page',  sprintf(
-        $oL->m('str_page_of_page'),
+	$oTpl->addVal( 'v:page_of_page',  $oL->m(
+        'str_page_of_page',
         $oFunc->number_format($p, 0, $oL->languagelist(LOCALE_LANG_RULES)), $oFunc->number_format($strA[3], 0, $oL->languagelist(LOCALE_LANG_RULES)))
     );
 

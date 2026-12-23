@@ -3,7 +3,7 @@ $tmp['ar_queries'] = [
     'get-tvs-languages' => 'SELECT l.id_lang, l.locale_code, l.lang_name, l.lang_native, l.is_active,
 				COUNT(tv.id_pid) AS cnt_translated
 				FROM `' . $sys['tbl_prefix'] . 'languages` AS l
-				LEFT JOIN `' . $sys['tbl_prefix'] . 'tv` AS tv
+				LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv
 					ON tv.id_lang = l.id_lang AND tv.tv_value <> ""
 				GROUP BY l.id_lang, l.locale_code, l.lang_name, l.lang_native, l.is_active
 				ORDER BY l.id_lang
@@ -15,9 +15,9 @@ $tmp['ar_queries'] = [
 				tv1.tv_value AS tv_value1, tv2.tv_value AS tv_value2,
 				GROUP_CONCAT(DISTINCT pm.meta_value ORDER BY pm.id_meta SEPARATOR ", ") AS topic
 				FROM `' . $sys['tbl_prefix'] . 'pid` AS p
-				LEFT JOIN `' . $sys['tbl_prefix'] . 'tv` AS tv1
+				LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv1
 					ON tv1.id_pid = p.id_pid AND tv1.id_lang = "%d"
-				LEFT JOIN `' . $sys['tbl_prefix'] . 'tv` AS tv2
+				LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv2
 					ON tv2.id_pid = p.id_pid AND tv2.id_lang = "%d"
 				LEFT JOIN `' . $sys['tbl_prefix'] . 'pid_meta` AS pm
 					ON pm.id_pid = p.id_pid AND pm.meta_type = "topic"
@@ -27,9 +27,9 @@ $tmp['ar_queries'] = [
 			',
     'get-tvs-count-search' => 'SELECT COUNT(*) AS cnt
 					FROM `' . $sys['tbl_prefix'] . 'pid` AS p
-					LEFT JOIN `' . $sys['tbl_prefix'] . 'tv` AS tv1
+					LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv1
 						ON tv1.id_pid = p.id_pid AND tv1.id_lang = "%d"
-					LEFT JOIN `' . $sys['tbl_prefix'] . 'tv` AS tv2
+					LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv2
 						ON tv2.id_pid = p.id_pid AND tv2.id_lang = "%d"
 					WHERE (
 						LOWER(p.phrase_key) REGEXP "%s"
@@ -50,9 +50,9 @@ $tmp['ar_queries'] = [
 					tv1.tv_value AS tv_value1, tv2.tv_value AS tv_value2,
 					GROUP_CONCAT(DISTINCT pm.meta_value ORDER BY pm.id_meta SEPARATOR ", ") AS topic
 					FROM `' . $sys['tbl_prefix'] . 'pid` AS p
-					LEFT JOIN `' . $sys['tbl_prefix'] . 'tv` AS tv1
+					LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv1
 						ON tv1.id_pid = p.id_pid AND tv1.id_lang = "%d"
-					LEFT JOIN `' . $sys['tbl_prefix'] . 'tv` AS tv2
+					LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv2
 						ON tv2.id_pid = p.id_pid AND tv2.id_lang = "%d"
 					LEFT JOIN `' . $sys['tbl_prefix'] . 'pid_meta` AS pm
 						ON pm.id_pid = p.id_pid AND pm.meta_type = "topic"
@@ -80,7 +80,7 @@ $tmp['ar_queries'] = [
 				LIMIT 1
 			',
     'get-tvs-variant' => 'SELECT tv.id_pid
-				FROM `' . $sys['tbl_prefix'] . 'tv` AS tv
+				FROM `' . $sys['tbl_prefix'] . 'tvs` AS tv
 				WHERE tv.id_pid = "%d"
 				AND tv.id_lang = "%d"
 				LIMIT 1

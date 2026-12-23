@@ -14,7 +14,7 @@
  *  Translation created by:
  *      - Dmitry N. Shilnikov <team at glossword.biz>
  */
-$lang['1350'] = 'An automatic notification from site %s';
+$lang['1350'] = 'An automatic notification from site %1';
 $lang['mail_newuser_subj'] = 'Welcome to site {SITENAME}';
 $lang['mail_newpass_subj'] = 'New password activation';
 $lang['mail_newuser'] = '<p>Hello {USERNAME}.</p>

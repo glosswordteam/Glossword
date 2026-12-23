@@ -34,7 +34,7 @@ $lang['term_unpublish'] = 'გამოქვეყნების გაუქ�
 $lang['term_move_unavailable'] = 'სხვა ლექსიკონი არ არის ხელმისაწვდომი';
 $lang['term_clear_selection'] = 'მონიშვნის მოხსნა';
 $lang['term_all_terms_in'] = 'ყველა ტერმინი ლექსიკონში';
-$lang['term_page_of'] = '/';
+$lang['term_page_of'] = '%1-%2 / %3';
 $lang['1368'] = 'წამი';
 $lang['1367'] = 'შესრულების დრო';
 $lang['1366'] = 'გამოყენებული მეხსიერება';
@@ -59,12 +59,12 @@ $lang['audio'] = 'აუდიოფაილი';
 $lang['1289'] = 'პროფილის სახელი';
 $lang['custom_az'] = 'ანბანის საკუთარი რიგი';
 $lang['1285'] = 'პერსონალური მონაცემები არ შეინახება.';
-$lang['1282'] = 'ტერმინები, რომლებიც განმარტებულია „%s“-ში';
-$lang['1281'] = '„%s“-ით დაწყებული ტერმინები';
+$lang['1282'] = 'ტერმინები, რომლებიც განმარტებულია „%1“-ში';
+$lang['1281'] = '„%1“-ით დაწყებული ტერმინები';
 $lang['1277'] = 'საინტერესო გვერდი';
 $lang['1276'] = 'გთხოვთ, გადახედოთ ამ გვერდს. ვფიქრობ, მოგეწონებათ.
-%s
-%s';
+%1
+%2';
 $lang['1269'] = 'დადასტურების კოდი';
 $lang['1234'] = 'ნაპოვნია';
 $lang['1233'] = 'ვერ მოიძებნა';
@@ -84,8 +84,8 @@ $lang['1113'] = 'ნებისმიერი';
 $lang['time_gmt'] = 'დრო მითითებულია GMT-ით';
 $lang['week'] = 'კვირა';
 $lang['1112'] = 'რედაქტორები';
-$lang['1109'] = 'ავატარის ზომა არ უნდა აღემატებოდეს %d × %d პიქსელს.
-კომპიუტერიდან ატვირთული ავატარის მოცულობა არ უნდა აღემატებოდეს %d კბ-ს.';
+$lang['1109'] = 'ავატარის ზომა არ უნდა აღემატებოდეს %1 × %2 პიქსელს.
+კომპიუტერიდან ატვირთული ავატარის მოცულობა არ უნდა აღემატებოდეს %3 კბ-ს.';
 $lang['1108'] = 'ახალი გამოსახულების ატვირთვა კომპიუტერიდან';
 $lang['antonym'] = 'ანტონიმი';
 $lang['1104'] = 'სასაათო სარტყელი';
@@ -124,11 +124,11 @@ $lang['maintenance_session_time_left'] = 'დარჩენილი დრო'
 $lang['maintenance_session_remove'] = 'სესიის დასრულება';
 $lang['maintenance_session_ip'] = 'IP მისამართი';
 $lang['maintenance_session_user_agent'] = 'User-Agent';
-$lang['maintenance_activity_minutes'] = '%d წთ';
-$lang['maintenance_activity_hours'] = '%d სთ';
-$lang['maintenance_activity_days'] = '%d დ';
-$lang['maintenance_activity_months'] = '%d თვე';
-$lang['maintenance_activity_years'] = '%d წ';
+$lang['maintenance_activity_minutes'] = '%1 წთ';
+$lang['maintenance_activity_hours'] = '%1 სთ';
+$lang['maintenance_activity_days'] = '%1 დ';
+$lang['maintenance_activity_months'] = '%1 თვე';
+$lang['maintenance_activity_years'] = '%1 წ';
 $lang['maintenance_session_current'] = 'მიმდინარე სესია';
 $lang['maintenance_session_remove_failed'] = 'სესიის წაშლა ვერ მოხერხდა.';
 $lang['bug_report'] = 'შეცდომის შეტყობინება';
@@ -166,7 +166,7 @@ $lang['2_login'] = 'რეგისტრირებული ავტორ�
 $lang['password'] = 'პაროლი';
 $lang['login'] = 'მომხმარებლის სახელი';
 $lang['fb_fill'] = 'გთხოვთ, შეავსოთ ფორმა.';
-$lang['tip014'] = '%s - განახლებულია ბოლო %d დღის განმავლობაში.';
+$lang['tip014'] = '%1 - განახლებულია ბოლო %2 დღის განმავლობაში.';
 $lang['fb_complete'] = 'გმადლობთ გამოხმაურებისთვის.';
 $lang['total'] = 'სულ';
 $lang['terms'] = 'ტერმინები';
@@ -207,9 +207,9 @@ $lang['L_pages'] = 'გვერდები';
 $lang['termsamount'] = 'ტერმინების რაოდენობა';
 $lang['descr'] = 'აღწერა';
 $lang['printversion'] = 'დასაბეჭდი ვერსია';
-$lang['srch_tryall'] = 'სცადეთ <a href="%s">ძებნა ყველა ლექსიკონში</a>.';
-$lang['srch_trydefn'] = 'სცადეთ <a href="%s">ძებნა განმარტებებში</a> ან <a href="%s">ყველა ლექსიკონში</a>.';
-$lang['srch_tryterm'] = 'სცადეთ <a href="%s">ძებნა ტერმინებში</a>.';
+$lang['srch_tryall'] = 'სცადეთ <a href="%1">ძებნა ყველა ლექსიკონში</a>.';
+$lang['srch_trydefn'] = 'სცადეთ <a href="%1">ძებნა განმარტებებში</a> ან <a href="%2">ყველა ლექსიკონში</a>.';
+$lang['srch_tryterm'] = 'სცადეთ <a href="%1">ძებნა ტერმინებში</a>.';
 $lang['srch_1'] = 'ძებნა მხოლოდ ტერმინებში';
 $lang['3_srch_submit'] = 'ძებნა';
 $lang['srch_phrase'] = 'საძიებო ფრაზა';
@@ -227,7 +227,7 @@ $lang['2_success'] = 'ოპერაცია წარმატებით �
 $lang['status'] = 'სტატუსი';
 $lang['topic'] = 'თემა';
 $lang['termsnewamount'] = 'ახალი ტერმინები';
-$lang['str_page_of_page'] = 'გვერდი %s / %s';
+$lang['str_page_of_page'] = 'გვერდი %1 / %2';
 $lang['str_on_page'] = 'შერჩეული ტერმინები';
 $lang['stat_dict'] = 'ლექსიკონები';
 $lang['stat_defn'] = 'ტერმინები';

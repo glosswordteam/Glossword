@@ -37,7 +37,7 @@ if (!defined('IS_CLASS_GWXSLT')) {
             $this->is_xslt_create = function_exists('xslt_create');
             $this->is_xml_parse = function_exists('xml_parse');
             if (!$this->is_xml_parse) {
-                $this->showError(1, sprintf($oL->m('reason_8'), '<b>xml_parse</b>'));
+                $this->showError(1, $oL->m('reason_8', '<b>xml_parse</b>'));
             }
         }
 

@@ -258,7 +258,7 @@ switch ( $gw_this['vars']['layout'] )
 				/* 0-Z */
 				$listA = getDictWordList( $gw_this['vars']['w1'], $gw_this['vars']['w2'], '', $arDictParam['id'], $gw_this['vars']['p'], 1, $arDictParam['is_show_full'] );
 				$gw_this['arTitle'][] = $arDictParam['title'];
-				$gw_this['arTitle'][] = sprintf( $oL->m( '1281' ), $gw_this['vars']['w1'] );
+				$gw_this['arTitle'][] = $oL->m( '1281', $gw_this['vars']['w1'] );
 				$gw_this['ar_breadcrumb'][] = $gw_this['vars']['w1'];
 			}
 			elseif ( ($gw_this['vars']['w1'] != '') && ($gw_this['vars']['w2'] != '') && ($gw_this['vars']['w3'] != '') )
@@ -266,7 +266,7 @@ switch ( $gw_this['vars']['layout'] )
 				/* 000-ZZZ */
 				$listA = getDictWordList( $gw_this['vars']['w1'], $gw_this['vars']['w2'], $gw_this['vars']['w3'], $gw_this['vars'][GW_ID_DICT], $gw_this['vars']['p'], 1, $arDictParam['is_show_full'] );
 				$gw_this['arTitle'][] = $arDictParam['title'];
-				$gw_this['arTitle'][] = sprintf( $oL->m( '1281' ), $gw_this['vars']['w3'] );
+				$gw_this['arTitle'][] = $oL->m( '1281', $gw_this['vars']['w3'] );
 				$gw_this['ar_breadcrumb'][] = $oHtml->a( $sys['page_index'] .
 								'?' . GW_ACTION . '=' . GW_A_LIST .
 								'&' . GW_ID_DICT . '=' . $arDictParam['uri'] .
@@ -280,7 +280,7 @@ switch ( $gw_this['vars']['layout'] )
 				/* 00-ZZ */
 				$listA = getDictWordList( $gw_this['vars']['w1'], $gw_this['vars']['w2'], '', $gw_this['vars'][GW_ID_DICT], $gw_this['vars']['p'], 1, $arDictParam['is_show_full'] );
 				$gw_this['arTitle'][] = $arDictParam['title'];
-				$gw_this['arTitle'][] = sprintf( $oL->m( '1281' ), $gw_this['vars']['w2'] );
+				$gw_this['arTitle'][] = $oL->m( '1281', $gw_this['vars']['w2'] );
 				$gw_this['ar_breadcrumb'][] = $oHtml->a( $sys['page_index'] .
 								'?' . GW_ACTION . '=' . GW_A_LIST .
 								'&' . GW_ID_DICT . '=' . $arDictParam['uri'] .
@@ -291,7 +291,7 @@ switch ( $gw_this['vars']['layout'] )
 			}
 			else
 			{
-				$gw_this['arTitle'][] = sprintf( $oL->m( '1282' ), $arDictParam['title'] );
+				$gw_this['arTitle'][] = $oL->m( '1282', $arDictParam['title'] );
 				/* By page */
                 $listA = getDictWordList(
                     $gw_this['vars']['w1'],
@@ -311,8 +311,8 @@ switch ( $gw_this['vars']['layout'] )
                     }
                 }
                 if ($gw_this['vars']['p'] > 1) {
-                    $gw_this['arTitle'][] = sprintf(
-                        $oL->m('str_page_of_page'),
+                    $gw_this['arTitle'][] = $oL->m(
+                        'str_page_of_page',
                         $oFunc->number_format(
                             $gw_this['vars']['p'],
                             0,
@@ -699,8 +699,8 @@ switch ( $gw_this['vars']['layout'] )
 				$oTpl->addVal( 'l:reason_5', $oL->m( 'reason_5' ) );
 				if ( isset( $gw_this['arSrchResults']['id_d'] ) && $gw_this['arSrchResults']['id_d'] )
 				{
-					$oTpl->addVal( 'l:srch_trydefn', sprintf(
-									$oL->m( 'srch_trydefn' ),
+					$oTpl->addVal( 'l:srch_trydefn', $oL->m(
+									'srch_trydefn',
 									$oHtml->url_normalize( ($sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&d=' . $arDictParam['id'] . '&q=' . urlencode( $gw_this['arSrchResults']['q'] ) . '&in=defn' ) ),
 									$oHtml->url_normalize( ($sys['page_index'] . '?' . GW_ACTION . '=' . GW_A_SEARCH . '&q=' . urlencode( $gw_this['arSrchResults']['q'] ) ) ) )
 					);
@@ -848,8 +848,8 @@ switch ( $gw_this['vars']['layout'] )
 			$gw_this['ar_breadcrumb'][] = '';
 			/* Title page */
 			$oTpl->addVal( 'v:site_descr', $sys['site_desc'] );
-			$oTpl->addVal( 'l:legend_updated', sprintf( $oL->m( 'tip015' ), '<span class="red">' . $oL->m( 'mrk_new' ) . '</span>', $sys['time_new'] ) );
-			$oTpl->addVal( 'l:legend_new', sprintf( $oL->m( 'tip014' ), '<span class="green">' . $oL->m( 'mrk_upd' ) . '</span>', $sys['time_upd'] ) );
+			$oTpl->addVal( 'l:legend_updated', $oL->m( 'tip015', '<span class="red">' . $oL->m( 'mrk_new' ) . '</span>', $sys['time_new'] ) );
+			$oTpl->addVal( 'l:legend_new', $oL->m( 'tip014', '<span class="green">' . $oL->m( 'mrk_upd' ) . '</span>', $sys['time_upd'] ) );
 			## ------------------------------------------------
 			## Catalog object
 			/* "", links per category, X, Y, order by */

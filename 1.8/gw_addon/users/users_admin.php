@@ -452,7 +452,7 @@ document.forms[\'vbform\'][\'submit1\'].click();
                     '<td class="' . $v_class_1 . '">' . $this->oL->m('1108') . ':</td>' .
                     '<td class="' . $v_class_2 . '">' .
                     $oForm->field('file', 'file_location') .
-                    '<p>' . sprintf($this->oL->m('1109'), $this->sys['avatar_max_x'], $this->sys['avatar_max_y'], $this->sys['avatar_max_kb']) . '</p>' .
+                    '<p>' . $this->oL->m('1109', $this->sys['avatar_max_x'], $this->sys['avatar_max_y'], $this->sys['avatar_max_kb']) . '</p>' .
                     '<p>' . $this->oL->m('1110') . ': <strong>jpg, png</strong></p>' .
                     '<p>' . $this->oL->m('1117') . '</p>' .
                     '</td>' .
