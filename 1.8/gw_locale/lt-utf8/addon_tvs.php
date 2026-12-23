@@ -12,7 +12,7 @@
  *  Created  : 22 Dec 2026
  *  ------------------------------------------------------
  */
-$lang['tvs_phrases'] = 'Frazės';
+$lang['tvs_phrases'] = 'Verčiamos frazės';
 $lang['tvs_phrase'] = 'Frazė';
 $lang['tvs_topic'] = 'Tema';
 $lang['tvs_no_second_language'] = 'Nėra antros aktyvios kalbos.';

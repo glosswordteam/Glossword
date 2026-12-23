@@ -521,6 +521,15 @@ button.btn,
 	width: 9em;
 	padding: 2px 0;
 }
+.btn.btnsubmit[data-quick-save="1"] {
+	width: auto;
+	min-width: min(9em, 100%);
+	max-width: 100%;
+	padding: 2px 9px;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
 .btn:hover,
 .btn:focus,
 button.btn:hover,
@@ -549,6 +558,21 @@ button.btn:focus,
 }
 .btn.is-waiting .gw-spinner {
 	display: inline-block;
+}
+/* Balance the spinner with an equal slot on the other side of the label. */
+.btn[data-quick-save="1"] .gw-spinner,
+.btn[data-quick-save="1"]::after {
+	flex: 0 0 14px;
+}
+.btn[data-quick-save="1"]::after {
+	content: "";
+}
+.btn[data-quick-save="1"] .gw-spinner {
+	display: inline-block;
+}
+.btn[data-quick-save="1"]:not(.is-waiting) .gw-spinner {
+	visibility: hidden;
+	animation: none;
 }
 @keyframes gw-spin {
 	to {
@@ -584,12 +608,12 @@ table.tbl-browse.tvs-table .tvs-cell {
 }
 /* Cell matches a one-line active field, so opening it does not shift the row. */
 table.tbl-browse.tvs-table td {
-	line-height: 1.7;
-	padding-top: 5px;
-	padding-bottom: 5px;
+	line-height: 1.5;
+	padding-block: 2px;
 }
-table.tbl-browse.tvs-table .gw-tvs-text {
-	min-height: calc(1.7em + 4px);
+table.tbl-browse.tvs-table .gw-tvs-text,
+table.tbl-browse.tvs-table .tvs-cell textarea.tvs-active-field {
+	min-height: calc(1lh + 4px);
 }
 table.tbl-browse.tvs-table .tvs-cell[data-field="tv_value2"] {
 	padding-left: 3px;
@@ -616,9 +640,7 @@ table.tbl-browse.tvs-table .tvs-cell textarea.tvs-active-field {
 	background: #FFF;
 	color: #000;
 	font: inherit;
-	line-height: 1.7;
 	letter-spacing: inherit;
-	min-height: calc(1.7em + 4px);
 	display: block;
 	resize: none;
 	overflow: hidden;
@@ -659,6 +681,10 @@ table.tbl-browse.tvs-table .tvs-row:hover > td.tvs-empty {
 .tvs-pagination {
 	text-align: right;
 	padding: 8px 4px;
+	font: 15.4px/1.4 "Segoe UI", Arial, sans-serif;
+}
+.tvs-pagination a {
+	font: inherit;
 }
 .tvs-pagination-bottom {
 	text-align: center;

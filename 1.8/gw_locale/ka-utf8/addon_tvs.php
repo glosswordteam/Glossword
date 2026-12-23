@@ -12,7 +12,7 @@
  *  Created  : 22 Dec 2026
  *  ------------------------------------------------------
  */
-$lang['tvs_phrases'] = 'ფრაზები';
+$lang['tvs_phrases'] = 'სათარგმნი ფრაზები';
 $lang['tvs_phrase'] = 'ფრაზა';
 $lang['tvs_topic'] = 'თემა';
 $lang['tvs_no_second_language'] = 'მეორე აქტიური ენა არ არის.';

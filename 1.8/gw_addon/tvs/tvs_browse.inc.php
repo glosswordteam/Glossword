@@ -383,7 +383,7 @@ $this->str .= '<th style="width:14%">' . $this->oL->m('tvs_phrase') . '</th>';
 $this->str .= '</tr></thead><tbody id="tvs-tbody">';
 $this->str .= $rows_html;
 $this->str .= '</tbody></table>';
-$this->str .= '<div class="xt tvs-pagination tvs-pagination-bottom" id="tvs-pagination-bottom">' . $pagination_pages . '</div>';
+$this->str .= '<div class="tvs-pagination tvs-pagination-bottom" id="tvs-pagination-bottom">' . $pagination_pages . '</div>';
 
 
 $this->str .= '<script type="text/javascript">/*<![CDATA[*/'

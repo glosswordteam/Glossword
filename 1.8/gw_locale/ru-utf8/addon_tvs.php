@@ -12,7 +12,7 @@
  *  Created  : 22 Dec 2026
  *  ------------------------------------------------------
  */
-$lang['tvs_phrases'] = 'Фразы';
+$lang['tvs_phrases'] = 'Фразы для перевода';
 $lang['tvs_phrase'] = 'Фраза';
 $lang['tvs_topic'] = 'Тема';
 $lang['tvs_no_second_language'] = 'Нет второго активного языка.';
