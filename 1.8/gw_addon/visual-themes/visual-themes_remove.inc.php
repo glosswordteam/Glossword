@@ -60,7 +60,7 @@ if ($settings_key !== '') {
         [
             'tid' => $theme_id,
             'w1' => $group_id,
-            'note_afterpost' => $this->oL->m('visual_theme_template_deleted'),
+            'note_afterpost' => $this->oL->m('2_success'),
         ]
     );
     $this->str .= postQuery(
@@ -109,7 +109,7 @@ foreach ((array) $ar_files as $filename) {
 @rmdir($path_template);
 
 $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-    'note_afterpost' => $this->oL->m('visual_theme_deleted'),
+    'note_afterpost' => $this->oL->m('2_success'),
 ]);
 $this->str .= postQuery(
     $ar_query,

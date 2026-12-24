@@ -265,15 +265,10 @@ $language_select = function ($name, $selected, $other) use ($languages, $languag
             $html .= '<hr />';
         }
         $previous_active = $active;
-        $count = (int) $language['cnt_translated'];
-        $percent = $phrase_total > 0 ? $count * 100 / $phrase_total : 0;
-        $badge = $count < $phrase_total && round($percent, 1) === 100.0
-            ? '>' . number_format(99.9, 1, $decimal_separator, '') . '%'
-            : number_format($percent, 1, $decimal_separator, '') . '%';
         $html .= '<option value="' . $id_lang . '"' . ($id_lang === $selected ? ' selected="selected"' : '') . '>'
             . '<span class="tvs-language-name">' . gw_htmlspecialchars_ltgt($language_labels[$id_lang]) . '</span> '
-            . '<span class="tvs-language-count' . ($count === 0 ? ' tvs-language-count-empty' : '') . '">'
-            . '<span>(</span>' . gw_htmlspecialchars_ltgt($badge) . '<span>)</span></span></option>';
+            . gw_admin_translation_badge((int) $language['cnt_translated'], $phrase_total, $decimal_separator)
+            . '</option>';
     }
     $html .= '</select>';
     return $html;

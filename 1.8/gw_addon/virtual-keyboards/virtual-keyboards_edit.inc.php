@@ -35,6 +35,24 @@ if (!$this->gw_this['vars'][GW_TARGET_ID]) {
     return;
 }
 
+/* Publication is independent of which keyboard is selected for the index page. */
+$mode = $this->gw_this['vars']['mode'];
+if (in_array($mode, ['publish', 'unpublish'], true)) {
+    $profile_id = filter_var($this->gw_this['vars'][GW_TARGET_ID], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (!$this->oSess->is('is-sys-settings') || $profile_id === false) {
+        $this->str .= '<p class="xu">' . $this->oL->m('reason_13') . '</p>';
+        return;
+    }
+
+    $this->str .= postQuery(
+        [gw_sql_update(['is_active' => (int) ($mode === 'publish')], $table_virtual_keyboard, '`id_profile` = ' . $profile_id)],
+        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+        $this->sys['isDebugQ'],
+        $this->sys['isPause']
+    );
+    return;
+}
+
 /* */
 $this->str .= $this->_get_nav();
 

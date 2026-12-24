@@ -31,8 +31,8 @@ $this->str .= '<thead><tr>';
 $this->str .= '<th style="width:1%">N</th>';
 $this->str .= '<th>' . $this->oL->m('page') . '</th>';
 $this->str .= '<th style="width:20%">' . $this->oL->m('order') . '</th>';
-$this->str .= '<th style="width:32%">' . $this->oL->m('action') . '</th>';
-$this->str .= '<th style="width:5%">' . $this->oL->m('1320') . '</th>';
+$this->str .= '<th class="col-published">' . $this->oL->m('status_published') . '</th>';
+$this->str .= '<th class="col-action">' . $this->oL->m('action') . '</th>';
 $this->str .= '</tr></thead><tbody>';
 
 $topic_mode = 'html';
@@ -42,4 +42,5 @@ $this->str .= gw_get_thread_pages($this->ar);
 
 $this->str .= '</tbody></table>';
 $this->str .= '<br />';
+$this->str .= gw_admin_published_toggle_script();
 

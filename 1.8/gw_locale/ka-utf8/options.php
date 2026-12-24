@@ -192,6 +192,7 @@ $lang['fields_to_edit'] = 'რედაქტირებადი ველე�
 $lang['min_srch_length'] = 'საძიებო სტრიქონის მინიმალური სიგრძე';
 $lang['user_notice'] = 'რეგისტრაციის შეტყობინების გაგზავნა';
 $lang['allow_user'] = 'წვდომა დაშვებულია';
+$lang['user_login_as'] = 'ამ მომხმარებლის სახელით შესვლა';
 $lang['allow_htmleditor'] = 'HTML-რედაქტორის გამოყენება';
 $lang['user_dictionaries'] = 'მინიჭებული ლექსიკონები';
 $lang['date_logged'] = 'ბოლო შესვლის თარიღი';

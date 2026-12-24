@@ -25,6 +25,11 @@ class gw_session_1_9
     public const PASSWORD_DISABLED = '!';
     public const GUEST_USER_ID = 1;
     private const USER_AGENT_MAX_LENGTH = 255;
+    private const PRIMARY_ADMIN_USER_ID = 2;
+    private const LOGIN_AS_TOKEN_TTL = 300;
+    private const LOGIN_AS_SESSION_TTL = 30 * 60;
+    // Password sign-in stores 1; only sign-in as another user stores 0 in an authenticated session.
+    private const LOGIN_AS_SESSION_FLAG = 0;
 
     public $oDb;
     public $oL;
@@ -69,6 +74,9 @@ class gw_session_1_9
     public $msg_6             = 'Time to idle: %s minutes';
     public $db_table_users    = '';
     public $db_table_sessions = '';
+
+    /** Fixed start time of a session opened by an administrator on behalf of another user. */
+    private ?int $_login_as_started_at = null;
 
     /** @var bool|null Cached result of is_password_storage_ready() */
     private $_is_password_storage_ready = null;
@@ -233,6 +241,80 @@ class gw_session_1_9
 		return $token_expected !== '' && is_string($token) && hash_equals($token_expected, $token);
 	}
 
+    /** Issue a short-lived sign-in token for an eligible account, bound to this session. */
+    public function get_login_as_token(array $user): string
+    {
+        $user_id = (int) $user['id_user'];
+        if (!$this->_can_login_as($user_id)
+            || (int) $user['is_active'] !== 1
+            || in_array($user['password'], ['', self::PASSWORD_DISABLED], true)
+        ) {
+            return '';
+        }
+
+        $expires = $this->time_now + self::LOGIN_AS_TOKEN_TTL;
+        return $expires . '.' . $this->_sign_login_as_token($user_id, $expires);
+    }
+
+    /** Authenticate the browser as the selected user for its next request. */
+    public function login_by_token(int $user_id, mixed $token): bool
+    {
+        if (!$this->_can_login_as($user_id)
+            || !is_string($token)
+            || preg_match('/\A([0-9]{1,12})\.([a-f0-9]{64})\z/', $token, $parts) !== 1
+            || (int) $parts[1] <= $this->time_now
+            || !hash_equals($this->_sign_login_as_token($user_id, (int) $parts[1]), $parts[2])
+            || headers_sent()
+        ) {
+            return false;
+        }
+
+        $new_id = $this->make_session_id();
+        $users_table = gw_get_tbl_name('users');
+        $disabled_password = gw_sql_escape(self::PASSWORD_DISABLED);
+        $current_key = gw_sql_escape($this->get_session_key());
+        // Rotate the current row atomically: a second submission no longer matches the old key.
+        $sql = gw_sql_update(
+            [
+                'id_sess' => substr(hash('sha256', $new_id), 0, 32),
+                'id_user' => $user_id,
+                'date_changed' => $this->time_now_gmt_unix,
+                'is_remember' => self::LOGIN_AS_SESSION_FLAG,
+            ],
+            gw_get_tbl_name('sessions'),
+            "`id_sess` = '$current_key' AND `id_user` = " . self::PRIMARY_ADMIN_USER_ID
+            . " AND EXISTS (SELECT 1 FROM `$users_table` WHERE `id_user` = $user_id"
+            . " AND `is_active` = 1 AND `password` NOT IN ('', '$disabled_password'))",
+            plain_columns: ['id_sess']
+        );
+        if (!$this->oDb->sqlExec($sql) || $this->oDb->affected_rows() !== 1) {
+            return false;
+        }
+
+        return gw_setcookie(
+            $this->sid . $this->sys['token'],
+            $new_id,
+            $this->time_now + self::LOGIN_AS_SESSION_TTL,
+            $this->sys['server_dir']
+        );
+    }
+
+    /** Only the primary administrator may switch to another non-system account. */
+    private function _can_login_as(int $user_id): bool
+    {
+        return (int) $this->id_user === self::PRIMARY_ADMIN_USER_ID
+            && $user_id > self::PRIMARY_ADMIN_USER_ID
+            && (int) $this->ar_user['is_active'] === 1
+            && $this->is('is-users')
+            && $this->is_valid_session_id($this->id_sess);
+    }
+
+    /** Keep sign-in tokens separate from CSRF tokens, even for the same session. */
+    private function _sign_login_as_token(int $user_id, int $expires): string
+    {
+        return hash_hmac('sha256', "gw-login-as:$user_id:$expires", $this->id_sess);
+    }
+
 	/**
 	 * Start the session: load an existing one by its ID or start a guest session.
 	 *
@@ -271,8 +353,15 @@ class gw_session_1_9
 			}
 			else
 			{
-				/* Session expired */
-				if (($this->time_now_gmt_unix - $arSql['date_changed']) > $this->int_timeout)
+				if ((int) $arSql['is_remember'] === self::LOGIN_AS_SESSION_FLAG) {
+					$this->_login_as_started_at = (int) $arSql['date_changed'];
+					$elapsed = $this->time_now_gmt_unix - $this->_login_as_started_at;
+					if ($elapsed < 0 || $elapsed >= self::LOGIN_AS_SESSION_TTL) {
+						$this->error();
+					}
+				}
+				/* Session expired in case of inactivity */
+				if ($this->_login_as_started_at === null && ($this->time_now_gmt_unix - $arSql['date_changed']) > $this->int_timeout)
 				{
 					$this->time_changed = $arSql['date_changed'];
 					$this->error(1);
@@ -455,12 +544,23 @@ class gw_session_1_9
 		return preg_replace("/[&?]+$/", "", $url);
 	}
 	
-	/* */
+    /** Elapsed time since the browser signed in, without changing the account's last sign-in. */
+    public function get_online_seconds(): int
+    {
+        $started_at = $this->_login_as_started_at ?? (int) $this->user_get('date_login');
+        return $started_at > 0 ? max(0, $this->time_now_gmt_unix - $started_at) : 0;
+    }
+
+	/** Persist settings and refresh only ordinary sessions. */
 	public function sess_close()
 	{
 		if ($this->is_closed) { return; }
 		$this->is_closed = 1;
 		$this->user_close();
+		if ($this->_login_as_started_at !== null) {
+			// The row's date_changed remains the start time, not the last activity.
+			return;
+		}
 		$this->ar_sess['date_changed'] = $this->time_now_gmt_unix;
 		/* Continue cookie */
 		@gw_setcookie( $this->sid.$this->sys['token'], $this->id_sess, $this->time_now + ($this->int_timeout * 2), $this->sys['server_dir'] );
@@ -615,7 +715,13 @@ class gw_session_1_9
 	public function _user_update()
 	{
 		$this->ar_user['user_settings'] = gw_user_settings_encode($this->ar_user['user_settings']);
-		unset($this->ar_user['is_remember'], $this->ar_user['ua'], $this->ar_user['user_perm'], $this->ar_user['is_active']);
+		unset(
+			$this->ar_user['is_remember'],
+			$this->ar_user['ua'],
+			$this->ar_user['user_perm'],
+			$this->ar_user['is_active'],
+			$this->ar_user['is_multiple']
+		);
 		$sql = gw_sql_update($this->ar_user, $this->db_table_users, '`id_user` = "'.$this->id_user.'"', plain_columns: ['user_settings']);
 		$this->oDb->sqlExec($sql);
 		$this->ar_user = [];

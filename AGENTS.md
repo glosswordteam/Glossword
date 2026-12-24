@@ -8,7 +8,7 @@ task. The release-bump checklist is separate: read
 
 Glossword is a PHP glossary compiler. No framework, no Composer, no Node.
 
-- Runtime: latest PHP 8.5.x. Do not use syntax or built-ins absent from that line.
+- Runtime: PHP 8.5. Do not use syntax or built-ins absent from that line.
 - Database: MariaDB 11.8 in the local stack; SQL must also run on MySQL 8.
   No MySQL-8-only syntax unless the task requires it and says so.
 - Release version: `1.8/version.php` only. Do not copy it into installer PHP.

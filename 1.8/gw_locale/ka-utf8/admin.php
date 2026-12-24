@@ -45,7 +45,22 @@ $lang['2_page__'] = 'მართვის პანელის მთავა
 $lang['securenote'] = 'მხოლოდ შიდა გამოყენებისთვის';
 $lang['tpl_cache_bytes'] = 'კომპილირებული შაბლონების ქეში, ბაიტი';
 $lang['password_show'] = 'პაროლის ჩვენება';
+$lang['Default'] = 'ნაგულისხმევი';
 $lang['password_hide'] = 'პაროლის დამალვა';
+$lang['interface_languages'] = 'ინტერფეისის ენები';
+$lang['interface_language_code'] = 'ლოკალის კოდი';
+$lang['interface_language_name'] = 'ენის სახელი';
+$lang['interface_language_native'] = 'სახელი მშობლიურ ენაზე';
+$lang['interface_language_region'] = 'რეგიონის კოდი';
+$lang['interface_language_direction'] = 'ტექსტის მიმართულება';
+$lang['interface_language_active'] = 'აქტიური';
+$lang['interface_language_ltr'] = 'მარცხნიდან მარჯვნივ';
+$lang['interface_language_rtl'] = 'მარჯვნიდან მარცხნივ';
+$lang['interface_language_duplicate'] = 'ლოკალის ეს კოდი უკვე გამოიყენება.';
+$lang['interface_language_remove_default'] = 'ინტერფეისის ნაგულისხმევი ენის წაშლა შეუძლებელია.';
+$lang['interface_language_remove_in_use'] = 'ამ ენაზე თარგმანები არსებობს, ამიტომ მისი წაშლა შეუძლებელია. შეგიძლიათ გამორთოთ ეს ენა.';
+$lang['interface_language_default_must_stay_active'] = 'ინტერფეისის ნაგულისხმევი ენა გამოქვეყნებული უნდა დარჩეს.';
+$lang['interface_language_default_locale_not_installed'] = 'ინტერფეისის ნაგულისხმევი ენისთვის აირჩიეთ დაყენებული ლოკალის კოდი.';
 /**
  * The end of translation file.
  */

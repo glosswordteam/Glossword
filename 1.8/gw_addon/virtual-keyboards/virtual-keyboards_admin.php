@@ -34,7 +34,7 @@ class gw_addon_vkbd_admin extends gw_addon
         $this->init();
     }
 
-    /* */
+    /** Build the navigation and load the current keyboard profiles. */
     public function _get_nav()
     {
         /* The list of profiles */
@@ -44,7 +44,7 @@ class gw_addon_vkbd_admin extends gw_addon
             return '';
         }
 
-        $sqlRows = $this->oDb->sqlRun($sql, $this->component);
+        $sqlRows = $this->oDb->sqlExec($sql);
 
         $this->ar_profiles = [];
 

@@ -54,9 +54,9 @@ $this->str .= '<table class="tbl-browse gray" cellspacing="1" cellpadding="0" bo
 $this->str .= '<thead><tr style="color:' . $this->ar_theme['color_1'] . ';background:' . $this->ar_theme['color_6'] . '">';
 $this->str .= '<th style="width:1%">N</th>';
 $this->str .= '<th style="width:5%">' . $this->oL->m('visual_theme') . '</th>';
-$this->str .= '<th style="width:50%">' . $this->oL->m('1140') . '</th>';
-$this->str .= '<th style="width:39%">' . $this->oL->m('action') . '</th>';
-$this->str .= '<th style="width:5%">' . $this->oL->m('1320') . '</th>';
+$this->str .= '<th>' . $this->oL->m('1140') . '</th>';
+$this->str .= '<th class="col-action">' . $this->oL->m('action') . '</th>';
+$this->str .= '<th class="col-published">' . $this->oL->m('status_published') . '</th>';
 $this->str .= '</tr></thead><tbody>';
 $cnt_row = 1;
 foreach ($arSql as $k => $arV) {
@@ -119,7 +119,15 @@ foreach ($arSql as $k => $arV) {
     $this->str .= '<td class="actions-third" style="text-align:center;vertical-align:middle">';
 
     if ($arV['id_theme'] != 'gw_admin') {
-        $this->str .= ($arV['is_active'] ? $this->oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $this->oL->m('is_1') . '</span>') : $this->oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $this->oL->m('is_0') . '</span>', $this->oL->m('1057')));
+        $is_published = (bool) $arV['is_active'];
+        $url_on = $href_onoff . '&mode=on';
+        $url_off = $href_onoff . '&mode=off';
+        $this->str .= gw_admin_published_control(
+            $is_published,
+            $is_published ? $url_off : $url_on,
+            $is_published ? '' : $this->oL->m('1057'),
+            gw_admin_published_ajax_attrs($is_published, $url_on, $url_off, '', $this->oL->m('1057'))
+        );
 
         /* 28 Sep 2010: Assign theme by default */
         $is_default_theme = ($arV['id_theme'] == $this->sys['visualtheme']);
@@ -151,4 +159,6 @@ $this->str .= '</td>';
 $this->str .= '<td style="width:50%;text-align:' . $this->sys['css_align_right'] . '">';
 $this->str .= $str_pages;
 $this->str .= '</td></tr></tbody></table>';
+
+$this->str .= gw_admin_published_toggle_script();
 

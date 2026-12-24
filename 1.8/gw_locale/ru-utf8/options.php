@@ -7,7 +7,7 @@
  *  Topic    : Option text
  *  Language : Russian
  *  Charset  : UTF-8
- *  Phrases  : 201
+ *  Phrases  : 202
  *  Location : locale/ru-utf8/options.php
  *  Created  : 17 Aug 2008, 01:59
  *  ------------------------------------------------------
@@ -190,6 +190,7 @@ $lang['fields_to_edit'] = 'Поля для редактирования';
 $lang['min_srch_length'] = 'Минимальная длина поисковой строки';
 $lang['user_notice'] = 'Отправить уведомление о регистрации';
 $lang['allow_user'] = 'Доступ разрешен';
+$lang['user_login_as'] = 'Авторизоваться этим пользователем';
 $lang['allow_htmleditor'] = 'Показать HTML-редактор';
 $lang['user_dictionaries'] = 'Назначенные словари';
 $lang['date_logged'] = 'Дата последнего подключения';

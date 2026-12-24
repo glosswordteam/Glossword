@@ -1605,6 +1605,36 @@ function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
 
             $str .= '</td>';
 
+            $is_published = (bool) $item['is_active'];
+            $publication_url = '';
+            $publication_attrs = [];
+            if ($is_allow_edit) {
+                $url_publish_on = $build_url(GW_A_EDIT, [
+                    GW_TARGET_ID => $row_id,
+                    'mode' => 'on',
+                    GW_CSRF => $oSess->get_csrf_token(),
+                ]);
+                $url_publish_off = $build_url(GW_A_EDIT, [
+                    GW_TARGET_ID => $row_id,
+                    'mode' => 'off',
+                    GW_CSRF => $oSess->get_csrf_token(),
+                ]);
+                $publication_url = $is_published ? $url_publish_off : $url_publish_on;
+                if ($target === GW_T_CUSTOMPAGE) {
+                    $publication_attrs = gw_admin_published_ajax_attrs(
+                        $is_published,
+                        $url_publish_on,
+                        $url_publish_off
+                    );
+                }
+            }
+            $str .= gw_admin_published_cell(
+                $is_published,
+                $publication_url,
+                $publication_url === '' ? $oL->m('reason_13') : '',
+                $publication_attrs
+            );
+
             // Actions
             $str .= '<td class="actions-third" style="text-align:center">';
 
@@ -1648,27 +1678,6 @@ function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
                 $oHtml->setTag('a', 'onclick', '');
                 $oHtml->setTag('a', 'class', '');
             }
-
-            $str .= '</td>';
-
-            $href_onoff = $build_url(GW_A_EDIT, [
-                GW_TARGET_ID => $row_id,
-                GW_CSRF => $oSess->get_csrf_token(),
-            ]);
-
-            $str .= '<td class="actions-third" style="text-align:center">';
-
-            $str .= $is_allow_edit
-                ? (
-                $item['is_active']
-                    ? $oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $oL->m('is_1') . '</span>')
-                    : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('1057'))
-                )
-                : (
-                $item['is_active']
-                    ? '<del><span class="green">' . $oL->m('is_1') . '</span></del>'
-                    : '<del><span class="red">' . $oL->m('is_0') . '</span></del>'
-                );
 
             $str .= '</td>';
             $str .= '</tr>';

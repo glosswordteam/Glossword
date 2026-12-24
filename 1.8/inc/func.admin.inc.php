@@ -713,6 +713,18 @@ function gw_tmp_clear($prefix = 'st')
 }
 
 
+/** Render translation progress without rounding an incomplete language up to 100%. */
+function gw_admin_translation_badge(int $translated, int $total, string $decimal_separator): string
+{
+    $percent = $total > 0 ? $translated * 100 / $total : 0;
+    $label = $translated < $total && round($percent, 1) === 100.0
+        ? '>' . number_format(99.9, 1, $decimal_separator, '') . '%'
+        : number_format($percent, 1, $decimal_separator, '') . '%';
+
+    return '<span class="tvs-language-count' . ($translated === 0 ? ' tvs-language-count-empty' : '') . '">'
+        . '<span>(</span>' . gw_htmlspecialchars_ltgt($label) . '<span>)</span></span>';
+}
+
 /**
  * Get admin menu items available for current user permissions.
  *
@@ -785,6 +797,146 @@ function gw_get_export_hashed_name($filename)
         return $filename . '_' . gw_get_export_hash();
     }
     return substr($filename, 0, $pos) . '_' . gw_get_export_hash() . substr($filename, $pos);
+}
+
+/** Render the publication state as an existing-style link or, without a URL, a disabled button. */
+function gw_admin_published_control(bool $is_published, string $url = '', string $title = '', array $attrs = []): string
+{
+    global $oL;
+
+    $class = $is_published ? '' : 'submitdel';
+    $label = gw_htmlspecialchars_ltgt($oL->m($is_published ? 'is_1' : 'is_0'));
+    $extra = '';
+    foreach ($attrs as $name => $value) {
+        $extra .= ' ' . $name . '="' . gw_htmlspecialchars_ltgt((string)$value) . '"';
+    }
+    if ($url === '') {
+        return '<button type="button" class="' . $class . '" disabled title="'
+            . gw_htmlspecialchars_ltgt($title) . '"' . $extra . '>' . $label . '</button>';
+    }
+    $title_attr = $title === '' ? '' : ' title="' . gw_htmlspecialchars_ltgt($title) . '"';
+
+    return '<a class="' . $class . '" href="' . gw_htmlspecialchars_ltgt($url) . '"' . $title_attr . $extra . '>'
+        . $label . '</a>';
+}
+
+/** Render the publication state as a table cell. */
+function gw_admin_published_cell(bool $is_published, string $url = '', string $disabled_title = '', array $attrs = []): string
+{
+    return '<td class="actions-third" style="text-align:center">'
+        . gw_admin_published_control($is_published, $url, $disabled_title, $attrs) . '</td>';
+}
+
+/** Build data attributes for an AJAX publication toggle that updates the control in place. */
+function gw_admin_published_ajax_attrs(bool $is_published, string $url_on, string $url_off, string $title_on = '', string $title_off = ''): array
+{
+    global $oL;
+
+    return [
+        'data-published-toggle' => '1',
+        'data-state' => $is_published ? '1' : '0',
+        'data-url-on' => $url_on,
+        'data-url-off' => $url_off,
+        'data-label-on' => $oL->m('is_1'),
+        'data-label-off' => $oL->m('is_0'),
+        'data-title-on' => $title_on,
+        'data-title-off' => $title_off,
+    ];
+}
+
+/** Client-side handler that toggles a publication control in place via AJAX. */
+function gw_admin_published_toggle_script(): string
+{
+    return PHP_EOL . '<script type="text/javascript">/*<![CDATA[*/'
+        . '(function(){'
+        . 'if(!window.fetch){return;}'
+        . 'function apply(link,on){'
+        . 'link.setAttribute("data-state",on?"1":"0");'
+        . 'link.className=on?"":"submitdel";'
+        . 'link.textContent=link.getAttribute(on?"data-label-on":"data-label-off")||"";'
+        . 'var title=link.getAttribute(on?"data-title-on":"data-title-off")||"";'
+        . 'if(title){link.setAttribute("title",title);}else{link.removeAttribute("title");}'
+        . 'link.setAttribute("href",link.getAttribute(on?"data-url-off":"data-url-on")||"");'
+        . '}'
+        . 'document.addEventListener("click",function(event){'
+        . 'var link=event.target;'
+        . 'while(link&&link.tagName!=="A"){link=link.parentNode;}'
+        . 'if(!link||link.getAttribute("data-published-toggle")!=="1"){return;}'
+        . 'if(link.getAttribute("data-waiting")){return;}'
+        . 'event.preventDefault();'
+        . 'link.setAttribute("data-waiting","1");'
+        . 'fetch(link.getAttribute("href"),{credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}})'
+        . '.then(function(response){'
+        . 'var type=response.headers.get("Content-Type")||"";'
+        . 'if(type.indexOf("application/json")===-1){throw new Error("not json");}'
+        . 'return response.json();'
+        . '}).then(function(data){'
+        . 'link.removeAttribute("data-waiting");'
+        . 'if(!data||data.status!=="ok"){'
+        . 'if(data&&data.message&&typeof gw_toast==="function"){gw_toast(data.message,true);}'
+        . 'return;'
+        . '}'
+        . 'apply(link,link.getAttribute("data-state")!=="1");'
+        . '}).catch(function(){'
+        . 'link.removeAttribute("data-waiting");'
+        . 'window.location.href=link.getAttribute("href");'
+        . '});'
+        . '},false);'
+        . '})();'
+        . '/*]]>*/</script>';
+}
+
+/** Build data attributes for an AJAX "Default" toggle button. */
+function gw_admin_default_ajax_attrs(bool $is_active, string $url_on, string $url_off): array
+{
+    return [
+        'data-admin-default' => '1',
+        'data-state' => $is_active ? '1' : '0',
+        'data-url-on' => $url_on,
+        'data-url-off' => $url_off,
+    ];
+}
+
+/** Client-side handler for AJAX "Default" toggle buttons. */
+function gw_admin_default_toggle_script(): string
+{
+    return PHP_EOL . '<script type="text/javascript">/*<![CDATA[*/'
+        . '(function(){'
+        . 'if(!window.fetch){return;}'
+        . 'function set_state(link,on){'
+        . 'link.className=on?"btn-default-on":"btn-default-off";'
+        . 'link.setAttribute("data-state",on?"1":"0");'
+        . 'link.setAttribute("href",link.getAttribute(on?"data-url-off":"data-url-on")||link.getAttribute("href"));'
+        . '}'
+        . 'document.addEventListener("click",function(event){'
+        . 'var link=event.target;'
+        . 'while(link&&link.tagName!=="A"){link=link.parentNode;}'
+        . 'if(!link||link.getAttribute("data-admin-default")!=="1"){return;}'
+        . 'if(link.getAttribute("data-waiting")){return;}'
+        . 'event.preventDefault();'
+        . 'link.setAttribute("data-waiting","1");'
+        . 'fetch(link.getAttribute("href"),{credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}})'
+        . '.then(function(response){'
+        . 'var type=response.headers.get("Content-Type")||"";'
+        . 'if(type.indexOf("application/json")===-1){throw new Error("not json");}'
+        . 'return response.json();'
+        . '}).then(function(data){'
+        . 'link.removeAttribute("data-waiting");'
+        . 'if(!data||data.status!=="ok"){'
+        . 'if(data&&data.message&&typeof gw_toast==="function"){gw_toast(data.message,true);}'
+        . 'return;'
+        . '}'
+        . 'if(link.getAttribute("data-state")!=="1"){'
+        . 'var links=document.querySelectorAll("[data-admin-default]");'
+        . 'for(var i=0;i<links.length;i++){set_state(links[i],links[i]===link);}'
+        . '}else{set_state(link,false);}'
+        . '}).catch(function(){'
+        . 'link.removeAttribute("data-waiting");'
+        . 'window.location.href=link.getAttribute("href");'
+        . '});'
+        . '},false);'
+        . '})();'
+        . '/*]]>*/</script>';
 }
 
 /**

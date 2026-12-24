@@ -28,8 +28,8 @@ $this->str .= '<th style="width:1%">N</th>';
 $this->str .= '<th>' . $this->oL->m('topic') . '</th>';
 $this->str .= '<th style="width:10%">' . $this->oL->m('1335') . '</th>';
 $this->str .= '<th style="width:20%">' . $this->oL->m('order') . '</th>';
-$this->str .= '<th style="width:22%">' . $this->oL->m('action') . '</th>';
-$this->str .= '<th style="width:5%">' . $this->oL->m('1320') . '</th>';
+$this->str .= '<th class="col-published">' . $this->oL->m('status_published') . '</th>';
+$this->str .= '<th class="col-action">' . $this->oL->m('action') . '</th>';
 $this->str .= '</tr></thead><tbody>';
 
 /* */

@@ -1,5 +1,5 @@
 <?php
-/* options.php | Lithuanian - lietuvių kalba | Phrases: 202 | Generated: 2014-04-20 15:17:10 GMT */
+/* options.php | Lithuanian - lietuvių kalba | Phrases: 203 | Generated: 2014-04-20 15:17:10 GMT */
 
 $lang[1401] = 'Rodyti pagal nutylėjimą';
 $lang[1374] = 'Išsaugoti pakeitimų istorijoje';
@@ -162,6 +162,7 @@ $lang['fields_to_edit'] = 'Laukai taisymui';
 $lang['min_srch_length'] = 'Minimalus paieškos eilutės ilgis';
 $lang['user_notice'] = 'Siųsti registracijos pranešimą';
 $lang['allow_user'] = 'Priėjimas leistas';
+$lang['user_login_as'] = 'Prisijungti kaip šis naudotojas';
 $lang['allow_htmleditor'] = 'Naudoti HTML tvarkyklę';
 $lang['user_dictionaries'] = 'Priskirti žodynai';
 $lang['date_logged'] = 'Paskutinio prisijungimo data';

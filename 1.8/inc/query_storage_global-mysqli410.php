@@ -23,7 +23,7 @@ if (!defined('IN_GW')) {
 $tmp['ar_queries'] = [
     'get-vkbd-default'            => 'SELECT *
                                     FROM `' . $sys['tbl_prefix'] . 'virtual_keyboard`
-                                    WHERE `is_index_page` = "1"
+                                    WHERE `is_index_page` = "1" AND `is_active` = "1"
                                     LIMIT 1
 					',
     'get-vkbd-profile'            => 'SELECT *

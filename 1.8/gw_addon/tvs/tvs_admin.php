@@ -96,7 +96,7 @@ class gw_addon_tvs_admin extends gw_addon
      */
     public function _save_phrase()
     {
-        if (!$this->oSess->is('is-sys-settings')) {
+        if (!$this->oSess->is('is-tvs')) {
             return $this->_save_error($this->oL->m('reason_13'));
         }
 

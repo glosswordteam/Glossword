@@ -1,5 +1,5 @@
 <?php
-/* admin.php | Lithuanian - lietuvių kalba | Phrases: 23 | Generated: 2014-04-20 15:17:10 GMT */
+/* admin.php | Lithuanian - lietuvių kalba | Phrases: 40 | Generated: 2014-04-20 15:17:10 GMT */
 
 $lang[1086] = 'Nėra aktyvių prenumeratų';
 $lang['3_subscription'] = 'Prenumeratos';
@@ -30,4 +30,19 @@ $lang['2_page__'] = 'Nustatymų panelės pradžia';
 $lang['securenote'] = 'Tik vidiniam naudojimui';
 $lang['tpl_cache_bytes'] = 'Sukompiliuotų šablonų podėlis, baitai';
 $lang['password_show'] = 'Rodyti slaptažodį';
+$lang['Default'] = 'Numatytasis';
 $lang['password_hide'] = 'Slėpti slaptažodį';
+$lang['interface_languages'] = 'Sąsajos kalbos';
+$lang['interface_language_code'] = 'Lokalės kodas';
+$lang['interface_language_name'] = 'Kalbos pavadinimas';
+$lang['interface_language_native'] = 'Pavadinimas gimtąja kalba';
+$lang['interface_language_region'] = 'Regiono kodas';
+$lang['interface_language_direction'] = 'Teksto kryptis';
+$lang['interface_language_active'] = 'Aktyvi';
+$lang['interface_language_ltr'] = 'Iš kairės į dešinę';
+$lang['interface_language_rtl'] = 'Iš dešinės į kairę';
+$lang['interface_language_duplicate'] = 'Šis lokalės kodas jau naudojamas.';
+$lang['interface_language_remove_default'] = 'Numatytosios sąsajos kalbos pašalinti negalima.';
+$lang['interface_language_remove_in_use'] = 'Šios kalbos pašalinti negalima, nes ji turi vertimų. Galite ją išjungti.';
+$lang['interface_language_default_must_stay_active'] = 'Numatytoji sąsajos kalba turi likti paskelbta.';
+$lang['interface_language_default_locale_not_installed'] = 'Numatytajai sąsajos kalbai pasirinkite įdiegtos lokalės kodą.';

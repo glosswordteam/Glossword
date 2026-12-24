@@ -134,7 +134,7 @@ $ar_query[] = 'DELETE FROM `'
 
 /* Redirect */
 $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-    'note_afterpost' => $this->oL->m('topic_removed'),
+    'note_afterpost' => $this->oL->m('2_success'),
 ]);
 $this->str .= postQuery(
     $ar_query,

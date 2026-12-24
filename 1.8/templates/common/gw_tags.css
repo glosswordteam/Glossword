@@ -83,6 +83,13 @@ table.gw2TableFieldset {
 	border-spacing: 2px;
 	border-collapse: separate;
 }
+/* Admin browse tables: consistent Published and Action column widths on every screen. */
+table.tbl-browse th.col-published {
+	width: 100px;
+}
+table.tbl-browse th.col-action {
+	width: 180px;
+}
 /* Responsive term definition editor */
 .term-definitions {
 	width: 100%;
@@ -944,6 +951,30 @@ fieldset.admform legend.xt {
 	table.term-root-fields fieldset.admform > .red {
 		font: 80% "Segoe UI", Arial, sans-serif;
 	}
+
+	.user-access-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 4px;
+}
+.actions-third.user-access-actions > :is(a, button) {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: min(9em, 100%);
+	max-width: 100%;
+	margin: 0;
+	padding: 2px 9px;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.actions-third.user-access-actions > a.submitdel:not(:hover) {
+	border-color: #ffe8e7 #dba6a4 #dba6a4 #ffe8e7;
+}
 
 .theme-variable-form fieldset.admform { min-inline-size: 0; }
 .theme-variable-form .gw2TableFieldset { display: block; }

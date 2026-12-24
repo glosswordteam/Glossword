@@ -7,7 +7,7 @@
  *  Topic    : Administrative interface
  *  Language : English
  *  Charset  : UTF-8
- *  Phrases  : 23
+ *  Phrases  : 40
  *  Location : locale/en-utf8/admin.php
  *  Created  : 17 Aug 2008, 01:59
  *  ------------------------------------------------------
@@ -43,7 +43,22 @@ $lang['2_page__'] = 'Control Panel Home';
 $lang['securenote'] = 'For internal use only';
 $lang['tpl_cache_bytes'] = 'Compiled template cache, bytes';
 $lang['password_show'] = 'Show password';
+$lang['Default'] = 'Default';
 $lang['password_hide'] = 'Hide password';
+$lang['interface_languages'] = 'Interface languages';
+$lang['interface_language_code'] = 'Locale code';
+$lang['interface_language_name'] = 'Language name';
+$lang['interface_language_native'] = 'Native name';
+$lang['interface_language_region'] = 'Region code';
+$lang['interface_language_direction'] = 'Text direction';
+$lang['interface_language_active'] = 'Active';
+$lang['interface_language_ltr'] = 'Left to right';
+$lang['interface_language_rtl'] = 'Right to left';
+$lang['interface_language_duplicate'] = 'This locale code is already in use.';
+$lang['interface_language_remove_default'] = 'The default interface language cannot be removed.';
+$lang['interface_language_remove_in_use'] = 'This language has translations and cannot be removed. You can deactivate it instead.';
+$lang['interface_language_default_must_stay_active'] = 'The default interface language must remain published.';
+$lang['interface_language_default_locale_not_installed'] = 'Choose an installed locale code for the default interface language.';
 /**
  * The end of translation file.
  */

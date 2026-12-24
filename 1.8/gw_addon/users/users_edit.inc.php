@@ -19,6 +19,11 @@ if (!defined('IN_GW')) {
 
 /* */
 /** @var gw_addon_users_admin $this */
+if ($this->gw_this['vars']['mode'] === self::LOGIN_AS_MODE) {
+    $this->_login_as();
+    return;
+}
+
 $this->str .= $this->_get_nav();
 
 /* Load user settings */
@@ -243,7 +248,11 @@ if ($this->gw_this['vars']['post'] == '') {
             $access_revoked = $q1['is_active'] === 0;
         }
 
-        $q1['is_multiple'] = isset($arPost['is_multiple']) ? (int) $arPost['is_multiple'] : 0;
+        $is_multiple = (bool) $arSql['is_multiple'];
+        if ($this->_can_edit_simultaneous_access()) {
+            $is_multiple = in_array($arPost['is_multiple'] ?? null, [1, '1'], true);
+            $q1['is_multiple'] = (int) $is_multiple;
+        }
 
         /* Fix on/off options for user  */
         $ar_user_settings_on_off = ['is_dst', 'is_use_avatar', 'is_htmled'];
@@ -333,7 +342,7 @@ if ($this->gw_this['vars']['post'] == '') {
             $ar_q[] = 'START TRANSACTION';
         }
         $ar_q[] = gw_sql_update($q1, $this->oSess->db_table_users, 'id_user = "' . (int) $id_user . '"', plain_columns: ['user_perm', 'user_settings']);
-        if ($revoke_all_sessions || !$q1['is_multiple']) {
+        if ($revoke_all_sessions || !$is_multiple) {
             /* Keep the current session only for the existing simultaneous-access rule. */
             $sql_delete_sessions = 'DELETE FROM `' . $this->oSess->db_table_sessions . '` ';
             $sql_delete_sessions .= 'WHERE `id_user` = "' . (int) $id_user . '" ';

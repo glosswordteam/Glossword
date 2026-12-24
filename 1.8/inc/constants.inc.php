@@ -112,6 +112,7 @@ const GW_T_VIRTUAL_KEYBOARD = 'virtual-keyboards';
 const GW_T_ABBR             = 'abbr';
 const GW_T_MENUMANAGER      = 'menumanager';
 const GW_T_TVS              = 'tvs';
+const GW_T_LANGUAGES        = 'languages';
 
 // --------------------------------------------------------
 const GW_LANG_I = 'il';

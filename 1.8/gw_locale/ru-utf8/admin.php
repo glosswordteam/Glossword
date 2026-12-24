@@ -7,7 +7,7 @@
  *  Topic    : Administrative interface
  *  Language : Russian
  *  Charset  : UTF-8
- *  Phrases  : 23
+ *  Phrases  : 40
  *  Location : locale/ru-utf8/admin.php
  *  Created  : 17 Aug 2008, 01:59
  *  ------------------------------------------------------
@@ -43,7 +43,22 @@ $lang['2_page__'] = 'Панель управления';
 $lang['securenote'] = 'Для служебного пользования';
 $lang['tpl_cache_bytes'] = 'Кэш скомпилированных шаблонов, байт';
 $lang['password_show'] = 'Показать пароль';
+$lang['Default'] = 'По умолчанию';
 $lang['password_hide'] = 'Скрыть пароль';
+$lang['interface_languages'] = 'Языки интерфейса';
+$lang['interface_language_code'] = 'Код локали';
+$lang['interface_language_name'] = 'Название языка';
+$lang['interface_language_native'] = 'Самоназвание';
+$lang['interface_language_region'] = 'Код региона';
+$lang['interface_language_direction'] = 'Направление текста';
+$lang['interface_language_active'] = 'Активен';
+$lang['interface_language_ltr'] = 'Слева направо';
+$lang['interface_language_rtl'] = 'Справа налево';
+$lang['interface_language_duplicate'] = 'Этот код локали уже используется.';
+$lang['interface_language_remove_default'] = 'Язык интерфейса по умолчанию нельзя удалить.';
+$lang['interface_language_remove_in_use'] = 'У этого языка есть переводы, поэтому его нельзя удалить. Вместо этого его можно деактивировать.';
+$lang['interface_language_default_must_stay_active'] = 'Язык интерфейса по умолчанию должен оставаться опубликованным.';
+$lang['interface_language_default_locale_not_installed'] = 'Для языка интерфейса по умолчанию выберите код установленной локали.';
 /**
  * The end of translation file.
  */

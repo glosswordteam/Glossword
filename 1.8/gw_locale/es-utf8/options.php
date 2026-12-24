@@ -7,7 +7,7 @@
  *  Topic    : Option text
  *  Language : Spanish
  *  Charset  : UTF-8
- *  Phrases  : 201
+ *  Phrases  : 202
  *  Location : locale/es-utf8/options.php
  *  Created  : 16 Aug 2008, 17:53
  *  ------------------------------------------------------
@@ -190,6 +190,7 @@ $lang['fields_to_edit'] = 'Campos para editar';
 $lang['min_srch_length'] = 'Longitud mínima de la cadena de búsqueda';
 $lang['user_notice'] = 'Enviar notificación de registro';
 $lang['allow_user'] = 'Acceso permitido';
+$lang['user_login_as'] = 'Iniciar sesión como este usuario';
 $lang['allow_htmleditor'] = 'Utilizar Editor de HTML';
 $lang['user_dictionaries'] = 'Diccionarios asignados';
 $lang['date_logged'] = 'Fecha del último acceso';

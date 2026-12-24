@@ -19,6 +19,8 @@ if (!defined('IN_GW')) {
 
 class gw_addon_users_admin extends gw_addon
 {
+    private const LOGIN_AS_MODE = 'login-as';
+
     public $str;
     public $ar           = [];
     public $ar_component = [];
@@ -77,6 +79,7 @@ class gw_addon_users_admin extends gw_addon
     public function get_form_user($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
         $str_hidden = '';
+        $login_as_form = '';
         $str_form = '';
         $str_js = '';
         $v_class_1 = 'td1';
@@ -218,9 +221,10 @@ class gw_addon_users_admin extends gw_addon
                 '<td class="' . $v_class_2 . '">' . $ar_broken_msg['user_email'] . $oForm->field('input', 'arPost[user_email]', textcodetoform($vars['user_email']), 16) . '</td>' .
                 '</tr>';
         } else {
+            $email_display = trim($vars['user_email']) === '' ? '&#160;' : gw_htmlspecialchars_ltgt($vars['user_email']);
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('y_email') . ':</td>' .
-                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . $vars['user_email'] . '</div></td>' .
+                '<td class="' . $v_class_2 . '"><div class="form-value75 disabled">' . $email_display . '</div></td>' .
                 '</tr>';
         }
         /* Send notice */
@@ -256,18 +260,32 @@ class gw_addon_users_admin extends gw_addon
                     $actions[1] = 'user_remove_account';
                 }
                 $title = htmlspecialchars($this->oL->m('user_remove_confirmation_required'), ENT_QUOTES, 'UTF-8');
-                $str_form .= ' <span class="actions-third">';
+                $str_form .= '<div class="actions-third user-access-actions">';
                 foreach ($actions as $mode => $label) {
                     $url = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, GW_T_USERS, ['w1' => $user_id, 'remove' => $mode]);
                     $str_form .= '<a class="submitdel" href="' . append_url($url) . '" title="' . $title . '">'
-                        . $this->oL->m($label) . '</a> ';
+                        . $this->oL->m($label) . '</a>';
                 }
-                $str_form .= '</span>';
+                $token = $this->oSess->get_login_as_token($vars);
+                if ($token !== '') {
+                    $str_form .= '<button type="submit" form="gw-login-as" name="submit" value="' . $token . '">'
+                        . $this->oL->m('user_login_as') . '</button>';
+                    // Submit independently of the profile form so switching users never saves pending edits.
+                    $login_as_form = '<form id="gw-login-as" method="post" action="' . gw_htmlspecialchars_ltgt($this->sys['page_admin']) . '">'
+                        . $oForm->field('hidden', GW_ACTION, GW_A_EDIT)
+                        . $oForm->field('hidden', GW_TARGET, GW_T_USERS)
+                        . $oForm->field('hidden', 'w1', $user_id)
+                        . $oForm->field('hidden', 'mode', self::LOGIN_AS_MODE)
+                        . '</form>';
+                }
+                $str_form .= '</div>';
             }
             $str_form .= '</td>';
             $str_form .= '</tr>';
         }
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT || $this->gw_this['vars'][GW_ACTION] == 'edit-own') {
+        if ($this->_can_edit_simultaneous_access()
+            && in_array($this->gw_this['vars'][GW_ACTION], [GW_A_EDIT, 'edit-own'], true)
+        ) {
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $oForm->field('checkbox', 'arPost[is_multiple]', $vars['is_multiple']) . '</td>' .
                 '<td class="' . $v_class_2 . '"><label for="' . $oForm->text_field2id('arPost[is_multiple]') . '">' . $this->oL->m('1361') . '</label><div class="gray">' . $this->oL->m('tip_is_multiple') . '</div></td>' .
@@ -561,7 +579,32 @@ document.forms[\'vbform\'][\'submit1\'].click();
         $str_form .= $oForm->field('hidden', GW_TARGET, $this->gw_this['vars'][GW_TARGET]);
         $str_form .= $oForm->field('hidden', 'w1', $this->gw_this['vars']['w1']);
         $str_form .= $str_hidden;
-        return $oForm->Output($str_form);
+        return $oForm->Output($str_form) . $login_as_form;
+    }
+
+    /** Check whether the current user can change the simultaneous-access setting. */
+    private function _can_edit_simultaneous_access(): bool
+    {
+        return $this->oSess->is('is-sys-settings') || $this->oSess->is('is-users');
+    }
+
+    /** Handle the dedicated POST without entering the profile save path. */
+    private function _login_as(): void
+    {
+        $vars = $this->gw_this['vars'];
+        $user_id = filter_var($vars['w1'], FILTER_VALIDATE_INT);
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+            || !$this->ar_state['is_user_edit']
+            || !$this->oSess->is('is-users')
+            || $user_id === false
+            || !$this->oSess->login_by_token($user_id, $vars['submit'] ?? '')
+        ) {
+            http_response_code(403);
+            $this->str .= '<p class="xu">' . $this->oL->m('reason_13') . '</p>';
+            return;
+        }
+
+        gwtk_header($this->sys['page_admin']);
     }
 
     /* */

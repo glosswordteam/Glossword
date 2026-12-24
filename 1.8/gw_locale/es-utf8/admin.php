@@ -7,7 +7,7 @@
  *  Topic    : Administrative interface
  *  Language : Spanish
  *  Charset  : UTF-8
- *  Phrases  : 23
+ *  Phrases  : 40
  *  Location : locale/es-utf8/admin.php
  *  Created  : 16 Aug 2008, 17:53
  *  ------------------------------------------------------
@@ -43,7 +43,22 @@ $lang['2_page__'] = 'Inicio Panel de Control';
 $lang['securenote'] = 'Sólo para uso interno';
 $lang['tpl_cache_bytes'] = 'Caché de plantillas compiladas, bytes';
 $lang['password_show'] = 'Mostrar contraseña';
+$lang['Default'] = 'Por defecto';
 $lang['password_hide'] = 'Ocultar contraseña';
+$lang['interface_languages'] = 'Idiomas de la interfaz';
+$lang['interface_language_code'] = 'Código de configuración regional';
+$lang['interface_language_name'] = 'Nombre del idioma';
+$lang['interface_language_native'] = 'Nombre en su propio idioma';
+$lang['interface_language_region'] = 'Código de región';
+$lang['interface_language_direction'] = 'Dirección del texto';
+$lang['interface_language_active'] = 'Activo';
+$lang['interface_language_ltr'] = 'De izquierda a derecha';
+$lang['interface_language_rtl'] = 'De derecha a izquierda';
+$lang['interface_language_duplicate'] = 'Este código de configuración regional ya está en uso.';
+$lang['interface_language_remove_default'] = 'No se puede eliminar el idioma predeterminado de la interfaz.';
+$lang['interface_language_remove_in_use'] = 'Este idioma tiene traducciones y no se puede eliminar. Puedes desactivarlo.';
+$lang['interface_language_default_must_stay_active'] = 'El idioma predeterminado de la interfaz debe permanecer publicado.';
+$lang['interface_language_default_locale_not_installed'] = 'Elija un código de configuración regional instalado para el idioma predeterminado de la interfaz.';
 /**
  * The end of translation file.
  */

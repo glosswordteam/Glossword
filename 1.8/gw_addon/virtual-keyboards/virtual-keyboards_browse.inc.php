@@ -28,8 +28,9 @@ $this->str .= '<th style="width:1%">N</th>';
 $this->str .= '<th style="width:15%">' . $this->oL->m('1289') . '</th>';
 $this->str .= '<th>' . $this->oL->m('1306') . '</th>';
 $this->str .= '<th style="width:15%">' . $this->oL->m('1401') . '</th>';
-$this->str .= '<th style="width:15%">' . $this->oL->m('action') . '</th>';
-$this->str .= '</tr></thead>';
+$this->str .= '<th class="col-published">' . $this->oL->m('status_published') . '</th>';
+$this->str .= '<th class="col-action">' . $this->oL->m('action') . '</th>';
+$this->str .= '</tr></thead><tbody>';
 
 /* The list of keyboards */
 $countRow = 1;
@@ -40,21 +41,53 @@ foreach ($this->ar_profiles as $profileKey => $profile) {
 
     $hrefEdit = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile']]);
     $hrefRemove = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'remove' => 1, GW_CSRF => $this->oSess->get_csrf_token()]);
-    /* 1.8.12: on/off elements */
+    /* Switch the keyboard shown by default. */
     $hrefTurnOn = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'on', GW_CSRF => $this->oSess->get_csrf_token()]);
     $hrefTurnOff = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'off', GW_CSRF => $this->oSess->get_csrf_token()]);
-    $strStatus = $profile['is_active'] ? '' : ' <span class="badge badge-secondary"> ' . $this->oL->m('not_published') . '</span>';
+    $is_published = (bool) $profile['is_active'];
+    $url_publish = '';
+    $url_unpublish = '';
+    if ($this->oSess->is('is-sys-settings')) {
+        $url_publish = $this->oUrlBuilder->build_admin_url(
+            GW_A_EDIT,
+            $this->component,
+            [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'publish', GW_CSRF => $this->oSess->get_csrf_token()]
+        );
+        $url_unpublish = $this->oUrlBuilder->build_admin_url(
+            GW_A_EDIT,
+            $this->component,
+            [GW_TARGET_ID => $profile['id_profile'], 'mode' => 'unpublish', GW_CSRF => $this->oSess->get_csrf_token()]
+        );
+    }
 
     $this->str .= '<tr style="color:' . $this->ar_theme['color_5'] . ';background:' . $bgColor . '">';
     $this->str .= '<td class="xt n" style="text-align:' . $this->sys['css_align_right'] . '">' . $countRow . '</td>';
-    $this->str .= '<td class="xu gray">' . $this->oHtml->a($hrefEdit, $profile['vkbd_name']) . $strStatus . '</td>';
+    $this->str .= '<td class="xu gray">' . $this->oHtml->a($hrefEdit, $profile['vkbd_name']) . '</td>';
     $this->str .= '<td class="xu gray">' . $this->oHtml->a($hrefEdit, $profile['vkbd_letters']) . '</td>';
 
-    $this->str .= '<td class="actions-third" style="width:1%;text-align:center">';
-    $this->str .= $profile['is_index_page']
-        ? $this->oHtml->a($hrefTurnOff, '<span class="green">' . $this->oL->m('is_1') . '</span>')
-        : $this->oHtml->a($hrefTurnOn, '<span class="red">' . $this->oL->m('is_0') . '</span>');
+    $this->str .= '<td class="actions-third" style="text-align:center">';
+    $is_default = (bool) $profile['is_index_page'];
+    $default_attrs = gw_admin_default_ajax_attrs($is_default, $hrefTurnOn, $hrefTurnOff);
+    $this->oHtml->setTag('a', 'class', $is_default ? 'btn-default-on' : 'btn-default-off');
+    foreach ($default_attrs as $attr_name => $attr_value) {
+        $this->oHtml->setTag('a', $attr_name, gw_htmlspecialchars_ltgt($attr_value));
+    }
+    $this->str .= $this->oHtml->a($is_default ? $hrefTurnOff : $hrefTurnOn, $this->oL->m('Default'));
+    $this->oHtml->setTag('a', 'class', '');
+    foreach (array_keys($default_attrs) as $attr_name) {
+        $this->oHtml->setTag('a', $attr_name, '');
+    }
     $this->str .= '</td>';
+    if ($url_publish !== '') {
+        $this->str .= gw_admin_published_cell(
+            $is_published,
+            $is_published ? $url_unpublish : $url_publish,
+            '',
+            gw_admin_published_ajax_attrs($is_published, $url_publish, $url_unpublish)
+        );
+    } else {
+        $this->str .= gw_admin_published_cell($is_published, '', $this->oL->m('reason_13'));
+    }
 
     $this->str .= '<td class="actions-third" style="text-align:center">';
     $this->str .= $this->oHtml->a($hrefEdit, $this->oL->m('3_edit'));
@@ -70,3 +103,4 @@ foreach ($this->ar_profiles as $profileKey => $profile) {
 }
 $this->str .= '</tbody></table>';
 $this->str .= '<br />';
+$this->str .= gw_admin_published_toggle_script() . gw_admin_default_toggle_script();

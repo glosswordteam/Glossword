@@ -307,13 +307,7 @@ $oTpl->init('gw_admin');
 $oTpl->is_tpl_show_names = $sys['is_tpl_show_names'];
 $gw_this['id_tpl_page'] = GW_TPL_ADMIN;
 $oTpl->tmp['d'] = [];
-/* Top bar: Control Panel Home, Online: User | 00:00:00 | Logout */
-$ar_menu_info = [];
-$ar_menu_info[] = '<span class="white xt"><strong>' . $oL->m('online') . '</strong></span>: <strong>' .
-    $oHtml->a($sys['page_admin'] . '?' . GW_ACTION . '=edit-own' . '&t=users', $oSess->user_get('user_fname') . ' ' . $oSess->user_get('user_sname'), $oL->m('3_profile')) .
-    '</strong>';
-$ar_menu_info[] = '<span class="white xt">' . $oFunc->dateSecToTime($sys['time_now_gmt_unix'] - $oSess->user_get('date_login')) . '</span>';
-$ar_menu_info[] = $oHtml->a($sys['page_admin'] . '?a=logout&amp;uri=' . base64_encode(isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : ''), $oL->m('3_logout'));
+
 
 // --------------------------------------------------------
 // Load Add-ons
@@ -361,7 +355,7 @@ $oTpl->addVal('url:title_page', $oHtml->a($sys['server_proto'] . $sys['server_ho
 $oHtml->unsetTag('a');
 $oTpl->addVal('url:admin_page', $oHtml->a($sys['page_admin'], $oL->m('2_page__')));
 $oTpl->addVal('l:top_of_page', $oL->m('3_top'));
-$oTpl->addVal('v:top_right', implode(' &#8226; ', $ar_menu_info));
+
 $oTpl->addVal('v:site_name', $oL->m('2_page__'));
 $oTpl->addVal('href:home', $oHtml->url_normalize($sys['server_proto'] . $sys['server_host'] . $sys['page_admin']));
 $oTpl->addVal('v:glossword_version', $sys['version']);
@@ -602,6 +596,25 @@ if ($gw_this['vars']['d']) {
 }
 /* Display navigation toolbar */
 $strL .= gw_admin_menu($gw_this['vars'][GW_ACTION], $gw_this['vars'][GW_TARGET]);
+
+/* Top bar: Control Panel Home, Online: User | 00:00:00 | Logout */
+$user_name = gw_htmlspecialchars_ltgt($oSess->user_get('user_fname') . ' ' . $oSess->user_get('user_sname'));
+if (isset($gw_this['ar_actions_list'][GW_T_USERS]['edit-own'])) {
+    /* The link is styled as a light button, so the name keeps its dark color */
+    $user_name = $oHtml->a(
+        $oUrlBuilder->build_admin_url('edit-own', GW_T_USERS),
+        $user_name,
+        $oL->m('3_profile')
+    );
+} else {
+    $user_name = '<strong class="white">' . $user_name . '</strong>';
+}
+$ar_menu_info = [
+    '<span class="white xt"><strong>' . $oL->m('online') . '</strong></span>: ' . $user_name,
+    '<span class="white xt">' . $oFunc->dateSecToTime($oSess->get_online_seconds()) . '</span>',
+    $oHtml->a($sys['page_admin'] . '?a=logout&amp;uri=' . base64_encode($_SERVER['QUERY_STRING'] ?? ''), $oL->m('3_logout')),
+];
+$oTpl->addVal('v:top_right', implode(' &#8226; ', $ar_menu_info));
 /* */
 if (empty($arDictParam)) {
     $arDictParam = [];

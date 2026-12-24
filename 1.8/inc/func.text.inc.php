@@ -35,13 +35,16 @@ function gw_get_virtual_keyboard($id_profile = false, $id_dict = false)
 
     if ($id_dict && $id_profile) {
         /* Per dictionary */
-        $arSql = $oDb->sqlRun($oSqlQ->getQ('get-vkbd-profile', $id_profile), $id_dict);
+        $arSql = $oDb->sqlExec($oSqlQ->getQ('get-vkbd-profile', $id_profile));
     } else {
         /* Default Virtual keyboard */
-        $arSql = $oDb->sqlRun($oSqlQ->getQ('get-vkbd-default'), 'st');
+        $arSql = $oDb->sqlExec($oSqlQ->getQ('get-vkbd-default'));
     }
 
     foreach ($arSql as $arV) {
+        if (!$arV['is_active']) {
+            continue;
+        }
         $ar_letters = explode(',', $arV['vkbd_letters']);
     }
 

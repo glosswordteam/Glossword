@@ -248,7 +248,7 @@ class gw_addon_abbr_admin extends gw_addon
         return $oForm->Output($str_form);
     }
 
-    /* */
+    /** Render abbreviations with their current publication state. */
     public function browse()
     {
         global $strR;
@@ -265,8 +265,8 @@ class gw_addon_abbr_admin extends gw_addon
         }
         $strR .= '<th>' . $this->oL->m('abbr_short') . '</th>';
         $strR .= '<th style="width:46%">' . $this->oL->m('abbr_long') . '</th>';
-        $strR .= '<th style="width:22%">' . $this->oL->m('action') . '</th>';
-        $strR .= '<th style="width:5%">' . $this->oL->m('1320') . '</th>';
+        $strR .= '<th class="col-published">' . $this->oL->m('status_published') . '</th>';
+        $strR .= '<th class="col-action">' . $this->oL->m('action') . '</th>';
         $strR .= '</tr></thead><tbody>';
 
         $isDn = $isUp = 1;
@@ -324,21 +324,13 @@ class gw_addon_abbr_admin extends gw_addon
                 ]
             );
 
-            $href_on = $this->oUrlBuilder->build_admin_url(
+            $is_published = (bool) $arV['is_active'];
+            $publication_url = $this->oUrlBuilder->build_admin_url(
                 GW_A_EDIT,
                 $this->addon_name,
                 $toggle_url_params + [
                     GW_TARGET_ID => $arV['id_abbr'],
-                    'mode' => 'on',
-                ]
-            );
-
-            $href_off = $this->oUrlBuilder->build_admin_url(
-                GW_A_EDIT,
-                $this->addon_name,
-                $toggle_url_params + [
-                    GW_TARGET_ID => $arV['id_abbr'],
-                    'mode' => 'off',
+                    'mode' => $is_published ? 'off' : 'on',
                 ]
             );
 
@@ -362,6 +354,7 @@ class gw_addon_abbr_admin extends gw_addon
             $strR .= $this->oHtml->a($href_edit, $arV['abbr_long'], '', '', $this->oL->m('3_edit'));
 
             $strR .= '</td>';
+            $strR .= gw_admin_published_cell($is_published, $publication_url);
             $strR .= '<td class="actions-third" style="text-align:center">';
 
             $strR .= $this->oHtml->a($href_edit, $this->oL->m('3_edit'));
@@ -371,12 +364,6 @@ class gw_addon_abbr_admin extends gw_addon
             $this->oHtml->setTag('a', 'class', 'submitdel');
             $strR .= $this->oHtml->a($href_remove, $this->oL->m('3_remove'));
             $this->oHtml->setTag('a', 'class', '');
-            $strR .= '</td>';
-
-            $strR .= '<td class="actions-third" style="width:1%;text-align:center">';
-            $strR .= $arV['is_active']
-                ? $this->oHtml->a($href_off, '<span class="green">' . $this->oL->m('is_1') . '</span>')
-                : $this->oHtml->a($href_on, '<span class="red">' . $this->oL->m('is_0') . '</span>', $this->oL->m('1057'));
             $strR .= '</td>';
 
             $strR .= '</tr>';
@@ -628,7 +615,7 @@ class gw_addon_abbr_admin extends gw_addon
                 $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, [
                     'w1' => $this->gw_this['vars']['w1'],
                     'w2' => $this->gw_this['vars']['w2'],
-                    'note_afterpost' => $this->oL->m('abbr_deleted'),
+                    'note_afterpost' => $this->oL->m('2_success'),
                 ]),
                 $this->sys['isDebugQ'],
                 $this->sys['isPause']
