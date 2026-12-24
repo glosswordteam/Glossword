@@ -127,20 +127,19 @@ if ($step === 2) {
         if (is_string($login) && $login !== '' && strlen($login) <= 128
             && is_string($password) && $password !== '' && strlen($password) <= 4096
         ) {
-            require_once __DIR__ . '/../../inc/func.sql.inc.php';
+            require_once __DIR__ . '/../includes/user-settings-migration.php';
             require_once __DIR__ . '/../../lib/class.session-1.9.php';
             $stored_login = strtr($login, gw_db_legacy_chars());
             $users_table = '`' . str_replace('`', '``', $this->oDb->dbprefix('users')) . '`';
             $result = $this->oDb->query(
-                'SELECT password, user_perm FROM ' . $users_table
+                'SELECT password, CAST(user_perm AS BINARY) AS user_perm FROM ' . $users_table
                 . ' WHERE is_active = 1 AND id_user > 1 AND login IN (?, ?)'
                 . ' ORDER BY (login = ?) DESC, id_user LIMIT 1',
                 [$stored_login, $login, $stored_login]
             );
             $user = $result ? $result->row_array() : [];
             if ($user) {
-                $permissions = @unserialize($user['user_perm'], ['allowed_classes' => false]);
-                $permissions = is_array($permissions) ? array_change_key_case($permissions, CASE_UPPER) : [];
+                $permissions = gw_install_user_permissions_decode($user['user_perm']);
                 $authorized = !empty($permissions['IS-SYS-SETTINGS']) && !empty($permissions['IS-SYS-MNT'])
                     && (new gw_session_1_9())->user_password_verify($password, $user['password']);
             }

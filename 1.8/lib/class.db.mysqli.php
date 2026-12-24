@@ -133,7 +133,7 @@ if (!class_exists('gwtkDataBase')) {
                         return false;
                     }
                 }
-                mysqli_query($this->conn_id, 'SET NAMES \'utf8\'');
+                mysqli_set_charset($this->conn_id, 'utf8mb4');
                 if ($b_debug_time) {
                     $this->connect_time = $t->end();
                 }
@@ -214,7 +214,12 @@ if (!class_exists('gwtkDataBase')) {
             $this->row    += 1;
 
             if (is_array($this->record)) {
-                $this->record = gw_db_legacy_decode($this->record);
+                foreach ($this->record as $column => $value) {
+                    // JSON escapes must reach the JSON decoder unchanged.
+                    if ($column !== 'user_settings' && $column !== 'user_perm') {
+                        $this->record[$column] = gw_db_legacy_decode($value);
+                    }
+                }
                 return 1;
             }
 

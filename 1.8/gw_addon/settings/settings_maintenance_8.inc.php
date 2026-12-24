@@ -70,8 +70,8 @@ function gw_export_sqltable($tablename)
     global $sys, $oDb, $oFunc, $oL;
     $dirname = 'sql_backup_' . date("Y-mM-d");
     $filename = $sys['path_export'] . '/' . $dirname . '/backup_' . $tablename . '_' . md5($tablename . time() . uniqid()) . '.sql';
-    $strQ = '';
-    $strQ .= 'SET NAMES \'utf8\';' . CRLF;
+    $is_users = $tablename === gw_get_tbl_name('users');
+    $strQ = ($is_users ? "SET NAMES 'utf8mb4';" : "SET NAMES 'utf8';") . CRLF;
     if ($tablename === gw_get_tbl_name('statuses')) {
         /* Preserve id_status = 0 (draft) on AUTO_INCREMENT restore. */
         $strQ .= 'SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, \',NO_AUTO_VALUE_ON_ZERO\');' . CRLF;
@@ -82,21 +82,25 @@ function gw_export_sqltable($tablename)
     $arSql = $oDb->sqlExec($sql);
 
     $strQ .= ($arSql[0]['Create Table'] ?? '') . ';' . CRLF;
-    $q_mysql = 'SQL_BIG_RESULT';
-    $sql = 'SELECT ' . $q_mysql . ' * FROM `' . $tablename . '`';
+    $fields = $is_users
+        ? 'src.*, CAST(src.`user_perm` AS BINARY) AS `user_perm`, CAST(src.`user_settings` AS BINARY) AS `user_settings`'
+        : 'src.*';
+    $sql = 'SELECT SQL_BIG_RESULT ' . $fields . ' FROM `' . $tablename . '` AS src';
     $arSql = $oDb->sqlExec($sql);
     /* */
+    $plain_columns = $is_users ? ['user_perm', 'user_settings'] : [];
     foreach ($arSql as $arK => $arV) {
         foreach ($arV as $kV => $vV) {
             if (
-                ($arV[$kV] != '')
+                !in_array($kV, $plain_columns, true)
+                && ($arV[$kV] != '')
                 && !preg_match('/^(?:id_|int_)|_id$/', $kV)
                 && preg_match('/(word_|abbr_|settings|code|topic|page_|character|term|defn)/', $kV)
             ) {
                 $arV[$kV] = '0x' . bin2hex($arV[$kV]);
             }
         }
-        $strQ .= gw_sql_insert($arV, $tablename, 0) . ';';
+        $strQ .= gw_sql_insert($arV, $tablename, 0, plain_columns: $plain_columns) . ';';
     }
     $oFunc->file_put_contents($sys['path_export'] . '/' . $dirname . '/index.html', '-', 'w');
     $isWrite = $oFunc->file_put_contents($filename, $strQ, 'w');

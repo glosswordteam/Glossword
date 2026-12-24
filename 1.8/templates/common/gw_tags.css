@@ -597,6 +597,8 @@ button.btn:focus,
 	margin: 0;
 }
 select.input.tvs-language-select {
+	border-radius: 0;
+	font-family: "Segoe UI", Arial, sans-serif;
 	font-size: 1rem;
 }
 table.tbl-browse.tvs-table {
@@ -665,18 +667,88 @@ table.tbl-browse.tvs-table .tvs-row:hover > td.tvs-empty {
 }
 .tvs-col-head {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px;
 }
 .tvs-col-role {
-	flex: 0 0 auto;
+	flex: 0 1 auto;
 	font-weight: normal;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 }
 .tvs-col-head select.input.tvs-language-select {
-	flex: 1 1 auto;
+	flex: 1 1 8rem;
 	min-width: 0;
 	width: auto;
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+	select.input.tvs-language-select,
+	.tvs-language-select::picker(select) {
+		appearance: base-select;
+		color: FieldText;
+		background: Field;
+	}
+	select.input.tvs-language-select {
+		gap: 0.3em;
+		padding: 3px 6px;
+	}
+	.tvs-language-select::picker(select) {
+		border: 1px solid #92cddc;
+		border-radius: 0;
+		max-block-size: min(24rem, 55dvh);
+		max-inline-size: min(32rem, calc(100vw - 1rem));
+		overflow: auto;
+	}
+	.tvs-language-select > button {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		text-align: start;
+	}
+	.tvs-language-select selectedcontent,
+	.tvs-language-select option {
+		display: flex;
+		align-items: center;
+		gap: 0.6em;
+	}
+	.tvs-language-select selectedcontent {
+		flex: 1 1 0;
+		min-inline-size: 0;
+		gap: 0.35em;
+	}
+	.tvs-language-select option {
+		padding: 0.35em 0.55em;
+		overflow-wrap: anywhere;
+	}
+	.tvs-language-select selectedcontent .tvs-language-name {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.tvs-language-count {
+		flex: none;
+		margin-inline-start: auto;
+		min-inline-size: 2ch;
+		padding: 0.1em 0.45em;
+		border: 1px solid transparent;
+		background: color-mix(in srgb, AccentColor 18%, transparent);
+		font-size: 0.875em;
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+		white-space: nowrap;
+	}
+	.tvs-language-count-empty {
+		border-color: color-mix(in srgb, currentColor 32%, transparent);
+		background: transparent;
+	}
+	.tvs-language-count > span {
+		display: none;
+	}
+	.tvs-language-select hr {
+		margin: 0.25em 0.55em;
+		border: 0;
+		border-block-start: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+	}
 }
 .tvs-pagination {
 	text-align: right;

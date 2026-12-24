@@ -119,14 +119,12 @@ try {
         }
     }
 
+    require_once __DIR__ . '/../includes/user-settings-migration.php';
     // The main login is unavailable during maintenance. Recheck the account on every upgrade request.
-    $account_query = 'SELECT id_user, password, user_perm FROM ' . $table('users') . ' WHERE is_active = 1 AND id_user > 1';
+    $account_query = 'SELECT id_user, password, CAST(user_perm AS BINARY) AS user_perm FROM '
+        . $table('users') . ' WHERE is_active = 1 AND id_user > 1';
     $is_admin = static function (array $user): bool {
-        $permissions = @unserialize($user['user_perm'], ['allowed_classes' => false]);
-        if (!is_array($permissions)) {
-            return false;
-        }
-        $permissions = array_change_key_case($permissions, CASE_UPPER);
+        $permissions = gw_install_user_permissions_decode($user['user_perm']);
         return !empty($permissions['IS-SYS-SETTINGS']) && !empty($permissions['IS-SYS-MNT']);
     };
     $authorization = $_SESSION['gw_upgrade_admin'] ?? [];
@@ -196,6 +194,7 @@ try {
     }
     // Signing in and confirming migration are separate steps.
     $post = $post && !$auth_attempt;
+    require_once __DIR__ . '/../includes/user-schema-migration.php';
 
     // DDL commits implicitly. Convert on a separate connection so the settings lock is kept.
     $ensure_innodb = static function ($ddl, $name, $prefixed = false) use ($db, $table, $fail, $t) {
@@ -262,6 +261,7 @@ try {
     if ($post) {
         $schema = $this->_init_db($params);
         $ensure_innodb($schema, 'settings');
+        $ensure_innodb($schema, 'users');
         $query('SET SESSION innodb_lock_wait_timeout = 2', false, false);
         // DDL on the schema connection may change a table before its first use here.
         $query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED', false, false);
@@ -710,11 +710,7 @@ try {
         )->result_array();
         $has_admin = false;
         foreach ($rows as $row) {
-            $permissions = @unserialize($row['user_perm'], ['allowed_classes' => false]);
-            if (!is_array($permissions)) {
-                continue;
-            }
-            $permissions = array_change_key_case($permissions, CASE_UPPER);
+            $permissions = gw_user_permissions_decode($row['user_perm']);
             if (empty($permissions['IS-SYS-SETTINGS']) || empty($permissions['IS-SYS-MNT'])) {
                 continue;
             }
@@ -731,32 +727,33 @@ try {
             'SELECT id_user, user_perm FROM ' . $table('users') . ' WHERE is_active = 1 AND id_user > 1'
         )->result_array();
         foreach ($rows as $row) {
-            $permissions = @unserialize($row['user_perm'], ['allowed_classes' => false]);
-            if (!is_array($permissions)) {
-                continue;
-            }
-            $original_keys = array_keys($permissions);
-            $permissions = array_change_key_case($permissions, CASE_UPPER);
+            $permissions = gw_user_permissions_decode($row['user_perm']);
             if (empty($permissions['IS-SYS-SETTINGS']) || empty($permissions['IS-SYS-MNT'])
                 || !empty($permissions['IS-TVS'])) {
                 continue;
             }
-            $stored = [];
-            foreach ($original_keys as $key) {
-                $stored[strtoupper((string) $key)] = $permissions[strtoupper((string) $key)];
-            }
-            $stored['IS-TVS'] = 1;
+            $permissions['IS-TVS'] = 1;
             $query(
                 'UPDATE ' . $table('users') . ' SET user_perm = ? WHERE id_user = ?',
-                [serialize($stored), (int) $row['id_user']],
+                [gw_user_settings_encode($permissions), (int) $row['id_user']],
                 false
             );
         }
     };
+    $schema_query = static fn ($sql, $binds = false, $return_object = true) => $run_query($schema, $sql, $binds, $return_object);
+    $user_schema_ready = static function () use ($schema_query, $table): bool {
+        foreach (['user_settings', 'user_perm'] as $column) {
+            if (!gw_user_settings_has_json_column($schema_query, $table('users'), $column)
+                || $schema_query('SELECT 1' . gw_user_settings_migration_source($table('users'), $column) . ' LIMIT 1')->row_array()) {
+                return false;
+            }
+        }
+        return gw_pending_user_columns($schema_query, $table) === [];
+    };
     $marked_complete = $source === $target && $read_setting($completion_key) === $target;
     $complete = $marked_complete && $status_ready && $basic_schema_ready($schema)
         && $has_intelligence($schema) && !$has_orphan_abbr($schema) && $tvs_menu_ready()
-        && $admin_tvs_ready();
+        && $user_schema_ready() && $admin_tvs_ready() && gw_guest_credentials_disabled($query, $table);
     // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
     // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
     // A template without an XHTML DOCTYPE keeps its prologue.
@@ -969,6 +966,13 @@ try {
                 $message = $t->_(20120);
             }
         } else {
+            // Finish the user DDL before the transaction connection touches these tables.
+            gw_upgrade_user_settings_storage($schema_query, $table('users'));
+            gw_upgrade_user_settings_storage($schema_query, $table('users'), 'user_perm');
+            gw_upgrade_user_columns($schema_query, $table);
+            if (!$user_schema_ready()) {
+                $fail($t->_(20117));
+            }
             // Older checkpoints may have skipped some of the required schema checks.
             if (!$basic_schema_ready($schema)) {
                 $apply_basic_schema($schema);
@@ -985,7 +989,8 @@ try {
                 $fail($t->_(20117));
             }
             $grant_admin_tvs();
-            if (!$admin_tvs_ready()) {
+            gw_disable_guest_credentials($query, $table);
+            if (!$admin_tvs_ready() || !gw_guest_credentials_disabled($query, $table)) {
                 $fail($t->_(20117));
             }
             include_once __DIR__ . '/../../inc/func.flags.inc.php';

@@ -258,7 +258,7 @@ $tmp['ar_queries'] = [
 						ORDER BY u.user_fname ASC, u.user_sname ASC, u.user_email ASC
 						%s
 					',
-    'get-users-settings'          => 'SELECT u.id_user, u.user_settings
+    'get-users-settings'          => 'SELECT u.id_user, CAST(u.user_settings AS BINARY) AS user_settings
 						FROM `' . $sys['tbl_prefix'] . 'users` AS u
 					',
     'get-users-by-dict_id'        => 'SELECT u.id_user, CONCAT(u.user_fname, " ", u.user_sname) AS user_name

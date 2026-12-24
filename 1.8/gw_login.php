@@ -323,6 +323,7 @@ function gw_login_form($ar_vars, $ar_broken = [], $ar_req = [])
     return $str;
 }
 
+$guest_id = (int) $oSess->id_guest;
 /* Activation key */
 if ($gw_this['vars']['k']) {
     /* Password reset key lifetime, in seconds (24 hours) */
@@ -331,7 +332,7 @@ if ($gw_this['vars']['k']) {
     $sql = 'SELECT u.id_user, u.login, u.user_email, CONCAT(u.user_fname," ",u.user_sname) AS user_name ';
     $sql .= 'FROM `' . $oSess->db_table_users . '` AS u, `' . $sys['tbl_prefix'] . 'auth_restore` AS a  ';
     $sql .= 'WHERE a.auth_key = "' . gw_text_sql($gw_this['vars']['k']) . '" ';
-    $sql .= 'AND a.id_user = u.id_user ';
+    $sql .= 'AND a.id_user = u.id_user AND u.id_user <> ' . $guest_id . ' ';
     $sql .= 'AND a.date_created >= ' . (int)($sys['time_now_gmt_unix'] - $int_auth_key_ttl) . ' ';
     $sql .= 'LIMIT 1 ';
     $arSql = $oDb->sqlExec($sql);
@@ -414,13 +415,11 @@ if ($gw_this['vars']['post'] == '') {
         $arSql = [];
         if ($gw_this['vars']['arPost']['user_name'] || $gw_this['vars']['arPost']['user_email']) {
             $sql = 'SELECT id_user, user_email, CONCAT(user_fname," ",user_sname) as user_name, is_active ';
-            $sql .= 'FROM `' . $oSess->db_table_users . '` ';
+            $sql .= 'FROM `' . $oSess->db_table_users . '` WHERE id_user <> ' . $guest_id . ' ';
             if ($gw_this['vars']['arPost']['user_name']) {
-                $sql .= 'WHERE login = "' . gw_text_sql($gw_this['vars']['arPost']['user_name']) . '" ';
+                $sql .= 'AND login = "' . gw_text_sql($gw_this['vars']['arPost']['user_name']) . '" ';
             } else {
-                if ($gw_this['vars']['arPost']['user_email']) {
-                    $sql .= 'WHERE user_email = "' . gw_text_sql($gw_this['vars']['arPost']['user_email']) . '" ';
-                }
+                $sql .= 'AND user_email = "' . gw_text_sql($gw_this['vars']['arPost']['user_email']) . '" ';
             }
             $sql .= 'LIMIT 1 ';
             $arSql = $oDb->sqlExec($sql);
@@ -494,7 +493,7 @@ if ($gw_this['vars']['post'] == '') {
         $sql = 'SELECT u.* ';
         $sql .= 'FROM `' . $oSess->db_table_users . '` AS u ';
         $sql .= 'WHERE u.login = "' . gw_text_sql($gw_this['vars']['arPost']['user_name']) . '" ';
-        $sql .= 'LIMIT 1 ';
+        $sql .= 'AND u.id_user <> ' . $guest_id . ' LIMIT 1 ';
         $arSql = $oDb->sqlExec($sql);
         $arSql = isset($arSql[0]) ? $arSql[0] : [];
         /* Check password */

@@ -298,13 +298,12 @@ if ($this->gw_this['vars']['post'] == '') {
         if ($id_user != $this->oSess->id_user) {
             $permissions = [];
             foreach ((array) ($arPost['is_permissions'] ?? []) as $permission) {
-                if (is_string($permission)) {
+                if (is_string($permission) && $permission !== '') {
                     $permissions[strtoupper($permission)] = 1;
                 }
             }
-            $q1['user_perm'] = serialize($permissions);
-            $stored_permissions = unserialize($arSql['user_perm'], ['allowed_classes' => false]);
-            $stored_permissions = array_change_key_case(array_filter((array) $stored_permissions), CASE_UPPER);
+            $q1['user_perm'] = gw_user_settings_encode($permissions);
+            $stored_permissions = array_filter(gw_user_permissions_decode($arSql['user_perm']));
             $stored_dictionaries = (array) ($arSql['user_settings']['dictionaries'] ?? []);
             $dictionaries = (array) $arPost['user_settings']['dictionaries'];
             $permissions_changed = array_diff_key($permissions, $stored_permissions)
@@ -327,13 +326,13 @@ if ($this->gw_this['vars']['post'] == '') {
             gw_setcookie('gw_is_save_' . GW_LANG_I . $this->sys['token'], 1, $this->sys['time_now'] + $this->sys['time_sec_y'], $this->sys['server_dir'], '');
         }
 
-        $q1['user_settings'] = serialize($q1['user_settings']);
+        $q1['user_settings'] = gw_user_settings_encode($q1['user_settings']);
 
         $revoke_all_sessions = $permissions_changed || $access_revoked;
         if ($revoke_all_sessions) {
             $ar_q[] = 'START TRANSACTION';
         }
-        $ar_q[] = gw_sql_update($q1, $this->oSess->db_table_users, 'id_user = "' . (int) $id_user . '"');
+        $ar_q[] = gw_sql_update($q1, $this->oSess->db_table_users, 'id_user = "' . (int) $id_user . '"', plain_columns: ['user_perm', 'user_settings']);
         if ($revoke_all_sessions || !$q1['is_multiple']) {
             /* Keep the current session only for the existing simultaneous-access rule. */
             $sql_delete_sessions = 'DELETE FROM `' . $this->oSess->db_table_sessions . '` ';

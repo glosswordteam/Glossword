@@ -1280,10 +1280,11 @@ function gw_sql_replace($data, $table, $isFields = 1)
  * @param int $isFields Include field names or not.
  * @param int $intCnt Append only VALUES part for multi-insert.
  * @param int $isDelayed Deprecated. INSERT DELAYED is obsolete and ignored in modern MySQL.
+ * @param array $plain_columns Text columns stored without legacy character escaping.
  *
  * @return string Complete SQL query part.
  */
-function gw_sql_insert($sqlNames, $table, $isFields = 1, $intCnt = 0, $isDelayed = 0)
+function gw_sql_insert($sqlNames, $table, $isFields = 1, $intCnt = 0, $isDelayed = 0, array $plain_columns = [])
 {
     if (!is_array($sqlNames) || empty($sqlNames) || $table === '') {
         return '';
@@ -1294,7 +1295,9 @@ function gw_sql_insert($sqlNames, $table, $isFields = 1, $intCnt = 0, $isDelayed
 
     foreach ($sqlNames as $fieldName => $fieldValue) {
         $fieldNames[] = str_replace('`', '``', $fieldName);
-        $fieldValues[] = gw_sql_format_insert_value($fieldValue);
+        $fieldValues[] = in_array($fieldName, $plain_columns, true)
+            ? "'" . gw_sql_escape($fieldValue) . "'"
+            : gw_sql_format_insert_value($fieldValue);
     }
 
     $fieldsSql = '';
@@ -1361,10 +1364,11 @@ function gw_sql_format_insert_value($value)
  * @param array $sqlNames Column => value map
  * @param string $tableName Table name
  * @param string $where WHERE clause without the `WHERE` keyword
+ * @param array $plain_columns Text columns stored without legacy character escaping.
  *
- * @return string
+ * @return string SQL query string
  */
-function gw_sql_update(array $sqlNames, $tableName, $where)
+function gw_sql_update(array $sqlNames, $tableName, $where, array $plain_columns = [])
 {
     $sqlParts = [];
 
@@ -1373,7 +1377,7 @@ function gw_sql_update(array $sqlNames, $tableName, $where)
             $value = implode(',', $value);
         }
 
-        $value = gw_text_sql($value);
+        $value = in_array($column, $plain_columns, true) ? gw_sql_escape($value) : gw_text_sql($value);
 
         // For now strings are always quoted, including empty string
         $valueFormatted = "'" . $value . "'";
@@ -1386,6 +1390,38 @@ function gw_sql_update(array $sqlNames, $tableName, $where)
     return 'UPDATE `' . $tableName . '` SET ' . $sqlRatioStr . ' WHERE ' . $where;
 }
 
+
+/** Encode a user settings map as JSON, including an empty map. */
+function gw_user_settings_encode(array $settings): string
+{
+    return json_encode((object) $settings, JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
+}
+
+/** Read user settings without deserializing PHP objects. */
+function gw_user_settings_decode(string $settings): array
+{
+    $decoded = json_decode($settings, true);
+    return is_array($decoded) ? $decoded : [];
+}
+
+/** Normalize permission names and reject maps with unexpected flag values. */
+function gw_user_permissions_normalize(array $permissions): ?array
+{
+    $result = [];
+    foreach ($permissions as $name => $enabled) {
+        if (!is_string($name) || $name === '' || !in_array($enabled, [0, 1, '0', '1', false, true], true)) {
+            return null;
+        }
+        $result[strtoupper($name)] = (int) $enabled;
+    }
+    return $result;
+}
+
+/** Read JSON permissions; an invalid permission map grants no access. */
+function gw_user_permissions_decode(string $permissions): array
+{
+    return gw_user_permissions_normalize(gw_user_settings_decode($permissions)) ?? [];
+}
 
 /**
  * Return character map for legacy database storage format.

@@ -28,7 +28,12 @@ if (!$this->oSess->is('is-tvs')) {
     return;
 }
 
-if (($this->gw_this['vars']['post'] ?? '') !== '') {
+$post = $this->gw_this['vars']['post'] ?? '';
+$save_languages = $post === 'tvs_languages';
+if ($save_languages && ($this->gw_this['vars']['_method'] ?? '') !== 'post') {
+    gw_admin_reject_request();
+}
+if ($post !== '' && !$save_languages) {
     $this->str .= $this->_save_phrase();
     return;
 }
@@ -37,33 +42,102 @@ $this->str .= $this->_get_nav();
 
 [$default, $second] = $this->_phrase_columns();
 $languages = (array) $this->oDb->sqlExec($this->oSqlQ->getQ('get-tvs-languages'));
-usort($languages, static function ($left, $right) {
+$all_count_rows = $this->oDb->sqlExec($this->oSqlQ->getQ('get-tvs-total'));
+$phrase_total = (int) ($all_count_rows[0]['cnt'] ?? 0);
+$language_locale = static fn (string $code): string => preg_replace('/-(?:utf8|iso)\z/i', '', trim($code));
+$interface_locale = $language_locale($this->oL->getLocale());
+$localize_language = $interface_locale !== '' && extension_loaded('intl');
+
+/**
+ * Language name in the admin locale, with the native name when it differs.
+ *
+ * @param array $language Language row from gw_languages.
+ * @return string
+ */
+$language_label = static function (array $language) use ($language_locale, $interface_locale, $localize_language): string {
+    $label = (string) $language['lang_name'];
+    if ($localize_language) {
+        $locale = $language_locale((string) $language['locale_code']);
+        // These Glossword codes omit the variant identified by the stored name.
+        $locale = match ($locale) {
+            'en' => 'en-US',
+            'zh' => 'zh-Hans',
+            default => $locale,
+        };
+        $primary = $locale === '' ? '' : (string) \Locale::getPrimaryLanguage($locale);
+        if ($primary !== '') {
+            $primary_name = (string) \Locale::getDisplayLanguage($primary, $interface_locale);
+            // ICU returns the language code itself when it has no display name.
+            if ($primary_name !== '' && $primary_name !== $primary) {
+                $localized = (string) \Locale::getDisplayName($locale, $interface_locale);
+                if ($localized !== '') {
+                    $label = $localized;
+                }
+            }
+        }
+    }
+    $native = (string) $language['lang_native'];
+    if ($native !== '' && mb_strtolower($native, 'UTF-8') !== mb_strtolower($label, 'UTF-8')) {
+        $label .= ' — ' . $native;
+    }
+    return mb_ucfirst($label, 'UTF-8');
+};
+
+$language_labels = [];
+foreach ($languages as $language) {
+    $language_labels[(int) $language['id_lang']] = $language_label($language);
+}
+$collator = $localize_language ? \Collator::create($interface_locale) : null;
+usort($languages, static function (array $left, array $right) use ($language_labels, $collator): int {
     $active = (int) $right['is_active'] <=> (int) $left['is_active'];
     if ($active !== 0) {
         return $active;
     }
-    $name = strcasecmp((string) $left['lang_name'], (string) $right['lang_name']);
-    return $name !== 0 ? $name : ((int) $left['id_lang'] <=> (int) $right['id_lang']);
+    $left_id = (int) $left['id_lang'];
+    $right_id = (int) $right['id_lang'];
+    $left_label = $language_labels[$left_id];
+    $right_label = $language_labels[$right_id];
+    $name_order = $collator?->compare($left_label, $right_label);
+    if (!is_int($name_order)) {
+        $name_order = strcasecmp($left_label, $right_label);
+    }
+    return $name_order !== 0 ? $name_order : ($left_id <=> $right_id);
 });
+
 $known = [];
+$complete_sources = [];
 foreach ($languages as $language) {
-    $known[(int) $language['id_lang']] = $language;
+    $id_lang = (int) $language['id_lang'];
+    $known[$id_lang] = true;
+    if ($phrase_total > 0 && (int) $language['cnt_translated'] === $phrase_total) {
+        $complete_sources[$id_lang] = true;
+    }
 }
-$posted_lang1 = (string) ($this->gw_this['vars']['w2'] ?? '');
-$posted_lang2 = (string) ($this->gw_this['vars']['w3'] ?? '');
-$id_lang1 = isset($known[(int) $posted_lang1])
-    ? (int) $posted_lang1
-    : ($default === [] ? 0 : (int) $default['id_lang']);
-/* An empty w3 means the page default. Zero means the second column is turned off. */
-$id_lang2 = $posted_lang2 === ''
-    ? ($second === [] ? 0 : (int) $second['id_lang'])
-    : (isset($known[(int) $posted_lang2]) ? (int) $posted_lang2 : 0);
-if ($id_lang2 === $id_lang1) {
-    $id_lang2 = 0;
+$saved_languages = (array) $this->oSess->user_get('tvs_languages');
+$requested_source = $this->gw_this['vars']['w2'] ?? '';
+$requested_target = $this->gw_this['vars']['w3'] ?? '';
+$id_lang1 = is_scalar($requested_source) && $requested_source !== ''
+    ? (int) $requested_source
+    : (int) ($saved_languages['w2'] ?? $default['id_lang'] ?? 0);
+$id_lang2 = is_scalar($requested_target) && $requested_target !== ''
+    ? (int) $requested_target
+    : (int) ($saved_languages['w3'] ?? $second['id_lang'] ?? 0);
+if (!isset($complete_sources[$id_lang1])) {
+    $source_candidates = $complete_sources;
+    // Keep the requested target when another complete language can be used as the source.
+    if (count($source_candidates) > 1) {
+        unset($source_candidates[$id_lang2]);
+    }
+    $id_lang1 = array_key_first($source_candidates) ?? 0;
+}
+if ($id_lang2 === $id_lang1 || !isset($known[$id_lang2])) {
+    $target_candidates = $known;
+    unset($target_candidates[$id_lang1]);
+    $id_lang2 = array_key_first($target_candidates) ?? 0;
 }
 $edit_id = (int) ($this->gw_this['vars']['w1'] ?? 0);
 $has_target = $id_lang2 > 0;
-$default_edit_field = $has_target ? 'tv_value2' : 'tv_value1';
+$default_edit_field = $has_target ? 'tv_value2' : ($id_lang1 > 0 ? 'tv_value1' : '');
 /* w4=1 keeps only phrases whose translation column is empty. Needs a second language. */
 $only_missing = $has_target && (string) ($this->gw_this['vars']['w4'] ?? '') === '1';
 $missing_where = $only_missing
@@ -79,6 +153,20 @@ $search_query = is_scalar($q_raw) ? trim(mb_substr((string) $q_raw, 0, 255, 'UTF
 /* A single-character query is ignored and the full list is shown. */
 if ($search_query !== '' && mb_strlen($search_query, 'UTF-8') < 2) {
     $search_query = '';
+}
+
+if ($save_languages) {
+    $this->oSess->is_auth();
+    $languages_to_save = ['w2' => $id_lang1, 'w3' => $id_lang2];
+    if ($languages_to_save !== $saved_languages) {
+        $this->oSess->user_set('tvs_languages', $languages_to_save);
+        $this->oSess->user_close();
+    }
+    $redirect_params = ['q' => $search_query];
+    if ($only_missing) {
+        $redirect_params['w4'] = 1;
+    }
+    gw_admin_finish_request($this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->addon_name, $redirect_params));
 }
 
 if ($search_query !== '') {
@@ -103,8 +191,10 @@ if ($search_query !== '') {
         $q_regex_legacy,
         $missing_and
     ));
-} else {
+} elseif ($only_missing) {
     $count_rows = $this->oDb->sqlExec($this->oSqlQ->getQ('get-tvs-count', $id_lang2, $missing_where));
+} else {
+    $count_rows = $all_count_rows;
 }
 $total = isset($count_rows[0]['cnt']) ? (int) $count_rows[0]['cnt'] : 0;
 $pages = max(1, (int) ceil($total / $per_page));
@@ -142,21 +232,6 @@ if ($search_query !== '') {
 }
 
 /**
- * Readable language name for a selector option.
- *
- * @param array $language Language row from gw_languages.
- * @return string
- */
-$language_label = static function (array $language) {
-    $label = (string) $language['lang_name'];
-    if (($language['lang_native'] ?? '') !== '' && $language['lang_native'] !== $language['lang_name']) {
-        $label .= ' — ' . $language['lang_native'];
-    }
-    $label .= ' (' . (int) ($language['cnt_translated'] ?? 0) . ')';
-    return $label;
-};
-
-/**
  * Language selector for a column heading. Changing it reloads the list.
  *
  * @param string $name Request key, w2 or w3.
@@ -164,28 +239,60 @@ $language_label = static function (array $language) {
  * @param int $other Language already used by the other column.
  * @return string
  */
-$language_select = function ($name, $selected, $other) use ($languages, $language_label) {
-    $html = '<select form="tvs-langs" class="input tvs-language-select" name="' . $name . '" onchange="this.form.submit()">';
-    if ($name === 'w3') {
-        $html .= '<option value="0">' . $this->oL->m('000') . '</option>';
+$language_select = function ($name, $selected, $other) use ($languages, $language_labels, $complete_sources, $phrase_total) {
+    $is_target = $name === 'w3';
+    if ($is_target && $selected === 0) {
+        return '';
     }
+    $decimal_separator = $this->oL->languagelist(LOCALE_LANG_RULES)['decimal_separator'] ?? '.';
+    $no_source = !$is_target && $complete_sources === [];
+    $html = '<select form="tvs-language-preferences" class="input tvs-language-select" name="' . $name . '"'
+        . ' aria-labelledby="tvs-lang-label-' . $name . '"' . ($no_source ? ' disabled="disabled"' : '')
+        . ' onchange="gw_tvs_select_language(this.form)">'
+        . '<button><selectedcontent></selectedcontent></button>';
+    if ($no_source) {
+        return $html . '<option value="0"><span class="tvs-language-name">'
+            . gw_htmlspecialchars_ltgt($this->oL->m('tvs_no_complete_source')) . '</span></option></select>';
+    }
+    $previous_active = null;
     foreach ($languages as $language) {
         $id_lang = (int) $language['id_lang'];
-        if ($id_lang === $other) {
+        if ($id_lang === $other || (!$is_target && !isset($complete_sources[$id_lang]))) {
             continue;
         }
+        $active = (bool) $language['is_active'];
+        if ($previous_active !== null && $previous_active !== $active) {
+            $html .= '<hr />';
+        }
+        $previous_active = $active;
+        $count = (int) $language['cnt_translated'];
+        $percent = $phrase_total > 0 ? $count * 100 / $phrase_total : 0;
+        $badge = $count < $phrase_total && round($percent, 1) === 100.0
+            ? '>' . number_format(99.9, 1, $decimal_separator, '') . '%'
+            : number_format($percent, 1, $decimal_separator, '') . '%';
         $html .= '<option value="' . $id_lang . '"' . ($id_lang === $selected ? ' selected="selected"' : '') . '>'
-            . gw_htmlspecialchars_ltgt($language_label($language)) . '</option>';
+            . '<span class="tvs-language-name">' . gw_htmlspecialchars_ltgt($language_labels[$id_lang]) . '</span> '
+            . '<span class="tvs-language-count' . ($count === 0 ? ' tvs-language-count-empty' : '') . '">'
+            . '<span>(</span>' . gw_htmlspecialchars_ltgt($badge) . '<span>)</span></span></option>';
     }
     $html .= '</select>';
     return $html;
 };
 
-$this->str .= '<form id="tvs-langs" action="' . $this->sys['page_admin'] . '" method="get" accept-charset="UTF-8">';
-$this->str .= '<input type="hidden" name="' . GW_ACTION . '" value="' . GW_A_BROWSE . '" />';
-$this->str .= '<input type="hidden" name="' . GW_TARGET . '" value="' . GW_T_TVS . '" />';
-$this->str .= '<input type="hidden" name="q" id="tvs-langs-q" value="' . gw_htmlspecialchars_ltgt($search_query) . '" />';
-$this->str .= '</form>';
+$language_form_route = '<input type="hidden" name="' . GW_ACTION . '" value="' . GW_A_BROWSE . '" />'
+    . '<input type="hidden" name="' . GW_TARGET . '" value="' . GW_T_TVS . '" />';
+$this->str .= '<form id="tvs-langs" action="' . $this->sys['page_admin'] . '" method="get" accept-charset="UTF-8">'
+    . $language_form_route
+    . '<input type="hidden" name="w2" value="' . $id_lang1 . '" />'
+    . '<input type="hidden" name="w3" value="' . $id_lang2 . '" />'
+    . '<input type="hidden" name="q" id="tvs-langs-q" value="' . gw_htmlspecialchars_ltgt($search_query) . '" />'
+    . '</form>';
+$this->str .= '<form id="tvs-language-preferences" action="' . $this->sys['page_admin'] . '" method="post" accept-charset="UTF-8">'
+    . $language_form_route
+    . '<input type="hidden" name="post" value="tvs_languages" />'
+    . '<input type="hidden" name="q" value="' . gw_htmlspecialchars_ltgt($search_query) . '" />'
+    . ($only_missing ? '<input type="hidden" name="w4" value="1" />' : '')
+    . '</form>';
 $search_params = ['w2' => $id_lang1, 'w3' => $id_lang2];
 if ($only_missing) {
     $search_params['w4'] = 1;
@@ -230,8 +337,9 @@ $render_row = function (array $row, $number, $include_csrf = false) use (
 ) {
     $html = '';
     $id_pid = (int) $row['id_pid'];
-    $is_open = $id_pid === $edit_id;
-    $is_open_source = $is_open && !$has_target;
+    $source_editable = $default_edit_field === 'tv_value1';
+    $is_open = $default_edit_field !== '' && $id_pid === $edit_id;
+    $is_open_source = $is_open && $source_editable;
     $is_open_target = $is_open && $has_target;
     $bgcolor = $number % 2 ? $this->ar_theme['color_1'] : $this->ar_theme['color_2'];
     $topic = (string) ($row['topic'] ?? '');
@@ -261,7 +369,6 @@ $render_row = function (array $row, $number, $include_csrf = false) use (
     $html .= '<input form="' . $form_id . '" type="hidden" name="post" value="1" />';
     $html .= '<input form="' . $form_id . '" type="hidden" name="arPost[id_pid]" value="' . $id_pid . '" />';
 
-    $source_editable = !$has_target;
     $html .= '<td class="xt tvs-cell' . ($source_editable ? ' tvs-editable' : '')
         . ($source_editable && trim($value1) === '' ? ' tvs-empty' : '') . '" data-field="tv_value1"'
         . ($source_editable ? ' onclick="return gw_tvs_edit_cell(event,this)"' : '') . '>';
@@ -293,7 +400,7 @@ $render_row = function (array $row, $number, $include_csrf = false) use (
     $html .= '</td>';
 
     $html .= '<td class="actions-third" style="text-align:center"><div class="btn-group">';
-    if (!$is_open) {
+    if (!$is_open && $default_edit_field !== '') {
         $html .= '<button type="button" class="btn" data-field="' . $default_edit_field . '" onclick="return gw_tvs_edit(this)">'
             . $this->oL->m('3_edit') . '</button>';
         $html .= '<noscript>' . $this->oHtml->a($edit_url, $this->oL->m('3_edit')) . '</noscript>';
@@ -376,8 +483,8 @@ $this->str .= '<div class="srch-toolbar actions-third gray">'
 $this->str .= '<table id="tvs-table" class="tbl-browse tvs-table" cellspacing="1" cellpadding="0" border="0" width="100%">';
 $this->str .= '<thead><tr>';
 $this->str .= '<th style="width:4%">N</th>';
-$this->str .= '<th style="width:32%"><div class="tvs-col-head"><span class="xt tvs-col-role">' . $this->oL->m('tvs_source') . '</span>' . $language_select('w2', $id_lang1, $id_lang2) . '</div></th>';
-$this->str .= '<th style="width:32%"><div class="tvs-col-head"><span class="xt tvs-col-role">' . $this->oL->m('tvs_translation') . '</span>' . $language_select('w3', $id_lang2, $id_lang1) . '</div></th>';
+$this->str .= '<th style="width:32%"><div class="tvs-col-head"><span id="tvs-lang-label-w2" class="xt tvs-col-role">' . $this->oL->m('tvs_source') . '</span>' . $language_select('w2', $id_lang1, $id_lang2) . '</div></th>';
+$this->str .= '<th style="width:32%"><div class="tvs-col-head"><span id="tvs-lang-label-w3" class="xt tvs-col-role">' . $this->oL->m('tvs_translation') . '</span>' . $language_select('w3', $id_lang2, $id_lang1) . '</div></th>';
 $this->str .= '<th style="width:18%">' . $this->oL->m('action') . '</th>';
 $this->str .= '<th style="width:14%">' . $this->oL->m('tvs_phrase') . '</th>';
 $this->str .= '</tr></thead><tbody id="tvs-tbody">';
@@ -552,6 +659,11 @@ $this->str .= '<script type="text/javascript">/*<![CDATA[*/'
     . 'if(gw_tvs_search_timer){window.clearTimeout(gw_tvs_search_timer);}'
     . 'if(q===gw_tvs_applied){gw_tvs_search_timer=null;return;}'
     . 'gw_tvs_search_timer=window.setTimeout(function(){gw_tvs_search_page(q,1);},250);'
+    . '}'
+    . 'function gw_tvs_select_language(form){'
+    . 'var input=document.getElementById("tvs-search");'
+    . 'if(input){form.elements.q.value=gw_tvs_normalize_query(input.value);}'
+    . 'form.submit();'
     . '}'
     . 'function gw_tvs_missing(box){'
     . 'var form=document.getElementById("tvs-langs");'

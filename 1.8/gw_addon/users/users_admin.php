@@ -497,7 +497,7 @@ document.forms[\'vbform\'][\'submit1\'].click();
             ],
         ];
         $str_form .= gw_get_form_title_nav($this->oL->m('1037'));
-        $ar_permissions_user = unserialize($vars['user_perm']);
+        $ar_permissions_user = gw_user_permissions_decode($vars['user_perm']);
         $ar_permissions_ids = [];
         if ($this->ar_state['is_profile']) {
             $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';

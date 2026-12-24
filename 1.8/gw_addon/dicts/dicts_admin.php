@@ -70,17 +70,17 @@ class gw_addon_dicts_admin extends gw_addon
             if ((int) $ar_user['id_user'] === (int) $this->oSess->id_user) {
                 continue;
             }
-            $ar_settings = @unserialize($ar_user['user_settings'], ['allowed_classes' => false]);
-            if (!is_array($ar_settings)
-                || !is_array($ar_settings['dictionaries'] ?? null)
+            $ar_settings = gw_user_settings_decode($ar_user['user_settings']);
+            if (!is_array($ar_settings['dictionaries'] ?? null)
                 || !isset($ar_settings['dictionaries'][$dict_id])) {
                 continue;
             }
             unset($ar_settings['dictionaries'][$dict_id]);
             $ar_query[] = gw_sql_update(
-                ['user_settings' => serialize($ar_settings)],
+                ['user_settings' => gw_user_settings_encode($ar_settings)],
                 gw_get_tbl_name('users'),
-                '`id_user` = "' . (int) $ar_user['id_user'] . '"'
+                '`id_user` = "' . (int) $ar_user['id_user'] . '"',
+                plain_columns: ['user_settings']
             );
         }
         $ar_user_dict = $this->oSess->user_get('dictionaries');

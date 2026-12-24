@@ -152,7 +152,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}dict` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_topic` tinyint(3) unsigned NOT NULL DEFAULT '1',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '0',
-  `id_user` smallint(5) unsigned NOT NULL DEFAULT '1',
+  `id_user` int(10) unsigned NOT NULL DEFAULT '1',
   `id_custom_az` mediumint(8) unsigned NOT NULL DEFAULT '1',
   `id_vkbd` smallint(5) unsigned NOT NULL DEFAULT '0',
   `lang` varchar(12) NOT NULL DEFAULT 'en-utf8',
@@ -237,7 +237,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}import_sessions` (
 DROP TABLE IF EXISTS `{prefix}map_user_to_dict`;
 CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_dict` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `user_id` smallint(5) unsigned NOT NULL DEFAULT '1',
+  `user_id` int(10) unsigned NOT NULL DEFAULT '1',
   `dict_id` smallint(5) unsigned NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
@@ -265,7 +265,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_term` (
 DROP TABLE IF EXISTS `{prefix}pages`;
 CREATE TABLE IF NOT EXISTS `{prefix}pages` (
   `id_page` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `id_user` smallint(5) unsigned NOT NULL DEFAULT '2',
+  `id_user` int(10) unsigned NOT NULL DEFAULT '2',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
   `id_parent` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -453,7 +453,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme_settings` (
 DROP TABLE IF EXISTS `{prefix}topics`;
 CREATE TABLE IF NOT EXISTS `{prefix}topics` (
   `id_topic` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `id_user` smallint(5) unsigned NOT NULL DEFAULT '2',
+  `id_user` int(10) unsigned NOT NULL DEFAULT '2',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
   `int_items` int(10) unsigned NOT NULL DEFAULT '0',
@@ -497,11 +497,11 @@ CREATE TABLE IF NOT EXISTS `{prefix}users` (
   `date_reg` int(10) unsigned NOT NULL DEFAULT '0',
   `date_login` int(10) unsigned NOT NULL DEFAULT '0',
   `int_items` int(10) unsigned NOT NULL DEFAULT '0',
-  `user_fname` varbinary(64) NOT NULL,
-  `user_sname` varbinary(64) NOT NULL,
+  `user_fname` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_sname` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `user_email` varchar(255) NOT NULL,
-  `user_perm` blob NOT NULL,
-  `user_settings` blob NOT NULL,
+  `user_perm` JSON NOT NULL,
+  `user_settings` JSON NOT NULL,
   PRIMARY KEY (`id_user`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 

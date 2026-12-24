@@ -22,6 +22,8 @@ class gw_session_1_9
      * password_hash() with bcrypt uses only the first 72 bytes of a password.
      */
     public const PASSWORD_MAX_LENGTH = 72;
+    public const PASSWORD_DISABLED = '!';
+    public const GUEST_USER_ID = 1;
     private const USER_AGENT_MAX_LENGTH = 255;
 
     public $oDb;
@@ -32,7 +34,7 @@ class gw_session_1_9
     public $db_user_settings = 'user_settings';
 
     /* Guest User ID */
-    public $id_guest       = 1;
+    public $id_guest       = self::GUEST_USER_ID;
     public $ar_permissions = [];
     /* User settings */
     public $is_changed = 0;
@@ -200,13 +202,6 @@ class gw_session_1_9
 		return $this->is_valid_session_id($this->id_sess) ? substr(hash('sha256', $this->id_sess), 0, 32) : null;
 	}
 
-	/** Read legacy settings as an array without instantiating application classes. */
-	private function _decode_user_settings(string $settings): array
-	{
-		$decoded = @unserialize($settings, ['allowed_classes' => false]);
-		return is_array($decoded) ? $decoded : [];
-	}
-
 	/**
 	 * Get the form token of the current session.
 	 *
@@ -259,7 +254,8 @@ class gw_session_1_9
 		{
 			/* Search Session ID in database. Load user settings also */
 			$this->id_sess = $id_sess;
-			$sql = 'SELECT s.*, u.*, HEX(s.ua) AS ua_hex ';
+			$sql = 'SELECT s.*, u.*, CAST(u.user_settings AS BINARY) AS user_settings, '
+				. 'CAST(u.user_perm AS BINARY) AS user_perm, HEX(s.ua) AS ua_hex ';
 			$sql .= 'FROM `'.$this->db_table_sessions.'` AS s, `'.$this->db_table_users.'` AS u ';
 			$sql .= 'WHERE u.id_user = s.id_user AND s.id_sess = "'.$this->get_session_key().'" ';
 			$sql .= 'LIMIT 1';
@@ -285,7 +281,7 @@ class gw_session_1_9
 				$this->ar_sess['date_changed'] = $arSql['date_changed'];
 				$this->ar_sess['ip'] = $this->remote_ip;
 				unset($arSql['id_sess'], $arSql['date_changed'], $arSql['ip'], $arSql['ua_hex']);
-				$arSql[$this->db_user_settings] = $this->_decode_user_settings($arSql[$this->db_user_settings]);
+				$arSql[$this->db_user_settings] = gw_user_settings_decode($arSql[$this->db_user_settings]);
 				$this->ar_user =& $arSql;
 				/* Load user permissions */
 				$this->user_start($this->id_user);
@@ -396,7 +392,7 @@ class gw_session_1_9
 	{
 		$password = (string)$password;
 		$hash = (string)$hash;
-		if ($password === '' || $hash === '')
+		if ($password === '' || $hash === '' || $hash === self::PASSWORD_DISABLED)
 		{
 			return false;
 		}
@@ -487,10 +483,7 @@ class gw_session_1_9
 			$this->user_load_values($this->id_user, 'merge');
 		}
 		/* $this->ar_user should exist now */
-		if (isset($this->ar_user['user_perm']))
-		{
-			$this->user_register_permissions($this->ar_user['user_perm']);
-		}
+		$this->user_register_permissions($this->ar_user['user_perm'] ?? '');
 #prn_r( $this->ar_sess, 'ar_sess' );
 #prn_r( $this->ar_user, 'ar_user'  );
 #prn_r( $this->id_user, 'id_user'  );
@@ -498,7 +491,7 @@ class gw_session_1_9
 	/* */
 	public function user_load_values($id_user, $mode = 'single')
 	{
-		$sql = 'SELECT u.* ';
+		$sql = 'SELECT u.*, CAST(u.user_settings AS BINARY) AS user_settings, CAST(u.user_perm AS BINARY) AS user_perm ';
 		$sql .= 'FROM `'.$this->db_table_users.'` AS u ';
 		$sql .= 'WHERE u.id_user = "'.gw_text_sql($id_user).'" ';
 		$sql .= 'LIMIT 1';
@@ -522,32 +515,24 @@ class gw_session_1_9
 				$this->ar_sess['date_changed'] = $this->time_now_gmt_unix;
 				$this->ar_sess['ip'] = $this->remote_ip;
 				unset($arSql['id_sess'], $arSql['date_changed'], $arSql['ip']);
-				$arSql[$this->db_user_settings] = $this->_decode_user_settings($arSql[$this->db_user_settings]);
+				$arSql[$this->db_user_settings] = gw_user_settings_decode($arSql[$this->db_user_settings]);
 				$this->ar_user =& $arSql;
 			}
 			else
 			{
 				/* Return only an array with settings */
-				$arSql[$this->db_user_settings] = $this->_decode_user_settings($arSql[$this->db_user_settings]);
+				$arSql[$this->db_user_settings] = gw_user_settings_decode($arSql[$this->db_user_settings]);
 				return $arSql;
 			}
 		}
 	}
-	/* */
+	/** Load JSON permissions over the default map that denies access. */
 	public function user_register_permissions($sp)
 	{
-		$ar_user_perm = unserialize($sp);
-		/* No permissions found */
-		if (empty($ar_user_perm))
-		{
-			/* Load default permissions */
-			$ar_user_perm = $this->get_access_names();
-		}
-		/* Add permissions to the class */
-		foreach($ar_user_perm as $k => $v)
-		{
-			$this->ar_permissions[strtoupper($k)] = $v;
-		}
+		$this->ar_permissions = array_replace(
+			array_change_key_case($this->get_access_names(), CASE_UPPER),
+			gw_user_permissions_decode($sp)
+		);
 	}
 	/**
 	 * Adds a variable to secondary user settings.
@@ -629,9 +614,9 @@ class gw_session_1_9
 	/** Persist session settings without overwriting access controls changed by an administrator. */
 	public function _user_update()
 	{
-		$this->ar_user['user_settings'] = serialize($this->ar_user['user_settings']);
+		$this->ar_user['user_settings'] = gw_user_settings_encode($this->ar_user['user_settings']);
 		unset($this->ar_user['is_remember'], $this->ar_user['ua'], $this->ar_user['user_perm'], $this->ar_user['is_active']);
-		$sql = gw_sql_update($this->ar_user, $this->db_table_users, '`id_user` = "'.$this->id_user.'"');
+		$sql = gw_sql_update($this->ar_user, $this->db_table_users, '`id_user` = "'.$this->id_user.'"', plain_columns: ['user_settings']);
 		$this->oDb->sqlExec($sql);
 		$this->ar_user = [];
 	}

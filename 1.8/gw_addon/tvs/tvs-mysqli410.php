@@ -4,10 +4,11 @@ $tmp['ar_queries'] = [
 				COUNT(tv.id_pid) AS cnt_translated
 				FROM `' . $sys['tbl_prefix'] . 'languages` AS l
 				LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv
-					ON tv.id_lang = l.id_lang AND tv.tv_value <> ""
+					ON tv.id_lang = l.id_lang AND TRIM(tv.tv_value) <> ""
 				GROUP BY l.id_lang, l.locale_code, l.lang_name, l.lang_native, l.is_active
 				ORDER BY l.id_lang
 			',
+    'get-tvs-total' => 'SELECT COUNT(*) AS cnt FROM `' . gw_get_tbl_name('pid') . '`',
     'get-tvs-count' => 'SELECT COUNT(DISTINCT p.id_pid) AS cnt
 				FROM `' . $sys['tbl_prefix'] . 'pid` AS p
 				LEFT JOIN `' . $sys['tbl_prefix'] . 'tvs` AS tv2
