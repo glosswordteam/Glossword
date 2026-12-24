@@ -852,8 +852,8 @@ switch ( $gw_this['vars']['layout'] )
 			$oTpl->addVal( 'l:legend_new', $oL->m( 'tip014', '<span class="green">' . $oL->m( 'mrk_upd' ) . '</span>', $sys['time_upd'] ) );
 			## ------------------------------------------------
 			## Catalog object
-			/* "", links per category, X, Y, order by */
-			$oTpl->addVal( 'block:catalog', getDictList( '', 99, 1, 99 ) );
+			/* Links per category */
+			$oTpl->addVal( 'block:catalog', getDictList( 99 ) );
 			## ------------------------------------------------
 			## Statistics
 			$arStatCommon = gw_get_dict_stats();

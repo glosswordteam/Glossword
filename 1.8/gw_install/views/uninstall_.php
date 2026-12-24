@@ -60,6 +60,7 @@ $ar_tables = [
     'virtual_keyboard',
     'auth_restore',
     'import_sessions',
+    'languages',
 ];
 /* Read database configuration file */
 include('../db_config.php');

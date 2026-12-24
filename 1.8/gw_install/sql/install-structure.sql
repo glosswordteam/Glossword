@@ -1,4 +1,23 @@
 
+--
+-- Table structure for `{prefix}languages`
+--
+
+CREATE TABLE `{prefix}languages` (
+  `id_lang` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `locale_code` varchar(35) NOT NULL,
+  `lang_name` varchar(128) NOT NULL,
+  `lang_native` varchar(128) DEFAULT NULL,
+  `region` char(3) DEFAULT NULL,
+  `direction` enum('ltr','rtl') NOT NULL DEFAULT 'ltr',
+  `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
+  `is_default` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id_lang`),
+  UNIQUE KEY `uq_{prefix}languages_locale_code` (`locale_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
 CREATE TABLE `{prefix}abbr` (
   `id_abbr` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -17,10 +36,12 @@ CREATE TABLE `{prefix}abbr` (
 CREATE TABLE `{prefix}abbr_phrase` (
   `id_abbr_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_abbr` int(10) unsigned NOT NULL DEFAULT '0',
-  `id_lang` varchar(32) NOT NULL DEFAULT 'en-utf8',
-  `abbr_short` tinyblob NOT NULL,
-  `abbr_long` tinyblob NOT NULL,
-  PRIMARY KEY (`id_abbr_phrase`)
+  `id_lang` int(10) unsigned NOT NULL,
+  `abbr_short` tinytext NOT NULL,
+  `abbr_long` tinytext NOT NULL,
+  PRIMARY KEY (`id_abbr_phrase`),
+  KEY `idx_{prefix}abbr_phrase_lang` (`id_lang`),
+  CONSTRAINT `fk_{prefix}abbr_phrase_language` FOREIGN KEY (`id_lang`) REFERENCES `{prefix}languages` (`id_lang`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------

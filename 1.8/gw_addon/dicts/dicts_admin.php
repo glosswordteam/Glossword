@@ -149,6 +149,17 @@ class gw_addon_dicts_admin extends gw_addon
         /* Tree of topics */
         $arTopics = gw_create_tree_topics();
 
+        /* Default language: only active languages with a complete translation,
+           named in the interface locale */
+        $ar_dict_languages = [0 => $this->oL->m('1270')];
+        $sql_dict_languages = $this->oSqlQ->getQ('get-complete-languages');
+        if ($sql_dict_languages !== '') {
+            $ar_dict_languages += gw_admin_language_options(
+                $this->oDb->sqlExec($sql_dict_languages),
+                $this->oL->getLocale()
+            );
+        }
+
         /* */
         $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $oForm->get_header_quick_save());
 
@@ -190,7 +201,7 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '<tbody><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('default_lang') . ':' . $ar_req_msg['lang'] . '</td>' .
-                '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[lang]', $vars['lang'], '0', array_merge([$this->oL->m('1270')], $this->gw_this['vars']['ar_languages'])) . '</td>' .
+                '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[lang]', $vars['lang'], '0', $ar_dict_languages) . '</td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('visual_theme') . ':' . $ar_req_msg['visualtheme'] . '</td>' .
@@ -283,7 +294,8 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
             $str_form .= '<tr>' .
                 '<td class="td1">' . $this->oL->m('default_lang') . ':' . $ar_req_msg['lang'] . '</td>' .
-                '<td class="td2">' . $oForm->field('select', 'arPost[lang]', $vars['lang'], 0, array_merge([$this->oL->m('1270')], $this->gw_this['vars']['ar_languages'])) . '</td>' .
+                '<td class="td2">' . $oForm->field('select', 'arPost[lang]', $vars['lang'], 0, $ar_dict_languages)
+                . gw_admin_languages_edit_button($this->oSess->is('is-tvs')) . '</td>' .
                 '</tr>';
 
             /* Visual themes */

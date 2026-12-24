@@ -400,9 +400,14 @@ class gw_addon_users_admin extends gw_addon
 #		}
 #		$str_form .= '</td>'.
 #					'</tr>';
+        /* Interface language: only active languages, named in the interface locale */
+        $ar_active_languages = gw_admin_active_languages();
+        $ar_language_options = $ar_active_languages !== []
+            ? $ar_active_languages
+            : $this->gw_this['vars']['ar_languages'];
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $this->oL->m('lang') . ':</td>' .
-            '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[user_settings][locale_name]', $vars['user_settings']['locale_name'], 0, $this->gw_this['vars']['ar_languages']) . '</td>' .
+            '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[user_settings][locale_name]', $vars['user_settings']['locale_name'], 0, $ar_language_options) . gw_admin_languages_edit_button($this->oSess->is('is-tvs')) . '</td>' .
             '</tr>';
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT || $this->gw_this['vars'][GW_ACTION] == 'edit-own') {
             $str_form .= '<tr>' .
@@ -603,6 +608,15 @@ document.forms[\'vbform\'][\'submit1\'].click();
             $this->str .= '<p class="xu">' . $this->oL->m('reason_13') . '</p>';
             return;
         }
+
+        /* Apply the interface language saved in the target user profile */
+        $profile = $this->oSess->user_load_values($user_id);
+        gw_sync_profile_interface_locale(
+            $this->gw_this['vars'],
+            gw_filter_active_interface_languages($this->gw_this['vars']['ar_languages']),
+            $profile['user_settings']['locale_name'] ?? '',
+            $this->sys['locale_name']
+        );
 
         gwtk_header($this->sys['page_admin']);
     }

@@ -150,17 +150,19 @@ $tmp['ar_queries'] = [
 						ORDER BY g.id_group, g.int_sort
 					',
     'get-abbr-code'               => 'SELECT a.id_group, a.id_abbr, a.flag_code, b.abbr_short, b.abbr_long
-						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a, `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b
-						WHERE a.id_abbr = b.id_abbr
-						AND a.is_active = "1"
-						AND b.id_lang = "%s"
+						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a
+						JOIN `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b ON a.id_abbr = b.id_abbr
+						JOIN `' . $sys['tbl_prefix'] . 'languages` AS l ON l.id_lang = b.id_lang
+						WHERE a.is_active = "1"
+						AND l.locale_code = "%s"
 						%s
 					',
     'get-abbr-list'               => 'SELECT a.id_abbr, b.abbr_short, b.abbr_long
-						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a, `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b
-						WHERE a.id_abbr = b.id_abbr
-						AND a.is_active = "1"
-						AND b.id_lang = "%s"
+						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a
+						JOIN `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b ON a.id_abbr = b.id_abbr
+						JOIN `' . $sys['tbl_prefix'] . 'languages` AS l ON l.id_lang = b.id_lang
+						WHERE a.is_active = "1"
+						AND l.locale_code = "%s"
 						%s
 						ORDER BY a.id_group DESC, b.id_lang ASC, b.abbr_short
 					',
@@ -287,6 +289,22 @@ $tmp['ar_queries'] = [
 						WHERE d.is_active = "1"
 						AND date_created <= %s
 						ORDER BY d.lang, d.title
+					',
+    /* Languages that may be used for content: active */
+    'get-active-languages'        => 'SELECT l.id_lang, l.locale_code, l.lang_name, l.lang_native
+						FROM `' . gw_get_tbl_name('languages') . '` AS l
+						WHERE l.is_active = 1
+						ORDER BY l.lang_name, l.locale_code
+					',
+    /* Languages that may be used for content: active and fully translated */
+    'get-complete-languages'      => 'SELECT l.locale_code, l.lang_name, l.lang_native
+						FROM `' . gw_get_tbl_name('languages') . '` AS l
+						WHERE l.is_active = 1
+						AND (SELECT COUNT(*) FROM `' . gw_get_tbl_name('pid') . '`) > 0
+						AND (SELECT COUNT(*) FROM `' . gw_get_tbl_name('tvs') . '` AS tv
+							WHERE tv.id_lang = l.id_lang AND TRIM(tv.tv_value) <> "")
+							= (SELECT COUNT(*) FROM `' . gw_get_tbl_name('pid') . '`)
+						ORDER BY l.lang_name, l.locale_code
 					',
     /* XML sitemap: published terms of a dictionary */
     'get-sitemap-terms-info'      => 'SELECT COUNT(*) AS int_terms, MAX(date_modified) AS date_modified, MAX(date_created) AS date_created
@@ -448,7 +466,8 @@ $tmp['ar_queries'] = [
     'preview-abbr-select'         => 'SELECT JSON_OBJECTAGG(a.id_abbr, JSON_ARRAY(HEX(b.abbr_short), a.flag_code))
                          FROM `' . gw_get_tbl_name('abbr') . '` AS a
                          JOIN `' . gw_get_tbl_name('abbr_phrase') . '` AS b ON b.id_abbr = a.id_abbr
-                         WHERE a.is_active = "1" AND b.id_lang = "%s"
+                         JOIN `' . gw_get_tbl_name('languages') . '` AS l ON l.id_lang = b.id_lang
+                         WHERE a.is_active = "1" AND l.locale_code = "%s"
                     ',
     'cnt-term-with-preview-abbr' => 'SELECT term_count.n, (%s) AS preview_abbr
                         FROM (%s) AS term_count

@@ -726,6 +726,132 @@ function gw_admin_translation_badge(int $translated, int $total, string $decimal
 }
 
 /**
+ * Return a language name in the interface locale, with the native name when it differs.
+ *
+ * @param array  $language         Row with locale_code, lang_name and lang_native.
+ * @param string $interface_locale Interface locale code, for example ru-utf8.
+ * @return string
+ */
+function gw_admin_language_label(array $language, string $interface_locale): string
+{
+    $language_locale = static fn (string $code): string => preg_replace('/-(?:utf8|iso)\z/i', '', trim($code));
+    $interface = $language_locale($interface_locale);
+    $label = (string) ($language['lang_name'] ?? '');
+    if ($interface !== '' && extension_loaded('intl')) {
+        $locale = $language_locale((string) ($language['locale_code'] ?? ''));
+        // These Glossword codes omit the variant identified by the stored name.
+        $locale = match ($locale) {
+            'en' => 'en-US',
+            'zh' => 'zh-Hans',
+            default => $locale,
+        };
+        $primary = $locale === '' ? '' : (string) \Locale::getPrimaryLanguage($locale);
+        if ($primary !== '') {
+            $primary_name = (string) \Locale::getDisplayLanguage($primary, $interface);
+            // ICU returns the language code itself when it has no display name.
+            if ($primary_name !== '' && $primary_name !== $primary) {
+                $localized = (string) \Locale::getDisplayName($locale, $interface);
+                if ($localized !== '') {
+                    $label = $localized;
+                }
+            }
+        }
+    }
+    $native = (string) ($language['lang_native'] ?? '');
+    if ($native !== '' && mb_strtolower($native, 'UTF-8') !== mb_strtolower($label, 'UTF-8')) {
+        $label .= ' — ' . $native;
+    }
+
+    return mb_ucfirst($label, 'UTF-8');
+}
+
+/**
+ * Build select options for languages, named in the interface locale and sorted by name.
+ *
+ * @param array  $rows             Rows with locale_code, lang_name and lang_native.
+ * @param string $interface_locale Interface locale code, for example ru-utf8.
+ * @param string $key_field        Column used as the option value.
+ * @return array<string,string> Value => language name.
+ */
+function gw_admin_language_options(array $rows, string $interface_locale, string $key_field = 'locale_code'): array
+{
+    $options = [];
+    foreach ($rows as $row) {
+        $key = (string) ($row[$key_field] ?? '');
+        if ($key === '') {
+            continue;
+        }
+        $options[$key] = gw_admin_language_label($row, $interface_locale);
+    }
+    $interface = preg_replace('/-(?:utf8|iso)\z/i', '', trim($interface_locale));
+    $collator = ($interface !== '' && extension_loaded('intl')) ? \Collator::create($interface) : null;
+    uksort($options, static function ($left, $right) use ($options, $collator): int {
+        $order = $collator?->compare($options[$left], $options[$right]);
+        if (!is_int($order)) {
+            $order = strcasecmp($options[$left], $options[$right]);
+        }
+
+        return $order !== 0 ? $order : ($left <=> $right);
+    });
+
+    return $options;
+}
+
+/**
+ * Active interface languages named in the interface locale, keyed by locale code.
+ *
+ * @return array<string,string>
+ */
+function gw_admin_active_languages(): array
+{
+    global $oSqlQ, $oDb, $oL;
+
+    $sql = $oSqlQ->getQ('get-active-languages');
+    if ($sql === '') {
+        return [];
+    }
+
+    return gw_admin_language_options($oDb->sqlExec($sql), $oL->getLocale());
+}
+
+/**
+ * Active interface languages named in the interface locale, keyed by language id.
+ *
+ * @return array<int,string>
+ */
+function gw_admin_active_languages_by_id(): array
+{
+    global $oSqlQ, $oDb, $oL;
+
+    $sql = $oSqlQ->getQ('get-active-languages');
+    if ($sql === '') {
+        return [];
+    }
+
+    return gw_admin_language_options($oDb->sqlExec($sql), $oL->getLocale(), 'id_lang');
+}
+
+/**
+ * Render the shortcut to the interface languages editor, or a disabled button without permission.
+ *
+ * @param bool $is_allowed Whether the current user may edit language translations.
+ * @return string
+ */
+function gw_admin_languages_edit_button(bool $is_allowed): string
+{
+    global $oUrlBuilder, $oHtml, $oL;
+
+    if (!$is_allowed) {
+        return ' <span class="actions-third"><del>' . $oL->m('3_edit') . '</del></span>';
+    }
+
+    return ' <span class="actions-third">' . $oHtml->a(
+        $oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_LANGUAGES),
+        $oL->m('3_edit')
+    ) . '</span>';
+}
+
+/**
  * Get admin menu items available for current user permissions.
  *
  * The method reads active permissions from session, builds SQL condition

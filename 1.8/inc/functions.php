@@ -672,12 +672,13 @@ function gw_html_escape($value)
 
 
 /**
- * Reset the interface language to the default one when the selected locale is not installed.
+ * Reset the interface language to the default one when the selected locale is not available.
  *
- * Updates the `il`, `lang_enc` and `locale_name` request variables in place.
+ * Updates the `il`, `lang_enc` and `locale_name` request variables in place and
+ * removes the saved language cookie, if any.
  *
  * @param array $vars Request variables, usually `$gw_this['vars']`.
- * @param array $ar_languages Installed locales, as returned by gwtk::getLanguages().
+ * @param array $ar_languages Available locales, as returned by gwtk::getLanguages().
  * @param string $default_locale Default locale name, for example `en-utf8`.
  * @return void
  */
@@ -689,6 +690,103 @@ function gw_fix_interface_locale(array &$vars, array $ar_languages, $default_loc
     $vars[GW_LANG_I] = preg_replace('/-([a-z0-9])+$/', '', $default_locale);
     $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $default_locale);
     $vars['locale_name'] = $vars[GW_LANG_I] . '-' . $vars['lang_enc'];
+
+    gw_clear_saved_interface_locale($vars);
+}
+
+/**
+ * Remove the saved interface language cookies.
+ *
+ * @param array $vars Request variables, usually `$gw_this['vars']`.
+ * @return void
+ */
+function gw_clear_saved_interface_locale(array &$vars)
+{
+    global $sys, $gw_this;
+
+    gw_setcookie('gw_' . GW_LANG_I . $sys['token'], '', $sys['time_now'] - 2, $sys['server_dir']);
+    gw_setcookie('gw_is_save_' . GW_LANG_I . $sys['token'], 1, $sys['time_now'] - 2, $sys['server_dir']);
+    $gw_this['cookie']['gw_' . GW_LANG_I] = '';
+    $gw_this['cookie']['gw_is_save_' . GW_LANG_I] = '';
+    $vars['is']['save_' . GW_LANG_I] = 0;
+}
+
+/**
+ * Apply the interface language saved in the user profile.
+ *
+ * Uses the saved locale when it is active and saves it for the client. When the
+ * saved locale is no longer active, the client is reset to the default language
+ * without changing the saved profile value.
+ *
+ * @param array  $vars           Request variables, usually `$gw_this['vars']`.
+ * @param array  $ar_languages   Active locales, locale code => display name.
+ * @param mixed  $saved_locale   Locale code saved in the profile.
+ * @param string $default_locale Default locale name, for example `en-utf8`.
+ * @return void
+ */
+function gw_sync_profile_interface_locale(array &$vars, array $ar_languages, $saved_locale, $default_locale)
+{
+    global $sys, $gw_this;
+
+    $saved_locale = trim((string) $saved_locale);
+    if ($saved_locale === '') {
+        return;
+    }
+
+    if (isset($ar_languages[$saved_locale])) {
+        $vars[GW_LANG_I] = preg_replace('/-([a-z0-9])+$/', '', $saved_locale);
+        $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $saved_locale);
+        $vars['locale_name'] = $saved_locale;
+        gw_setcookie('gw_' . GW_LANG_I . $sys['token'], $vars[GW_LANG_I], $sys['time_now'] + $sys['time_sec_y'], $sys['server_dir']);
+        gw_setcookie('gw_is_save_' . GW_LANG_I . $sys['token'], 1, $sys['time_now'] + $sys['time_sec_y'], $sys['server_dir']);
+        $gw_this['cookie']['gw_' . GW_LANG_I] = $vars[GW_LANG_I];
+        $gw_this['cookie']['gw_is_save_' . GW_LANG_I] = 1;
+        $vars['is']['save_' . GW_LANG_I] = 1;
+        return;
+    }
+
+    /* The saved language is no longer active: reset the client to the default language */
+    $vars[GW_LANG_I] = preg_replace('/-([a-z0-9])+$/', '', $default_locale);
+    $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $default_locale);
+    $vars['locale_name'] = $default_locale;
+    gw_clear_saved_interface_locale($vars);
+}
+
+/**
+ * Keep only the active interface languages from the language registry.
+ *
+ * Locales that are missing from the registry or inactive are removed, keeping
+ * the input order. The input list is returned unchanged when the registry has
+ * no active languages, for example on a database error.
+ *
+ * @param array $ar_languages Installed locales, locale code => display name.
+ * @return array Active locales, locale code => display name.
+ */
+function gw_filter_active_interface_languages(array $ar_languages): array
+{
+    global $oSqlQ, $oDb;
+
+    if ($ar_languages === []) {
+        return [];
+    }
+
+    $sql = $oSqlQ->getQ('get-active-languages');
+    if ($sql === '') {
+        return $ar_languages;
+    }
+
+    $active = [];
+    foreach ($oDb->sqlExec($sql) as $language) {
+        $locale_code = (string) ($language['locale_code'] ?? '');
+        if ($locale_code !== '') {
+            $active[$locale_code] = true;
+        }
+    }
+    if ($active === []) {
+        return $ar_languages;
+    }
+
+    return array_intersect_key($ar_languages, $active);
 }
 
 /**

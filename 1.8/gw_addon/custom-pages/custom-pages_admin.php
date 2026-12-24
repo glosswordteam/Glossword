@@ -40,6 +40,16 @@ class gw_addon_custom_pages_admin extends gw_addon
     }
 
     /**
+     * Active interface languages named in the interface locale, keyed by locale code.
+     *
+     * @return array<string,string>
+     */
+    public function get_active_languages()
+    {
+        return gw_admin_active_languages();
+    }
+
+    /**
      * HTML-form for an action or a component
      */
     public function get_form($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
@@ -82,28 +92,28 @@ class gw_addon_custom_pages_admin extends gw_addon
         }
         /* */
         $oForm->setTag('select', 'class', 'input50');
-        /* */
-#		$fieldname = $this->component;
-        $fieldname = 'page';
-        $int_custom_pages = sizeof($vars['page']);
-
+        /* Page descriptions are shown only for active languages, named in the interface locale. */
+        $ar_active_languages = $this->get_active_languages();
+        if ($ar_active_languages !== []) {
+            $ar_page_rows = [];
+            foreach ((is_array($vars['page']) ? $vars['page'] : []) as $elK => $arV) {
+                $id_lang = (string) ($arV['id_lang'] ?? '');
+                if ($id_lang !== '' && !isset($ar_active_languages[$id_lang])) {
+                    continue;
+                }
+                $ar_page_rows[$elK] = $arV;
+            }
+            $vars['page'] = $ar_page_rows;
+        }
+        /* Newly created installations may not have the language registry yet. */
+        $ar_language_labels = $ar_active_languages !== []
+            ? $ar_active_languages
+            : $this->gw_this['vars']['ar_languages'];
         $str_form .= gw_get_form_title_nav($this->oL->m('1061'), $oForm->get_header_quick_save());
         foreach ($vars['page'] as $elK => $arV) {
-            $tmp['strBtnRemove'] = '';
-            $tmp['strBtnAdd'] = '<input type="submit" style="text-align:center;width:24px;height:24px" class="submitcancel" name="' .
-                'arControl[' . $fieldname . '][' . GW_A_ADD . '][' . $elK . '][0]" title="' .
-                $this->oL->m('3_add') . '" value="+"/>';
-            if ($int_custom_pages > 1) {
-                $tmp['strBtnRemove'] = '<input type="submit" style="text-align:center;width:24px;height:24px" class="submitdel" name="' .
-                    'arControl[' . $fieldname . '][' . GW_A_REMOVE . '][' . $elK . '][0]" title="' .
-                    $this->oL->m('1157') . '" value="&#215;"/>';
-            }
-            $tmp['strHtmlTB'] = $tmp['strBtnRemove'] . $tmp['strBtnAdd'];
-
+            $ar_language_label = $ar_language_labels[$arV['id_lang']] ?? (string) $arV['id_lang'];
             $str_form .= '<fieldset class="admform" style="direction:' . $this->sys['css_dir_numbers'] . '">';
-            $str_form .= '<legend>&#160;';
-            $str_form .= $tmp['strHtmlTB'];
-            $str_form .= '</legend>';
+            $str_form .= '<legend class="xt gray"><span dir="auto">' . gw_htmlspecialchars_ltgt($ar_language_label) . '</span></legend>';
             $str_form .= '<div style="direction:' . $this->sys['css_dir_text'] . '">';
 
             $str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -144,18 +154,6 @@ class gw_addon_custom_pages_admin extends gw_addon
                     'arPre[page][' . $elK . '][page_keywords]',
                     gw_fix_db_to_field($arV['page_keywords']),
                     $this->oFunc->getFormHeight($arV['page_keywords'])
-                ) . '</td>' .
-                '</tr>';
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('lang') . ':</td>' .
-                '<td class="' . $v_class_2 . '">' . $oForm->field(
-                    'select',
-                    'arPre[page][' . $elK . '][id_lang]',
-                    $arV['id_lang'],
-                    0,
-                    $this->gw_this['vars']['ar_languages'],
-                    '',
-                    'input50'
                 ) . '</td>' .
                 '</tr>';
             $str_form .= '</tbody></table>';

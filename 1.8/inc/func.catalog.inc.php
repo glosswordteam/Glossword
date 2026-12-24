@@ -395,30 +395,22 @@ function getDictSrch($language = '', $x = 1, $y = 99, $qStrOrder = '', $is_form_
 /**
  * Get the list of dictionaries
  *
- * @param    string $v:language   Language
- * @param    int $dict_nmax  links per category
- * @param    int $x  X
- * @param    int $y  Y
- * @param    string  $qStrOrder   Order type for SQL-query
+ * @param    int $dict_nmax  Links per category
  * @return   string  html-code
- * @global   int    $sys
- * @global   int    $gw_this
- * @global   int    $ar_theme
+ * @global   array  $sys
+ * @global   array  $gw_this
  */
-function getDictList($language = '', $dict_nmax = 5, $x = 1, $y = 99, $qStrOrder = '')
+function getDictList($dict_nmax = 5)
 {
-    global $sys, $gw_this, $ar_theme;
-    global $oHtml, $oFunc, $oSess, $oL;
+    global $sys, $gw_this;
+    global $oL;
 
     $str = '';
     $arSql =& $gw_this['ar_dict_list'];
-    $languagelist =& $gw_this['vars']['ar_languages'];
     if (sizeof($arSql) == 0) // no dictionaries
     {
         return '<strong>' . $oL->m('reason_4') . '</strong>';
     }
-    $cnt = 0;
-    $strGroupBy = 'tpname';
     foreach ($arSql as $arK => $arV) {
         switch ($sys['pages_link_mode']) {
             case GW_PAGE_LINK_NAME:
@@ -440,7 +432,6 @@ function getDictList($language = '', $dict_nmax = 5, $x = 1, $y = 99, $qStrOrder
     }
     // display catalog in web mode
     if (GW_IS_BROWSE_WEB) {
-        $page_index =& $sys['page_index'];
         $str = getCatalogTitle($ar, $arDictMap, 0, 1, $dict_nmax);
     }
     return $str;

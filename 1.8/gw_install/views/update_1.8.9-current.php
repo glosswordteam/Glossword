@@ -342,6 +342,298 @@ try {
             $fail($t->_(20124));
         }
     };
+    // 1.8.18: the interface language registry replaces locale codes in abbr_phrase.id_lang.
+    $languages_schema_ready = static function ($connection) use ($db, $run_query): bool {
+        $columns = ['id_lang', 'locale_code', 'lang_name', 'lang_native', 'region', 'direction', 'is_active'];
+        $placeholders = implode(', ', array_fill(0, count($columns), '?'));
+        $row = $run_query(
+            $connection,
+            'SELECT COUNT(*) AS n FROM information_schema.COLUMNS'
+            . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME IN (' . $placeholders . ')',
+            array_merge([$db->dbprefix('languages')], $columns)
+        )->row_array();
+        return (int) ($row['n'] ?? 0) === count($columns);
+    };
+    $apply_languages_schema = static function ($connection) use (
+        $db,
+        $table,
+        $languages_schema_ready,
+        $run_query,
+        $column_exists,
+        $fail,
+        $t
+    ): void {
+        $languages_table = $table('languages');
+        if (!$languages_schema_ready($connection)) {
+            $run_query(
+                $connection,
+                'CREATE TABLE IF NOT EXISTS ' . $languages_table . ' ('
+                . '`id_lang` int(10) unsigned NOT NULL AUTO_INCREMENT,'
+                . '`locale_code` varchar(35) NOT NULL,'
+                . '`lang_name` varchar(128) NOT NULL,'
+                . '`lang_native` varchar(128) DEFAULT NULL,'
+                . '`region` char(3) DEFAULT NULL,'
+                . "`direction` enum('ltr','rtl') NOT NULL DEFAULT 'ltr',"
+                . '`is_active` tinyint(1) unsigned NOT NULL DEFAULT 1,'
+                . '`is_default` tinyint(1) unsigned NOT NULL DEFAULT 0,'
+                . 'PRIMARY KEY (`id_lang`),'
+                . 'UNIQUE KEY `uq_' . $db->dbprefix('languages_locale_code') . '` (`locale_code`)'
+                . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4',
+                false,
+                false
+            );
+            if (!$languages_schema_ready($connection)) {
+                $fail($t->_(20117));
+            }
+        }
+        if (!$column_exists($connection, $languages_table, 'is_default')) {
+            $run_query(
+                $connection,
+                'ALTER TABLE ' . $languages_table
+                . ' ADD COLUMN `is_default` tinyint(1) unsigned NOT NULL DEFAULT 0',
+                false,
+                false
+            );
+        }
+
+        /* Locales shipped with the application. */
+        $shipped = [
+            'en-utf8' => ['English', 'American', 'US', 'ltr'],
+            'es-utf8' => ['Spanish', 'Español', 'ES', 'ltr'],
+            'ka-utf8' => ['Georgian', 'ქართული', 'GE', 'ltr'],
+            'lt-utf8' => ['Lithuanian', 'Lietuvių', 'LT', 'ltr'],
+            'ru-utf8' => ['Russian', 'Русский', 'RU', 'ltr'],
+        ];
+        $codes = [];
+        foreach (array_keys($shipped) as $code) {
+            $codes[$code] = true;
+        }
+        foreach (glob(__DIR__ . '/../../gw_locale/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            $code = basename($dir);
+            if (preg_match('/\A[a-z0-9_\-]{1,35}\z/i', $code)) {
+                $codes[$code] = true;
+            }
+        }
+        $default_locale = '';
+        $default_row = $run_query(
+            $connection,
+            'SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key = ?',
+            ['locale_name']
+        )->row_array();
+        if (!empty($default_row['settings_val'])) {
+            $default_locale = trim((string) $default_row['settings_val']);
+            $codes[$default_locale] = true;
+        }
+        /* Locale codes stored by the phrase tables before the migration. */
+        foreach (['abbr_phrase', 'topics_phrase', 'pages_phrase'] as $name) {
+            $quoted = $table($name);
+            $exists = $run_query(
+                $connection,
+                'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+                [$db->dbprefix($name)]
+            )->row_array();
+            if (!$exists) {
+                continue;
+            }
+            $type = strtolower((string) ($run_query(
+                $connection,
+                'SHOW COLUMNS FROM ' . $quoted . ' WHERE Field = ?',
+                ['id_lang']
+            )->row_array()['Type'] ?? ''));
+            if (!str_contains($type, 'char') && !str_contains($type, 'text')) {
+                continue;
+            }
+            $rows = $run_query($connection, 'SELECT DISTINCT `id_lang` FROM ' . $quoted)->result_array();
+            foreach ($rows as $row) {
+                $code = trim((string) ($row['id_lang'] ?? ''));
+                if ($code !== '') {
+                    $codes[$code] = true;
+                }
+            }
+        }
+        foreach (array_keys($codes) as $code) {
+            $exists = $run_query(
+                $connection,
+                'SELECT id_lang FROM ' . $languages_table . ' WHERE locale_code = ? LIMIT 1',
+                [$code]
+            )->row_array();
+            if ($exists) {
+                continue;
+            }
+            $meta = $shipped[$code] ?? [$code, null, null, 'ltr'];
+            $run_query(
+                $connection,
+                'INSERT INTO ' . $languages_table
+                . ' (locale_code, lang_name, lang_native, region, direction, is_active, is_default)'
+                . ' VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $code,
+                    $meta[0],
+                    $meta[1],
+                    $meta[2],
+                    $meta[3],
+                    isset($shipped[$code]) ? 1 : 0,
+                    $code === $default_locale ? 1 : 0,
+                ],
+                false
+            );
+        }
+        if ($default_locale !== '') {
+            $run_query(
+                $connection,
+                'UPDATE ' . $languages_table . ' SET is_active = 1, is_default = 1 WHERE locale_code = ?',
+                [$default_locale],
+                false
+            );
+        }
+    };
+    $abbr_phrase_lang_ready = static function ($connection) use ($db, $table, $run_query): bool {
+        $row = $run_query(
+            $connection,
+            'SHOW COLUMNS FROM ' . $table('abbr_phrase') . ' WHERE Field = ?',
+            ['id_lang']
+        )->row_array();
+        $type = strtolower((string) ($row['Type'] ?? ''));
+        if ($type === '' || str_contains($type, 'char') || str_contains($type, 'text')) {
+            return false;
+        }
+        $fk_name = 'fk_' . $db->dbprefix('abbr_phrase_language');
+        return (bool) $run_query(
+            $connection,
+            'SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()'
+            . ' AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?',
+            [$db->dbprefix('abbr_phrase'), $fk_name, 'FOREIGN KEY']
+        )->row_array();
+    };
+    $apply_abbr_phrase_lang_schema = static function ($connection) use (
+        $db,
+        $table,
+        $column_exists,
+        $languages_schema_ready,
+        $abbr_phrase_lang_ready,
+        $apply_languages_schema,
+        $ensure_innodb,
+        $run_query,
+        $fail,
+        $t
+    ): void {
+        if ($abbr_phrase_lang_ready($connection)) {
+            return;
+        }
+        $apply_languages_schema($connection);
+        if (!$languages_schema_ready($connection)) {
+            $fail($t->_(20117));
+        }
+        $ensure_innodb($connection, 'languages');
+        $ensure_innodb($connection, 'abbr_phrase');
+        $abbr_phrase = $table('abbr_phrase');
+        $row = $run_query(
+            $connection,
+            'SHOW COLUMNS FROM ' . $abbr_phrase . ' WHERE Field = ?',
+            ['id_lang']
+        )->row_array();
+        $type = strtolower((string) ($row['Type'] ?? ''));
+        if ($type === '' || str_contains($type, 'char') || str_contains($type, 'text')) {
+            if (!$column_exists($connection, $abbr_phrase, 'id_lang_new')) {
+                $run_query(
+                    $connection,
+                    'ALTER TABLE ' . $abbr_phrase
+                    . ' ADD COLUMN `id_lang_new` int(10) unsigned DEFAULT NULL AFTER `id_abbr`',
+                    false,
+                    false
+                );
+            }
+            $run_query(
+                $connection,
+                'UPDATE ' . $abbr_phrase . ' AS b JOIN ' . $table('languages') . ' AS l ON l.locale_code = b.id_lang'
+                . ' SET b.id_lang_new = l.id_lang WHERE b.id_lang_new IS NULL',
+                false,
+                false
+            );
+            $unmapped = $run_query(
+                $connection,
+                'SELECT COUNT(*) AS n FROM ' . $abbr_phrase . ' WHERE id_lang_new IS NULL'
+            )->row_array();
+            if ((int) ($unmapped['n'] ?? 0) > 0) {
+                $fail($t->_(20117));
+            }
+            $run_query(
+                $connection,
+                'ALTER TABLE ' . $abbr_phrase
+                . ' DROP COLUMN `id_lang`,'
+                . ' CHANGE COLUMN `id_lang_new` `id_lang` int(10) unsigned NOT NULL',
+                false,
+                false
+            );
+        }
+        $index_name = 'idx_' . $db->dbprefix('abbr_phrase_lang');
+        $fk_name = 'fk_' . $db->dbprefix('abbr_phrase_language');
+        $has_index = (bool) $run_query(
+            $connection,
+            'SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()'
+            . ' AND TABLE_NAME = ? AND INDEX_NAME = ?',
+            [$db->dbprefix('abbr_phrase'), $index_name]
+        )->row_array();
+        $has_fk = (bool) $run_query(
+            $connection,
+            'SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()'
+            . ' AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?',
+            [$db->dbprefix('abbr_phrase'), $fk_name, 'FOREIGN KEY']
+        )->row_array();
+        $alter = [];
+        if (!$has_index) {
+            $alter[] = 'ADD KEY `' . $index_name . '` (`id_lang`)';
+        }
+        if (!$has_fk) {
+            $alter[] = 'ADD CONSTRAINT `' . $fk_name . '` FOREIGN KEY (`id_lang`) REFERENCES '
+                . $table('languages') . ' (`id_lang`)';
+        }
+        if ($alter !== []) {
+            $run_query($connection, 'ALTER TABLE ' . $abbr_phrase . ' ' . implode(', ', $alter), false, false);
+        }
+        if (!$abbr_phrase_lang_ready($connection)) {
+            $fail($t->_(20117));
+        }
+    };
+    $abbr_phrase_text_ready = static function ($connection) use ($db, $run_query): bool {
+        $rows = $run_query(
+            $connection,
+            'SELECT COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMNS'
+            . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME IN (?, ?)',
+            [$db->dbprefix('abbr_phrase'), 'abbr_short', 'abbr_long']
+        )->result_array();
+        $types = [];
+        foreach ($rows as $row) {
+            $types[(string) ($row['COLUMN_NAME'] ?? '')] = strtolower((string) ($row['DATA_TYPE'] ?? ''));
+        }
+        $text_types = ['tinytext', 'text', 'mediumtext', 'longtext'];
+        return in_array($types['abbr_short'] ?? '', $text_types, true)
+            && in_array($types['abbr_long'] ?? '', $text_types, true);
+    };
+    // 1.8.18: abbreviation text columns are stored as text instead of binary blobs.
+    $apply_abbr_phrase_text_schema = static function ($connection) use (
+        $abbr_phrase_text_ready,
+        $ensure_innodb,
+        $table,
+        $run_query,
+        $fail,
+        $t
+    ): void {
+        if ($abbr_phrase_text_ready($connection)) {
+            return;
+        }
+        $ensure_innodb($connection, 'abbr_phrase');
+        $run_query(
+            $connection,
+            'ALTER TABLE ' . $table('abbr_phrase')
+            . ' MODIFY `abbr_short` tinytext NOT NULL, MODIFY `abbr_long` tinytext NOT NULL',
+            false,
+            false
+        );
+        if (!$abbr_phrase_text_ready($connection)) {
+            $fail($t->_(20117));
+        }
+    };
     $pages_schema_ready = static function ($connection) use ($table, $column_exists) {
         $pages_table = $table('pages');
         return $column_exists($connection, $pages_table, 'page_handler')
@@ -584,11 +876,16 @@ try {
         $pages_schema_ready,
         $counter_columns,
         $db,
-        $run_query
+        $run_query,
+        $languages_schema_ready,
+        $abbr_phrase_lang_ready,
+        $abbr_phrase_text_ready
     ): bool {
         if ($password_column($connection) < 255 || !$has_abbr_flag_column($connection)
             || !$has_captcha_token_column($connection) || !$pages_schema_ready($connection)
-            || !$column_exists($connection, $table('virtual_keyboard'), 'is_index_page')) {
+            || !$column_exists($connection, $table('virtual_keyboard'), 'is_index_page')
+            || !$languages_schema_ready($connection) || !$abbr_phrase_lang_ready($connection)
+            || !$abbr_phrase_text_ready($connection)) {
             return false;
         }
         foreach ($counter_columns as [$name, $column]) {
@@ -609,6 +906,8 @@ try {
         $apply_captcha_schema,
         $apply_pages_schema,
         $apply_vkbd_schema,
+        $apply_abbr_phrase_lang_schema,
+        $apply_abbr_phrase_text_schema,
         $fail,
         $t
     ) {
@@ -630,6 +929,8 @@ try {
         $apply_captcha_schema($connection);
         $apply_pages_schema($connection);
         $apply_vkbd_schema($connection);
+        $apply_abbr_phrase_lang_schema($connection);
+        $apply_abbr_phrase_text_schema($connection);
     };
     $tvs_menu_ready = static function () use ($query, $table): bool {
         $row = $query(
@@ -740,6 +1041,1095 @@ try {
             );
         }
     };
+    // 1.8.18: parts of speech with labels in the languages shipped with the application.
+    $parts_of_speech = [
+        'adv.' => [
+            'en-utf8' => ['adv.', 'adverb'],
+            'ru-utf8' => ['нареч.', 'наречие'],
+            'es-utf8' => ['adv.', 'adverbio'],
+            'ka-utf8' => ['ზმნიზ.', 'ზმნიზედა'],
+            'lt-utf8' => ['prv.', 'prieveiksmis'],
+        ],
+        'adj.' => [
+            'en-utf8' => ['adj.', 'adjective'],
+            'ru-utf8' => ['прил.', 'имя прилагательное'],
+            'es-utf8' => ['adj.', 'adjetivo'],
+            'ka-utf8' => ['ზედს.', 'ზედსართავი სახელი'],
+            'lt-utf8' => ['bdv.', 'būdvardis'],
+        ],
+        'conj.' => [
+            'en-utf8' => ['conj.', 'conjunction'],
+            'ru-utf8' => ['союз', 'союз (часть речи)'],
+            'es-utf8' => ['conj.', 'conjunción'],
+            'ka-utf8' => ['კავშ.', 'კავშირი'],
+            'lt-utf8' => ['jng.', 'jungtukas'],
+        ],
+        'suff.' => [
+            'en-utf8' => ['suff.', 'suffix'],
+            'ru-utf8' => ['суф.', 'суффикс'],
+            'es-utf8' => ['suf.', 'sufijo'],
+            'ka-utf8' => ['ბოლოს.', 'ბოლოსართი'],
+            'lt-utf8' => ['pries.', 'priesaga'],
+        ],
+        'n.' => [
+            'en-utf8' => ['n.', 'noun'],
+            'ru-utf8' => ['сущ.', 'имя существительное'],
+            'es-utf8' => ['n.', 'nombre'],
+            'ka-utf8' => ['არს.', 'არსებითი სახელი'],
+            'lt-utf8' => ['dkt.', 'daiktavardis'],
+        ],
+        'num.' => [
+            'en-utf8' => ['num.', 'numeral'],
+            'ru-utf8' => ['числ.', 'числительное'],
+            'es-utf8' => ['num.', 'numeral'],
+            'ka-utf8' => ['რიცხვ.', 'რიცხვითი სახელი'],
+            'lt-utf8' => ['sktv.', 'skaitvardis'],
+        ],
+        'v.refl.' => [
+            'en-utf8' => ['v.refl.', 'reflexive verb'],
+            'ru-utf8' => ['возвр.', 'возвратный глагол'],
+            'es-utf8' => ['v.refl.', 'verbo reflexivo'],
+            'ka-utf8' => ['უკუქც. ზმნ.', 'უკუქცევითი ზმნა'],
+            'lt-utf8' => ['sangr. vksm.', 'sangrąžinis veiksmažodis'],
+        ],
+        'v.tr.' => [
+            'en-utf8' => ['v.tr.', 'transitive verb'],
+            'ru-utf8' => ['перех.', 'переходный глагол'],
+            'es-utf8' => ['v.tr.', 'verbo transitivo'],
+            'ka-utf8' => ['გარდამ. ზმნ.', 'გარდამავალი ზმნა'],
+            'lt-utf8' => ['per. vksm.', 'pereinamasis veiksmažodis'],
+        ],
+        'v.aux.' => [
+            'en-utf8' => ['v.aux.', 'auxiliary verb'],
+            'ru-utf8' => ['вспом.', 'вспомогательный глагол'],
+            'es-utf8' => ['v.aux.', 'verbo auxiliar'],
+            'ka-utf8' => ['დამხმ. ზმნ.', 'დამხმარე ზმნა'],
+            'lt-utf8' => ['pagalb. vksm.', 'pagalbinis veiksmažodis'],
+        ],
+        'infin.' => [
+            'en-utf8' => ['infin.', 'infinitive'],
+            'ru-utf8' => ['инф.', 'инфинитив, неопределенная форма глагола'],
+            'es-utf8' => ['inf.', 'infinitivo'],
+            'ka-utf8' => ['ინფ.', 'ინფინიტივი'],
+            'lt-utf8' => ['bendr.', 'bendratis'],
+        ],
+        'part.' => [
+            'en-utf8' => ['part.', 'participle'],
+            'ru-utf8' => ['прич.', 'причастие; деепричастие'],
+            'es-utf8' => ['part.', 'participio'],
+            'ka-utf8' => ['მიმღეობ.', 'მიმღეობითი'],
+            'lt-utf8' => ['dalyv.', 'dalyvis'],
+        ],
+        'interj.' => [
+            'en-utf8' => ['interj.', 'interjection'],
+            'ru-utf8' => ['межд.', 'междометие'],
+            'es-utf8' => ['interj.', 'interjección'],
+            'ka-utf8' => ['შორისდ.', 'შორისდებული'],
+            'lt-utf8' => ['jaust.', 'jaustukas'],
+        ],
+        'prep.' => [
+            'en-utf8' => ['prep.', 'preposition'],
+            'ru-utf8' => ['предл.', 'предлог'],
+            'es-utf8' => ['prep.', 'preposición'],
+            'ka-utf8' => ['წინდ.', 'წინდებული'],
+            'lt-utf8' => ['prl.', 'prielinksnis'],
+        ],
+        'pref.' => [
+            'en-utf8' => ['pref.', 'prefix'],
+            'ru-utf8' => ['прист.', 'приставка'],
+            'es-utf8' => ['pref.', 'prefijo'],
+            'ka-utf8' => ['თავს.', 'თავსართი'],
+            'lt-utf8' => ['priešd.', 'priešdėlis'],
+        ],
+        'rel.pron.' => [
+            'en-utf8' => ['rel.pron.', 'relative pronoun'],
+            'ru-utf8' => ['относит.', 'относительное местоимение, относительное наречие'],
+            'es-utf8' => ['pron.rel.', 'pronombre relativo'],
+            'ka-utf8' => ['მიმართ. ნაცვ.', 'მიმართებითი ნაცვალსახელი'],
+            'lt-utf8' => ['sant. įv.', 'santykinis įvardis'],
+        ],
+        'pron.' => [
+            'en-utf8' => ['pron.', 'pronoun'],
+            'ru-utf8' => ['мест.', 'местоимение'],
+            'es-utf8' => ['pron.', 'pronombre'],
+            'ka-utf8' => ['ნაცვ.', 'ნაცვალსახელი'],
+            'lt-utf8' => ['įv.', 'įvardis'],
+        ],
+        'v.' => [
+            'en-utf8' => ['v.', 'verb'],
+            'ru-utf8' => ['гл.', 'глагол'],
+            'es-utf8' => ['v.', 'verbo'],
+            'ka-utf8' => ['ზმნ.', 'ზმნა'],
+            'lt-utf8' => ['vksm.', 'veiksmažodis'],
+        ],
+        'v.intr.' => [
+            'en-utf8' => ['v.intr.', 'intransitive verb'],
+            'ru-utf8' => ['неперех.', 'непереходный глагол'],
+            'es-utf8' => ['v.intr.', 'verbo intransitivo'],
+            'ka-utf8' => ['გარდაუვ. ზმნ.', 'გარდაუვალი ზმნა'],
+            'lt-utf8' => ['neper. vksm.', 'nepereinamasis veiksmažodis'],
+        ],
+        'v.impers.' => [
+            'en-utf8' => ['v.impers.', 'impersonal verb'],
+            'ru-utf8' => ['безл.', 'безличный глагол'],
+            'es-utf8' => ['v.impers.', 'verbo impersonal'],
+            'ka-utf8' => ['უპირო ზმნ.', 'უპირო ზმნა'],
+            'lt-utf8' => ['beasm. vksm.', 'beasmenis veiksmažodis'],
+        ],
+        'art.' => [
+            'en-utf8' => ['art.', 'article'],
+            'ru-utf8' => ['арт.', 'артикль'],
+            'es-utf8' => ['art.', 'artículo'],
+            'ka-utf8' => ['არტ.', 'არტიკლი'],
+            'lt-utf8' => ['art.', 'artikelis'],
+        ],
+        'm.' => [
+            'en-utf8' => ['m.', 'masculine'],
+            'ru-utf8' => ['муж.', 'мужской род'],
+            'es-utf8' => ['m.', 'masculino'],
+            'ka-utf8' => ['მამრ.', 'მამრობითი'],
+            'lt-utf8' => ['vyr. g.', 'vyriškoji giminė'],
+        ],
+        'f.' => [
+            'en-utf8' => ['f.', 'feminine'],
+            'ru-utf8' => ['жен.', 'женский род'],
+            'es-utf8' => ['f.', 'femenino'],
+            'ka-utf8' => ['მდედრ.', 'მდედრობითი'],
+            'lt-utf8' => ['mot. g.', 'moteriškoji giminė'],
+        ],
+        'neut.' => [
+            'en-utf8' => ['neut.', 'neuter'],
+            'ru-utf8' => ['ср.', 'средний род'],
+            'es-utf8' => ['neut.', 'neutro'],
+            'ka-utf8' => ['საშ.', 'საშუალო'],
+            'lt-utf8' => ['bev. g.', 'bevardė giminė'],
+        ],
+        'sing.' => [
+            'en-utf8' => ['sing.', 'singular'],
+            'ru-utf8' => ['ед.', 'единственное число'],
+            'es-utf8' => ['sing.', 'singular'],
+            'ka-utf8' => ['მხოლ.', 'მხოლოობითი'],
+            'lt-utf8' => ['vns.', 'vienaskaita'],
+        ],
+        'pl.' => [
+            'en-utf8' => ['pl.', 'plural'],
+            'ru-utf8' => ['мн.', 'множественное число'],
+            'es-utf8' => ['pl.', 'plural'],
+            'ka-utf8' => ['მრავლ.', 'მრავლობითი'],
+            'lt-utf8' => ['dgs.', 'daugiskaita'],
+        ],
+        'imper.' => [
+            'en-utf8' => ['imper.', 'imperative'],
+            'ru-utf8' => ['повел.', 'повелительное наклонение'],
+            'es-utf8' => ['imper.', 'imperativo'],
+            'ka-utf8' => ['ბრძან.', 'ბრძანებითი'],
+            'lt-utf8' => ['liep. nuos.', 'liepiamoji nuosaka'],
+        ],
+        'ger.' => [
+            'en-utf8' => ['ger.', 'gerund'],
+            'ru-utf8' => ['гер.', 'герундий'],
+            'es-utf8' => ['ger.', 'gerundio'],
+            'ka-utf8' => ['გერუნდ.', 'გერუნდი'],
+            'lt-utf8' => ['gerund.', 'gerundijus'],
+        ],
+        'comp.' => [
+            'en-utf8' => ['comp.', 'comparative'],
+            'ru-utf8' => ['сравн.', 'сравнительная степень'],
+            'es-utf8' => ['comp.', 'comparativo'],
+            'ka-utf8' => ['შედარ.', 'შედარებითი'],
+            'lt-utf8' => ['aukšt. l.', 'aukštesnysis laipsnis'],
+        ],
+        'superl.' => [
+            'en-utf8' => ['superl.', 'superlative'],
+            'ru-utf8' => ['прев.', 'превосходная степень'],
+            'es-utf8' => ['superl.', 'superlativo'],
+            'ka-utf8' => ['აღმატ.', 'აღმატებითი'],
+            'lt-utf8' => ['aukšč. l.', 'aukščiausiasis laipsnis'],
+        ],
+        'abbr.' => [
+            'en-utf8' => ['abbr.', 'abbreviation'],
+            'ru-utf8' => ['сокр.', 'сокращение'],
+            'es-utf8' => ['abbr.', 'abreviatura'],
+            'ka-utf8' => ['აბრევ.', 'აბრევიატურა'],
+            'lt-utf8' => ['santr.', 'santrumpa'],
+        ],
+        'dim.' => [
+            'en-utf8' => ['dim.', 'diminutive'],
+            'ru-utf8' => ['уменьш.', 'уменьшительная форма'],
+            'es-utf8' => ['dim.', 'diminutivo'],
+            'ka-utf8' => ['კნინ.', 'კნინობითი'],
+            'lt-utf8' => ['mal.', 'malybinis žodis'],
+        ],
+        'indecl.' => [
+            'en-utf8' => ['indecl.', 'indeclinable'],
+            'ru-utf8' => ['нескл.', 'несклоняемое'],
+            'es-utf8' => ['indecl.', 'indeclinable'],
+            'ka-utf8' => ['უცვლ.', 'უცვლელი'],
+            'lt-utf8' => ['nekait.', 'nekaitomas'],
+        ],
+        'poss.' => [
+            'en-utf8' => ['poss.', 'possessive'],
+            'ru-utf8' => ['притяж.', 'притяжательное местоимение'],
+            'es-utf8' => ['poss.', 'posesivo'],
+            'ka-utf8' => ['კუთვნ. ნაცვ.', 'კუთვნილებითი ნაცვალსახელი'],
+            'lt-utf8' => ['sav. įv.', 'savybinis įvardis'],
+        ],
+        'subj.' => [
+            'en-utf8' => ['subj.', 'subjunctive'],
+            'ru-utf8' => ['сослаг.', 'сослагательное наклонение'],
+            'es-utf8' => ['subj.', 'subjuntivo'],
+            'ka-utf8' => ['ქვემდებ. კილო', 'ქვემდებარებითი კილო'],
+            'lt-utf8' => ['tar. nuos.', 'tariamoji nuosaka'],
+        ],
+    ];
+    $parts_of_speech_state = static function () use ($query, $table): array {
+        $languages = [];
+        foreach (['en-utf8', 'ru-utf8', 'es-utf8', 'ka-utf8', 'lt-utf8'] as $locale_code) {
+            $row = $query(
+                'SELECT id_lang FROM ' . $table('languages') . ' WHERE locale_code = ? LIMIT 1',
+                [$locale_code]
+            )->row_array();
+            if (!empty($row['id_lang'])) {
+                $languages[$locale_code] = (int) $row['id_lang'];
+            }
+        }
+        $by_english = [];
+        $has = [];
+        if (!empty($languages['en-utf8'])) {
+            foreach ($query(
+                'SELECT a.id_abbr, b.id_lang, LOWER(TRIM(b.abbr_short)) AS abbr_short'
+                . ' FROM ' . $table('abbr') . ' AS a'
+                . ' JOIN ' . $table('abbr_phrase') . ' AS b ON b.id_abbr = a.id_abbr'
+                . ' WHERE a.id_group = 1'
+            )->result_array() as $row) {
+                $id_abbr = (int) $row['id_abbr'];
+                $has[$id_abbr][(int) $row['id_lang']] = true;
+                if ((int) $row['id_lang'] === $languages['en-utf8']) {
+                    $by_english[strtolower(trim((string) $row['abbr_short']))] = $id_abbr;
+                }
+            }
+        }
+        return [$languages, $by_english, $has];
+    };
+    $parts_of_speech_ready = static function () use ($parts_of_speech, $parts_of_speech_state): bool {
+        [$languages, $by_english, $has] = $parts_of_speech_state();
+        if (empty($languages['en-utf8'])) {
+            return false;
+        }
+        foreach (array_keys($parts_of_speech) as $english_short) {
+            $id_abbr = $by_english[strtolower($english_short)] ?? 0;
+            if ($id_abbr < 1) {
+                return false;
+            }
+            foreach ($languages as $locale_code => $id_lang) {
+                if (!isset($has[$id_abbr][$id_lang])) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    };
+    $apply_parts_of_speech = static function () use (
+        $query,
+        $table,
+        $db,
+        $parts_of_speech,
+        $parts_of_speech_state,
+        $parts_of_speech_ready,
+        $fail,
+        $t
+    ): void {
+        if ($parts_of_speech_ready()) {
+            return;
+        }
+        [$languages, $by_english, $has] = $parts_of_speech_state();
+        if (empty($languages['en-utf8'])) {
+            $fail($t->_(20117));
+        }
+        foreach ($parts_of_speech as $english_short => $translations) {
+            $key = strtolower($english_short);
+            $id_abbr = $by_english[$key] ?? 0;
+            if ($id_abbr < 1) {
+                $query(
+                    'INSERT INTO ' . $table('abbr')
+                    . " (`is_active`, `id_dict`, `id_group`, `flag_code`) VALUES (1, 0, 1, '')",
+                    false,
+                    false
+                );
+                $id_abbr = (int) $db->insert_id();
+                if ($id_abbr < 1) {
+                    $fail($t->_(20117));
+                }
+                $by_english[$key] = $id_abbr;
+                $has[$id_abbr] = [];
+            }
+            foreach ($languages as $locale_code => $id_lang) {
+                if (isset($has[$id_abbr][$id_lang])) {
+                    continue;
+                }
+                $pair = $translations[$locale_code] ?? null;
+                if (!is_array($pair)) {
+                    continue;
+                }
+                $query(
+                    'INSERT INTO ' . $table('abbr_phrase')
+                    . ' (`id_abbr`, `id_lang`, `abbr_short`, `abbr_long`) VALUES (?, ?, ?, ?)',
+                    [$id_abbr, $id_lang, $pair[0], $pair[1]],
+                    false
+                );
+                $has[$id_abbr][$id_lang] = true;
+            }
+        }
+        if (!$parts_of_speech_ready()) {
+            $fail($t->_(20117));
+        }
+    };
+    // 1.8.18: Lithuanian and Georgian labels for the bundled abbreviations.
+    $abbreviation_translations = [
+        2 => [
+            'lt-utf8' => ['anat.', 'anatomija'],
+            'ka-utf8' => ['ანატ.', 'ანატომია'],
+        ],
+        3 => [
+            'lt-utf8' => ['archit.', 'architektūra'],
+            'ka-utf8' => ['არქიტ.', 'არქიტექტურა'],
+        ],
+        4 => [
+            'lt-utf8' => ['archeol.', 'archeologija'],
+            'ka-utf8' => ['არქეოლ.', 'არქეოლოგია'],
+        ],
+        5 => [
+            'lt-utf8' => ['astron.', 'astronomija'],
+            'ka-utf8' => ['ასტრონ.', 'ასტრონომია'],
+        ],
+        6 => [
+            'lt-utf8' => ['bot.', 'botanika'],
+            'ka-utf8' => ['ბოტ.', 'ბოტანიკა'],
+        ],
+        8 => [
+            'lt-utf8' => ['paž.', 'pažodžiui'],
+            'ka-utf8' => ['სიტყვ.', 'სიტყვასიტყვით'],
+        ],
+        10 => [
+            'lt-utf8' => ['kar.', 'kariuomenė'],
+            'ka-utf8' => ['სამხ.', 'სამხედრო საქმე'],
+        ],
+        11 => [
+            'lt-utf8' => ['geogr.', 'geografija'],
+            'ka-utf8' => ['გეოგრ.', 'გეოგრაფია'],
+        ],
+        14 => [
+            'lt-utf8' => ['vns.', 'vienaskaita'],
+            'ka-utf8' => ['მხოლ.', 'მხოლოობითი'],
+        ],
+        15 => [
+            'lt-utf8' => ['mot. g.', 'moteriškoji giminė'],
+            'ka-utf8' => ['მდედრ.', 'მდედრობითი'],
+        ],
+        17 => [
+            'lt-utf8' => ['zool.', 'zoologija'],
+            'ka-utf8' => ['ზოოლ.', 'ზოოლოგია'],
+        ],
+        20 => [
+            'lt-utf8' => ['istor.', 'istorija'],
+            'ka-utf8' => ['ისტ.', 'ისტორია'],
+        ],
+        22 => [
+            'lt-utf8' => ['lingv.', 'kalbotyra'],
+            'ka-utf8' => ['ენათმ.', 'ენათმეცნიერება'],
+        ],
+        25 => [
+            'lt-utf8' => ['vyr. g.', 'vyriškoji giminė'],
+            'ka-utf8' => ['მამრ.', 'მამრობითი'],
+        ],
+        26 => [
+            'lt-utf8' => ['mat.', 'matematika'],
+            'ka-utf8' => ['მათემ.', 'მათემატიკა'],
+        ],
+        27 => [
+            'lt-utf8' => ['med.', 'medicina'],
+            'ka-utf8' => ['მედ.', 'მედიცინა'],
+        ],
+        29 => [
+            'lt-utf8' => ['dgs.', 'daugiskaita'],
+            'ka-utf8' => ['მრავლ.', 'მრავლობითი'],
+        ],
+        31 => [
+            'lt-utf8' => ['muz.', 'muzika'],
+            'ka-utf8' => ['მუს.', 'მუსიკა'],
+        ],
+        33 => [
+            'lt-utf8' => ['liaud.', 'liaudies, ne techninis'],
+            'ka-utf8' => ['ხალხ.', 'ხალხური, არატექნიკური'],
+        ],
+        35 => [
+            'lt-utf8' => ['prk.', 'perkeltine prasme'],
+            'ka-utf8' => ['გადატ.', 'გადატანითი მნიშვნელობით'],
+        ],
+        40 => [
+            'lt-utf8' => ['šnek.', 'šnekamasis žodis arba posakis'],
+            'ka-utf8' => ['სასაუბ.', 'სასაუბრო სიტყვა ან გამოთქმა'],
+        ],
+        41 => [
+            'lt-utf8' => ['plat.', 'paplitusi, netiksli reikšmė'],
+            'ka-utf8' => ['გავრც.', 'გავრცელებული, არაზუსტი მნიშვნელობით'],
+        ],
+        42 => [
+            'lt-utf8' => ['ret.', 'retai vartojamas žodis ar terminas'],
+            'ka-utf8' => ['იშვ.', 'იშვიათად ხმარებული სიტყვა ან ტერმინი'],
+        ],
+        43 => [
+            'lt-utf8' => ['relig.', 'religija'],
+            'ka-utf8' => ['რელიგ.', 'რელიგია'],
+        ],
+        44 => [
+            'lt-utf8' => ['santr.', 'santrumpa'],
+            'ka-utf8' => ['აბრევ.', 'აბრევიატურა'],
+        ],
+        46 => [
+            'lt-utf8' => ['sport.', 'sportas'],
+            'ka-utf8' => ['სპორტ.', 'სპორტი'],
+        ],
+        49 => [
+            'lt-utf8' => ['tech.', 'technika'],
+            'ka-utf8' => ['ტექ.', 'ტექნიკური'],
+        ],
+        50 => [
+            'lt-utf8' => ['arch.', 'archaiškas žodis arba posakis'],
+            'ka-utf8' => ['მოძვ.', 'მოძველებული სიტყვა ან გამოთქმა'],
+        ],
+        51 => [
+            'lt-utf8' => ['fiz.', 'fizika'],
+            'ka-utf8' => ['ფიზ.', 'ფიზიკა'],
+        ],
+        52 => [
+            'lt-utf8' => ['fiziol.', 'fiziologija'],
+            'ka-utf8' => ['ფიზიოლ.', 'ფიზიოლოგია'],
+        ],
+        54 => [
+            'lt-utf8' => ['chem.', 'chemija'],
+            'ka-utf8' => ['ქიმ.', 'ქიმია'],
+        ],
+        55 => [
+            'lt-utf8' => ['bažn.', 'bažnytinis'],
+            'ka-utf8' => ['ეკლ.', 'საეკლესიო'],
+        ],
+        58 => [
+            'lt-utf8' => ['jur.', 'teisinis'],
+            'ka-utf8' => ['იურ.', 'იურიდიული'],
+        ],
+        59 => [
+            'lt-utf8' => ['antrop.', 'antropologija'],
+            'ka-utf8' => ['ანთროპ.', 'ანთროპოლოგია'],
+        ],
+        60 => [
+            'lt-utf8' => ['aeron.', 'aeronautika'],
+            'ka-utf8' => ['აერონ.', 'აერონავტიკა'],
+        ],
+        61 => [
+            'lt-utf8' => ['asir.', 'asirų'],
+            'ka-utf8' => ['ასირ.', 'ასირიული'],
+        ],
+        62 => [
+            'lt-utf8' => ['astrol.', 'astrologija'],
+            'ka-utf8' => ['ასტროლ.', 'ასტროლოგია'],
+        ],
+        63 => [
+            'lt-utf8' => ['kosm.', 'kosmonautika'],
+            'ka-utf8' => ['კოსმ.', 'კოსმონავტიკა'],
+        ],
+        64 => [
+            'lt-utf8' => ['bibliogr.', 'bibliografija'],
+            'ka-utf8' => ['ბიბლიოგრ.', 'ბიბლიოგრაფია'],
+        ],
+        65 => [
+            'lt-utf8' => ['biochem.', 'biochemija'],
+            'ka-utf8' => ['ბიოქიმ.', 'ბიოქიმია'],
+        ],
+        66 => [
+            'lt-utf8' => ['biol.', 'biologija'],
+            'ka-utf8' => ['ბიოლ.', 'ბიოლოგია'],
+        ],
+        67 => [
+            'lt-utf8' => ['kin.', 'kinematografija'],
+            'ka-utf8' => ['კინემ.', 'კინემატოგრაფია'],
+        ],
+        68 => [
+            'lt-utf8' => ['kriminol.', 'kriminologija'],
+            'ka-utf8' => ['კრიმინოლ.', 'კრიმინოლოგია'],
+        ],
+        70 => [
+            'lt-utf8' => ['demogr.', 'demografija'],
+            'ka-utf8' => ['დემოგრ.', 'დემოგრაფია'],
+        ],
+        71 => [
+            'lt-utf8' => ['ekol.', 'ekologija'],
+            'ka-utf8' => ['ეკოლ.', 'ეკოლოგია'],
+        ],
+        72 => [
+            'lt-utf8' => ['ekon.', 'ekonomika'],
+            'ka-utf8' => ['ეკონ.', 'ეკონომიკა'],
+        ],
+        73 => [
+            'lt-utf8' => ['entomol.', 'entomologija'],
+            'ka-utf8' => ['ენტომოლ.', 'ენტომოლოგია'],
+        ],
+        74 => [
+            'lt-utf8' => ['geol.', 'geologija'],
+            'ka-utf8' => ['გეოლ.', 'გეოლოგია'],
+        ],
+        75 => [
+            'lt-utf8' => ['geom.', 'geometrija'],
+            'ka-utf8' => ['გეომ.', 'გეომეტრია'],
+        ],
+        76 => [
+            'lt-utf8' => ['hindust.', 'hindustanų'],
+            'ka-utf8' => ['ჰინდ.', 'ჰინდუსტანი'],
+        ],
+        78 => [
+            'lt-utf8' => ['skiem.', 'skiemuo'],
+            'ka-utf8' => ['მარცვ.', 'მარცვალი'],
+        ],
+        81 => [
+            'lt-utf8' => ['liep. nuos.', 'liepiamoji nuosaka'],
+            'ka-utf8' => ['ბრძან.', 'ბრძანებითი'],
+        ],
+        83 => [
+            'lt-utf8' => ['perf.', 'perfektas'],
+            'ka-utf8' => ['პერფ.', 'პერფექტი'],
+        ],
+        85 => [
+            'lt-utf8' => ['veter.', 'veterinarija'],
+            'ka-utf8' => ['ვეტ.', 'ვეტერინარია'],
+        ],
+        88 => [
+            'lt-utf8' => ['mitol.', 'mitologija'],
+            'ka-utf8' => ['მითოლ.', 'მითოლოგია'],
+        ],
+        89 => [
+            'lt-utf8' => ['parl.', 'parlamento'],
+            'ka-utf8' => ['პარლ.', 'საპარლამენტო'],
+        ],
+        90 => [
+            'lt-utf8' => ['patol.', 'patologija'],
+            'ka-utf8' => ['პათოლ.', 'პათოლოგია'],
+        ],
+        91 => [
+            'lt-utf8' => ['farm.', 'farmacija, farmakologija'],
+            'ka-utf8' => ['ფარმ.', 'ფარმაცია, ფარმაკოლოგია'],
+        ],
+        92 => [
+            'lt-utf8' => ['finik.', 'finikiečių'],
+            'ka-utf8' => ['ფინიკ.', 'ფინიკიური'],
+        ],
+        93 => [
+            'lt-utf8' => ['polit.', 'politika'],
+            'ka-utf8' => ['პოლიტ.', 'პოლიტიკა'],
+        ],
+        95 => [
+            'lt-utf8' => ['sociol.', 'sociologija'],
+            'ka-utf8' => ['სოციოლ.', 'სოციოლოგია'],
+        ],
+        96 => [
+            'lt-utf8' => ['telekom.', 'telekomunikacija'],
+            'ka-utf8' => ['ტელეკომ.', 'ტელეკომუნიკაცია'],
+        ],
+        97 => [
+            'lt-utf8' => ['teatr.', 'teatras'],
+            'ka-utf8' => ['თეატრ.', 'თეატრალური'],
+        ],
+        99 => [
+            'lt-utf8' => ['žarg.', 'žargonas, slengas'],
+            'ka-utf8' => ['ჟარგ.', 'ჟარგონი, სლენგი'],
+        ],
+        100 => [
+            'lt-utf8' => ['afrik.', 'afrikanų'],
+            'ka-utf8' => ['აფრიკ.', 'აფრიკაანსი'],
+        ],
+        101 => [
+            'lt-utf8' => ['arab.', 'arabų'],
+            'ka-utf8' => ['არაბ.', 'არაბული'],
+        ],
+        103 => [
+            'lt-utf8' => ['angl.', 'anglų'],
+            'ka-utf8' => ['ინგლ.', 'ინგლისური'],
+        ],
+        104 => [
+            'lt-utf8' => ['suom.', 'suomių'],
+            'ka-utf8' => ['ფინ.', 'ფინური'],
+        ],
+        105 => [
+            'lt-utf8' => ['pranc.', 'prancūzų'],
+            'ka-utf8' => ['ფრანგ.', 'ფრანგული'],
+        ],
+        106 => [
+            'lt-utf8' => ['vok.', 'vokiečių'],
+            'ka-utf8' => ['გერმ.', 'გერმანული'],
+        ],
+        107 => [
+            'lt-utf8' => ['graik.', 'graikų'],
+            'ka-utf8' => ['ბერძ.', 'ბერძნული'],
+        ],
+        108 => [
+            'lt-utf8' => ['hebr.', 'hebrajų'],
+            'ka-utf8' => ['ებრ.', 'ებრაული'],
+        ],
+        109 => [
+            'lt-utf8' => ['interl.', 'interlingua'],
+            'ka-utf8' => ['ინტერლ.', 'ინტერლინგვა'],
+        ],
+        110 => [
+            'lt-utf8' => ['lot.', 'lotynų'],
+            'ka-utf8' => ['ლათ.', 'ლათინური'],
+        ],
+        111 => [
+            'lt-utf8' => ['bulg.', 'bulgarų'],
+            'ka-utf8' => ['ბულგ.', 'ბულგარული'],
+        ],
+        112 => [
+            'lt-utf8' => ['kat.', 'katalonų'],
+            'ka-utf8' => ['კატალ.', 'კატალონიური'],
+        ],
+        113 => [
+            'lt-utf8' => ['kelt.', 'keltų'],
+            'ka-utf8' => ['კელტ.', 'კელტური'],
+        ],
+        114 => [
+            'lt-utf8' => ['kin.', 'kinų'],
+            'ka-utf8' => ['ჩინ.', 'ჩინური'],
+        ],
+        115 => [
+            'lt-utf8' => ['dan.', 'danų'],
+            'ka-utf8' => ['დან.', 'დანიური'],
+        ],
+        116 => [
+            'lt-utf8' => ['ol.', 'olandų'],
+            'ka-utf8' => ['ჰოლ.', 'ჰოლანდიური'],
+        ],
+        117 => [
+            'lt-utf8' => ['egip.', 'egiptiečių'],
+            'ka-utf8' => ['ეგვიპ.', 'ეგვიპტური'],
+        ],
+        118 => [
+            'lt-utf8' => ['esp.', 'esperanto'],
+            'ka-utf8' => ['ესპერ.', 'ესპერანტო'],
+        ],
+        119 => [
+            'lt-utf8' => ['vengr.', 'vengrų'],
+            'ka-utf8' => ['უნგრ.', 'უნგრული'],
+        ],
+        120 => [
+            'lt-utf8' => ['rus.', 'rusų'],
+            'ka-utf8' => ['რუს.', 'რუსული'],
+        ],
+        121 => [
+            'lt-utf8' => ['rumun.', 'rumunų'],
+            'ka-utf8' => ['რუმ.', 'რუმინული'],
+        ],
+        122 => [
+            'lt-utf8' => ['isp.', 'ispanų'],
+            'ka-utf8' => ['ესპ.', 'ესპანური'],
+        ],
+        123 => [
+            'lt-utf8' => ['šved.', 'švedų'],
+            'ka-utf8' => ['შვედ.', 'შვედური'],
+        ],
+        124 => [
+            'lt-utf8' => ['viet.', 'vietnamiečių'],
+            'ka-utf8' => ['ვიეტ.', 'ვიეტნამური'],
+        ],
+        125 => [
+            'lt-utf8' => ['pinj.', 'pinyin (kinų mandarinų transkripcija)'],
+            'ka-utf8' => ['პინინ.', 'პინინი (ჩინური მანდარინის ტრანსკრიფცია)'],
+        ],
+        126 => [
+            'lt-utf8' => ['latv.', 'latvių'],
+            'ka-utf8' => ['ლატვ.', 'ლატვიური'],
+        ],
+        127 => [
+            'lt-utf8' => ['bev. g.', 'bevardė giminė'],
+            'ka-utf8' => ['საშ.', 'საშუალო'],
+        ],
+        128 => [
+            'lt-utf8' => ['filos.', 'filosofija'],
+            'ka-utf8' => ['ფილოს.', 'ფილოსოფია'],
+        ],
+        129 => [
+            'lt-utf8' => ['turk.', 'turkų'],
+            'ka-utf8' => ['თურქ.', 'თურქული'],
+        ],
+        130 => [
+            'lt-utf8' => ['norv.', 'norvegų'],
+            'ka-utf8' => ['ნორვ.', 'ნორვეგიული'],
+        ],
+        131 => [
+            'lt-utf8' => ['port. braz.', 'portugalų (Brazilijos)'],
+            'ka-utf8' => ['პორტ.ბრაზ.', 'პორტუგალიური (ბრაზილიური)'],
+        ],
+        132 => [
+            'lt-utf8' => ['kastil.', 'kastiliečių'],
+            'ka-utf8' => ['კასტილ.', 'კასტილიური'],
+        ],
+        133 => [
+            'lt-utf8' => ['ital.', 'italų'],
+            'ka-utf8' => ['იტალ.', 'იტალიური'],
+        ],
+        134 => [
+            'lt-utf8' => ['sen. angl.', 'senoji anglų'],
+            'ka-utf8' => ['ძვ. ინგლ.', 'ძველი ინგლისური'],
+        ],
+        135 => [
+            'lt-utf8' => ['sen. skand.', 'senoji skandinavų'],
+            'ka-utf8' => ['ძვ. სკანდ.', 'ძველი სკანდინავიური'],
+        ],
+        136 => [
+            'lt-utf8' => ['n. norv.', 'naujoji norvegų (nynorsk)'],
+            'ka-utf8' => ['ახ. ნორვ.', 'ახალი ნორვეგიული (ნიუნორსკი)'],
+        ],
+        137 => [
+            'lt-utf8' => ['ček.', 'čekų'],
+            'ka-utf8' => ['ჩეხ.', 'ჩეხური'],
+        ],
+        138 => [
+            'lt-utf8' => ['island.', 'islandų'],
+            'ka-utf8' => ['ისლ.', 'ისლანდიური'],
+        ],
+        139 => [
+            'lt-utf8' => ['lenk.', 'lenkų'],
+            'ka-utf8' => ['პოლ.', 'პოლონური'],
+        ],
+        140 => [
+            'lt-utf8' => ['juok.', 'juokaujant, juokų žodis'],
+            'ka-utf8' => ['ხუმრ.', 'ხუმრობით'],
+        ],
+        141 => [
+            'lt-utf8' => ['papild.', 'papildinys'],
+            'ka-utf8' => ['დამატ.', 'დამატება'],
+        ],
+        143 => [
+            'lt-utf8' => ['iron.', 'ironiškai vartojamas'],
+            'ka-utf8' => ['ირონ.', 'ირონიული'],
+        ],
+        144 => [
+            'lt-utf8' => ['jūr.', 'jūrininkystė'],
+            'ka-utf8' => ['საზღვ.', 'საზღვაო საქმე'],
+        ],
+        145 => [
+            'lt-utf8' => ['laiv.', 'laivų statyba'],
+            'ka-utf8' => ['გემთმშ.', 'გემთმშენებლობა'],
+        ],
+        146 => [
+            'lt-utf8' => ['fonet.', 'fonetika'],
+            'ka-utf8' => ['ფონეტ.', 'ფონეტიკა'],
+        ],
+        147 => [
+            'lt-utf8' => ['univ.', 'universitetas'],
+            'ka-utf8' => ['უნივ.', 'უნივერსიტეტი'],
+        ],
+        148 => [
+            'lt-utf8' => ['okeanol.', 'okeanologija'],
+            'ka-utf8' => ['ოკეანოლ.', 'ოკეანოლოგია'],
+        ],
+        149 => [
+            'lt-utf8' => ['brand. fiz.', 'branduolinė fizika ir inžinerija'],
+            'ka-utf8' => ['ბირთ. ფიზ.', 'ბირთვული ფიზიკა და ტექნიკა'],
+        ],
+        150 => [
+            'lt-utf8' => ['alpin.', 'alpinizmas'],
+            'ka-utf8' => ['ალპინ.', 'ალპინიზმი'],
+        ],
+        151 => [
+            'lt-utf8' => ['telev.', 'televizija'],
+            'ka-utf8' => ['ტელევ.', 'ტელევიზია'],
+        ],
+        152 => [
+            'lt-utf8' => ['mech.', 'mechanika'],
+            'ka-utf8' => ['მექ.', 'მექანიკა'],
+        ],
+        153 => [
+            'lt-utf8' => ['gamt. m.', 'gamtos mokslai'],
+            'ka-utf8' => ['ბუნ. მეც.', 'საბუნებისმეტყველო მეცნიერება'],
+        ],
+        154 => [
+            'lt-utf8' => ['mineral.', 'mineralogija'],
+            'ka-utf8' => ['მინერ.', 'მინერალოგია'],
+        ],
+        155 => [
+            'lt-utf8' => ['fotogr.', 'fotografija'],
+            'ka-utf8' => ['ფოტოგრ.', 'ფოტოგრაფია'],
+        ],
+        156 => [
+            'lt-utf8' => ['meteorol.', 'meteorologija'],
+            'ka-utf8' => ['მეტეორ.', 'მეტეოროლოგია'],
+        ],
+        157 => [
+            'lt-utf8' => ['žurnal.', 'žurnalistika'],
+            'ka-utf8' => ['ჟურნ.', 'ჟურნალისტიკა'],
+        ],
+        158 => [
+            'lt-utf8' => ['statyb.', 'statyba'],
+            'ka-utf8' => ['მშენ.', 'მშენებლობა'],
+        ],
+        159 => [
+            'lt-utf8' => ['lit.', 'literatūra'],
+            'ka-utf8' => ['ლიტ.', 'ლიტერატურა'],
+        ],
+        163 => [
+            'lt-utf8' => ['bakteriol.', 'bakteriologija'],
+            'ka-utf8' => ['ბაქტ.', 'ბაქტერიოლოგია'],
+        ],
+        164 => [
+            'lt-utf8' => ['moksl.', 'mokslinis terminas'],
+            'ka-utf8' => ['მეცნ.', 'სამეცნიერო ტერმინი'],
+        ],
+        165 => [
+            'lt-utf8' => ['mongol.', 'mongolų'],
+            'ka-utf8' => ['მონგ.', 'მონღოლური'],
+        ],
+        166 => [
+            'lt-utf8' => ['diplom.', 'diplomatija'],
+            'ka-utf8' => ['დიპლ.', 'დიპლომატია'],
+        ],
+        167 => [
+            'lt-utf8' => ['inform.', 'informatika'],
+            'ka-utf8' => ['ინფ.', 'ინფორმატიკა'],
+        ],
+        169 => [
+            'lt-utf8' => ['numizm.', 'numizmatika'],
+            'ka-utf8' => ['ნუმიზ.', 'ნუმიზმატიკა'],
+        ],
+        170 => [
+            'lt-utf8' => ['jap.', 'japonų'],
+            'ka-utf8' => ['იაპ.', 'იაპონური'],
+        ],
+        171 => [
+            'lt-utf8' => ['val.', 'valų (velsiečių)'],
+            'ka-utf8' => ['უელს.', 'უელსური'],
+        ],
+        172 => [
+            'lt-utf8' => ['malt.', 'maltiečių'],
+            'ka-utf8' => ['მალტ.', 'მალტური'],
+        ],
+        173 => [
+            'lt-utf8' => ['slovak.', 'slovakų'],
+            'ka-utf8' => ['სლოვაკ.', 'სლოვაკური'],
+        ],
+        174 => [
+            'lt-utf8' => ['kroat.', 'kroatų'],
+            'ka-utf8' => ['ხორვატ.', 'ხორვატული'],
+        ],
+        175 => [
+            'lt-utf8' => ['serb.', 'serbų'],
+            'ka-utf8' => ['სერბ.', 'სერბული'],
+        ],
+        176 => [
+            'lt-utf8' => ['zul.', 'zulų'],
+            'ka-utf8' => ['ზულუ', 'ზულუ'],
+        ],
+        177 => [
+            'lt-utf8' => ['suah.', 'suahilių'],
+            'ka-utf8' => ['სუაჰ.', 'სუაჰილი'],
+        ],
+        178 => [
+            'lt-utf8' => ['bant.', 'bantu'],
+            'ka-utf8' => ['ბანტუ', 'ბანტუ'],
+        ],
+        180 => [
+            'lt-utf8' => ['malaj.', 'malajų'],
+            'ka-utf8' => ['მალაი.', 'მალაიური'],
+        ],
+        181 => [
+            'lt-utf8' => ['indonez.', 'indoneziečių'],
+            'ka-utf8' => ['ინდონეზ.', 'ინდონეზიური'],
+        ],
+        182 => [
+            'lt-utf8' => ['korėj.', 'korėjiečių'],
+            'ka-utf8' => ['კორ.', 'კორეული'],
+        ],
+        183 => [
+            'lt-utf8' => ['air.', 'airių'],
+            'ka-utf8' => ['ირლ.', 'ირლანდიური'],
+        ],
+        184 => [
+            'lt-utf8' => ['khos.', 'khosa'],
+            'ka-utf8' => ['ხოსა', 'ხოსა'],
+        ],
+        185 => [
+            'lt-utf8' => ['alb.', 'albanų'],
+            'ka-utf8' => ['ალბ.', 'ალბანური'],
+        ],
+        186 => [
+            'lt-utf8' => ['port.', 'portugalų'],
+            'ka-utf8' => ['პორტ.', 'პორტუგალიური'],
+        ],
+        187 => [
+            'lt-utf8' => ['kinų trad.', 'kinų tradicinė'],
+            'ka-utf8' => ['ჩინ. ტრად.', 'ჩინური ტრადიციული'],
+        ],
+        188 => [
+            'lt-utf8' => ['knyg.', 'knyginis'],
+            'ka-utf8' => ['წიგნ.', 'წიგნური'],
+        ],
+        189 => [
+            'lt-utf8' => ['radijo', 'radioteknika'],
+            'ka-utf8' => ['რადიო', 'რადიოტექნიკა'],
+        ],
+        190 => [
+            'lt-utf8' => ['tikr. dkt.', 'tikrinis daiktavardis'],
+            'ka-utf8' => ['საკუთ. არს.', 'საკუთარი სახელი'],
+        ],
+        191 => [
+            'lt-utf8' => ['elektrotech.', 'elektrotechnika'],
+            'ka-utf8' => ['ელექტროტექ.', 'ელექტროტექნიკა'],
+        ],
+        192 => [
+            'lt-utf8' => ['slovio', 'slovio'],
+            'ka-utf8' => ['სლოვიო', 'სლოვიო'],
+        ],
+        193 => [
+            'lt-utf8' => ['roman.', 'romanika'],
+            'ka-utf8' => ['რომან.', 'რომანიკა'],
+        ],
+        194 => [
+            'lt-utf8' => ['bask.', 'baskų'],
+            'ka-utf8' => ['ბასკ.', 'ბასკური'],
+        ],
+        195 => [
+            'lt-utf8' => ['čerok.', 'čerokiai (tsalagi)'],
+            'ka-utf8' => ['ჩეროკ.', 'ჩეროკი (ცალაგი)'],
+        ],
+        196 => [
+            'lt-utf8' => ['čerok. tarim.', 'čerokių tarimas'],
+            'ka-utf8' => ['ჩეროკ. გამოთქმ.', 'ჩეროკის გამოთქმა'],
+        ],
+        197 => [
+            'lt-utf8' => ['kin. tarim.', 'kinų tarimas'],
+            'ka-utf8' => ['ჩინ. გამოთქმ.', 'ჩინურის გამოთქმა'],
+        ],
+        198 => [
+            'lt-utf8' => ['arm.', 'armėnų'],
+            'ka-utf8' => ['სომხ.', 'სომხური'],
+        ],
+        199 => [
+            'lt-utf8' => ['rus. translit.', 'rusų transliteracija'],
+            'ka-utf8' => ['ტრანსლიტ. რუს.', 'რუსულის ტრანსლიტერაცია'],
+        ],
+        200 => [
+            'lt-utf8' => ['pušt.', 'puštūnų'],
+            'ka-utf8' => ['ფაშტ.', 'ფაშტო'],
+        ],
+        201 => [
+            'lt-utf8' => ['ukrain.', 'ukrainiečių'],
+            'ka-utf8' => ['უკრ.', 'უკრაინული'],
+        ],
+        202 => [
+            'lt-utf8' => ['prek. ž.', 'prekės ženklas'],
+            'ka-utf8' => ['სავ. ნიშ.', 'სავაჭრო ნიშანი'],
+        ],
+        203 => [
+            'lt-utf8' => ['prek. pav.', 'prekybinis pavadinimas'],
+            'ka-utf8' => ['სავ. სახ.', 'სავაჭრო სახელწოდება'],
+        ],
+        204 => [
+            'lt-utf8' => ['bendr. g.', 'bendroji giminė'],
+            'ka-utf8' => ['საერთ. სქ.', 'საერთო სქესი'],
+        ],
+        205 => [
+            'lt-utf8' => ['abiejų g.', 'abiejų giminių'],
+            'ka-utf8' => ['ორივე სქ.', 'ორივე სქესი'],
+        ],
+    ];
+
+    $abbreviation_translations_state = static function () use ($query, $table): array {
+        $languages = [];
+        foreach (['ka-utf8', 'lt-utf8'] as $locale_code) {
+            $row = $query(
+                'SELECT id_lang FROM ' . $table('languages') . ' WHERE locale_code = ? LIMIT 1',
+                [$locale_code]
+            )->row_array();
+            if (!empty($row['id_lang'])) {
+                $languages[$locale_code] = (int) $row['id_lang'];
+            }
+        }
+        $abbr_ids = [];
+        foreach ($query('SELECT id_abbr FROM ' . $table('abbr'))->result_array() as $row) {
+            $abbr_ids[(int) $row['id_abbr']] = true;
+        }
+        $has = [];
+        if ($languages !== []) {
+            foreach ($query(
+                'SELECT id_abbr, id_lang FROM ' . $table('abbr_phrase')
+                . ' WHERE id_lang IN (' . implode(',', array_map('intval', $languages)) . ')'
+            )->result_array() as $row) {
+                $has[(int) $row['id_abbr']][(int) $row['id_lang']] = true;
+            }
+        }
+        return [$languages, $abbr_ids, $has];
+    };
+    $abbreviation_translations_ready = static function () use (
+        $abbreviation_translations,
+        $abbreviation_translations_state
+    ): bool {
+        [$languages, $abbr_ids, $has] = $abbreviation_translations_state();
+        if ($languages === []) {
+            return true;
+        }
+        foreach ($abbreviation_translations as $id_abbr => $translations) {
+            $id_abbr = (int) $id_abbr;
+            if (!isset($abbr_ids[$id_abbr])) {
+                continue;
+            }
+            foreach ($languages as $locale_code => $id_lang) {
+                $pair = $translations[$locale_code] ?? null;
+                if (is_array($pair) && !isset($has[$id_abbr][$id_lang])) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    };
+    $apply_abbreviation_translations = static function () use (
+        $query,
+        $table,
+        $abbreviation_translations,
+        $abbreviation_translations_state,
+        $abbreviation_translations_ready,
+        $fail,
+        $t
+    ): void {
+        if ($abbreviation_translations_ready()) {
+            return;
+        }
+        [$languages, $abbr_ids, $has] = $abbreviation_translations_state();
+        if ($languages === []) {
+            return;
+        }
+        foreach ($abbreviation_translations as $id_abbr => $translations) {
+            $id_abbr = (int) $id_abbr;
+            if (!isset($abbr_ids[$id_abbr])) {
+                continue;
+            }
+            foreach ($languages as $locale_code => $id_lang) {
+                if (isset($has[$id_abbr][$id_lang])) {
+                    continue;
+                }
+                $pair = $translations[$locale_code] ?? null;
+                if (!is_array($pair)) {
+                    continue;
+                }
+                $query(
+                    'INSERT INTO ' . $table('abbr_phrase')
+                    . ' (`id_abbr`, `id_lang`, `abbr_short`, `abbr_long`) VALUES (?, ?, ?, ?)',
+                    [$id_abbr, $id_lang, $pair[0], $pair[1]],
+                    false
+                );
+                $has[$id_abbr][$id_lang] = true;
+            }
+        }
+        if (!$abbreviation_translations_ready()) {
+            $fail($t->_(20117));
+        }
+    };
     $schema_query = static fn ($sql, $binds = false, $return_object = true) => $run_query($schema, $sql, $binds, $return_object);
     $user_schema_ready = static function () use ($schema_query, $table): bool {
         foreach (['user_settings', 'user_perm'] as $column) {
@@ -753,6 +2143,8 @@ try {
     $marked_complete = $source === $target && $read_setting($completion_key) === $target;
     $complete = $marked_complete && $status_ready && $basic_schema_ready($schema)
         && $has_intelligence($schema) && !$has_orphan_abbr($schema) && $tvs_menu_ready()
+        && $parts_of_speech_ready()
+        && $abbreviation_translations_ready()
         && $user_schema_ready() && $admin_tvs_ready() && gw_guest_credentials_disabled($query, $table);
     // 1.8.17: pages are served as HTML5. Convert the XHTML document prologue of a template:
     // drop the XML declaration, use the HTML5 DOCTYPE, and use `lang` in the root element.
@@ -988,6 +2380,8 @@ try {
             if (!$tvs_menu_ready()) {
                 $fail($t->_(20117));
             }
+            $apply_parts_of_speech();
+            $apply_abbreviation_translations();
             $grant_admin_tvs();
             gw_disable_guest_credentials($query, $table);
             if (!$admin_tvs_ready() || !gw_guest_credentials_disabled($query, $table)) {

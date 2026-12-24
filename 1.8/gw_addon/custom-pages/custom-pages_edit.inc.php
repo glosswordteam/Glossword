@@ -190,7 +190,28 @@ if ($this->gw_this['vars']['post'] == '') {
         'date_modified' => $this->sys['time_now_gmt_unix'],
     ];
 
-    $ar_queries[] = 'DELETE FROM `' . $table_pages_phrase . '` WHERE `id_page` = ' . $page_id;
+    /* Delete only the descriptions managed by the form: posted rows and active languages.
+       Descriptions of inactive languages stay in the database. */
+    $ar_delete_langs = [];
+    if (isset($ar_pre['page']) && is_array($ar_pre['page'])) {
+        foreach ($ar_pre['page'] as $ar_v) {
+            $lang_code = (string) ($ar_v['id_lang'] ?? '');
+            if ($lang_code !== '') {
+                $ar_delete_langs[$lang_code] = true;
+            }
+        }
+    }
+    foreach (array_keys($this->get_active_languages()) as $lang_code) {
+        $ar_delete_langs[(string) $lang_code] = true;
+    }
+    if ($ar_delete_langs !== []) {
+        $str_delete_langs = implode(', ', array_map(
+            static fn ($code) => '"' . gw_sql_escape($code) . '"',
+            array_keys($ar_delete_langs)
+        ));
+        $ar_queries[] = 'DELETE FROM `' . $table_pages_phrase . '` WHERE `id_page` = ' . $page_id
+            . ' AND `id_lang` IN (' . $str_delete_langs . ')';
+    }
 
     $id_page_phrase_base = (int) $this->oDb->NextId($table_pages_phrase, 'id_page_phrase');
 

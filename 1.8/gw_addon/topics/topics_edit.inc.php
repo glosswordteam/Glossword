@@ -202,9 +202,28 @@ if ($this->gw_this['vars']['post'] == '') {
     }
 
     /* */
-    $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics_phrase` WHERE `id_topic` = "' . $this->gw_this['vars']['tid'] . '"';
+    /* Delete only the descriptions managed by the form: posted rows and active languages.
+       Descriptions of inactive languages stay in the database. */
+    $ar_delete_langs = [];
+    foreach ((is_array($arPre['topic']) ? $arPre['topic'] : []) as $ar_v) {
+        $lang_code = (string) ($ar_v['id_lang'] ?? '');
+        if ($lang_code !== '') {
+            $ar_delete_langs[$lang_code] = true;
+        }
+    }
+    foreach (array_keys($this->get_active_languages()) as $lang_code) {
+        $ar_delete_langs[(string) $lang_code] = true;
+    }
+    if ($ar_delete_langs !== []) {
+        $str_delete_langs = implode(', ', array_map(
+            static fn ($code) => '"' . gw_sql_escape($code) . '"',
+            array_keys($ar_delete_langs)
+        ));
+        $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics_phrase` WHERE `id_topic` = "'
+            . $this->gw_this['vars']['tid'] . '" AND `id_lang` IN (' . $str_delete_langs . ')';
+    }
     $id_topic_phrase = $this->oDb->NextId($this->sys['tbl_prefix'] . 'topics_phrase', 'id_topic_phrase');
-    foreach ($arPre['topic'] as $elK => $arV) {
+    foreach ((is_array($arPre['topic']) ? $arPre['topic'] : []) as $elK => $arV) {
         $arV['topic_title'] = str_replace(['{%', '%}'], ['{', '}'], $arV['topic_title']);
         $arV['topic_descr'] = str_replace(['{%', '%}'], ['{', '}'], $arV['topic_descr']);
         $q2['topic_title'] = $arV['topic_title'];

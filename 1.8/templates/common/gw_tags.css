@@ -660,8 +660,7 @@ table.tbl-browse.tvs-table .tvs-cell.tvs-editable {
 table.tbl-browse.tvs-table .tvs-cell.tvs-empty {
 	background: #f3f0e4;
 }
-table.tbl-browse.tvs-table .tvs-row:hover > td,
-table.tbl-browse.tvs-table thead th:hover {
+table.tbl-browse.tvs-table .tvs-row:hover > td {
 	background-color: inherit !important;
 	background-image: none !important;
 	color: inherit !important;
@@ -702,6 +701,7 @@ table.tbl-browse.tvs-table .tvs-row:hover > td.tvs-empty {
 	.tvs-language-select::picker(select) {
 		border: 1px solid #92cddc;
 		border-radius: 0;
+		box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.25);
 		max-block-size: min(24rem, 55dvh);
 		max-inline-size: min(32rem, calc(100vw - 1rem));
 		overflow: auto;
@@ -725,6 +725,18 @@ table.tbl-browse.tvs-table .tvs-row:hover > td.tvs-empty {
 	.tvs-language-select option {
 		padding: 0.35em 0.55em;
 		overflow-wrap: anywhere;
+	}
+	.tvs-language-status {
+		flex: none;
+		inline-size: 0.6em;
+		block-size: 0.6em;
+		border-radius: 50%;
+	}
+	.tvs-language-status-on {
+		background: #28a745;
+	}
+	.tvs-language-status-off {
+		background: #dc3545;
 	}
 	.tvs-language-select selectedcontent .tvs-language-name {
 		min-inline-size: 0;
@@ -750,11 +762,6 @@ table.tbl-browse.tvs-table .tvs-row:hover > td.tvs-empty {
 	}
 	.tvs-language-count > span {
 		display: none;
-	}
-	.tvs-language-select hr {
-		margin: 0.25em 0.55em;
-		border: 0;
-		border-block-start: 1px solid color-mix(in srgb, currentColor 28%, transparent);
 	}
 }
 .tvs-pagination {

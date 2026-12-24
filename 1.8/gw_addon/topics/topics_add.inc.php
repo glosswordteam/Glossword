@@ -29,7 +29,11 @@ $ar_req_fields = [];
 if ($this->gw_this['vars']['post'] == '') {
     /* set default values */
     $cnt = 0;
-    foreach ($this->gw_this['vars']['ar_languages'] as $id_lang => $arV) {
+    $ar_languages = $this->get_active_languages();
+    if ($ar_languages === []) {
+        $ar_languages = $this->gw_this['vars']['ar_languages'];
+    }
+    foreach ($ar_languages as $id_lang => $arV) {
         $arParsed['topic'][$cnt]['id_topic_phrase'] = '';
         $arParsed['topic'][$cnt]['topic_title'] = '';
         $arParsed['topic'][$cnt]['topic_descr'] = '';

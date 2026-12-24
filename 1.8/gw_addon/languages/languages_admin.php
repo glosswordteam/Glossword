@@ -26,12 +26,12 @@ class gw_addon_languages_admin extends gw_addon
         'region' => ['interface_language_region', 3],
     ];
 
-    /** Dispatch a registered action using system settings permissions only. */
+    /** Dispatch a registered action using translation editing permissions only. */
     public function alpha(): string
     {
         $vars = $this->gw_this['vars'];
         $action = $vars[GW_ACTION];
-        if (!$this->oSess->is('is-sys-settings')
+        if (!$this->oSess->is('is-tvs')
             || !in_array($action, [GW_A_BROWSE, GW_A_ADD, GW_A_EDIT, GW_A_REMOVE], true)
         ) {
             return $this->_error('reason_13');
@@ -39,7 +39,7 @@ class gw_addon_languages_admin extends gw_addon
 
         $component = $this->oDb->sqlRun($this->oSqlQ->getQ(
             'get-component-action-perm',
-            'cmm.req_permission_map LIKE "%:is-sys-settings:%"',
+            'cmm.req_permission_map LIKE "%:is-tvs:%"',
             $action,
             GW_T_LANGUAGES
         ));

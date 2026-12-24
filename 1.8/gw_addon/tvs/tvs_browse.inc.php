@@ -54,44 +54,18 @@ $localize_language = $interface_locale !== '' && extension_loaded('intl');
  * @param array $language Language row from gw_languages.
  * @return string
  */
-$language_label = static function (array $language) use ($language_locale, $interface_locale, $localize_language): string {
-    $label = (string) $language['lang_name'];
-    if ($localize_language) {
-        $locale = $language_locale((string) $language['locale_code']);
-        // These Glossword codes omit the variant identified by the stored name.
-        $locale = match ($locale) {
-            'en' => 'en-US',
-            'zh' => 'zh-Hans',
-            default => $locale,
-        };
-        $primary = $locale === '' ? '' : (string) \Locale::getPrimaryLanguage($locale);
-        if ($primary !== '') {
-            $primary_name = (string) \Locale::getDisplayLanguage($primary, $interface_locale);
-            // ICU returns the language code itself when it has no display name.
-            if ($primary_name !== '' && $primary_name !== $primary) {
-                $localized = (string) \Locale::getDisplayName($locale, $interface_locale);
-                if ($localized !== '') {
-                    $label = $localized;
-                }
-            }
-        }
-    }
-    $native = (string) $language['lang_native'];
-    if ($native !== '' && mb_strtolower($native, 'UTF-8') !== mb_strtolower($label, 'UTF-8')) {
-        $label .= ' — ' . $native;
-    }
-    return mb_ucfirst($label, 'UTF-8');
-};
+$language_label = static fn (array $language): string => gw_admin_language_label($language, $interface_locale);
 
 $language_labels = [];
 foreach ($languages as $language) {
     $language_labels[(int) $language['id_lang']] = $language_label($language);
 }
 $collator = $localize_language ? \Collator::create($interface_locale) : null;
+/* Most complete language first; with equal completion, by name in the interface locale. */
 usort($languages, static function (array $left, array $right) use ($language_labels, $collator): int {
-    $active = (int) $right['is_active'] <=> (int) $left['is_active'];
-    if ($active !== 0) {
-        return $active;
+    $completion = (int) $right['cnt_translated'] <=> (int) $left['cnt_translated'];
+    if ($completion !== 0) {
+        return $completion;
     }
     $left_id = (int) $left['id_lang'];
     $right_id = (int) $right['id_lang'];
@@ -254,18 +228,14 @@ $language_select = function ($name, $selected, $other) use ($languages, $languag
         return $html . '<option value="0"><span class="tvs-language-name">'
             . gw_htmlspecialchars_ltgt($this->oL->m('tvs_no_complete_source')) . '</span></option></select>';
     }
-    $previous_active = null;
     foreach ($languages as $language) {
         $id_lang = (int) $language['id_lang'];
         if ($id_lang === $other || (!$is_target && !isset($complete_sources[$id_lang]))) {
             continue;
         }
-        $active = (bool) $language['is_active'];
-        if ($previous_active !== null && $previous_active !== $active) {
-            $html .= '<hr />';
-        }
-        $previous_active = $active;
+        $status_class = (int) $language['is_active'] === 1 ? 'tvs-language-status-on' : 'tvs-language-status-off';
         $html .= '<option value="' . $id_lang . '"' . ($id_lang === $selected ? ' selected="selected"' : '') . '>'
+            . '<span class="tvs-language-status ' . $status_class . '" aria-hidden="true"></span>'
             . '<span class="tvs-language-name">' . gw_htmlspecialchars_ltgt($language_labels[$id_lang]) . '</span> '
             . gw_admin_translation_badge((int) $language['cnt_translated'], $phrase_total, $decimal_separator)
             . '</option>';

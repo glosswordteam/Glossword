@@ -631,8 +631,10 @@ function gw_get_xml_lang_maps(int $id_dict, string $dict_locale): array
 
     $abbr_table = gw_get_tbl_name('abbr');
     $phrase_table = gw_get_tbl_name('abbr_phrase');
-    $rows = $oDb->sqlExec("SELECT a.id_abbr, a.id_group, p.id_lang, p.abbr_short
+    $languages_table = gw_get_tbl_name('languages');
+    $rows = $oDb->sqlExec("SELECT a.id_abbr, a.id_group, l.locale_code, p.abbr_short
         FROM `$abbr_table` AS a JOIN `$phrase_table` AS p ON a.id_abbr = p.id_abbr
+        JOIN `$languages_table` AS l ON l.id_lang = p.id_lang
         WHERE a.is_active = 1 AND a.id_group IN (1, 2, 3, 4, 5) AND a.id_dict IN (0, $id_dict)
         ORDER BY p.id_abbr_phrase");
 
@@ -646,7 +648,7 @@ function gw_get_xml_lang_maps(int $id_dict, string $dict_locale): array
         }
         $id = sprintf('%03d', $row['id_abbr']);
         $tag = (int) $row['id_group'] === 4 ? 'trns' : 'abbr';
-        if ($row['id_lang'] === $locale) {
+        if ($row['locale_code'] === $locale) {
             $ids =& $locale_ids[$tag];
             $locale_labels[$tag][$id][] = $label;
         } else {

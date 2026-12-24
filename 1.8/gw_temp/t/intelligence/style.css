@@ -160,7 +160,8 @@ input[type=submit]:hover, input[type=button]:hover, button:hover { background: #
 .int-main #vbform tr:has(> td > #captcha) > .td1 { grid-area: 1 / 1; padding-block-start: 0; }
 .int-main #vbform td:has(> #captcha) { display: contents; }
 .int-main #vbform #captcha { grid-area: 1 / 3; display: block; height: auto; }
-.int-main #vbform td:has(> #captcha) > span { grid-area: 1 / 4; float: none !important; margin: 0 !important; font-size: .85rem; overflow-wrap: anywhere; }
+.int-main #vbform td:has(> #captcha) > span:not(.red) { grid-area: 1 / 4; float: none !important; margin: 0 !important; font-size: .85rem; overflow-wrap: anywhere; }
+.int-main #vbform td:has(> #captcha) > span.red { grid-area: 2 / 2 / 3 / -1; font-size: .85rem; overflow-wrap: anywhere; }
 .int-main #vbform td:has(> #captcha) > br { display: none; }
 .int-main #vbform td:has(> #captcha) > input { grid-area: 1 / 2; min-inline-size: 0; padding-inline: .35rem; inline-size: min(9ch, 100%); font-size: 1.2rem !important; }
 .int-main #vbform:has(#captcha) .submitcancel { background: #ded8ef; color: #38266d; cursor: pointer; }

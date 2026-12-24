@@ -148,9 +148,14 @@ class gw_addon_settings_admin extends gw_addon
 		$str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
 		$str_form .= '<table class="gw2TableFieldset" width="100%">';
 		$str_form .= '<thead><tr><td style="width:'.$v_td1_width.'"></td><td></td></tr></thead><tbody>';
+		/* Default language: only active languages, named in the interface locale */
+		$ar_active_languages = gw_admin_active_languages();
+		$ar_language_options = $ar_active_languages !== []
+			? $ar_active_languages
+			: $this->oL->getLanguages();
 		$str_form .= '<tr>'.
 					'<td class="'.$v_class_1.'">' . $this->oL->m('default_lang') . ':' .  $arReqMsg['locale_name'] . '</td>'.
-					'<td class="'.$v_class_2.'">' . $arBrokenMsg['locale_name'] . $oForm->field("select", 'arPost[locale_name]', $vars['locale_name'], 0, $this->oL->getLanguages()) . '</td>'.
+					'<td class="'.$v_class_2.'">' . $arBrokenMsg['locale_name'] . $oForm->field("select", 'arPost[locale_name]', $vars['locale_name'], 0, $ar_language_options) . gw_admin_languages_edit_button($this->oSess->is('is-tvs')) . '</td>'.
 					'</tr>';
 		$str_form .= '<tr>'.
 					'<td class="'.$v_class_1.'">' . $this->oL->m('visual_theme') . ':' .  $arReqMsg['visualtheme'] . '</td>'.

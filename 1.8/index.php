@@ -395,8 +395,8 @@ $gw_this['ar_topics_list'] = gw_create_tree_topics();
 /* 25 sep 2002, Translation Kit */
 $oL = new gwtk;
 $oL->setHomeDir($sys['path_locale']);
-$gw_this['vars']['ar_languages'] = $oL->getLanguages();
-/* Use the default interface language when the selected one is not installed */
+$gw_this['vars']['ar_languages'] = gw_filter_active_interface_languages($oL->getLanguages());
+/* Use the default interface language when the selected one is not available */
 gw_fix_interface_locale($gw_this['vars'], $gw_this['vars']['ar_languages'], $sys['locale_name']);
 $oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 /* Language files */

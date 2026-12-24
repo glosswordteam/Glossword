@@ -149,6 +149,7 @@ function gw_backup()
                 'custom_az_profiles',
                 'virtual_keyboard',
                 'auth_restore',
+                'languages',
             ];
             foreach ($arTables as $k => $tablename) {
                 /* Add table prefix */

@@ -634,7 +634,7 @@ function gw_custom_page_legacy_php_comment($legacy_php)
  */
 function gw_custom_page_run_handler(array &$arV)
 {
-    global $oTpl, $oL, $sys;
+    global $oTpl, $oL, $sys, $oSqlQ, $gw_this;
 
     $page_handler = isset($arV['page_handler'])
         ? gw_custom_page_normalize_handler($arV['page_handler'])
@@ -721,7 +721,7 @@ function gw_custom_page_run_handler(array &$arV)
     }
 
     if ($page_handler === 'catalog' || strpos($page_content, '{block:catalog}') !== false) {
-        $oTpl->addVal('block:catalog', getDictList('', 999, 2, 999));
+        $oTpl->addVal('block:catalog', getDictList(999));
     }
 }
 
