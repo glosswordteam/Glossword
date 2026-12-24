@@ -1,6 +1,5 @@
 
-DROP TABLE IF EXISTS `{prefix}abbr`;
-CREATE TABLE IF NOT EXISTS `{prefix}abbr` (
+CREATE TABLE `{prefix}abbr` (
   `id_abbr` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `id_dict` tinyint(3) unsigned NOT NULL DEFAULT '0',
@@ -15,8 +14,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}abbr` (
 -- Table structure for `{prefix}abbr_phrase`
 --
 
-DROP TABLE IF EXISTS `{prefix}abbr_phrase`;
-CREATE TABLE IF NOT EXISTS `{prefix}abbr_phrase` (
+CREATE TABLE `{prefix}abbr_phrase` (
   `id_abbr_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_abbr` int(10) unsigned NOT NULL DEFAULT '0',
   `id_lang` varchar(32) NOT NULL DEFAULT 'en-utf8',
@@ -31,8 +29,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}abbr_phrase` (
 -- Table structure for `{prefix}auth_restore`
 --
 
-DROP TABLE IF EXISTS `{prefix}auth_restore`;
-CREATE TABLE IF NOT EXISTS `{prefix}auth_restore` (
+CREATE TABLE `{prefix}auth_restore` (
   `id_user` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `auth_key` int(10) unsigned NOT NULL,
   `date_created` int(10) unsigned NOT NULL DEFAULT '0',
@@ -45,8 +42,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}auth_restore` (
 -- Table structure for `{prefix}captcha`
 --
 
-DROP TABLE IF EXISTS `{prefix}captcha`;
-CREATE TABLE IF NOT EXISTS `{prefix}captcha` (
+CREATE TABLE `{prefix}captcha` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `date_created` int(10) unsigned NOT NULL,
   `captcha` varchar(5) NOT NULL,
@@ -62,8 +58,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}captcha` (
 -- Table structure for `{prefix}component`
 --
 
-DROP TABLE IF EXISTS `{prefix}component`;
-CREATE TABLE IF NOT EXISTS `{prefix}component` (
+CREATE TABLE `{prefix}component` (
   `id_component` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_component_name` varchar(64) NOT NULL,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -81,8 +76,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component` (
 -- Table structure for `{prefix}component_actions`
 --
 
-DROP TABLE IF EXISTS `{prefix}component_actions`;
-CREATE TABLE IF NOT EXISTS `{prefix}component_actions` (
+CREATE TABLE `{prefix}component_actions` (
   `id_action` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `aname` varchar(64) NOT NULL,
   `aname_sys` varchar(64) NOT NULL,
@@ -96,8 +90,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component_actions` (
 -- Table structure for `{prefix}component_map`
 --
 
-DROP TABLE IF EXISTS `{prefix}component_map`;
-CREATE TABLE IF NOT EXISTS `{prefix}component_map` (
+CREATE TABLE `{prefix}component_map` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_component` tinyint(2) unsigned NOT NULL DEFAULT '1',
   `id_action` tinyint(2) unsigned NOT NULL DEFAULT '1',
@@ -115,8 +108,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component_map` (
 -- Table structure for `{prefix}custom_az`
 --
 
-DROP TABLE IF EXISTS `{prefix}custom_az`;
-CREATE TABLE IF NOT EXISTS `{prefix}custom_az` (
+CREATE TABLE `{prefix}custom_az` (
   `id_letter` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_profile` smallint(5) unsigned NOT NULL DEFAULT '1',
   `int_sort` int(10) unsigned NOT NULL DEFAULT '10',
@@ -133,8 +125,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}custom_az` (
 -- Table structure for `{prefix}custom_az_profiles`
 --
 
-DROP TABLE IF EXISTS `{prefix}custom_az_profiles`;
-CREATE TABLE IF NOT EXISTS `{prefix}custom_az_profiles` (
+CREATE TABLE `{prefix}custom_az_profiles` (
   `id_profile` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `profile_name` tinyblob NOT NULL,
@@ -147,8 +138,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}custom_az_profiles` (
 -- Table structure for `{prefix}dict`
 --
 
-DROP TABLE IF EXISTS `{prefix}dict`;
-CREATE TABLE IF NOT EXISTS `{prefix}dict` (
+CREATE TABLE `{prefix}dict` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_topic` tinyint(3) unsigned NOT NULL DEFAULT '1',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '0',
@@ -179,8 +169,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}dict` (
 -- Table structure for `{prefix}history_terms`
 --
 
-DROP TABLE IF EXISTS `{prefix}history_terms`;
-CREATE TABLE IF NOT EXISTS `{prefix}history_terms` (
+CREATE TABLE `{prefix}history_terms` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_user` int(10) unsigned NOT NULL DEFAULT '0',
   `id_dict` int(10) unsigned NOT NULL DEFAULT '0',
@@ -213,8 +202,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}history_terms` (
 -- Table structure for `{prefix}import_sessions`
 --
 
-DROP TABLE IF EXISTS `{prefix}import_sessions`;
-CREATE TABLE IF NOT EXISTS `{prefix}import_sessions` (
+CREATE TABLE `{prefix}import_sessions` (
   `id_session` varchar(32) NOT NULL,
   `id_user` int(10) unsigned NOT NULL DEFAULT '0',
   `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
@@ -234,8 +222,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}import_sessions` (
 -- Table structure for `{prefix}map_user_to_dict`
 --
 
-DROP TABLE IF EXISTS `{prefix}map_user_to_dict`;
-CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_dict` (
+CREATE TABLE `{prefix}map_user_to_dict` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` int(10) unsigned NOT NULL DEFAULT '1',
   `dict_id` smallint(5) unsigned NOT NULL DEFAULT '1',
@@ -248,8 +235,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_dict` (
 -- Table structure for `{prefix}map_user_to_term`
 --
 
-DROP TABLE IF EXISTS `{prefix}map_user_to_term`;
-CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_term` (
+CREATE TABLE `{prefix}map_user_to_term` (
   `user_id` int(10) unsigned NOT NULL DEFAULT '0',
   `term_id` int(10) unsigned NOT NULL DEFAULT '0',
   `dict_id` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -262,8 +248,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_term` (
 -- Table structure for `{prefix}pages`
 --
 
-DROP TABLE IF EXISTS `{prefix}pages`;
-CREATE TABLE IF NOT EXISTS `{prefix}pages` (
+CREATE TABLE `{prefix}pages` (
   `id_page` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_user` int(10) unsigned NOT NULL DEFAULT '2',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -283,8 +268,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages` (
 -- Table structure for `{prefix}pages_legacy_php`
 --
 
-DROP TABLE IF EXISTS `{prefix}pages_legacy_php`;
-CREATE TABLE IF NOT EXISTS `{prefix}pages_legacy_php` (
+CREATE TABLE `{prefix}pages_legacy_php` (
   `id_page` int(10) unsigned NOT NULL,
   `page_php_1` blob NOT NULL,
   `page_php_2` blob NOT NULL,
@@ -297,8 +281,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages_legacy_php` (
 -- Table structure for `{prefix}pages_phrase`
 --
 
-DROP TABLE IF EXISTS `{prefix}pages_phrase`;
-CREATE TABLE IF NOT EXISTS `{prefix}pages_phrase` (
+CREATE TABLE `{prefix}pages_phrase` (
   `id_page_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_page` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `id_lang` varchar(10) NOT NULL DEFAULT 'en-utf8',
@@ -315,8 +298,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages_phrase` (
 -- Table structure for `{prefix}search_results`
 --
 
-DROP TABLE IF EXISTS `{prefix}search_results`;
-CREATE TABLE IF NOT EXISTS `{prefix}search_results` (
+CREATE TABLE `{prefix}search_results` (
   `id_srch` varchar(32) NOT NULL DEFAULT '',
   `id_d` mediumint(8) unsigned NOT NULL DEFAULT '0',
   `srch_date` int(10) unsigned NOT NULL DEFAULT '0',
@@ -333,8 +315,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}search_results` (
 -- Table structure for `{prefix}sessions`
 --
 
-DROP TABLE IF EXISTS `{prefix}sessions`;
-CREATE TABLE IF NOT EXISTS `{prefix}sessions` (
+CREATE TABLE `{prefix}sessions` (
   `id_sess` char(32) NOT NULL,
   `id_user` int(10) unsigned NOT NULL DEFAULT '1',
   `is_remember` tinyint(1) unsigned NOT NULL DEFAULT '0',
@@ -350,8 +331,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}sessions` (
 -- Table structure for `{prefix}settings`
 --
 
-DROP TABLE IF EXISTS `{prefix}settings`;
-CREATE TABLE IF NOT EXISTS `{prefix}settings` (
+CREATE TABLE `{prefix}settings` (
   `settings_key` varchar(127) NOT NULL DEFAULT '',
   `settings_val` mediumblob NOT NULL,
   PRIMARY KEY (`settings_key`)
@@ -363,8 +343,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}settings` (
 -- Table structure for `{prefix}stat_dict`
 --
 
-DROP TABLE IF EXISTS `{prefix}stat_dict`;
-CREATE TABLE IF NOT EXISTS `{prefix}stat_dict` (
+CREATE TABLE `{prefix}stat_dict` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `hits` int(10) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
@@ -376,8 +355,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}stat_dict` (
 -- Table structure for `{prefix}stat_search`
 --
 
-DROP TABLE IF EXISTS `{prefix}stat_search`;
-CREATE TABLE IF NOT EXISTS `{prefix}stat_search` (
+CREATE TABLE `{prefix}stat_search` (
   `id_stat_search` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_dict` int(10) unsigned NOT NULL DEFAULT '0',
   `id_field` smallint(3) NOT NULL DEFAULT '-1',
@@ -396,8 +374,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}stat_search` (
 -- Table structure for `{prefix}theme`
 --
 
-DROP TABLE IF EXISTS `{prefix}theme`;
-CREATE TABLE IF NOT EXISTS `{prefix}theme` (
+CREATE TABLE `{prefix}theme` (
   `id_theme` varchar(128) NOT NULL DEFAULT '',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `v1` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -416,8 +393,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme` (
 -- Table structure for `{prefix}theme_group`
 --
 
-DROP TABLE IF EXISTS `{prefix}theme_group`;
-CREATE TABLE IF NOT EXISTS `{prefix}theme_group` (
+CREATE TABLE `{prefix}theme_group` (
   `settings_key` varchar(128) NOT NULL DEFAULT '',
   `id_group` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `int_sort` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -430,8 +406,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme_group` (
 -- Table structure for `{prefix}theme_settings`
 --
 
-DROP TABLE IF EXISTS `{prefix}theme_settings`;
-CREATE TABLE IF NOT EXISTS `{prefix}theme_settings` (
+CREATE TABLE `{prefix}theme_settings` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_theme` varchar(128) NOT NULL DEFAULT '',
   `date_modified` int(10) unsigned NOT NULL DEFAULT '0',
@@ -450,8 +425,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme_settings` (
 -- Table structure for `{prefix}topics`
 --
 
-DROP TABLE IF EXISTS `{prefix}topics`;
-CREATE TABLE IF NOT EXISTS `{prefix}topics` (
+CREATE TABLE `{prefix}topics` (
   `id_topic` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_user` int(10) unsigned NOT NULL DEFAULT '2',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -470,8 +444,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}topics` (
 -- Table structure for `{prefix}topics_phrase`
 --
 
-DROP TABLE IF EXISTS `{prefix}topics_phrase`;
-CREATE TABLE IF NOT EXISTS `{prefix}topics_phrase` (
+CREATE TABLE `{prefix}topics_phrase` (
   `id_topic_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_topic` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `id_lang` varchar(10) NOT NULL DEFAULT 'en-utf8',
@@ -486,8 +459,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}topics_phrase` (
 -- Table structure for `{prefix}users`
 --
 
-DROP TABLE IF EXISTS `{prefix}users`;
-CREATE TABLE IF NOT EXISTS `{prefix}users` (
+CREATE TABLE `{prefix}users` (
   `id_user` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `login` varbinary(128) NOT NULL,
   `password` varchar(255) NOT NULL,
@@ -511,8 +483,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}users` (
 -- Table structure for `{prefix}virtual_keyboard`
 --
 
-DROP TABLE IF EXISTS `{prefix}virtual_keyboard`;
-CREATE TABLE IF NOT EXISTS `{prefix}virtual_keyboard` (
+CREATE TABLE `{prefix}virtual_keyboard` (
   `id_profile` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `is_index_page` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -527,8 +498,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}virtual_keyboard` (
 -- Table structure for `{prefix}wordlist`
 --
 
-DROP TABLE IF EXISTS `{prefix}wordlist`;
-CREATE TABLE IF NOT EXISTS `{prefix}wordlist` (
+CREATE TABLE `{prefix}wordlist` (
   `word_text` varbinary(100) NOT NULL DEFAULT '',
   `word_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`word_text`),
@@ -541,8 +511,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordlist` (
 -- Table structure for `{prefix}wordmap`
 --
 
-DROP TABLE IF EXISTS `{prefix}wordmap`;
-CREATE TABLE IF NOT EXISTS `{prefix}wordmap` (
+CREATE TABLE `{prefix}wordmap` (
   `word_id` int(10) unsigned NOT NULL DEFAULT '0',
   `term_id` int(10) unsigned NOT NULL DEFAULT '0',
   `dict_id` smallint(5) unsigned NOT NULL DEFAULT '0',
@@ -556,8 +525,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordmap` (
 -- Table structure for `{prefix}statuses`
 --
 
-DROP TABLE IF EXISTS `{prefix}statuses`;
-CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
+CREATE TABLE `{prefix}statuses` (
   `id_status` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `status_code` varchar(32) NOT NULL,
   `is_public` tinyint(1) unsigned NOT NULL DEFAULT '0',
@@ -575,8 +543,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
 -- Table structure for `{prefix}status_history`
 --
 
-DROP TABLE IF EXISTS `{prefix}status_history`;
-CREATE TABLE IF NOT EXISTS `{prefix}status_history` (
+CREATE TABLE `{prefix}status_history` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
   `id_term` int(10) unsigned NOT NULL DEFAULT '0',

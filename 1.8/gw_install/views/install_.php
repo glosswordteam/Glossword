@@ -38,27 +38,60 @@ $fn_real_filename = static function (string $filename): string {
 };
 
 /**
- * Check whether the configuration file can be created or overwritten.
- *
- * @param string $filename
- *
- * @return bool
+ * Check whether the configuration file can be replaced atomically.
  */
 $fn_is_config_writable = static function (string $filename): bool {
-    return is_file($filename) ? is_writable($filename) : is_writable(dirname($filename));
+    return is_writable(dirname($filename)) && !is_link($filename)
+        && (!file_exists($filename) || (is_file($filename) && is_writable($filename)));
 };
 
-/**
- * Check whether the configuration file contains database settings.
- *
- * @param string $filename
- *
- * @return bool
- */
-$fn_is_config_written = static function (string $filename): bool {
-    clearstatcache(true, $filename);
+/** Write the configuration without exposing credentials or truncating an existing file on failure. */
+$fn_write_config = static function (string $filename, string $contents): bool {
+    // Keep the staging file on the same filesystem and executable as PHP, not served as text.
+    $temporary = dirname($filename) . '/.db_config-' . bin2hex(random_bytes(16)) . '.php';
+    $previous_umask = umask(0077);
+    try {
+        $handle = @fopen($temporary, 'xb');
+    } finally {
+        umask($previous_umask);
+    }
+    if ($handle === false) {
+        return false;
+    }
 
-    return is_file($filename) && str_contains((string)file_get_contents($filename), 'GW_DB_HOST');
+    $written = @chmod($temporary, 0600) && @fwrite($handle, $contents) === strlen($contents);
+    $closed = @fclose($handle);
+    if (!$written || !$closed || !@rename($temporary, $filename)) {
+        @unlink($temporary);
+        return false;
+    }
+    return true;
+};
+
+/** Read statements from the bundled schema or data files. */
+$fn_install_sql = static function (string $filename, string $prefix, bool $multiline = false): array {
+    $sql = @file_get_contents($filename);
+    if ($sql === false) {
+        return [];
+    }
+    $sql = str_replace(["\r\n", "\r"], "\n", $sql);
+    $sql = preg_replace('/--(.*)\n/', '', str_replace('{prefix}', $prefix, $sql));
+    if (!$multiline) {
+        $sql = str_replace("\n", ' ', $sql);
+    }
+    $sql = preg_replace('/ {2,}/', ' ', $sql);
+    return array_filter(array_map('trim', explode($multiline ? ";\n" : ';', $sql)), 'strlen');
+};
+
+/** Execute a required batch and stop at its first error. */
+$fn_run_install_sql = function (array $statements): bool {
+    foreach ($statements as $statement) {
+        if (!$this->oDb->query($statement)) {
+            error_log('Glossword installer: database error ' . $this->oDb->_error_number());
+            return false;
+        }
+    }
+    return $statements !== [];
 };
 
 /**
@@ -165,6 +198,41 @@ $fn_validate_install_state = static function ($state): ?array {
     $state['db_settings'] = $db_settings;
     return $state;
 };
+
+$step = (int) $this->gv['step'];
+if ($step >= 4 && $step <= 7) {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_name('GWINSTALL');
+        if (!session_start([
+            'use_strict_mode' => 1,
+            'use_only_cookies' => 1,
+            'cookie_secure' => gw_get_protocol() === 'https://',
+            'cookie_httponly' => 1,
+            'cookie_samesite' => 'Strict',
+        ])) {
+            http_response_code(503);
+            $this->oTpl->addVal('v:text_inside', $fn_html_cannot_continue(true));
+            return;
+        }
+    }
+    $token = $_SESSION['gw_install_token'] ??= bin2hex(random_bytes(32));
+    $token_field = '<input type="hidden" name="install_token" value="' . $token . '" />';
+    $install_progress = $_SESSION['gw_install_progress'] ?? [];
+    if ($step >= 5 && (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+        || !is_string($_POST['install_token'] ?? null) || !hash_equals($token, $_POST['install_token'])
+        || ($step >= 6 && ($install_progress['step'] ?? null) !== $step))) {
+        http_response_code(403);
+        $this->oTpl->tmp['d']['if:install'] = true;
+        $this->oTpl->addVal('v:text_inside', $fn_html_cannot_continue(false));
+        return;
+    }
+    if ($step >= 6 && @hash_file('sha256', $file_config) !== $install_progress['config_hash']) {
+        http_response_code(503);
+        $this->oTpl->tmp['d']['if:install'] = true;
+        $this->oTpl->addVal('v:text_inside', $fn_html_cannot_continue(true));
+        return;
+    }
+}
 
 switch ($this->gv['step']) {
     case 1:
@@ -550,10 +618,7 @@ function INSTALL_select_db_name(id)
             '../db_config.php',
         ];
         foreach ($ar_files as $filename) {
-            /* A missing file is created later, so its directory must be writable then */
-            $is_return = file_exists($filename)
-                ? (is_file($filename) && is_writeable($filename))
-                : is_writeable(dirname($filename));
+            $is_return = $fn_is_config_writable($filename);
             $real_filename = realpath(dirname($filename)) ? realpath(dirname($filename)) . '/' . basename(
                     $filename
                 ) : $filename;
@@ -759,7 +824,7 @@ function INSTALL_select_db_name(id)
         );
         $this->oTpl->addVal(
             'v:text_after',
-            '<div class="center">' . '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
+            '<div class="center">' . $token_field . '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
                 $this->gv['step']
             ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arp[post]" value="1" />' . '<input type="hidden" name="arp[db_settings]" value="' . ($this->gv['arp']['db_settings'] ?? '') . '" />' . ' <a href="#" class="submitcancel" onclick="history.back(-1);return false">' . $this->oTkit->_(
                 20007
@@ -936,31 +1001,52 @@ start_timer_full_path();
 
         /* Connect to database */
         /* Set Database class */
-        $this->oDb = $this->_init_db($this->gv['arp']['db_settings']);
-        $this->oDb->db_debug = true;
-        /* Creating database tables */
-        $sql_structure = $this->oFunc->file_get_contents('sql/install-structure.sql');
-        $sql_structure = str_replace('{prefix}', $this->gv['arp']['db_settings']['db_prefix'], $sql_structure);
-        $sql_structure = preg_replace("/--(.*)\n/", '', $sql_structure);
-        $sql_structure = str_replace(["\r\n", "\r", "\n"], ' ', $sql_structure);
-        $sql_structure = preg_replace("/[ ]{2,}/", ' ', $sql_structure);
-        $ar_sql = explode(';', $sql_structure);
-        $sql_structure = '';
-        $is_return = true;
+        $this->oDb = $this->_init_db($db_settings);
+        $resume_import = false;
+        if (($install_progress['step'] ?? null) === 5 && $install_progress['state'] === $install_state) {
+            $version_row = $this->oDb->get_where('settings', ['settings_key' => 'version'], 1);
+            $version = $version_row ? ($version_row->row_array()['settings_val'] ?? null) : null;
+            $resume_import = is_string($version) && trim($version) === '';
+        }
+        $schema_sql = $fn_install_sql('sql/install-structure.sql', $db_settings['db_prefix']);
+        $seed_sql = $fn_install_sql('sql/install-data.sql', $db_settings['db_prefix'], true);
+        $example_sql = isset($db_settings['is_preinstall'])
+            ? $fn_install_sql('sql/install-example.sql', $db_settings['db_prefix'])
+            : [];
         $ar_sql_tables = [];
-        foreach ($ar_sql as $sql) {
-            if (trim($sql) == '') {
-                continue;
+        foreach (array_merge($schema_sql, $example_sql) as $sql) {
+            if (preg_match('/\ACREATE TABLE `([a-z0-9_]+)`/i', $sql, $matches)) {
+                $ar_sql_tables[] = $matches[1];
             }
-            // get table name
-            preg_match("/`(.*?)`$/", $sql, $preg);
-            if (isset($preg[1])) {
-                $ar_sql_tables[] = $preg[1];
-            }
-            if (!$this->oDb->query($sql)) {
-                $is_return = false;
+        }
+        if (!$ar_sql_tables || !$schema_sql || !$seed_sql || (isset($db_settings['is_preinstall']) && !$example_sql)) {
+            $this->oTpl->addVal('v:text_inside', $fn_html_cannot_continue(false));
+            break;
+        }
+        $is_return = true;
+        if (!$resume_import) {
+            // Check all destination names before DDL. Plain CREATE TABLE also refuses a concurrent collision.
+            $placeholders = implode(', ', array_fill(0, count($ar_sql_tables), '?'));
+            $existing = $this->oDb->query(
+                'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()'
+                . ' AND TABLE_NAME IN (' . $placeholders . ') ORDER BY TABLE_NAME',
+                $ar_sql_tables
+            );
+            if (!$existing) {
+                $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20097), false));
+                $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
                 break;
             }
+            $conflicts = array_column($existing->result_array(), 'TABLE_NAME');
+            if ($conflicts) {
+                $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost(
+                    $this->oTkit->_(20127, gw_htmlspecialchars_ltgt(implode(', ', $conflicts))),
+                    false
+                ));
+                $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+                break;
+            }
+            $is_return = $fn_run_install_sql($schema_sql) && $fn_run_install_sql($seed_sql);
         }
         /* Step results */
         $ar_results[] = [
@@ -972,26 +1058,10 @@ start_timer_full_path();
             'descr'   => '(' . sizeof($ar_sql_tables) . ') ' . implode(', ', $ar_sql_tables),
             'status'  => $is_return,
         ];
-        /* Insert data */
-        $sql_data = $this->oFunc->file_get_contents('sql/install-data.sql');
-        $sql_data = str_replace('{prefix}', $this->gv['arp']['db_settings']['db_prefix'], $sql_data);
-        $sql_data = preg_replace("/--(.*)\n/", '', $sql_data);
-        $sql_data = str_replace(["\r\n", "\r", "\n"], "\n", $sql_data);
-        $sql_data = preg_replace("/[ ]{2,}/", ' ', $sql_data);
-        $ar_sql = explode(";\n", $sql_data);
-        foreach ($ar_sql as $sql) {
-            if (trim($sql) == '') {
-                continue;
-            }
-            if (!$this->oDb->query($sql)) {
-                $is_return = false;
-                break;
-            }
-        }
         /* Change default settings */
         require_once __DIR__ . '/../../inc/func.sql.inc.php';
         $default_theme = 'intelligence';
-        $this->oDb->update(
+        $settings_written = $resume_import || ($is_return && $this->oDb->update(
             'users',
             [
                 'password'      => password_hash(
@@ -1025,81 +1095,63 @@ start_timer_full_path();
                 ]),
             ],
             ['id_user' => '2']
-        );
+        ));
         /* Change system settings. The installed version is recorded only when
            setup is complete, like the updater does. */
-        $this->oDb->update('settings', ['settings_val' => $this->gv['arp']['admin_name']], ['settings_key' => 'y\_name']
-        );
-        $this->oDb->update(
-            'settings',
-            ['settings_val' => $this->gv['arp']['admin_email']],
-            ['settings_key' => 'y\_email']
-        );
-        $this->oDb->update(
-            'settings',
-            ['settings_val' => $this->gv['arp']['admin_email']],
-            ['settings_key' => 'site\_email']
-        );
-        $this->oDb->update(
-            'settings',
-            ['settings_val' => $this->gv['arp']['admin_email']],
-            ['settings_key' => 'site\_email\_from']
-        );
-        $this->oDb->update('settings', ['settings_val' => $default_theme], ['settings_key' => 'visualtheme']);
-        $this->oDb->update('settings', ['settings_val' => $this->g('site_name')], ['settings_key' => 'site\_name']);
-        $this->oDb->update('settings', ['settings_val' => $this->g('site_desc')], ['settings_key' => 'site\_desc']);
+        if (!$resume_import && $settings_written) {
+            foreach ([
+                'y\_name' => $this->gv['arp']['admin_name'],
+                'y\_email' => $this->gv['arp']['admin_email'],
+                'site\_email' => $this->gv['arp']['admin_email'],
+                'site\_email\_from' => $this->gv['arp']['admin_email'],
+                'visualtheme' => $default_theme,
+                'site\_name' => $this->g('site_name'),
+                'site\_desc' => $this->g('site_desc'),
+            ] as $key => $value) {
+                if (!$this->oDb->update('settings', ['settings_val' => $value], ['settings_key' => $key])) {
+                    $settings_written = false;
+                    break;
+                }
+            }
+        }
+        $ar_results[] = [
+            'tag'     => 'db',
+            'name'    => $this->oTkit->_(20015),
+            'val_ini' => $settings_written,
+            'val_req' => true,
+            'point'   => '',
+            'descr'   => '',
+            'status'  => $settings_written,
+        ];
 
-        /* Importing XML data:
-            1. Topics
-            2. Custom pages
-            3. Visual themes
-            4. Alphabetic orders
-            5. Dictionaries
-        */
+        // Resume an import or file-write failure without rerunning DDL against the new tables.
+        if ($settings_written) {
+            $_SESSION['gw_install_progress'] = ['step' => 5, 'state' => $install_state];
+        }
 
         /* Import custom pages */
-        $is_return = $this->import_custom_pages_file('xml/gw_custom_pages.xml');
+        $pages_imported = $settings_written && $this->import_custom_pages_file('xml/gw_custom_pages.xml');
         $ar_results[] = [
             'tag'     => 'file',
             'name'    => $this->oTkit->_(20010) . ': ' . $this->oTkit->_(20069),
-            'val_ini' => $is_return,
+            'val_ini' => $pages_imported,
             'val_req' => true,
             'point'   => '',
             'descr'   => 'gw_custom_pages.xml',
-            'status'  => $is_return,
+            'status'  => $pages_imported,
         ];
 
-        /* Writing configuration file */
-        $filename = '../db_config.php';
-        $real_filename = realpath(dirname($filename)) ? realpath(dirname($filename)) . '/' . basename(
-                $filename
-            ) : $filename;
-        $real_filename = str_replace('\\', '/', $real_filename);
-
-        $is_return = $this->oFunc->file_put_contents('../db_config.php', $str_file, 'w');
-        $is_config_written = $is_return && $fn_is_config_written($file_config);
+        /* Publish the configuration only after the required database steps succeed. */
+        $is_config_written = $pages_imported && $fn_write_config($file_config, $str_file);
         $ar_results[] = [
             'tag'     => 'file',
             'name'    => $this->oTkit->_(20070),
-            'val_ini' => $is_return,
+            'val_ini' => $is_config_written,
             'val_req' => true,
             'point'   => '',
-            'descr'   => $this->oTkit->_(10047, $real_filename),
-            'status'  => $is_return,
+            'descr'   => $this->oTkit->_(10047, $fn_real_filename($file_config)),
+            'status'  => $is_config_written,
         ];
-
-        /* Write OpenSearch */
-        $str_oo = $this->oFunc->file_get_contents('../templates/common/opensearch.xml');
-        $str_oo = str_replace('{v:site_name}', $this->g('site_name'), $str_oo);
-        $str_oo = str_replace('{v:site_desc}', $this->g('site_desc'), $str_oo);
-        $str_oo = str_replace(
-            '{v:server_url}',
-            strip_tags(
-                $this->gv['arp']['server_proto'] . $this->gv['arp']['server_host'] . $this->gv['arp']['server_dir']
-            ),
-            $str_oo
-        );
-        $this->oFunc->file_put_contents($this->g('path_temp_app') . '/opensearch.xml', $str_oo, 'w');
 
         /* */
         $this->oTpl->set_tpl(GW2_TPL_WEB_INDEX);
@@ -1123,17 +1175,35 @@ start_timer_full_path();
             ]);
             $this->oTpl->parseDynamic('foreach:sequence');
         }
-        /* The installation can continue only with the configuration file written */
+        /* The installation can continue only when all required writes succeeded. */
         $this->oTpl->assign([
             'v:total_points'        => '',
             'v:total_passed_failed' => $is_config_written ? $this->oTkit->_(10007) : $this->oTkit->_(10006),
         ]);
         $this->oTpl->tmp['d']['if:sequence'] = true;
         if (!$is_config_written) {
-            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue($settings_written));
             break;
         }
-        /* */
+        $_SESSION['gw_install_progress'] = [
+            'step' => 6,
+            'state' => $install_state,
+            'config_hash' => hash('sha256', $str_file),
+        ];
+
+        /* Write OpenSearch */
+        $str_oo = $this->oFunc->file_get_contents('../templates/common/opensearch.xml');
+        $str_oo = str_replace('{v:site_name}', $this->g('site_name'), $str_oo);
+        $str_oo = str_replace('{v:site_desc}', $this->g('site_desc'), $str_oo);
+        $str_oo = str_replace(
+            '{v:server_url}',
+            strip_tags(
+                $this->gv['arp']['server_proto'] . $this->gv['arp']['server_host'] . $this->gv['arp']['server_dir']
+            ),
+            $str_oo
+        );
+        $this->oFunc->file_put_contents($this->g('path_temp_app') . '/opensearch.xml', $str_oo, 'w');
+
         $this->oTpl->addVal(
             'v:text_before',
             '<form accept-charset="utf-8" action="' . $this->g(
@@ -1142,11 +1212,10 @@ start_timer_full_path();
         );
         $this->oTpl->addVal(
             'v:text_inside',
-            '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
-                $this->gv['step']
-            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arp" value="' . base64_encode(
-                json_encode($this->gv['arp'])
-            ) . '" />'
+            $token_field . '<input type="hidden" name="arg[target]" value="install" />'
+            . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step($this->gv['step']) . '" />'
+            . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />'
+            . '<input type="hidden" name="arg[license_accepted]" value="1" />'
         );
 
 
@@ -1168,12 +1237,7 @@ start_timer_full_path();
         $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
 
         $ar_results = [];
-        $install_state = $fn_validate_install_state($fn_decode_install_state($this->gv['arp']));
-        if ($install_state === null) {
-            $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20046), false));
-            break;
-        }
-        $this->gv['arp'] = $install_state;
+        $this->gv['arp'] = $install_progress['state'];
 
         /* Connect to database */
         /* Set Database class */
@@ -1182,35 +1246,19 @@ start_timer_full_path();
 
         /* Import sample data */
         if (isset($this->gv['arp']['db_settings']['is_preinstall'])) {
-            $sql_structure = $this->oFunc->file_get_contents('sql/install-example.sql');
-            $sql_structure = str_replace('{prefix}', $this->gv['arp']['db_settings']['db_prefix'], $sql_structure);
-            $sql_structure = preg_replace("/--(.*)\n/", '', $sql_structure);
-            $sql_structure = str_replace(["\r\n", "\r", "\n"], ' ', $sql_structure);
-            $sql_structure = preg_replace("/[ ]{2,}/", ' ', $sql_structure);
-            $ar_sql = explode(';', $sql_structure);
-            $sql_structure = '';
-            $is_return = true;
-
-            foreach ($ar_sql as $sql) {
-                if (trim($sql) == '') {
-                    continue;
+            if (empty($install_progress['sample_imported'])) {
+                $example_sql = $fn_install_sql('sql/install-example.sql', $this->gv['arp']['db_settings']['db_prefix']);
+                if (!$fn_run_install_sql($example_sql)) {
+                    $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20097), false));
+                    $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+                    break;
                 }
-                if (!$this->oDb->query($sql)) {
-                    $is_return = false;
-                }
+                $_SESSION['gw_install_progress']['sample_imported'] = true;
             }
             /* Update dictionary dates */
-            $dict_dates_updated = $this->oDb->update(
-                'dict',
-                ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')],
-                ['id' => '1']
-            );
-            $history_dates_updated = $this->oDb->update(
-                'history_terms',
-                ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')],
-                ['id_dict' => '1']
-            );
-            $is_return = $is_return && $dict_dates_updated && $history_dates_updated;
+            $dates = ['date_created' => $this->g('time_gmt') - 60, 'date_modified' => $this->g('time_gmt')];
+            $is_return = $this->oDb->update('dict', $dates, ['id' => '1'])
+                && $this->oDb->update('history_terms', $dates, ['id_dict' => '1']);
             $ar_results[] = [
                 'tag'     => 'db',
                 'name'    => $this->oTkit->_(20039),
@@ -1311,9 +1359,10 @@ start_timer_full_path();
         ]);
         $this->oTpl->tmp['d']['if:sequence'] = true;
         if (!$all_passed) {
-            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
             break;
         }
+        $_SESSION['gw_install_progress']['step'] = 7;
 
         /* */
         $this->oTpl->addVal(
@@ -1324,11 +1373,10 @@ start_timer_full_path();
         );
         $this->oTpl->addVal(
             'v:text_inside',
-            '<input type="hidden" name="arg[target]" value="install" />' . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step(
-                $this->gv['step']
-            ) . '" />' . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />' . '<input type="hidden" name="arg[license_accepted]" value="1" />' . '<input type="hidden" name="arp" value="' . base64_encode(
-                json_encode($this->gv['arp'])
-            ) . '" />'
+            $token_field . '<input type="hidden" name="arg[target]" value="install" />'
+            . '<input type="hidden" name="arg[step]" value="' . $this->get_next_step($this->gv['step']) . '" />'
+            . '<input type="hidden" name="arg[il]" value="' . $this->gv['il'] . '" />'
+            . '<input type="hidden" name="arg[license_accepted]" value="1" />'
         );
         $this->oTpl->addVal(
             'v:text_after',
@@ -1342,26 +1390,7 @@ start_timer_full_path();
 
         break;
     case 7:
-        /* Do not lock the setup wizard until the configuration file is written */
-        if (!$fn_is_config_written($file_config)) {
-            $this->oTpl->addVal('v:current_status', $this->oTkit->_(20070));
-            $this->oHtml->append_html_title($this->oTkit->_(20070));
-            $this->oTpl->addVal(
-                'v:text_inside',
-                '<p class="state-warning">' . $this->oTkit->_(10047, $fn_real_filename($file_config)) . ': ' . $this->oTkit->_(10006) . '</p>'
-                . $fn_html_cannot_continue(true)
-            );
-            break;
-        }
-        $install_state = $fn_validate_install_state($fn_decode_install_state($this->gv['arp']));
-        if ($install_state === null) {
-            $this->oTpl->addVal('v:current_status', $this->oTkit->_(20074));
-            $this->oHtml->append_html_title($this->oTkit->_(20074));
-            $this->oHtml->append_html_title($this->oTkit->_(10001) . ' ' . $this->gv['step']);
-            $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20046), false));
-            break;
-        }
-        $this->gv['arp'] = $install_state;
+        $this->gv['arp'] = $install_progress['state'];
 
         /* Record the installed database version only after every setup step is
            complete, so a fresh install and an upgraded database expose the same
@@ -1382,6 +1411,16 @@ start_timer_full_path();
             break;
         }
 
+        $lock_file = $this->g('file_lock');
+        if ((!is_file($lock_file) && !@touch($lock_file)) || !is_file($lock_file)) {
+            http_response_code(503);
+            $this->oTpl->addVal('v:current_status', $this->oTkit->_(20018));
+            $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20128), false));
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
+            break;
+        }
+        unset($_SESSION['gw_install_progress'], $_SESSION['gw_install_token']);
+
         /* Heading */
         $this->oTpl->addVal('v:current_status', $this->oTkit->_(20074));
         $this->oHtml->append_html_title($this->oTkit->_(20074));
@@ -1395,12 +1434,7 @@ start_timer_full_path();
         $login_url = htmlspecialchars($this->gv['arp']['server_url'] . '/gw_login.php', ENT_QUOTES, 'UTF-8');
         $site_url = htmlspecialchars($this->gv['arp']['server_url'] . '/', ENT_QUOTES, 'UTF-8');
 
-        /* Resolve the lock file path for the notice below. */
-        $lock_dir = realpath(dirname($this->g('file_lock')));
-        $lock_path = $lock_dir
-            ? $lock_dir . '/' . basename($this->g('file_lock'))
-            : $this->g('file_lock');
-        $lock_path = str_replace('\\', '/', $lock_path);
+        $lock_path = gw_htmlspecialchars_ltgt($fn_real_filename($lock_file));
 
         $this->oTpl->addVal(
             'v:text_inside',
@@ -1423,13 +1457,6 @@ start_timer_full_path();
 </label>
 <p class="note-afterpost" style="text-align: left;">' . $this->oTkit->_(20079, '<samp>' . $lock_path . '</samp>') . '</p>
 '
-        );
-
-        /* Lock installator */
-        $this->oFunc->file_put_contents(
-            $this->g('file_lock'),
-            'When this file is here, installation script is disabled.',
-            'w'
         );
 
         break;

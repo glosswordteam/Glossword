@@ -41,6 +41,8 @@ function gw_install_decode_legacy_user_map(string $raw): ?array
     if ($raw === '') {
         return [];
     }
+    // Older install-data.sql padded the serialized administrator permissions with a space.
+    $raw = rtrim($raw, " \t\r\n");
     $decode = static function (string $value): ?array {
         $malformed = false;
         set_error_handler(static function () use (&$malformed): bool {

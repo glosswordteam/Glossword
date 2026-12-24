@@ -665,7 +665,7 @@ class gw_mini_site
      *
      * @param string $filename
      *
-     * @return bool
+     * @return bool Whether all custom pages and translations were imported.
      */
     public function import_custom_pages_file($filename)
     {
@@ -675,8 +675,9 @@ class gw_mini_site
             return false;
         }
 
-        $this->oDb->truncate('pages');
-        $this->oDb->truncate('pages_phrase');
+        if (!$this->oDb->truncate('pages') || !$this->oDb->truncate('pages_phrase')) {
+            return false;
+        }
 
         foreach ($ar_data['custom_page'] as $custom_page_data) {
             $id_page = $custom_page_data['attributes']['id'];
@@ -726,7 +727,9 @@ class gw_mini_site
                                     $page_phrase_row['page_content'] = '';
                                 }
 
-                                $this->oDb->insert('pages_phrase', $page_phrase_row);
+                                if (!$this->oDb->insert('pages_phrase', $page_phrase_row)) {
+                                    return false;
+                                }
                             }
                         }
                         break;
@@ -750,7 +753,9 @@ class gw_mini_site
             $page_row['date_created'] = $this->g('time_gmt');
             $page_row['date_modified'] = $page_row['date_created'];
 
-            $this->oDb->insert('pages', $page_row);
+            if (!$this->oDb->insert('pages', $page_row)) {
+                return false;
+            }
         }
 
         return true;

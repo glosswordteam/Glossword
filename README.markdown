@@ -51,6 +51,11 @@ Install
 5. When setup completes, check that `gw_temp/install_lock.txt` exists. It
    prevents the setup wizard from being run again.
 
+New installation does not replace existing tables. Use an unused table prefix
+in a shared database, or choose **Update** for an existing Glossword site.
+If the custom-page import or the final lock fails, fix the problem and retry
+that step in the same browser session.
+
 Update
 ------
 
