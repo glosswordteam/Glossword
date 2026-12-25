@@ -257,9 +257,6 @@ class gw_addon_feedback extends gw_addon
             }
             /* */
             if (!$is_post_error) {
-                /* Feedback messages should be in the same language as the system */
-                $this->oL->applyCustomPhrases('mail', $this->sys['locale_name']);
-
                 $mail_body = '';
                 $vars['message'] = (gw_htmlspecialchars_ltgt($vars['message']));
                 /* Automatically parse URLs */

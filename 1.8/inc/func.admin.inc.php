@@ -328,7 +328,6 @@ function gw_admin_menu($a, $t)
     foreach ($arMenu as $id_component => $arV)
 	{
 		/* for each component */
-        $oL->applyCustomPhrases('addon_' . $id_component, $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 		/* background color */
 		$int_menu_el % 2 ? ($bgcolor = $ar_theme['color_2']) : ($bgcolor = $ar_theme['color_1']);
 

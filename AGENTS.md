@@ -29,7 +29,8 @@ Glossword is a PHP glossary compiler. No framework, no Composer, no Node.
 - New PHP files under `1.8/` copy the GPL header from a neighboring file and
   start with `if (!defined('IN_GW')) { die('<!-- Not in App -->'); }`.
 - Do not commit `docs/`, `1.8/docs/`, `1.8/db_config.php`, `1.8/gw_temp/`
-  (except the already tracked `gw_admin` script noted below), or
+  (except already tracked files, such as the bundled themes in
+  `1.8/gw_temp/t/<theme>/`), or
   `1.8/gw_temp/install_lock.txt`.
 - Commits use `glosswordteam <team@glossword.biz>` as both author and
   committer. Check both before pushing.
@@ -57,12 +58,19 @@ unless the task is a protocol change. Prefer a local helper over a mass rename.
 Never hardcode user-facing text in PHP, HTML, templates, or JavaScript.
 
 - Application: `$oL->m('<key>')` / `$this->oL->m('<key>')`, or `{l:<key>}` in
-  templates. Add the key to the **same existing file** in all five locales
-  `1.8/gw_locale/{en,ru,es,ka,lt}-utf8/` (the add-on's `addon_*.php`, or
-  `global.php` / `err.php` / `admin.php` when that is where neighboring phrases
-  live). Do not create a new locale file. If the header has `Phrases : N`,
-  update the count. New keys are descriptive strings (`term_publish`), not new
-  numeric ids.
+  templates. The application reads phrases from the database (`pid`, `tvs`).
+  Add, change, or remove a phrase in all five bundled translations
+  `1.8/gw_install/xml/tvs_{en,ru,es,ka,lt}-utf8.xml`; entries are sorted by
+  key and carry the topic of the neighboring phrases. New keys are descriptive
+  strings (`term_publish`), not new numeric ids. After a change, run the
+  updater on the local stack: it detects changed files and imports them.
+- `1.8/gw_locale/<locale>/` holds only `stop_words.php` (search) and
+  `custom.php` (phrases of the site owner for the public pages). Do not add
+  phrase files there.
+- Phrases are read from the database on every request, without a cache, so an
+  edit or an import is visible at once. This is deliberate: reading all phrases
+  of a language takes about 1.7 ms, and the former PHP files took 1.1 ms. Do
+  not add a phrase cache unless the task asks for it.
 - Installer (`1.8/gw_install/`): `$this->oTkit->_(<id>, ...)`. Add the id to
   every `1.8/gw_install/locale/{english,russian,spanish,georgian,lithuanian}-gwinstall-global.php`
   and update the phrase count in the matching `.txt` file.
@@ -86,6 +94,7 @@ target next to the existing ones. Do not invent a parallel router.
 | Admin menu | `menumanager` |
 | Abbreviations | `abbr` |
 | Language translations | `tvs` |
+| Interface languages | `languages` |
 
 Also present: `settings`, `log-search`, `gw_feedback`, `maintenance`.
 
@@ -144,8 +153,7 @@ Edit, add, and browse screens share one behavior across add-ons.
   dictionaries where `int_items > 0`), show `<del>Remove</del>`.
 - Remove and clean handlers redirect to the list with `note_afterpost`: a
   specific deleted/cleared key when one exists, otherwise the universal
-  `2_success` message. Add a new key next to the other keys in all five
-  `1.8/gw_locale/*/global.php` files.
+  `2_success` message. Add a new key in all five locales (see Localization).
 
 ## Request data, URLs, output
 
@@ -199,6 +207,19 @@ Dictionary field numeric keys are a stable import/export format. Do not renumber
   in `1.8/gw_install/xml/visual-themes_gw_admin_2012-09[Sep]-30.xml`. Change both.
 - The bundled visual themes are `1.8/gw_install/xml/visual-themes_*.xml`. Keep
   their settings and binary files in sync with `1.8/gw_temp/t/<theme>/`.
+
+## Interface translations on installation and update
+
+- The installer, the updater, and the administration area import translations
+  with `gw_tvs_import()` in `1.8/inc/func.tvs.inc.php`. Do not put phrases into
+  `install-data.sql`; it holds only the language registry.
+- `tvs.is_custom = 1` marks a text changed on the site, in the phrase editor or
+  by an administrator's import. The updater replaces only rows with
+  `is_custom = 0`. Do not set the flag when the text did not change.
+- `gw_install_tvs_import()` stores a checksum of the bundled files in
+  `settings`. The updater offers an update when the files differ from it.
+- `gw_upgrade_tvs_directories()` moves the PHP phrases of a site's own language
+  from `gw_locale/` to the database when that language has no translations yet.
 
 ## Visual themes on installation and update
 

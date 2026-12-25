@@ -688,7 +688,7 @@ function gw_fix_interface_locale(array &$vars, array $ar_languages, $default_loc
         return;
     }
     $vars[GW_LANG_I] = preg_replace('/-([a-z0-9])+$/', '', $default_locale);
-    $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $default_locale);
+    $vars['lang_enc'] = preg_replace('/^.*-/', '', $default_locale);
     $vars['locale_name'] = $vars[GW_LANG_I] . '-' . $vars['lang_enc'];
 
     gw_clear_saved_interface_locale($vars);
@@ -735,7 +735,7 @@ function gw_sync_profile_interface_locale(array &$vars, array $ar_languages, $sa
 
     if (isset($ar_languages[$saved_locale])) {
         $vars[GW_LANG_I] = preg_replace('/-([a-z0-9])+$/', '', $saved_locale);
-        $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $saved_locale);
+        $vars['lang_enc'] = preg_replace('/^.*-/', '', $saved_locale);
         $vars['locale_name'] = $saved_locale;
         gw_setcookie('gw_' . GW_LANG_I . $sys['token'], $vars[GW_LANG_I], $sys['time_now'] + $sys['time_sec_y'], $sys['server_dir']);
         gw_setcookie('gw_is_save_' . GW_LANG_I . $sys['token'], 1, $sys['time_now'] + $sys['time_sec_y'], $sys['server_dir']);
@@ -747,9 +747,41 @@ function gw_sync_profile_interface_locale(array &$vars, array $ar_languages, $sa
 
     /* The saved language is no longer active: reset the client to the default language */
     $vars[GW_LANG_I] = preg_replace('/-([a-z0-9])+$/', '', $default_locale);
-    $vars['lang_enc'] = preg_replace('/^([a-z0-9])+-/', '', $default_locale);
+    $vars['lang_enc'] = preg_replace('/^.*-/', '', $default_locale);
     $vars['locale_name'] = $default_locale;
     gw_clear_saved_interface_locale($vars);
+}
+
+/**
+ * Read all interface phrases of a locale.
+ *
+ * A missing translation is taken from the default language, then from English.
+ *
+ * @param string $locale Locale code, for example `en-utf8`.
+ * @return array<string,string> Phrases by key.
+ */
+function gw_get_phrases(string $locale): array
+{
+    global $oSqlQ, $oDb, $sys;
+
+    return array_column($oDb->sqlExec($oSqlQ->getQ(
+        'get-phrases',
+        gw_sql_escape($locale),
+        gw_sql_escape($sys['locale_name']),
+        'en-utf8'
+    )), 'tv_value', 'phrase_key');
+}
+
+/**
+ * Interface languages that have at least one translation, including inactive ones.
+ *
+ * @return array Rows of the language registry.
+ */
+function gw_get_translated_languages(): array
+{
+    global $oSqlQ, $oDb;
+
+    return $oDb->sqlExec($oSqlQ->getQ('get-translated-languages'));
 }
 
 /**

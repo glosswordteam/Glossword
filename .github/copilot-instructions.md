@@ -12,7 +12,7 @@ Write the review in Russian. If there is nothing to report, write only: "Кри�
 
 1. **Security.** SQL values go through `gw_sql_escape()` and the existing query helpers, not a new concatenated query. HTML of user-supplied text uses `gw_htmlspecialchars_ltgt()`. A link or request that changes data includes `gw_csrf_url_param()` or `GW_CSRF`. A new mutating action checks `$this->oSess->is(...)` the same way the neighboring action does. No secrets in the diff (`db_config.php`, passwords).
 2. **Schema.** A new or changed table updates install SQL, `update_1.8.9-current.php`, uninstall `$ar_tables`, and backup. Do not skip installer or migration files as "data migrations".
-3. **Behavior.** Missing locale key (all five `gw_locale` trees, or all installer locales). Public URL parameters, request keys, or dictionary field ids changed without an explicit protocol task. `gw_admin` `scripts.js` and the matching theme XML out of sync.
+3. **Behavior.** Missing locale key (all five `1.8/gw_install/xml/tvs_*.xml` files, or all installer locales). Public URL parameters, request keys, or dictionary field ids changed without an explicit protocol task. `gw_admin` `scripts.js` and the matching theme XML out of sync.
 
 ## Ignore
 

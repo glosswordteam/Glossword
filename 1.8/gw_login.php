@@ -120,12 +120,12 @@ if ($gw_this['vars'][GW_LANG_I] == '') {
 }
 $gw_this['vars']['is']['save_' . GW_LANG_I] = (isset($gw_this['cookie']['gw_is_save_' . GW_LANG_I]) && $gw_this['cookie']['gw_is_save_' . GW_LANG_I] == 1) ? 1 : 0;
 $gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $gw_this['vars'][GW_LANG_I]);
-$gw_this['vars']['lang_enc'] = preg_replace("/^([a-z0-9])+-/", '', $gw_this['vars']['lang_enc']);
+$gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $gw_this['vars']['lang_enc']);
 $gw_this['vars']['locale_name'] = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
 
 if (isset($gw_this['vars']['arPost']['locale_name'])) {
     $gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $gw_this['vars']['arPost']['locale_name']);
-    $gw_this['vars']['lang_enc'] = preg_replace("/^([a-z0-9])+-/", '', $gw_this['vars']['lang_enc']);
+    $gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $gw_this['vars']['lang_enc']);
     $gw_this['vars']['locale_name'] = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
 }
 
@@ -133,15 +133,12 @@ if (isset($gw_this['vars']['arPost']['locale_name'])) {
 /* Translation engine */
 $oL = new gwtk;
 $oL->setHomeDir($sys['path_locale']);
+$oL->setPhraseLoader('gw_get_phrases');
+$oL->setLanguages(gw_get_translated_languages());
 $gw_this['vars']['ar_languages'] = gw_filter_active_interface_languages($oL->getLanguages());
 /* Use the default interface language when the selected one is not available */
 gw_fix_interface_locale($gw_this['vars'], $gw_this['vars']['ar_languages'], $sys['locale_name']);
 $oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
-$oL->applyCustomPhrases('admin', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
-$oL->applyCustomPhrases('err', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
-$oL->applyCustomPhrases('mail', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
-/* "Refresh image" for the CAPTCHA */
-$oL->applyCustomPhrases('options', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 /* Redirect URL */
 $url_admin = $sys['server_proto'] . $sys['server_host'] . $sys['page_admin'];
 #print $url_admin;

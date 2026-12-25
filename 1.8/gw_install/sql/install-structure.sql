@@ -41,6 +41,7 @@ CREATE TABLE `{prefix}tvs` (
   `id_lang` int(10) unsigned NOT NULL,
   `id_pid` int(10) unsigned NOT NULL,
   `tv_value` text NOT NULL,
+  `is_custom` tinyint(1) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id_lang`, `id_pid`),
   KEY `idx_tv_pid` (`id_pid`),
   CONSTRAINT `fk_{prefix}tv_language` FOREIGN KEY (`id_lang`) REFERENCES `{prefix}languages` (`id_lang`),

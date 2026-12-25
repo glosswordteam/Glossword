@@ -31,10 +31,6 @@ class gw_addon_abbr_admin extends gw_addon
     {
         $this->init();
         $this->oL->setHomeDir($this->sys['path_locale']);
-        $this->oL->applyCustomPhrases(
-            'addon_' . $this->addon_name,
-            $this->gw_this['vars'][GW_LANG_I] . '-' . $this->gw_this['vars']['lang_enc']
-        );
         $this->ar_groups = [
             '1' => $this->oL->m('speech'),
             '2' => $this->oL->m('science'),

@@ -296,6 +296,28 @@ $tmp['ar_queries'] = [
 						WHERE l.is_active = 1
 						ORDER BY l.lang_name, l.locale_code
 					',
+    /* All phrases of a language; a missing text comes from the default language, then from English. */
+    'get-phrases'                 => 'SELECT p.phrase_key,
+						COALESCE(NULLIF(t1.tv_value, ""), NULLIF(t2.tv_value, ""), t3.tv_value) AS tv_value
+						FROM `' . gw_get_tbl_name('pid') . '` AS p
+						LEFT JOIN `' . gw_get_tbl_name('tvs') . '` AS t1 ON t1.id_pid = p.id_pid
+							AND t1.id_lang = (SELECT id_lang FROM `' . gw_get_tbl_name('languages') . '` WHERE locale_code = "%s")
+						LEFT JOIN `' . gw_get_tbl_name('tvs') . '` AS t2 ON t2.id_pid = p.id_pid
+							AND t2.id_lang = (SELECT id_lang FROM `' . gw_get_tbl_name('languages') . '` WHERE locale_code = "%s")
+						LEFT JOIN `' . gw_get_tbl_name('tvs') . '` AS t3 ON t3.id_pid = p.id_pid
+							AND t3.id_lang = (SELECT id_lang FROM `' . gw_get_tbl_name('languages') . '` WHERE locale_code = "%s")
+						WHERE COALESCE(NULLIF(t1.tv_value, ""), NULLIF(t2.tv_value, ""), t3.tv_value) <> ""
+					',
+    'get-translated-languages'    => 'SELECT l.locale_code, l.lang_name, l.lang_native, l.direction
+						FROM `' . gw_get_tbl_name('languages') . '` AS l
+						WHERE EXISTS (SELECT 1 FROM `' . gw_get_tbl_name('tvs') . '` AS tv
+							WHERE tv.id_lang = l.id_lang AND tv.tv_value <> "")
+					',
+    /* Installed languages, including inactive and incomplete ones. */
+    'get-languages'               => 'SELECT l.id_lang, l.locale_code, l.lang_name, l.lang_native
+						FROM `' . gw_get_tbl_name('languages') . '` AS l
+						ORDER BY l.lang_name, l.locale_code
+					',
     /* Languages that may be used for content: active and fully translated */
     'get-complete-languages'      => 'SELECT l.locale_code, l.lang_name, l.lang_native
 						FROM `' . gw_get_tbl_name('languages') . '` AS l

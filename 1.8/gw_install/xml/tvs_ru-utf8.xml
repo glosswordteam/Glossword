@@ -1,0 +1,912 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossword version="1.8.18">
+<tvs locale="ru-utf8">
+	<entry key="000" topic="global"><![CDATA[-нет-]]></entry>
+	<entry key="1001" topic="actions"><![CDATA[Отправить сообщение в техническую поддержку Glossword]]></entry>
+	<entry key="1002" topic="actions"><![CDATA[Проверить на незадействованные ключевые слова]]></entry>
+	<entry key="1003" topic="actions"><![CDATA[Пересчитать количество терминов для каждого словаря]]></entry>
+	<entry key="1004" topic="actions"><![CDATA[Использование кэша]]></entry>
+	<entry key="1005" topic="actions"><![CDATA[Объединить словари]]></entry>
+	<entry key="1006" topic="actions"><![CDATA[Очистить кэш поисковых фраз]]></entry>
+	<entry key="1007" topic="actions"><![CDATA[Получить HTML-код формы поиска]]></entry>
+	<entry key="1008" topic="admin"><![CDATA[Проверка незадействованных ключевых слов]]></entry>
+	<entry key="1009" topic="admin"><![CDATA[<p>Это задание проверит базу данных на незадействованные ключевые слова. Если таковые будут найдены, вы можете удалить их, чтобы сэкономить несколько килобайт на диске и добавить немного производительности поисковому механизму.</p>
+
+<p>Задание требует существенного усилия от базы данных. Общее время выполнения зависит от количества присутствующих ключевых слов. Так что будьте готовы подождать несколько минут.</p>
+
+<p>Обратите внимание, что незадействованные ключевые слова полезны при добавлении последующих терминов, потому что процесс импорта новых терминов работает быстрее с уже присутствующими ключевыми словами. До этого времени они просто занимают место на диске.</p>]]></entry>
+	<entry key="1010" topic="admin"><![CDATA[Общее количество ключевых слов]]></entry>
+	<entry key="1011" topic="admin"><![CDATA[Кол-во незадействованных ключевых слов]]></entry>
+	<entry key="1012" topic="admin"><![CDATA[Кол-во проиндексированных ключевых слов после оптимизации]]></entry>
+	<entry key="1013" topic="admin"><![CDATA[Текущий размер базы данных, байт]]></entry>
+	<entry key="1014" topic="admin"><![CDATA[Средний сэкономленный размер, байт]]></entry>
+	<entry key="1015" topic="admin"><![CDATA[Средний текущий размер после оптимизации, байт]]></entry>
+	<entry key="1016" topic="admin"><![CDATA[Оптимизировать базу данных?]]></entry>
+	<entry key="1017" topic="admin"><![CDATA[Нет ключевых слов - нечего удалять]]></entry>
+	<entry key="1018" topic="admin"><![CDATA[Незадействованные ключевые слова удалены]]></entry>
+	<entry key="1019" topic="admin"><![CDATA[База данных оптимизирована]]></entry>
+	<entry key="1020" topic="admin"><![CDATA[Кэш поисковых запросов, байт]]></entry>
+	<entry key="1021" topic="admin"><![CDATA[Кол-во закэшированных объектов]]></entry>
+	<entry key="1022" topic="admin"><![CDATA[Кэш файлов, байт]]></entry>
+	<entry key="1023" topic="actions"><![CDATA[Очистить кэш?]]></entry>
+	<entry key="1024" topic="admin"><![CDATA[Приложить системную информацию, чтобы получить более точный ответ.]]></entry>
+	<entry key="1025" topic="options"><![CDATA[Версия продукта]]></entry>
+	<entry key="1026" topic="options"><![CDATA[Версия PHP]]></entry>
+	<entry key="1027" topic="options"><![CDATA[Операционная система]]></entry>
+	<entry key="1028" topic="tht"><![CDATA[Версия базы данных]]></entry>
+	<entry key="1029" topic="options"><![CDATA[Общие вопросы]]></entry>
+	<entry key="1030" topic="options"><![CDATA[Проблемы конфигурации]]></entry>
+	<entry key="1031" topic="options"><![CDATA[Пожелания и просьбы]]></entry>
+	<entry key="1032" topic="options"><![CDATA[Вопросы адаптации]]></entry>
+	<entry key="1033" topic="options"><![CDATA[Ошибки в переводе интерфейса]]></entry>
+	<entry key="1034" topic="options"><![CDATA[Ошибки в документации]]></entry>
+	<entry key="1035" topic="actions"><![CDATA[Пред. просмотр]]></entry>
+	<entry key="1036" topic="actions"><![CDATA[Отправить]]></entry>
+	<entry key="1037" topic="tht"><![CDATA[Права доступа]]></entry>
+	<entry key="1038" topic="options"><![CDATA[Поиск отключен]]></entry>
+	<entry key="1039" topic="options"><![CDATA[Сохранить неотображаемые символы]]></entry>
+	<entry key="1040" topic="options"><![CDATA[Преобразовать escape-последовательности]]></entry>
+	<entry key="1041" topic="export_sql"><![CDATA[Использовать шестнадцатеричный формат]]></entry>
+	<entry key="1044" topic="options"><![CDATA[Совместимость версий]]></entry>
+	<entry key="1046" topic="options"><![CDATA[Фильтровать спец. символы]]></entry>
+	<entry key="1047" topic="options"><![CDATA[Фильтровать стоп-слова]]></entry>
+	<entry key="1048" topic="options"><![CDATA[Чувствительность к цифрам [0-9]]]></entry>
+	<entry key="1049" topic="options"><![CDATA[Чувствительность к диакритике [ā-ž]]]></entry>
+	<entry key="1050" topic="options"><![CDATA[Общие латинские]]></entry>
+	<entry key="1051" topic="options"><![CDATA[Диакритика]]></entry>
+	<entry key="1052" topic="options"><![CDATA[Символы полной и половинной ширины]]></entry>
+	<entry key="1053" topic="options"><![CDATA[Идеографические символы]]></entry>
+	<entry key="1054" topic="options"><![CDATA[Чуствительность к буквенно-цифровым значениям [a-z0-9]]]></entry>
+	<entry key="1055" topic="options"><![CDATA[Чувствительность к буквам [a-z и буквы национального алфавита]]]></entry>
+	<entry key="1056" topic="tdb"><![CDATA[Установки внутренней поисковой машины]]></entry>
+	<entry key="1058" topic="options"><![CDATA[Содержимое]]></entry>
+	<entry key="1059" topic="options"><![CDATA[Программный код]]></entry>
+	<entry key="1060" topic="options"><![CDATA[Файл пиктограммы]]></entry>
+	<entry key="1061" topic="tdb"><![CDATA[Установки содержимого]]></entry>
+	<entry key="1062" topic="options"><![CDATA[Кол-во недавно обновленных словарей]]></entry>
+	<entry key="1063" topic="options"><![CDATA[Кол-во словарей в списке 10 самых]]></entry>
+	<entry key="1064" topic="options"><![CDATA[Отображать в каталоге число терминов для словаря]]></entry>
+	<entry key="1065" topic="options"><![CDATA[Отображать в каталоге пиктограммы]]></entry>
+	<entry key="1066" topic="options"><![CDATA[Отображать в каталоге краткое описание словаря]]></entry>
+	<entry key="1068" topic="options"><![CDATA[Путь к экспортируемым файлам]]></entry>
+	<entry key="1071" topic="global"><![CDATA[С отмеченными]]></entry>
+	<entry key="1072" topic="actions"><![CDATA[Переместить]]></entry>
+	<entry key="1073" topic="options"><![CDATA[Универсальный идентификатор ресурса (URI)]]></entry>
+	<entry key="1074" topic="options"><![CDATA[Добавить страницу]]></entry>
+	<entry key="1075" topic="global"><![CDATA[<p><strong>Помощь в поиске</strong></p>
+<ul>
+<li><p>Поисковые запросы не зависят от регистра и диакритических знаков.</p></li>
+
+<li><p>Режим поиска по умолчанию - ‘искать со всеми словами’. 
+Вы можете улучшать результат поиска, 
+добавляя больше слов к уже введенному запросу.</p></li>
+
+<li>
+<p>Вы можете смешивать знаки ‘*’ и ‘?’ с вашим запросом. Например:</p>
+<ul>
+<li>запрос ‘ab*’ покажет все слова, начинающиеся с ‘ab’.</li>
+<li>запрос ‘*ca’ покажет все слова, оканчивающиеся на ‘ca’.</li>
+<li>запрос ‘t?me’ покажет записи ‘time’, ‘tome’ и ‘tame’.</li>
+</ul>
+&#160;
+</li>
+<li><p>Некоторые общие слова, такие как ‘the’, ‘is’, ‘to’ могут быть проигнорированы
+поисковой системой в зависимости от установок словаря.</p>
+</li>
+</ul>]]></entry>
+	<entry key="1077" topic="options"><![CDATA[Подписчики]]></entry>
+	<entry key="1079" topic="err"><![CDATA[Ошибки]]></entry>
+	<entry key="1080" topic="options"><![CDATA[Тема]]></entry>
+	<entry key="1084" topic="options"><![CDATA[Выберите словарь]]></entry>
+	<entry key="1086" topic="admin"><![CDATA[Активных подписок нет.]]></entry>
+	<entry key="1087" topic="actions"><![CDATA[Подписаться]]></entry>
+	<entry key="1090" topic="err"><![CDATA[Неверно указан e-mail адрес. Попытайтесь снова.]]></entry>
+	<entry key="1093" topic="actions"><![CDATA[Отписаться]]></entry>
+	<entry key="1095" topic="actions"><![CDATA[Предложить термин]]></entry>
+	<entry key="1096" topic="options"><![CDATA[Кол-во терминов на странице с результатами поиска]]></entry>
+	<entry key="1097" topic="options"><![CDATA[Символ, используемый в качестве разделителя в теге &lt;title&gt;]]></entry>
+	<entry key="1098" topic="options"><![CDATA[Символ, используемый в качестве разделителя в «хлебных крошках»]]></entry>
+	<entry key="1099" topic="options"><![CDATA[Включить запись ссылающихся страних]]></entry>
+	<entry key="1100" topic="options"><![CDATA[Включить запись почтовых сообщений]]></entry>
+	<entry key="1101" topic="options"><![CDATA[Включить запись поисковых запросов]]></entry>
+	<entry key="1103" topic="options"><![CDATA[Время с учетом текущих установок]]></entry>
+	<entry key="1104" topic="global"><![CDATA[Часовой пояс]]></entry>
+	<entry key="1105" topic="actions"><![CDATA[Отправить e-mail]]></entry>
+	<entry key="1106" topic="tht"><![CDATA[Контактная информация]]></entry>
+	<entry key="1107" topic="status"><![CDATA[Просмотр профиля]]></entry>
+	<entry key="1108" topic="global"><![CDATA[Загрузить новое изображение с&#160;вашего компьютера]]></entry>
+	<entry key="1109" topic="global"><![CDATA[Ваш аватар в размерах должен быть не больше %1 на %2 пикселей. 
+Загруженные аватары с вашего компьютера должны быть не больше %3 КБ.]]></entry>
+	<entry key="1110" topic="options"><![CDATA[Разрешенные типы файлов]]></entry>
+	<entry key="1111" topic="options"><![CDATA[Ваш текущий аватар]]></entry>
+	<entry key="1112" topic="global"><![CDATA[Редакторы]]></entry>
+	<entry key="1113" topic="global"><![CDATA[Любой]]></entry>
+	<entry key="1114" topic="global"><![CDATA[Любая]]></entry>
+	<entry key="1115" topic="global"><![CDATA[Все словари]]></entry>
+	<entry key="1116" topic="tdb"><![CDATA[Установки аватара]]></entry>
+	<entry key="1117" topic="options"><![CDATA[Изображение будет уменьшено, если оно слишком велико.]]></entry>
+	<entry key="1118" topic="options"><![CDATA[Автоматически обрабатывать гиперссылки]]></entry>
+	<entry key="1119" topic="options"><![CDATA[Поля разделены]]></entry>
+	<entry key="1120" topic="options"><![CDATA[Поля заключены в]]></entry>
+	<entry key="1122" topic="options"><![CDATA[Определения разделены]]></entry>
+	<entry key="1123" topic="options"><![CDATA[Читать первую строку]]></entry>
+	<entry key="1124" topic="options"><![CDATA[Выбранные словари будут объединены в]]></entry>
+	<entry key="1125" topic="options"><![CDATA[Выберите один или более словарей для объединения.]]></entry>
+	<entry key="1126" topic="options"><![CDATA[Для выбора нескольких элементов используйте клавишу CTRL и левую кнопку мыши.]]></entry>
+	<entry key="1127" topic="options"><![CDATA[Очистить выбранные словари после объединения]]></entry>
+	<entry key="1128" topic="options"><![CDATA[Кол-во дней в кэше поисковых запросов]]></entry>
+	<entry key="1129" topic="options"><![CDATA[Кол-во дней в журнале поисковых запросов]]></entry>
+	<entry key="1130" topic="options"><![CDATA[Максимальная ширина, пиксели]]></entry>
+	<entry key="1131" topic="options"><![CDATA[Максимальная высота, пиксели]]></entry>
+	<entry key="1132" topic="options"><![CDATA[Максимальный размер]]></entry>
+	<entry key="1133" topic="options"><![CDATA[Макс. кол-во отображаемых символов для определений в списке терминов]]></entry>
+	<entry key="1135" topic="tdb"><![CDATA[Имена каталогов]]></entry>
+	<entry key="1136" topic="tdb"><![CDATA[Визуальные настройки]]></entry>
+	<entry key="1137" topic="tdb"><![CDATA[Общие настройки]]></entry>
+	<entry key="1138" topic="tdb"><![CDATA[Системные настройки]]></entry>
+	<entry key="1139" topic="options"><![CDATA[Проверять на уже существующий термин]]></entry>
+	<entry key="1140" topic="options"><![CDATA[Автор]]></entry>
+	<entry key="1141" topic="addon_visual-themes"><![CDATA[Цвета]]></entry>
+	<entry key="1142" topic="addon_visual-themes"><![CDATA[Переменные]]></entry>
+	<entry key="1143" topic="addon_visual-themes"><![CDATA[Титульная страница]]></entry>
+	<entry key="1144" topic="global"><![CDATA[Результаты поиска]]></entry>
+	<entry key="1145" topic="addon_visual-themes"><![CDATA[Встраиваемые блоки]]></entry>
+	<entry key="1146" topic="addon_visual-themes"><![CDATA[Выбор цветовой схемы повлечёт объединение импортируемых данных с уже существующей схемой, с перезаписью всех установок.]]></entry>
+	<entry key="1147" topic="addon_visual-themes"><![CDATA[Объединить с цветовой схемой]]></entry>
+	<entry key="1148" topic="addon_visual-themes"><![CDATA[Создать новую цветовую схему]]></entry>
+	<entry key="1149" topic="options"><![CDATA[Средняя скорость]]></entry>
+	<entry key="1150" topic="options"><![CDATA[терминов/сек.]]></entry>
+	<entry key="1151" topic="global"><![CDATA[Число месяца]]></entry>
+	<entry key="1152" topic="options"><![CDATA[Импортированные значения полностью заменят существующие]]></entry>
+	<entry key="1153" topic="options"><![CDATA[Включить дату создания и последнего обновления]]></entry>
+	<entry key="1154" topic="options"><![CDATA[Отображать в каталоге описание тем]]></entry>
+	<entry key="1156" topic="addon_custom-pages"><![CDATA[Выщестояшая страница]]></entry>
+	<entry key="1157" topic="addon_custom-pages"><![CDATA[Удалить эту страницу]]></entry>
+	<entry key="1158" topic="options"><![CDATA[Объединить новые значения с существующими значениями]]></entry>
+	<entry key="1159" topic="tdb"><![CDATA[Недавние поисковые запросы]]></entry>
+	<entry key="1160" topic="tdb"><![CDATA[Популярные поисковые запросы]]></entry>
+	<entry key="1168" topic="global"><![CDATA[Шаг]]></entry>
+	<entry key="1183" topic="global"><![CDATA[Перейти на следующий шаг.]]></entry>
+	<entry key="1185" topic="global"><![CDATA[Следующий шаг]]></entry>
+	<entry key="1212" topic="global"><![CDATA[OK]]></entry>
+	<entry key="1213" topic="global"><![CDATA[Запомнить выбор]]></entry>
+	<entry key="1214" topic="global"><![CDATA[Почтовые сообщения]]></entry>
+	<entry key="1233" topic="global"><![CDATA[Не найдено]]></entry>
+	<entry key="1234" topic="global"><![CDATA[Найдено]]></entry>
+	<entry key="1254" topic="err"><![CDATA[Слишком много записей. Максимальное число: %1. Вы ввели: %2.]]></entry>
+	<entry key="1255" topic="err"><![CDATA[Нет данных]]></entry>
+	<entry key="1256" topic="options"><![CDATA[Ставить ссылки для терминов в этом поле]]></entry>
+	<entry key="1257" topic="options"><![CDATA[Разрешено создавать и редактировать свои темы]]></entry>
+	<entry key="1258" topic="options"><![CDATA[Разрешено создавать и редактировать свои словари]]></entry>
+	<entry key="1259" topic="options"><![CDATA[Разрешено редактировать термины других пользователей]]></entry>
+	<entry key="1260" topic="options"><![CDATA[Разрешено редактировать настройки словарей других пользователей]]></entry>
+	<entry key="1261" topic="options"><![CDATA[Разрешено создавать и редактировать свои термины]]></entry>
+	<entry key="1262" topic="options"><![CDATA[Разрешено создавать и редактировать профили пользователей]]></entry>
+	<entry key="1263" topic="options"><![CDATA[Разрешено импортировать термины]]></entry>
+	<entry key="1264" topic="options"><![CDATA[Разрешено экспортировать термины]]></entry>
+	<entry key="1265" topic="options"><![CDATA[Разрешено редактировать настройки программы]]></entry>
+	<entry key="1266" topic="tht"><![CDATA[Резервирование данных]]></entry>
+	<entry key="1267" topic="options"><![CDATA[Термин завершен]]></entry>
+	<entry key="1268" topic="options"><![CDATA[Незавершенные термины]]></entry>
+	<entry key="1269" topic="global"><![CDATA[Код подтверждения]]></entry>
+	<entry key="1270" topic="options"><![CDATA[Как в системных установках]]></entry>
+	<entry key="1271" topic="options"><![CDATA[Добавить в поиск]]></entry>
+	<entry key="1272" topic="options"><![CDATA[По дате]]></entry>
+	<entry key="1273" topic="options"><![CDATA[По имени]]></entry>
+	<entry key="1274" topic="options"><![CDATA[Сортировка]]></entry>
+	<entry key="1275" topic="options"><![CDATA[Поделиться]]></entry>
+	<entry key="1276" topic="global"><![CDATA[Пожалуйста, посмотрите эту страницу. Думаю, она вам понравится.
+%1
+%2]]></entry>
+	<entry key="1277" topic="global"><![CDATA[Интересная страница]]></entry>
+	<entry key="1278" topic="options"><![CDATA[E-mail друга]]></entry>
+	<entry key="1279" topic="options"><![CDATA[Обновить изображение]]></entry>
+	<entry key="1280" topic="options"><![CDATA[Все буквы не зависят от регистра (А = а).]]></entry>
+	<entry key="1281" topic="global"><![CDATA[Термины, начинающиеся с ‘%1’]]></entry>
+	<entry key="1282" topic="global"><![CDATA[Термины, определенные в ‘%1’]]></entry>
+	<entry key="1283" topic="actions"><![CDATA[Просмотреть термин]]></entry>
+	<entry key="1284" topic="actions"><![CDATA[Просмотреть ключевые слова]]></entry>
+	<entry key="1285" topic="global"><![CDATA[Персональные данные сохранены не будут.]]></entry>
+	<entry key="1286" topic="options"><![CDATA[Как таблицу]]></entry>
+	<entry key="1287" topic="options"><![CDATA[Как список]]></entry>
+	<entry key="1288" topic="options"><![CDATA[Показать]]></entry>
+	<entry key="1289" topic="global"><![CDATA[Имя профиля]]></entry>
+	<entry key="1291" topic="addon_custom-az"><![CDATA[Активировать профиль]]></entry>
+	<entry key="1292" topic="addon_custom-az"><![CDATA[Буква]]></entry>
+	<entry key="1293" topic="addon_custom-az"><![CDATA[Сортировка по умолчанию]]></entry>
+	<entry key="1294" topic="options"><![CDATA[История изменений]]></entry>
+	<entry key="1295" topic="actions"><![CDATA[Откат]]></entry>
+	<entry key="1296" topic="options"><![CDATA[Кол-во дней в истории изменений]]></entry>
+	<entry key="1297" topic="err"><![CDATA[Записей не найдено.]]></entry>
+	<entry key="1298" topic="options"><![CDATA[Удаленные термины]]></entry>
+	<entry key="1299" topic="options"><![CDATA[Сохранить как файл]]></entry>
+	<entry key="1300" topic="options"><![CDATA[Только цифровой]]></entry>
+	<entry key="1301" topic="options"><![CDATA[Буквенно-цифровой]]></entry>
+	<entry key="1302" topic="options"><![CDATA[Текстовый]]></entry>
+	<entry key="1303" topic="options"><![CDATA[Режим создания ссылок]]></entry>
+	<entry key="1304" topic="options"><![CDATA[Включить ЧПУ (Человекопонятный УРЛ)]]></entry>
+	<entry key="1305" topic="actions"><![CDATA[Очистить историю изменений]]></entry>
+	<entry key="1306" topic="addon_virtual-keyboards"><![CDATA[Буквы]]></entry>
+	<entry key="1307" topic="addon_virtual-keyboards"><![CDATA[Введите буквы, разделенные запятой (например: Ä,Á,Ă)]]></entry>
+	<entry key="1308" topic="options"><![CDATA[Незавершенные термины отмечены символом ‘%1’]]></entry>
+	<entry key="1309" topic="options"><![CDATA[Сортировка]]></entry>
+	<entry key="1310" topic="options"><![CDATA[Верхний регистр.]]></entry>
+	<entry key="1311" topic="options"><![CDATA[Не вводите диакритические знаки, если не хотите учитывать их при сортировке.]]></entry>
+	<entry key="1312" topic="options"><![CDATA[Разрешено редактировать темы других пользователей]]></entry>
+	<entry key="1313" topic="options"><![CDATA[Разрешено выполнять задачи по обслуживанию]]></entry>
+	<entry key="1314" topic="options"><![CDATA[Разрешено менять e-mail]]></entry>
+	<entry key="1315" topic="options"><![CDATA[Разрешено менять логин]]></entry>
+	<entry key="1316" topic="options"><![CDATA[Разрешено менять пароль]]></entry>
+	<entry key="1317" topic="options"><![CDATA[Разрешено создавать и редактировать свои страницы]]></entry>
+	<entry key="1318" topic="options"><![CDATA[Разрешено редактировать страницы других пользователей]]></entry>
+	<entry key="1319" topic="options"><![CDATA[Менеджер меню]]></entry>
+	<entry key="1320" topic="options"><![CDATA[Опубликовано]]></entry>
+	<entry key="1321" topic="options"><![CDATA[Имя файла]]></entry>
+	<entry key="1322" topic="options"><![CDATA[Строка перевода]]></entry>
+	<entry key="1323" topic="options"><![CDATA[Размещение]]></entry>
+	<entry key="1324" topic="options"><![CDATA[Основное меню]]></entry>
+	<entry key="1325" topic="options"><![CDATA[Второстепенное меню]]></entry>
+	<entry key="1326" topic="options"><![CDATA[Скрыто]]></entry>
+	<entry key="1327" topic="options"><![CDATA[Создать новый]]></entry>
+	<entry key="1328" topic="options"><![CDATA[Пиктограмма]]></entry>
+	<entry key="1329" topic="options"><![CDATA[Добавить пункт меню]]></entry>
+	<entry key="1330" topic="options"><![CDATA[Добавить компонент]]></entry>
+	<entry key="1331" topic="global"><![CDATA[Компонент]]></entry>
+	<entry key="1332" topic="global"><![CDATA[Установки сохранены]]></entry>
+	<entry key="1333" topic="global"><![CDATA[Темы]]></entry>
+	<entry key="1334" topic="global"><![CDATA[Цветовые схемы]]></entry>
+	<entry key="1335" topic="global"><![CDATA[Словари]]></entry>
+	<entry key="1336" topic="global"><![CDATA[Аббревиатуры]]></entry>
+	<entry key="1337" topic="global"><![CDATA[Пользователи]]></entry>
+	<entry key="1338" topic="global"><![CDATA[Имя]]></entry>
+	<entry key="1339" topic="global"><![CDATA[Фамилия]]></entry>
+	<entry key="1340" topic="global"><![CDATA[Летнее время/<acronym title="Декретное летнее время">DST</acronym>]]></entry>
+	<entry key="1341" topic="global"><![CDATA[Выберите профиль]]></entry>
+	<entry key="1342" topic="err"><![CDATA[Сессия просрочена из-за бездействия.]]></entry>
+	<entry key="1343" topic="err"><![CDATA[Требуется авторизация. Сессии не существует.]]></entry>
+	<entry key="1344" topic="err"><![CDATA[Вы вышли.]]></entry>
+	<entry key="1345" topic="err"><![CDATA[Требуется авторизация. Сессия просрочена или не существует.]]></entry>
+	<entry key="1346" topic="err"><![CDATA[Прошло минут: %1]]></entry>
+	<entry key="1347" topic="err"><![CDATA[Время простоя, в минутах: %1]]></entry>
+	<entry key="1348" topic="err"><![CDATA[Не выбрано ни одного пункта]]></entry>
+	<entry key="1349" topic="global"><![CDATA[Пожалуйста, укажите ваш e-mail или логин. Письмо со ссылкой на сброс пароля будет отправлено на e-mail адрес, соответствующий вашей учетной записи.]]></entry>
+	<entry key="1350" topic="mail"><![CDATA[Автоматическое уведомление от сайта %1]]></entry>
+	<entry key="1351" topic="tdb"><![CDATA[Установки e-mail]]></entry>
+	<entry key="1352" topic="options"><![CDATA[Префикс для темы сообщения]]></entry>
+	<entry key="1353" topic="global"><![CDATA[Отправитель]]></entry>
+	<entry key="1354" topic="options"><![CDATA[Получать системные уведомления]]></entry>
+	<entry key="1355" topic="options"><![CDATA[Разрешено редактировать свой профиль]]></entry>
+	<entry key="1356" topic="options"><![CDATA[UTC Всемирное координированное время]]></entry>
+	<entry key="1357" topic="tht"><![CDATA[Пункт меню]]></entry>
+	<entry key="1358" topic="tht"><![CDATA[Системные файлы]]></entry>
+	<entry key="1359" topic="options"><![CDATA[Объединить идентичные термины]]></entry>
+	<entry key="1360" topic="options"><![CDATA[Публиковать импортированные термины]]></entry>
+	<entry key="1361" topic="options"><![CDATA[Разрешить одновременный доступ]]></entry>
+	<entry key="1362" topic="actions"><![CDATA[Мой профиль]]></entry>
+	<entry key="1363" topic="global"><![CDATA[Сменить идентификатор (ID) словаря]]></entry>
+	<entry key="1364" topic="options"><![CDATA[ID словаря]]></entry>
+	<entry key="1365" topic="global"><![CDATA[Максимальное время выполнения]]></entry>
+	<entry key="1366" topic="global"><![CDATA[Объем занимаемой памяти]]></entry>
+	<entry key="1367" topic="global"><![CDATA[Время выполнения]]></entry>
+	<entry key="1368" topic="global"><![CDATA[секунды]]></entry>
+	<entry key="1369" topic="options"><![CDATA[Время выполнения задачи]]></entry>
+	<entry key="1370" topic="err"><![CDATA[Найдены неверно заполненные поля.]]></entry>
+	<entry key="1371" topic="global"><![CDATA[Все термины]]></entry>
+	<entry key="1372" topic="global"><![CDATA[Выбрать все термины в словаре?]]></entry>
+	<entry key="1373" topic="global"><![CDATA[Отмечено]]></entry>
+	<entry key="1374" topic="options"><![CDATA[Сохранить в истории изменений]]></entry>
+	<entry key="1375" topic="global"><![CDATA[Отправить новый термин в этот словарь.]]></entry>
+	<entry key="1376" topic="global"><![CDATA[Дайте нам знать о любой найденной вами ошибке.]]></entry>
+	<entry key="1377" topic="global"><![CDATA[Добавить этот словарь к списку поисковых систем в вашем браузере.]]></entry>
+	<entry key="1378" topic="global"><![CDATA[Отобразить версию для печати этой страницы.]]></entry>
+	<entry key="1379" topic="global"><![CDATA[Распечатать]]></entry>
+	<entry key="1400" topic="global"><![CDATA[Администратор имеет доступ ко всем словарям.]]></entry>
+	<entry key="1401" topic="options"><![CDATA[Отображать по умолчанию]]></entry>
+	<entry key="1_nextd" topic="actions"><![CDATA[Следующие %1]]></entry>
+	<entry key="1_nextpage" topic="global"><![CDATA[След.]]></entry>
+	<entry key="1_prevd" topic="actions"><![CDATA[Предыдущие %1]]></entry>
+	<entry key="1_prevpage" topic="actions"><![CDATA[Пред.]]></entry>
+	<entry key="24_hours" topic="actions"><![CDATA[24 часа]]></entry>
+	<entry key="2_continue" topic="actions"><![CDATA[Продолжить]]></entry>
+	<entry key="2_login" topic="global"><![CDATA[Для авторов]]></entry>
+	<entry key="2_page_17" topic="status"><![CDATA[Обновление термина]]></entry>
+	<entry key="2_page_22" topic="global"><![CDATA[Смена пароля]]></entry>
+	<entry key="2_page_32" topic="status"><![CDATA[Просмотр текущих подписок]]></entry>
+	<entry key="2_page__" topic="admin"><![CDATA[Панель управления]]></entry>
+	<entry key="2_page__srch" topic="status"><![CDATA[Поиск...]]></entry>
+	<entry key="2_page_custom_az_browse" topic="status"><![CDATA[Просмотр профилей]]></entry>
+	<entry key="2_page_custom_pages_browse" topic="addon_custom-pages"><![CDATA[Список индивидуальных страниц]]></entry>
+	<entry key="2_page_dict_browse" topic="tht"><![CDATA[Список словарей]]></entry>
+	<entry key="2_page_sys_maintenance" topic="status"><![CDATA[Обслуживание системы]]></entry>
+	<entry key="2_page_term_browse" topic="status"><![CDATA[Список терминов]]></entry>
+	<entry key="2_page_term_viewkeywords" topic="status"><![CDATA[Просмотр ключевых поисковых слов]]></entry>
+	<entry key="2_page_topic_browse" topic="addon_topics"><![CDATA[Список тем]]></entry>
+	<entry key="2_page_user_browse" topic="status"><![CDATA[Список пользователей]]></entry>
+	<entry key="2_page_user_register" topic="mail"><![CDATA[Регистрация нового пользователя]]></entry>
+	<entry key="2_page_virtual_keyboard_browse" topic="addon_virtual-keyboards"><![CDATA[Список виртуальных клавиатур]]></entry>
+	<entry key="2_success" topic="global"><![CDATA[Операция выполнена успешно.]]></entry>
+	<entry key="2_tip" topic="tht"><![CDATA[Справка]]></entry>
+	<entry key="3_add" topic="actions"><![CDATA[Добавить]]></entry>
+	<entry key="3_add_abbr" topic="actions"><![CDATA[Добавить аббревиатуру]]></entry>
+	<entry key="3_add_defn" topic="actions"><![CDATA[Добавить определение]]></entry>
+	<entry key="3_add_dict" topic="actions"><![CDATA[Создать словарь]]></entry>
+	<entry key="3_add_subtopic" topic="addon_topics"><![CDATA[Добавить подтему]]></entry>
+	<entry key="3_add_term" topic="actions"><![CDATA[Добавить термин]]></entry>
+	<entry key="3_add_topic" topic="addon_topics"><![CDATA[Создать тему]]></entry>
+	<entry key="3_add_trns" topic="actions"><![CDATA[Добавить перевод]]></entry>
+	<entry key="3_all_time" topic="global"><![CDATA[Весь период]]></entry>
+	<entry key="3_browse" topic="actions"><![CDATA[Список]]></entry>
+	<entry key="3_cancel" topic="actions"><![CDATA[Отменить]]></entry>
+	<entry key="3_cfg" topic="actions"><![CDATA[Конфигурация]]></entry>
+	<entry key="3_change" topic="actions"><![CDATA[Сменить]]></entry>
+	<entry key="3_clean" topic="actions"><![CDATA[Очистить]]></entry>
+	<entry key="3_create" topic="actions"><![CDATA[Создать]]></entry>
+	<entry key="3_down" topic="actions"><![CDATA[Вниз]]></entry>
+	<entry key="3_edit" topic="actions"><![CDATA[Правка]]></entry>
+	<entry key="3_export" topic="actions"><![CDATA[Экспорт]]></entry>
+	<entry key="3_import" topic="actions"><![CDATA[Импорт]]></entry>
+	<entry key="3_login" topic="global"><![CDATA[Войти]]></entry>
+	<entry key="3_logout" topic="actions"><![CDATA[Выход]]></entry>
+	<entry key="3_maintenance" topic="actions"><![CDATA[Обслуживание]]></entry>
+	<entry key="3_more" topic="actions"><![CDATA[Далее&#8230;]]></entry>
+	<entry key="3_next" topic="actions"><![CDATA[Далее]]></entry>
+	<entry key="3_no" topic="global"><![CDATA[Нет]]></entry>
+	<entry key="3_password_lost" topic="global"><![CDATA[Забыли пароль?]]></entry>
+	<entry key="3_password_send" topic="global"><![CDATA[Выслать пароль]]></entry>
+	<entry key="3_profile" topic="global"><![CDATA[Профиль]]></entry>
+	<entry key="3_property" topic="actions"><![CDATA[Свойства]]></entry>
+	<entry key="3_register" topic="actions"><![CDATA[Регистрация]]></entry>
+	<entry key="3_remove" topic="actions"><![CDATA[Удалить]]></entry>
+	<entry key="3_remove_abbr" topic="actions"><![CDATA[Удалить аббревиатуру]]></entry>
+	<entry key="3_remove_defn" topic="actions"><![CDATA[Удалить блок]]></entry>
+	<entry key="3_remove_term" topic="actions"><![CDATA[Удалить термин]]></entry>
+	<entry key="3_remove_topic" topic="addon_topics"><![CDATA[Удалить тему]]></entry>
+	<entry key="3_remove_trns" topic="actions"><![CDATA[Удалить перевод]]></entry>
+	<entry key="3_reset" topic="actions"><![CDATA[Сброс]]></entry>
+	<entry key="3_save" topic="actions"><![CDATA[Сохранить]]></entry>
+	<entry key="3_send" topic="actions"><![CDATA[Отправить]]></entry>
+	<entry key="3_srch_submit" topic="global"><![CDATA[Поиск]]></entry>
+	<entry key="3_subscription" topic="admin"><![CDATA[Подписки]]></entry>
+	<entry key="3_tomain" topic="global"><![CDATA[на заглавную]]></entry>
+	<entry key="3_top" topic="global"><![CDATA[к началу страницы]]></entry>
+	<entry key="3_undertopic" topic="addon_topics"><![CDATA[Вышестоящая тема]]></entry>
+	<entry key="3_up" topic="actions"><![CDATA[Вверх]]></entry>
+	<entry key="3_update" topic="actions"><![CDATA[Обновить]]></entry>
+	<entry key="3_yes" topic="global"><![CDATA[Да]]></entry>
+	<entry key="9_remove" topic="global"><![CDATA[Вы уверены?]]></entry>
+	<entry key="Default" topic="admin"><![CDATA[По умолчанию]]></entry>
+	<entry key="L_pages" topic="global"><![CDATA[Страницы]]></entry>
+	<entry key="abbr" topic="global"><![CDATA[Аббревиатура]]></entry>
+	<entry key="abbr_deleted" topic="global"><![CDATA[Аббревиатура удалена]]></entry>
+	<entry key="abbr_long" topic="addon_abbr"><![CDATA[Полная форма]]></entry>
+	<entry key="abbr_short" topic="addon_abbr"><![CDATA[Краткая форма]]></entry>
+	<entry key="action" topic="tht"><![CDATA[Действие]]></entry>
+	<entry key="address" topic="global"><![CDATA[Адрес]]></entry>
+	<entry key="admin_host" topic="options"><![CDATA[Имя хоста админа]]></entry>
+	<entry key="admin_proto" topic="options"><![CDATA[Протокол админа]]></entry>
+	<entry key="admin_search_results" topic="status"><![CDATA[Результаты поиска]]></entry>
+	<entry key="admin_url" topic="options"><![CDATA[Путь к странице админа]]></entry>
+	<entry key="after_post" topic="options"><![CDATA[После&#160;отправки…]]></entry>
+	<entry key="after_post_1" topic="options"><![CDATA[Обновить статистику словаря]]></entry>
+	<entry key="after_post_3" topic="options"><![CDATA[Открыть последние результаты поиска]]></entry>
+	<entry key="allow_htmleditor" topic="options"><![CDATA[Показать HTML-редактор]]></entry>
+	<entry key="allow_letters" topic="options"><![CDATA[Показать алфавитный указатель (А-Я)]]></entry>
+	<entry key="allow_letters_second_row" topic="options"><![CDATA[Отображать второй ряд алфавитного указателя (АА-ЯЯ)]]></entry>
+	<entry key="allow_showcontact" topic="options"><![CDATA[Показывать контактную информацию]]></entry>
+	<entry key="allow_user" topic="options"><![CDATA[Доступ разрешен]]></entry>
+	<entry key="alphabetic_order" topic="options"><![CDATA[Алфавитный указатель]]></entry>
+	<entry key="announce" topic="options"><![CDATA[Краткое описание]]></entry>
+	<entry key="antonym" topic="global"><![CDATA[Антоним]]></entry>
+	<entry key="array_month_decl" topic="global"><![CDATA[Января Февраля Марта Апреля Мая Июня Июля Августа Сентября Октября Ноября Декабря]]></entry>
+	<entry key="array_month_long" topic="global"><![CDATA[Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь]]></entry>
+	<entry key="array_month_short" topic="global"><![CDATA[Янв Фев Мар Апр Май Июн Июл Авг Сен Окт Ноя Дек]]></entry>
+	<entry key="audio" topic="global"><![CDATA[Звуковой файл]]></entry>
+	<entry key="bug_report" topic="global"><![CDATA[Сообщить об ошибке]]></entry>
+	<entry key="bytes" topic="global"><![CDATA[байт]]></entry>
+	<entry key="cache_is" topic="options"><![CDATA[Включить кэш]]></entry>
+	<entry key="cache_lifetime" topic="options"><![CDATA[Время жизни кэш (0 - вечно)]]></entry>
+	<entry key="cache_zlib" topic="options"><![CDATA[Включить сжатие GZip кэш-файлов]]></entry>
+	<entry key="catalog" topic="tdb"><![CDATA[Каталог]]></entry>
+	<entry key="contact_email" topic="global"><![CDATA[Контактный e-mail]]></entry>
+	<entry key="contact_name" topic="global"><![CDATA[Контактное лицо]]></entry>
+	<entry key="custom" topic="addon_abbr"><![CDATA[Индивидуальные]]></entry>
+	<entry key="custom_az" topic="global"><![CDATA[Индивидуальный алфавитный порядок]]></entry>
+	<entry key="custom_az_empty" topic="addon_custom-az"><![CDATA[Алфавитных указателей пока нет.]]></entry>
+	<entry key="custom_page_deleted" topic="global"><![CDATA[Страница удалена]]></entry>
+	<entry key="custom_page_handler" topic="addon_custom-pages"><![CDATA[Обработчик страницы]]></entry>
+	<entry key="custom_page_handler_catalog" topic="addon_custom-pages"><![CDATA[Каталог словарей ({%block:catalog%})]]></entry>
+	<entry key="custom_page_handler_feedback" topic="addon_custom-pages"><![CDATA[Форма обратной связи ({%block:feedback%})]]></entry>
+	<entry key="custom_page_handler_none" topic="addon_custom-pages"><![CDATA[Обычная страница с текстом]]></entry>
+	<entry key="custom_page_handler_redirect_admin" topic="addon_custom-pages"><![CDATA[Перенаправление в панель управления]]></entry>
+	<entry key="custom_page_handler_top10" topic="addon_custom-pages"><![CDATA[Блоки статистики Топ-10]]></entry>
+	<entry key="custom_pages" topic="global"><![CDATA[Индивидуальные страницы]]></entry>
+	<entry key="date_created" topic="options"><![CDATA[Дата создания]]></entry>
+	<entry key="date_logged" topic="options"><![CDATA[Дата последнего подключения]]></entry>
+	<entry key="date_modif" topic="options"><![CDATA[Дата обновления]]></entry>
+	<entry key="date_register" topic="options"><![CDATA[Дата регистрации]]></entry>
+	<entry key="default_lang" topic="options"><![CDATA[Язык по умолчанию]]></entry>
+	<entry key="definitions" topic="global"><![CDATA[Определения]]></entry>
+	<entry key="defn" topic="global"><![CDATA[Определение]]></entry>
+	<entry key="descr" topic="global"><![CDATA[Описание]]></entry>
+	<entry key="dict" topic="global"><![CDATA[Словарь]]></entry>
+	<entry key="dict_in_progress" topic="global"><![CDATA[Словарь в процессе наполнения]]></entry>
+	<entry key="dict_main_page" topic="global"><![CDATA[Главная страница]]></entry>
+	<entry key="dict_name" topic="options"><![CDATA[Название]]></entry>
+	<entry key="dictdump_custom" topic="export"><![CDATA[Другое]]></entry>
+	<entry key="dictdump_files" topic="export"><![CDATA[Файлы]]></entry>
+	<entry key="dictdump_fmt" topic="export"><![CDATA[Формат данных]]></entry>
+	<entry key="dictdump_list" topic="options"><![CDATA[Из списка]]></entry>
+	<entry key="dictdump_split" topic="export"><![CDATA[Деление на строки]]></entry>
+	<entry key="ed_bold" topic="html_editor"><![CDATA[полужирный]]></entry>
+	<entry key="ed_copyright" topic="html_editor"><![CDATA[знак Авторское право]]></entry>
+	<entry key="ed_degree" topic="html_editor"><![CDATA[градусы]]></entry>
+	<entry key="ed_dots" topic="html_editor"><![CDATA[троеточие]]></entry>
+	<entry key="ed_elochki" topic="html_editor"><![CDATA[елочки]]></entry>
+	<entry key="ed_em" topic="html_editor"><![CDATA[наклонный]]></entry>
+	<entry key="ed_eurosign" topic="html_editor"><![CDATA[знак Eвро]]></entry>
+	<entry key="ed_lapki" topic="html_editor"><![CDATA[лапки]]></entry>
+	<entry key="ed_nbsp" topic="html_editor"><![CDATA[неразрывный пробел]]></entry>
+	<entry key="ed_p" topic="html_editor"><![CDATA[параграф]]></entry>
+	<entry key="ed_quot" topic="html_editor"><![CDATA[кавычки]]></entry>
+	<entry key="ed_registered" topic="html_editor"><![CDATA[знак Зарегистрировано]]></entry>
+	<entry key="ed_tagclose" topic="html_editor"><![CDATA[тег закрывается]]></entry>
+	<entry key="ed_tagopen" topic="html_editor"><![CDATA[тэг открывается]]></entry>
+	<entry key="ed_trademark" topic="html_editor"><![CDATA[торговая марка]]></entry>
+	<entry key="ed_underline" topic="html_editor"><![CDATA[подчеркнутый]]></entry>
+	<entry key="ed_xref" topic="options"><![CDATA[поставить ссылку на термин]]></entry>
+	<entry key="enter_xml" topic="options"><![CDATA[Введите корректный XML-код]]></entry>
+	<entry key="fb_complete" topic="global"><![CDATA[Спасибо за сообщение.]]></entry>
+	<entry key="fb_fill" topic="global"><![CDATA[Пожалуйста, заполните форму.]]></entry>
+	<entry key="feedback_save_error" topic="global"><![CDATA[Не удалось сохранить предложенный термин.]]></entry>
+	<entry key="fields_to_edit" topic="options"><![CDATA[Поля для редактирования]]></entry>
+	<entry key="file_choose" topic="global"><![CDATA[Выбрать файл]]></entry>
+	<entry key="file_none" topic="global"><![CDATA[Файл не выбран]]></entry>
+	<entry key="flag_code" topic="addon_abbr"><![CDATA[Флаг]]></entry>
+	<entry key="flag_code_help" topic="addon_abbr"><![CDATA[Флаг страны, отображаемый напротив языка перевода на сайте. Оставьте пустым для языков без страны (будет показана нейтральная иконка).]]></entry>
+	<entry key="flag_country_ae" topic="addon_abbr"><![CDATA[ОАЭ]]></entry>
+	<entry key="flag_country_af" topic="addon_abbr"><![CDATA[Афганистан]]></entry>
+	<entry key="flag_country_al" topic="addon_abbr"><![CDATA[Албания]]></entry>
+	<entry key="flag_country_am" topic="addon_abbr"><![CDATA[Армения]]></entry>
+	<entry key="flag_country_ar" topic="addon_abbr"><![CDATA[Аргентина]]></entry>
+	<entry key="flag_country_at" topic="addon_abbr"><![CDATA[Австрия]]></entry>
+	<entry key="flag_country_au" topic="addon_abbr"><![CDATA[Австралия]]></entry>
+	<entry key="flag_country_az" topic="addon_abbr"><![CDATA[Азербайджан]]></entry>
+	<entry key="flag_country_ba" topic="addon_abbr"><![CDATA[Босния и Герцеговина]]></entry>
+	<entry key="flag_country_bd" topic="addon_abbr"><![CDATA[Бангладеш]]></entry>
+	<entry key="flag_country_be" topic="addon_abbr"><![CDATA[Бельгия]]></entry>
+	<entry key="flag_country_bg" topic="addon_abbr"><![CDATA[Болгария]]></entry>
+	<entry key="flag_country_br" topic="addon_abbr"><![CDATA[Бразилия]]></entry>
+	<entry key="flag_country_bw" topic="addon_abbr"><![CDATA[Ботсвана]]></entry>
+	<entry key="flag_country_by" topic="addon_abbr"><![CDATA[Беларусь]]></entry>
+	<entry key="flag_country_ca" topic="addon_abbr"><![CDATA[Канада]]></entry>
+	<entry key="flag_country_ch" topic="addon_abbr"><![CDATA[Швейцария]]></entry>
+	<entry key="flag_country_cl" topic="addon_abbr"><![CDATA[Чили]]></entry>
+	<entry key="flag_country_cn" topic="addon_abbr"><![CDATA[Китай]]></entry>
+	<entry key="flag_country_co" topic="addon_abbr"><![CDATA[Колумбия]]></entry>
+	<entry key="flag_country_cu" topic="addon_abbr"><![CDATA[Куба]]></entry>
+	<entry key="flag_country_cy" topic="addon_abbr"><![CDATA[Кипр]]></entry>
+	<entry key="flag_country_cz" topic="addon_abbr"><![CDATA[Чехия]]></entry>
+	<entry key="flag_country_de" topic="addon_abbr"><![CDATA[Германия]]></entry>
+	<entry key="flag_country_dk" topic="addon_abbr"><![CDATA[Дания]]></entry>
+	<entry key="flag_country_ee" topic="addon_abbr"><![CDATA[Эстония]]></entry>
+	<entry key="flag_country_eg" topic="addon_abbr"><![CDATA[Египет]]></entry>
+	<entry key="flag_country_es" topic="addon_abbr"><![CDATA[Испания]]></entry>
+	<entry key="flag_country_et" topic="addon_abbr"><![CDATA[Эфиопия]]></entry>
+	<entry key="flag_country_fi" topic="addon_abbr"><![CDATA[Финляндия]]></entry>
+	<entry key="flag_country_fr" topic="addon_abbr"><![CDATA[Франция]]></entry>
+	<entry key="flag_country_gb" topic="addon_abbr"><![CDATA[Великобритания]]></entry>
+	<entry key="flag_country_ge" topic="addon_abbr"><![CDATA[Грузия]]></entry>
+	<entry key="flag_country_gr" topic="addon_abbr"><![CDATA[Греция]]></entry>
+	<entry key="flag_country_hr" topic="addon_abbr"><![CDATA[Хорватия]]></entry>
+	<entry key="flag_country_hu" topic="addon_abbr"><![CDATA[Венгрия]]></entry>
+	<entry key="flag_country_id" topic="addon_abbr"><![CDATA[Индонезия]]></entry>
+	<entry key="flag_country_ie" topic="addon_abbr"><![CDATA[Ирландия]]></entry>
+	<entry key="flag_country_il" topic="addon_abbr"><![CDATA[Израиль]]></entry>
+	<entry key="flag_country_in" topic="addon_abbr"><![CDATA[Индия]]></entry>
+	<entry key="flag_country_ir" topic="addon_abbr"><![CDATA[Иран]]></entry>
+	<entry key="flag_country_is" topic="addon_abbr"><![CDATA[Исландия]]></entry>
+	<entry key="flag_country_it" topic="addon_abbr"><![CDATA[Италия]]></entry>
+	<entry key="flag_country_jp" topic="addon_abbr"><![CDATA[Япония]]></entry>
+	<entry key="flag_country_ke" topic="addon_abbr"><![CDATA[Кения]]></entry>
+	<entry key="flag_country_kg" topic="addon_abbr"><![CDATA[Киргизия]]></entry>
+	<entry key="flag_country_kr" topic="addon_abbr"><![CDATA[Республика Корея]]></entry>
+	<entry key="flag_country_kz" topic="addon_abbr"><![CDATA[Казахстан]]></entry>
+	<entry key="flag_country_lt" topic="addon_abbr"><![CDATA[Литва]]></entry>
+	<entry key="flag_country_lu" topic="addon_abbr"><![CDATA[Люксембург]]></entry>
+	<entry key="flag_country_lv" topic="addon_abbr"><![CDATA[Латвия]]></entry>
+	<entry key="flag_country_ma" topic="addon_abbr"><![CDATA[Марокко]]></entry>
+	<entry key="flag_country_md" topic="addon_abbr"><![CDATA[Молдова]]></entry>
+	<entry key="flag_country_mk" topic="addon_abbr"><![CDATA[Северная Македония]]></entry>
+	<entry key="flag_country_mn" topic="addon_abbr"><![CDATA[Монголия]]></entry>
+	<entry key="flag_country_mt" topic="addon_abbr"><![CDATA[Мальта]]></entry>
+	<entry key="flag_country_mx" topic="addon_abbr"><![CDATA[Мексика]]></entry>
+	<entry key="flag_country_my" topic="addon_abbr"><![CDATA[Малайзия]]></entry>
+	<entry key="flag_country_ng" topic="addon_abbr"><![CDATA[Нигерия]]></entry>
+	<entry key="flag_country_nl" topic="addon_abbr"><![CDATA[Нидерланды]]></entry>
+	<entry key="flag_country_no" topic="addon_abbr"><![CDATA[Норвегия]]></entry>
+	<entry key="flag_country_nz" topic="addon_abbr"><![CDATA[Новая Зеландия]]></entry>
+	<entry key="flag_country_pe" topic="addon_abbr"><![CDATA[Перу]]></entry>
+	<entry key="flag_country_ph" topic="addon_abbr"><![CDATA[Филиппины]]></entry>
+	<entry key="flag_country_pk" topic="addon_abbr"><![CDATA[Пакистан]]></entry>
+	<entry key="flag_country_pl" topic="addon_abbr"><![CDATA[Польша]]></entry>
+	<entry key="flag_country_pt" topic="addon_abbr"><![CDATA[Португалия]]></entry>
+	<entry key="flag_country_ro" topic="addon_abbr"><![CDATA[Румыния]]></entry>
+	<entry key="flag_country_rs" topic="addon_abbr"><![CDATA[Сербия]]></entry>
+	<entry key="flag_country_ru" topic="addon_abbr"><![CDATA[Россия]]></entry>
+	<entry key="flag_country_sa" topic="addon_abbr"><![CDATA[Саудовская Аравия]]></entry>
+	<entry key="flag_country_se" topic="addon_abbr"><![CDATA[Швеция]]></entry>
+	<entry key="flag_country_sg" topic="addon_abbr"><![CDATA[Сингапур]]></entry>
+	<entry key="flag_country_si" topic="addon_abbr"><![CDATA[Словения]]></entry>
+	<entry key="flag_country_sk" topic="addon_abbr"><![CDATA[Словакия]]></entry>
+	<entry key="flag_country_th" topic="addon_abbr"><![CDATA[Таиланд]]></entry>
+	<entry key="flag_country_tj" topic="addon_abbr"><![CDATA[Таджикистан]]></entry>
+	<entry key="flag_country_tm" topic="addon_abbr"><![CDATA[Туркменистан]]></entry>
+	<entry key="flag_country_tr" topic="addon_abbr"><![CDATA[Турция]]></entry>
+	<entry key="flag_country_tw" topic="addon_abbr"><![CDATA[Тайвань]]></entry>
+	<entry key="flag_country_tz" topic="addon_abbr"><![CDATA[Танзания]]></entry>
+	<entry key="flag_country_ua" topic="addon_abbr"><![CDATA[Украина]]></entry>
+	<entry key="flag_country_us" topic="addon_abbr"><![CDATA[Соединенные Штаты]]></entry>
+	<entry key="flag_country_uz" topic="addon_abbr"><![CDATA[Узбекистан]]></entry>
+	<entry key="flag_country_vn" topic="addon_abbr"><![CDATA[Вьетнам]]></entry>
+	<entry key="flag_country_za" topic="addon_abbr"><![CDATA[Южно-Африканская Республика]]></entry>
+	<entry key="flag_none" topic="addon_abbr"><![CDATA[— Без страны (нейтральная иконка)]]></entry>
+	<entry key="from_time" topic="options"><![CDATA[с]]></entry>
+	<entry key="id_abbr" topic="addon_abbr"><![CDATA[ID аббревиатуры]]></entry>
+	<entry key="id_dict_help" topic="addon_abbr"><![CDATA[Словарь, в котором будет использоваться аббревиатура.]]></entry>
+	<entry key="id_group" topic="addon_abbr"><![CDATA[Группа]]></entry>
+	<entry key="import_db_error" topic="global"><![CDATA[Ошибка базы данных прервала запись термина.]]></entry>
+	<entry key="interface_language_active" topic="admin"><![CDATA[Активен]]></entry>
+	<entry key="interface_language_code" topic="admin"><![CDATA[Код локали]]></entry>
+	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Для языка интерфейса по умолчанию выберите код установленной локали.]]></entry>
+	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[Язык интерфейса по умолчанию должен оставаться опубликованным.]]></entry>
+	<entry key="interface_language_direction" topic="admin"><![CDATA[Направление текста]]></entry>
+	<entry key="interface_language_duplicate" topic="admin"><![CDATA[Этот код локали уже используется.]]></entry>
+	<entry key="interface_language_ltr" topic="admin"><![CDATA[Слева направо]]></entry>
+	<entry key="interface_language_name" topic="admin"><![CDATA[Название языка]]></entry>
+	<entry key="interface_language_native" topic="admin"><![CDATA[Самоназвание]]></entry>
+	<entry key="interface_language_region" topic="admin"><![CDATA[Код региона]]></entry>
+	<entry key="interface_language_remove_default" topic="admin"><![CDATA[Язык интерфейса по умолчанию нельзя удалить.]]></entry>
+	<entry key="interface_language_remove_in_use" topic="admin"><![CDATA[У этого языка есть переводы, поэтому его нельзя удалить. Вместо этого его можно деактивировать.]]></entry>
+	<entry key="interface_language_rtl" topic="admin"><![CDATA[Справа налево]]></entry>
+	<entry key="interface_languages" topic="admin"><![CDATA[Языки интерфейса]]></entry>
+	<entry key="is_0" topic="global"><![CDATA[Выкл.]]></entry>
+	<entry key="is_1" topic="global"><![CDATA[Вкл.]]></entry>
+	<entry key="is_abbr_long" topic="options"><![CDATA[Отображать полную форму аббревиатуры]]></entry>
+	<entry key="is_dict_as_index" topic="options"><![CDATA[Назначить этот словарь главной страницей сайта]]></entry>
+	<entry key="is_show_authors" topic="options"><![CDATA[Отобразить список редакторов]]></entry>
+	<entry key="is_show_date_modified" topic="options"><![CDATA[Отобразить дату последнего изменения]]></entry>
+	<entry key="is_show_full" topic="options"><![CDATA[Показать текст определений полностью вместо пред. просмотра]]></entry>
+	<entry key="is_specialchars" topic="options"><![CDATA[Включать спец. символы при проверке на существующий термин]]></entry>
+	<entry key="is_use_avatar" topic="options"><![CDATA[Использовать аватар]]></entry>
+	<entry key="kb" topic="global"><![CDATA[КБ]]></entry>
+	<entry key="keywords" topic="options"><![CDATA[Ключевые слова]]></entry>
+	<entry key="lang" topic="global"><![CDATA[Язык интерфейса]]></entry>
+	<entry key="lang_source" topic="options"><![CDATA[Язык терминов]]></entry>
+	<entry key="languages" topic="addon_abbr"><![CDATA[Названия языков]]></entry>
+	<entry key="linguistics" topic="addon_abbr"><![CDATA[Лингвистика]]></entry>
+	<entry key="log_search" topic="addon_log-search"><![CDATA[Журнал поисковых запросов]]></entry>
+	<entry key="log_search_found" topic="addon_log-search"><![CDATA[Популярные запросы с результатами]]></entry>
+	<entry key="log_search_not_found" topic="addon_log-search"><![CDATA[Популярные запросы без результатов]]></entry>
+	<entry key="log_search_recent" topic="addon_log-search"><![CDATA[Последние запросы]]></entry>
+	<entry key="login" topic="global"><![CDATA[Логин]]></entry>
+	<entry key="login_host" topic="options"><![CDATA[Имя хоста для логина]]></entry>
+	<entry key="login_proto" topic="options"><![CDATA[Протокол для логина]]></entry>
+	<entry key="login_url" topic="options"><![CDATA[Путь к странице логина]]></entry>
+	<entry key="mail_newpass" topic="mail"><![CDATA[<p>Здравствуйте, {USERNAME}.</p> <p>Вы просили выслать новый пароль к вашей учётной записи на сайте {SITENAME}.</p> <p>Чтобы использовать новый пароль, перейдите по ссылке: <br/> {U_ACTIVATE}</p>]]></entry>
+	<entry key="mail_newpass_subj" topic="mail"><![CDATA[Новый пароль]]></entry>
+	<entry key="mail_newuser" topic="mail"><![CDATA[<p>Здравствуйте, {USERNAME}</p>
+<p>Пожалуйста, сохраните параметры вашей учётной записи:</p>
+<p>{LOGIN}: <b>{U_LOGIN}</b> <br />{PASSWORD}: <b>{U_PASSWORD}</b></p>
+<p>Вход в систему находится по адресу <br/>{LOGIN_URL}</p>
+<p>Если вам что-то непонятно в работе сервиса, пишите на {CONTACT_EMAIL}.</p>]]></entry>
+	<entry key="mail_newuser_subj" topic="mail"><![CDATA[Добро пожаловать на сайт {SITENAME}]]></entry>
+	<entry key="maintenance_activity_days" topic="global"><![CDATA[%1 дн.]]></entry>
+	<entry key="maintenance_activity_hours" topic="global"><![CDATA[%1 ч.]]></entry>
+	<entry key="maintenance_activity_minutes" topic="global"><![CDATA[%1 мин.]]></entry>
+	<entry key="maintenance_activity_months" topic="global"><![CDATA[%1 мес.]]></entry>
+	<entry key="maintenance_activity_years" topic="global"><![CDATA[%1 г.]]></entry>
+	<entry key="maintenance_session_current" topic="global"><![CDATA[Текущая сессия]]></entry>
+	<entry key="maintenance_session_ip" topic="global"><![CDATA[IP-адрес]]></entry>
+	<entry key="maintenance_session_last_activity" topic="global"><![CDATA[Последняя активность]]></entry>
+	<entry key="maintenance_session_remove" topic="global"><![CDATA[Удалить сессию]]></entry>
+	<entry key="maintenance_session_remove_failed" topic="global"><![CDATA[Не удалось отключить сессию.]]></entry>
+	<entry key="maintenance_session_time_left" topic="global"><![CDATA[До окончания]]></entry>
+	<entry key="maintenance_session_user_agent" topic="global"><![CDATA[User-Agent]]></entry>
+	<entry key="maintenance_sessions" topic="global"><![CDATA[Активные сессии]]></entry>
+	<entry key="maintenance_sessions_new" topic="global"><![CDATA[новинка!]]></entry>
+	<entry key="mb" topic="global"><![CDATA[МБ]]></entry>
+	<entry key="message" topic="global"><![CDATA[Сообщение]]></entry>
+	<entry key="min_srch_length" topic="options"><![CDATA[Минимальная длина поисковой строки]]></entry>
+	<entry key="month" topic="global"><![CDATA[Месяц]]></entry>
+	<entry key="mrk_new" topic="global"><![CDATA[новое]]></entry>
+	<entry key="mrk_upd" topic="global"><![CDATA[обновлено]]></entry>
+	<entry key="not_published" topic="options"><![CDATA[Не опубликован]]></entry>
+	<entry key="online" topic="global"><![CDATA[На линии]]></entry>
+	<entry key="options" topic="options"><![CDATA[Опции]]></entry>
+	<entry key="order" topic="tht"><![CDATA[Порядок]]></entry>
+	<entry key="overwrite" topic="options"><![CDATA[Перезаписать существующие значения новыми значениями]]></entry>
+	<entry key="page" topic="global"><![CDATA[Страница]]></entry>
+	<entry key="page_fav" topic="global"><![CDATA[Добавить в избранное]]></entry>
+	<entry key="page_fav_help" topic="global"><![CDATA[Чтобы добавить этот термин в закладки, нажмите Ctrl+D (Command+D на Mac) или воспользуйтесь меню браузера.]]></entry>
+	<entry key="page_fav_tooltip" topic="global"><![CDATA[Добавить этот термин в закладки вашего браузера.]]></entry>
+	<entry key="page_limit" topic="options"><![CDATA[Кол-во терминов на страницу]]></entry>
+	<entry key="page_link_dict" topic="global"><![CDATA[Ссылка на словарь]]></entry>
+	<entry key="page_link_term" topic="global"><![CDATA[Ссылка на этот термин]]></entry>
+	<entry key="page_options" topic="global"><![CDATA[Опции страницы]]></entry>
+	<entry key="page_refresh" topic="actions"><![CDATA[Обновить страницу]]></entry>
+	<entry key="pass_confirm" topic="admin"><![CDATA[Подтвердите пароль]]></entry>
+	<entry key="pass_current" topic="admin"><![CDATA[Текущий пароль]]></entry>
+	<entry key="pass_new" topic="admin"><![CDATA[Новый пароль]]></entry>
+	<entry key="password" topic="global"><![CDATA[Пароль]]></entry>
+	<entry key="password_hide" topic="admin"><![CDATA[Скрыть пароль]]></entry>
+	<entry key="password_show" topic="admin"><![CDATA[Показать пароль]]></entry>
+	<entry key="path_cache" topic="options"><![CDATA[Путь к кэшированным sql-запросам]]></entry>
+	<entry key="path_log" topic="options"><![CDATA[Путь к лог-файлам]]></entry>
+	<entry key="period" topic="options"><![CDATA[Период]]></entry>
+	<entry key="permission_tvs" topic="options"><![CDATA[Разрешено редактировать языковые переводы]]></entry>
+	<entry key="phone" topic="global"><![CDATA[Телефон]]></entry>
+	<entry key="printversion" topic="global"><![CDATA[Версия для печати]]></entry>
+	<entry key="prompt_lnk" topic="html_editor"><![CDATA[Укажите ссылку (слово для поиска в словаре)]]></entry>
+	<entry key="prompt_txt" topic="html_editor"><![CDATA[Введите текст ссылки (текст, на котором будет стоять ссылка)]]></entry>
+	<entry key="prompt_url" topic="html_editor"><![CDATA[Введите URL (например http://glossword.biz/)]]></entry>
+	<entry key="quick_save" topic="actions"><![CDATA[Быстрое сохранение]]></entry>
+	<entry key="quick_save_error" topic="err"><![CDATA[Не удалось сохранить изменения.]]></entry>
+	<entry key="quick_saved" topic="global"><![CDATA[Сохранено]]></entry>
+	<entry key="r_dict_averagehits" topic="tht"><![CDATA[Популярные словари]]></entry>
+	<entry key="r_dict_newest" topic="tht"><![CDATA[Недавно добавленные словари]]></entry>
+	<entry key="r_dict_updated" topic="tht"><![CDATA[Обновленные словари]]></entry>
+	<entry key="r_term_newest" topic="tht"><![CDATA[Новые термины]]></entry>
+	<entry key="r_term_updated" topic="tht"><![CDATA[Обновленные термины]]></entry>
+	<entry key="reason_1" topic="err"><![CDATA[Это последняя тема. Хотя бы одна тема должна присутствовать.]]></entry>
+	<entry key="reason_10" topic="err"><![CDATA[Файл `%1` не найден.]]></entry>
+	<entry key="reason_11" topic="err"><![CDATA[Невозможно удалить]]></entry>
+	<entry key="reason_12" topic="err"><![CDATA[Такой темы не существует.]]></entry>
+	<entry key="reason_13" topic="err"><![CDATA[Нет прав доступа]]></entry>
+	<entry key="reason_14" topic="err"><![CDATA[Пароли не совпадают. Попробуйте снова.]]></entry>
+	<entry key="reason_15" topic="err"><![CDATA[Выбранное имя логина уже существует. Выберите другое.]]></entry>
+	<entry key="reason_16" topic="err"><![CDATA[Доступ по текущей учетной записи запрещен либо ожидается подтверждение.]]></entry>
+	<entry key="reason_17" topic="err"><![CDATA[Ошибка отправки почты на адрес %1.]]></entry>
+	<entry key="reason_18" topic="err"><![CDATA[Пользователь с указанным e-mail адресом уже существует. Укажите другой.]]></entry>
+	<entry key="reason_19" topic="err"><![CDATA[Указанный пароль слишком длинный.]]></entry>
+	<entry key="reason_2" topic="err"><![CDATA[Внутри данной темы присутствуют другие темы.]]></entry>
+	<entry key="reason_20" topic="err"><![CDATA[Вы указали неверный логин или пароль.]]></entry>
+	<entry key="reason_21" topic="err"><![CDATA[Извините, но ваш аккаунт отключен. Обратитесь к администратору сайта за дополнительной информацией.]]></entry>
+	<entry key="reason_22" topic="err"><![CDATA[Новый пароль создан. Ключ активации отправлен на e-mail адрес, соответствующий вашей учетной записи.]]></entry>
+	<entry key="reason_23" topic="err"><![CDATA[Неверный ключ активизации.]]></entry>
+	<entry key="reason_24" topic="err"><![CDATA[Ваш аккаунт активирован. Логин и пароль отправлены на e-mail адрес, указанный вами при регистрации.]]></entry>
+	<entry key="reason_25" topic="err"><![CDATA[Термин уже существует]]></entry>
+	<entry key="reason_26" topic="err"><![CDATA[Термин не найден.]]></entry>
+	<entry key="reason_27" topic="err"><![CDATA[Действие не выполнено: страница устарела. Обновите страницу и повторите попытку.]]></entry>
+	<entry key="reason_3" topic="err"><![CDATA[В теме обнаружены словари.]]></entry>
+	<entry key="reason_4" topic="err"><![CDATA[Словари не найдены.]]></entry>
+	<entry key="reason_5" topic="err"><![CDATA[Совпадений не найдено.]]></entry>
+	<entry key="reason_7" topic="err"><![CDATA[Словари не обнаружены.]]></entry>
+	<entry key="reason_8" topic="err"><![CDATA[Функция %1 не инсталлирована.]]></entry>
+	<entry key="reason_9" topic="err"><![CDATA[Неверно]]></entry>
+	<entry key="recent" topic="tht"><![CDATA[Недавно добавленное]]></entry>
+	<entry key="requests_total" topic="global"><![CDATA[Запросов всего]]></entry>
+	<entry key="role_administrator" topic="global"><![CDATA[Администратор]]></entry>
+	<entry key="role_dict_editor" topic="global"><![CDATA[Редактор словарей]]></entry>
+	<entry key="role_editor" topic="global"><![CDATA[Редактор]]></entry>
+	<entry key="role_moderator" topic="global"><![CDATA[Модератор]]></entry>
+	<entry key="root_topic" topic="global"><![CDATA[Главная]]></entry>
+	<entry key="science" topic="addon_abbr"><![CDATA[Наука]]></entry>
+	<entry key="sect_cache" topic="tdb"><![CDATA[Настройка кэш]]></entry>
+	<entry key="sect_edit_dict" topic="tdb"><![CDATA[Настройка элементов словаря]]></entry>
+	<entry key="sect_login" topic="tdb"><![CDATA[Настройки логина]]></entry>
+	<entry key="securenote" topic="admin"><![CDATA[Для служебного пользования]]></entry>
+	<entry key="see" topic="global"><![CDATA[См.]]></entry>
+	<entry key="select_format" topic="export"><![CDATA[Выберите формат данных]]></entry>
+	<entry key="select_off" topic="global"><![CDATA[Снять отметку со всех]]></entry>
+	<entry key="select_on" topic="global"><![CDATA[Отметить все]]></entry>
+	<entry key="share_copy_link" topic="options"><![CDATA[Скопируйте ссылку на термин:]]></entry>
+	<entry key="share_open_term" topic="options"><![CDATA[Чтобы поделиться термином, откройте его и нажмите «Поделиться».]]></entry>
+	<entry key="share_tooltip" topic="options"><![CDATA[Поделиться или скопировать ссылку на этот термин.]]></entry>
+	<entry key="site_desc" topic="options"><![CDATA[Описание сайта]]></entry>
+	<entry key="site_name" topic="options"><![CDATA[Название сайта]]></entry>
+	<entry key="sitemap_enable" topic="options"><![CDATA[Включить XML-карту сайта]]></entry>
+	<entry key="sitemap_url_note" topic="options"><![CDATA[Адрес карты сайта для robots.txt (Sitemap: …) и инструментов поисковых систем:]]></entry>
+	<entry key="size" topic="global"><![CDATA[Размер]]></entry>
+	<entry key="speech" topic="addon_abbr"><![CDATA[Части речи]]></entry>
+	<entry key="sql_data" topic="export_sql"><![CDATA[Данные]]></entry>
+	<entry key="sql_dict_descr" topic="export_sql"><![CDATA[Включить описание словаря]]></entry>
+	<entry key="sql_dict_stats" topic="export_sql"><![CDATA[Включить информацию о посещаемости]]></entry>
+	<entry key="sql_droptable" topic="export_sql"><![CDATA[Добавить &quot;DROP TABLE&quot;]]></entry>
+	<entry key="sql_keywords" topic="export_sql"><![CDATA[Включить слова для поисковой машины]]></entry>
+	<entry key="sql_s_and_d" topic="export_sql"><![CDATA[Структуру и данные]]></entry>
+	<entry key="sql_structure" topic="export_sql"><![CDATA[Структуру]]></entry>
+	<entry key="src" topic="global"><![CDATA[Источник]]></entry>
+	<entry key="srch_-1" topic="global"><![CDATA[Искать в терминах и в определениях]]></entry>
+	<entry key="srch_0" topic="global"><![CDATA[Искать в определениях]]></entry>
+	<entry key="srch_1" topic="global"><![CDATA[Искать в терминах]]></entry>
+	<entry key="srch_2" topic="global"><![CDATA[Найдено в словарях]]></entry>
+	<entry key="srch_3" topic="global"><![CDATA[Поисковый запрос]]></entry>
+	<entry key="srch_5" topic="global"><![CDATA[запросов за месяц]]></entry>
+	<entry key="srch_6" topic="global"><![CDATA[время поиска]]></entry>
+	<entry key="srch_7" topic="options"><![CDATA[Неподтвержденные термины]]></entry>
+	<entry key="srch_all" topic="global"><![CDATA[Все словари]]></entry>
+	<entry key="srch_dict" topic="options"><![CDATA[Поиск в словаре]]></entry>
+	<entry key="srch_matches" topic="global"><![CDATA[Найдено]]></entry>
+	<entry key="srch_phrase" topic="global"><![CDATA[Искать]]></entry>
+	<entry key="srch_phrase_edit" topic="tdb"><![CDATA[Искать термин для редактирования]]></entry>
+	<entry key="srch_selectdict" topic="options"><![CDATA[Выберите словарь]]></entry>
+	<entry key="srch_strict" topic="global"><![CDATA[только в этом словаре]]></entry>
+	<entry key="srch_topic" topic="options"><![CDATA[Поиск в теме]]></entry>
+	<entry key="srch_tryall" topic="global"><![CDATA[Попробуйте <a href="%1">найти во всех словарях</a>.]]></entry>
+	<entry key="srch_trydefn" topic="global"><![CDATA[Попробуйте <a href="%1">найти в определениях</a> или <a href="%2">во всех словарях</a>.]]></entry>
+	<entry key="srch_tryterm" topic="global"><![CDATA[Попробуйте <a href="%1">найти в терминах</a>.]]></entry>
+	<entry key="stat_defn" topic="global"><![CDATA[Терминов]]></entry>
+	<entry key="stat_dict" topic="global"><![CDATA[Словарей]]></entry>
+	<entry key="status" topic="global"><![CDATA[Статус]]></entry>
+	<entry key="status_approved" topic="global"><![CDATA[Утверждено]]></entry>
+	<entry key="status_draft" topic="global"><![CDATA[Черновик]]></entry>
+	<entry key="status_in_review" topic="global"><![CDATA[На проверке]]></entry>
+	<entry key="status_published" topic="global"><![CDATA[Опубликовано]]></entry>
+	<entry key="status_removed" topic="global"><![CDATA[Удалено]]></entry>
+	<entry key="str_on_page" topic="global"><![CDATA[терминов]]></entry>
+	<entry key="str_page_of_page" topic="global"><![CDATA[страница %1 из %2]]></entry>
+	<entry key="syn" topic="global"><![CDATA[Син.]]></entry>
+	<entry key="sys" topic="options"><![CDATA[Система]]></entry>
+	<entry key="sysname" topic="options"><![CDATA[Имя таблицы базы данных]]></entry>
+	<entry key="task_list" topic="global"><![CDATA[Список задач]]></entry>
+	<entry key="term" topic="global"><![CDATA[Термин]]></entry>
+	<entry key="term_add_definition" topic="options"><![CDATA[Добавить определение]]></entry>
+	<entry key="term_add_row" topic="options"><![CDATA[Добавить строку]]></entry>
+	<entry key="term_after_return_search" topic="options"><![CDATA[После сохранения вы вернётесь к последним результатам поиска.]]></entry>
+	<entry key="term_all_terms_in" topic="global"><![CDATA[Все термины в]]></entry>
+	<entry key="term_antonyms_placeholder" topic="options"><![CDATA[Антонимы через запятую...]]></entry>
+	<entry key="term_button_delete" topic="options"><![CDATA[Удалить]]></entry>
+	<entry key="term_button_save_changes" topic="options"><![CDATA[Сохранить изменения]]></entry>
+	<entry key="term_clear_selection" topic="global"><![CDATA[Снять выделение]]></entry>
+	<entry key="term_edit_html" topic="options"><![CDATA[Редактировать HTML]]></entry>
+	<entry key="term_enable_links" topic="options"><![CDATA[Сделать ссылками]]></entry>
+	<entry key="term_html_preview" topic="options"><![CDATA[предварительный просмотр HTML]]></entry>
+	<entry key="term_html_source" topic="options"><![CDATA[исходный HTML]]></entry>
+	<entry key="term_move_to_dictionary" topic="global"><![CDATA[Переместить в словарь…]]></entry>
+	<entry key="term_move_unavailable" topic="global"><![CDATA[Других словарей нет]]></entry>
+	<entry key="term_page_of" topic="global"><![CDATA[%1-%2 из %3]]></entry>
+	<entry key="term_preview_html" topic="options"><![CDATA[Просмотр HTML]]></entry>
+	<entry key="term_publish" topic="global"><![CDATA[Опубликовать]]></entry>
+	<entry key="term_save_add_another" topic="options"><![CDATA[Сохранить и добавить ещё]]></entry>
+	<entry key="term_see_also_placeholder" topic="options"><![CDATA[Термины через запятую...]]></entry>
+	<entry key="term_select_dictionary" topic="global"><![CDATA[Выбрать все в словаре]]></entry>
+	<entry key="term_select_page" topic="global"><![CDATA[Выбрать все на странице]]></entry>
+	<entry key="term_selected" topic="global"><![CDATA[выбрано]]></entry>
+	<entry key="term_source_placeholder" topic="options"><![CDATA[Источник, публикация, руководство или URL...]]></entry>
+	<entry key="term_synonyms_placeholder" topic="options"><![CDATA[Синонимы через запятую...]]></entry>
+	<entry key="term_transcription_placeholder" topic="options"><![CDATA[Произношение, например /ˈɡlɒsəri/...]]></entry>
+	<entry key="term_unpublish" topic="global"><![CDATA[Скрыть]]></entry>
+	<entry key="term_usage_placeholder" topic="options"><![CDATA[По одному примеру на строку...]]></entry>
+	<entry key="terms" topic="global"><![CDATA[Термины]]></entry>
+	<entry key="termsamount" topic="global"><![CDATA[Кол-во терминов]]></entry>
+	<entry key="termsnewamount" topic="global"><![CDATA[Новых терминов]]></entry>
+	<entry key="th_1" topic="tht"><![CDATA[Название]]></entry>
+	<entry key="th_3" topic="tht"><![CDATA[Хитов в&#160;среднем]]></entry>
+	<entry key="th_4" topic="tht"><![CDATA[Хитов всего]]></entry>
+	<entry key="th_5" topic="tht"><![CDATA[Дата публикации]]></entry>
+	<entry key="theme_section_abbreviations" topic="global"><![CDATA[Сокращения]]></entry>
+	<entry key="theme_section_crossrefs" topic="global"><![CDATA[Перекрёстные ссылки и связи]]></entry>
+	<entry key="theme_section_keyboard" topic="global"><![CDATA[Виртуальная клавиатура]]></entry>
+	<entry key="theme_section_layout" topic="global"><![CDATA[Разметка и постраничная навигация]]></entry>
+	<entry key="theme_section_navigation" topic="global"><![CDATA[Навигация]]></entry>
+	<entry key="theme_section_other" topic="global"><![CDATA[Другие параметры]]></entry>
+	<entry key="theme_section_transcription" topic="global"><![CDATA[Транскрипция]]></entry>
+	<entry key="theme_section_translations" topic="global"><![CDATA[Переводы и определения]]></entry>
+	<entry key="till_time" topic="options"><![CDATA[по]]></entry>
+	<entry key="time_gmt" topic="global"><![CDATA[Время указано в GMT]]></entry>
+	<entry key="time_new" topic="options"><![CDATA[Кол-во дней, когда словарь отмечен как новый]]></entry>
+	<entry key="time_upd" topic="options"><![CDATA[Кол-во дней, когда словарь отмечен как обновленный]]></entry>
+	<entry key="timeframe" topic="export"><![CDATA[Период]]></entry>
+	<entry key="tip001" topic="tol"><![CDATA[Экспортировать значения, которые были добавлены или изменены за указанный период времени.]]></entry>
+	<entry key="tip002" topic="tol"><![CDATA[Каждый термин с новой строки.]]></entry>
+	<entry key="tip004" topic="tol"><![CDATA[Выберите каталог с HTML-шаблонами, которыми будет оформлен словарь.]]></entry>
+	<entry key="tip005" topic="tol"><![CDATA[Выберите язык, на котором будет интерфейс словаря. Для многоязычных словарей выберите тот, который назначен для сайта по умолчанию.]]></entry>
+	<entry key="tip006" topic="tol"><![CDATA[Выберите тему каталога, в которой будет расположен словарь.]]></entry>
+	<entry key="tip007" topic="tol"><![CDATA[Укажите ключевые слова через запятую (,). Они используется в тегах META на страницах словаря.]]></entry>
+	<entry key="tip008" topic="tol"><![CDATA[Укажите описание для титульной страницы словаря.]]></entry>
+	<entry key="tip009" topic="tol"><![CDATA[Укажите аннотацию словаря для каталога.]]></entry>
+	<entry key="tip010" topic="tol"><![CDATA[Укажите название словаря.]]></entry>
+	<entry key="tip011" topic="tol"><![CDATA[Проверить XML-синтаксис.]]></entry>
+	<entry key="tip012" topic="tol"><![CDATA[Перезаписать существующие термины и определения.]]></entry>
+	<entry key="tip013" topic="tol"><![CDATA[Дополнительно проверить термины со спец. символами, например !, @, #, $ и др.]]></entry>
+	<entry key="tip014" topic="global"><![CDATA[%1 - обновлено за последние %2 дней.]]></entry>
+	<entry key="tip015" topic="tol"><![CDATA[%1 - новое за последние %2 дней.]]></entry>
+	<entry key="tip016" topic="tol"><![CDATA[Создать новый словарь]]></entry>
+	<entry key="tip019" topic="tol"><![CDATA[Словарь &#8594; Добавить &#8594; Заполните форму и нажмите кнопку &quot;Сохранить&quot;.]]></entry>
+	<entry key="tip020" topic="tol"><![CDATA[Словарь &#8594; Список &#8594; Выберите словарь в списке тем &#8594; Добавить термин &#8594; Заполните форму и нажмите кнопку &quot;Сохранить&quot;.]]></entry>
+	<entry key="tip021" topic="tol"><![CDATA[Словарь &#8594; Список &#8594; Выберите словарь в списке тем &#8594; Редактировать &#8594; отметьте галочкой &quot;Опубликовано&quot; затем нажмите кнопку &quot;Сохранить&quot;]]></entry>
+	<entry key="tip022" topic="tol"><![CDATA[Укажите ваш текущий пароль, если хотите его поменять.]]></entry>
+	<entry key="tip023" topic="tol"><![CDATA[Укажите новый пароль, если вы хотите поменять текущий.]]></entry>
+	<entry key="tip024" topic="tol"><![CDATA[Подтверждать пароль нужно в том случае, если вы поменяли его выше.]]></entry>
+	<entry key="tip025" topic="tol"><![CDATA[Введите имя под которым вы хотите работать. Нелатинские символы поддерживаются.]]></entry>
+	<entry key="tip026" topic="tol"><![CDATA[Сохранить неотображаемые символы, &amp;#009; будет сохранен.]]></entry>
+	<entry key="tip027" topic="tol"><![CDATA[Преобразовать escape-последовательности в символы. \t будет преобразован в &amp;#009;.]]></entry>
+	<entry key="tip028" topic="tol"><![CDATA[Название страницы]]></entry>
+	<entry key="tip029" topic="tol"><![CDATA[Краткое описание страницы. Используется в списке вложенных страниц.]]></entry>
+	<entry key="tip030" topic="tol"><![CDATA[Содержимое страницы. Возможные переменные:
+<ul class="noindent">
+<li><tt>{%block:page_descr%}</tt> - краткое описание страницы;</li>
+<li><tt>{%subpages_cnt%}</tt> - число вложенных страниц;</li>
+<li><tt>{%subpages_ul%}</tt> - список вложенных страниц, только названия.</li>
+<li><tt>{%subpages_dl%}</tt> - список вложенных страниц с кратким описанием;</li>
+</ul>]]></entry>
+	<entry key="tip031" topic="tol"><![CDATA[Идентификатор страницы, используется при включенном <tt>mod_rewrite</tt>.]]></entry>
+	<entry key="tip032" topic="tol"><![CDATA[Индивидуальный программый код, который нужно выполнить для данной страницы. Например:
+<ul class="noindent">
+<li><tt>print_r( $arV );</tt> - отобразить все установки страницы.</li>
+<li><tt>print_r( $sys );</tt> - отобразить все системные установки.</li>
+<li><tt>$oTpl->addVal( 'v:custom_var', '123');</tt> - добавляет текст `123'
+если <tt>{%v:custom_var%}</tt> присутствует в содержимом страницы или в
+HTML-шаблонах.</li>
+</ul>]]></entry>
+	<entry key="tip_custom_page_handler" topic="addon_custom-pages"><![CDATA[Встроенное поведение страницы. Поддерживаемые блоки также можно вставлять прямо в содержимое страницы: <tt>{%block:feedback%}</tt>, <tt>{%block:catalog%}</tt>, <tt>{%block:average_hits%}</tt>, <tt>{%block:dict_newest%}</tt>, <tt>{%block:dict_updated%}</tt>, <tt>{%block:search_last%}</tt>, <tt>{%block:user_top%}</tt>, <tt>{%block:term_updated%}</tt>.]]></entry>
+	<entry key="tip_is_multiple" topic="options"><![CDATA[Если выключено, при входе удаляются все сессии пользователя.]]></entry>
+	<entry key="title_search" topic="tht"><![CDATA[Поиск терминов]]></entry>
+	<entry key="today" topic="global"><![CDATA[Сегодня]]></entry>
+	<entry key="topic" topic="global"><![CDATA[Тема]]></entry>
+	<entry key="topic_list" topic="global"><![CDATA[Список тем]]></entry>
+	<entry key="topic_removed" topic="global"><![CDATA[Тема удалена]]></entry>
+	<entry key="total" topic="global"><![CDATA[Всего]]></entry>
+	<entry key="tpl_cache_bytes" topic="admin"><![CDATA[Кэш скомпилированных шаблонов, байт]]></entry>
+	<entry key="tpl_export_format" topic="addon_visual-themes"><![CDATA[Формат]]></entry>
+	<entry key="tpl_export_zip" topic="addon_visual-themes"><![CDATA[Файлы шаблонов (ZIP)]]></entry>
+	<entry key="tpl_export_zip_note" topic="addon_visual-themes"><![CDATA[Содержит шаблоны выбранных страниц. Распакуйте архив в каталог файлов шаблонов:]]></entry>
+	<entry key="tpl_file_note" topic="addon_visual-themes"><![CDATA[Этот шаблон загружается из файла. Редактируйте файл; удалите его, чтобы снова использовать версию из базы данных.]]></entry>
+	<entry key="tpl_list" topic="tdb"><![CDATA[Список шаблонов]]></entry>
+	<entry key="tpl_path_error" topic="addon_visual-themes"><![CDATA[PHP не может прочитать каталог файлов шаблонов, поэтому шаблоны страниц загружаются из базы данных. Проверьте настройку path_tpl_files, права на каталог и open_basedir:]]></entry>
+	<entry key="tpl_source_db" topic="addon_visual-themes"><![CDATA[База данных]]></entry>
+	<entry key="tpl_source_file" topic="addon_visual-themes"><![CDATA[Файл]]></entry>
+	<entry key="tpl_tip_db" topic="addon_visual-themes"><![CDATA[Шаблон читается из базы данных и редактируется на этой странице.]]></entry>
+	<entry key="tpl_tip_file" topic="addon_visual-themes"><![CDATA[Шаблон страницы можно хранить и на диске, в файле, например: %1. Такие шаблоны отмечены как [Файл]. Здесь они показаны только для чтения, а редактируются в файле. Чтобы получить файлы, используйте Экспорт в формате «Файлы шаблонов (ZIP)».]]></entry>
+	<entry key="tpl_tip_path" topic="addon_visual-themes"><![CDATA[Чтобы хранить файлы вне корня сайта, укажите каталог в %1, например: %2]]></entry>
+	<entry key="trns" topic="global"><![CDATA[Перевод]]></entry>
+	<entry key="trsp" topic="global"><![CDATA[Транскрипция]]></entry>
+	<entry key="tvs_import_done" topic="addon_tvs"><![CDATA[Фраз в файле: %1. Изменено: %2. Без изменений: %3.]]></entry>
+	<entry key="tvs_import_invalid" topic="addon_tvs"><![CDATA[Это не файл переводов Glossword, или он повреждён.]]></entry>
+	<entry key="tvs_import_skipped" topic="addon_tvs"><![CDATA[Пропущено, потому что в этой версии Glossword таких фраз нет: %1.]]></entry>
+	<entry key="tvs_import_unknown_language" topic="addon_tvs"><![CDATA[Языка из этого файла нет в списке языков интерфейса. Сначала добавьте язык.]]></entry>
+	<entry key="tvs_no_complete_source" topic="addon_tvs"><![CDATA[Нет языка с полным переводом]]></entry>
+	<entry key="tvs_no_match" topic="addon_tvs"><![CDATA[Нет фраз, соответствующих запросу.]]></entry>
+	<entry key="tvs_no_missing" topic="addon_tvs"><![CDATA[Непереведённых фраз нет.]]></entry>
+	<entry key="tvs_no_second_language" topic="addon_tvs"><![CDATA[Нет второго активного языка.]]></entry>
+	<entry key="tvs_not_found" topic="addon_tvs"><![CDATA[Фраза не существует.]]></entry>
+	<entry key="tvs_nothing_to_save" topic="addon_tvs"><![CDATA[Нечего сохранять.]]></entry>
+	<entry key="tvs_phrase" topic="addon_tvs"><![CDATA[Фраза]]></entry>
+	<entry key="tvs_phrases" topic="addon_tvs"><![CDATA[Фразы для перевода]]></entry>
+	<entry key="tvs_saved" topic="addon_tvs"><![CDATA[Фраза сохранена.]]></entry>
+	<entry key="tvs_search" topic="addon_tvs"><![CDATA[Поиск по фразам]]></entry>
+	<entry key="tvs_source" topic="addon_tvs"><![CDATA[Исходный текст]]></entry>
+	<entry key="tvs_too_long" topic="addon_tvs"><![CDATA[Текст фразы слишком длинный.]]></entry>
+	<entry key="tvs_topic" topic="addon_tvs"><![CDATA[Тема]]></entry>
+	<entry key="tvs_translation" topic="addon_tvs"><![CDATA[Перевод]]></entry>
+	<entry key="tvs_untranslated" topic="addon_tvs"><![CDATA[Только без перевода]]></entry>
+	<entry key="user" topic="global"><![CDATA[Пользователь]]></entry>
+	<entry key="user_affiliation" topic="global"><![CDATA[Организация, отдел / кафедра]]></entry>
+	<entry key="user_dictionaries" topic="options"><![CDATA[Назначенные словари]]></entry>
+	<entry key="user_location" topic="global"><![CDATA[Страна, город]]></entry>
+	<entry key="user_login_as" topic="options"><![CDATA[Авторизоваться этим пользователем]]></entry>
+	<entry key="user_notice" topic="options"><![CDATA[Отправить уведомление о регистрации]]></entry>
+	<entry key="user_notice_no_email" topic="err"><![CDATA[Укажите e-mail, чтобы отправить уведомление о регистрации.]]></entry>
+	<entry key="user_profile" topic="tdb"><![CDATA[Профиль]]></entry>
+	<entry key="user_reginfo" topic="tdb"><![CDATA[Регистрационная информация]]></entry>
+	<entry key="user_remove_account" topic="global"><![CDATA[Удалить аккаунт]]></entry>
+	<entry key="user_remove_confirmation_required" topic="global"><![CDATA[Действие требует подтверждения.]]></entry>
+	<entry key="user_remove_sessions" topic="global"><![CDATA[Удалить сессии]]></entry>
+	<entry key="user_sessions_removed" topic="global"><![CDATA[Сессии пользователя завершены.]]></entry>
+	<entry key="usg" topic="global"><![CDATA[Примеры употребления]]></entry>
+	<entry key="validate" topic="options"><![CDATA[Проверить синтаксис]]></entry>
+	<entry key="virtual_keyboard" topic="global"><![CDATA[Виртуальная клавиатура]]></entry>
+	<entry key="visual_theme" topic="options"><![CDATA[Цветовая схема]]></entry>
+	<entry key="visual_theme_deleted" topic="addon_visual-themes"><![CDATA[Цветовая схема удалена]]></entry>
+	<entry key="visual_theme_template_deleted" topic="addon_visual-themes"><![CDATA[Шаблон удалён]]></entry>
+	<entry key="vkbd_deleted" topic="global"><![CDATA[Виртуальная клавиатура удалена]]></entry>
+	<entry key="web_m_fb" topic="global"><![CDATA[Обратная связь]]></entry>
+	<entry key="web_m_top10" topic="global"><![CDATA[10 самых]]></entry>
+	<entry key="web_stat" topic="global"><![CDATA[Статистика]]></entry>
+	<entry key="week" topic="global"><![CDATA[Неделя]]></entry>
+	<entry key="xml_is_term_id" topic="options"><![CDATA[ID термина]]></entry>
+	<entry key="y_email" topic="global"><![CDATA[Ваш e-mail]]></entry>
+	<entry key="y_name" topic="global"><![CDATA[Ваше имя]]></entry>
+	<entry key="yesterday" topic="global"><![CDATA[Вчера]]></entry>
+</tvs>
+</glossword>

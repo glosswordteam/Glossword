@@ -168,8 +168,6 @@ class gw_addon_check_file_versions extends gw_addon
         $ar_files[] = 'gw_install/template/i_style.php';
         $ar_files[] = 'gw_install/template/scripts.js';
         $ar_files[] = 'gw_install/template/theme.inc.php';
-        $ar_files[] = 'gw_locale/en-utf8/actions.php';
-        $ar_files[] = 'gw_locale/ru-utf8/actions.php';
         $ar_files[] = 'lib/class.case.php';
         $ar_files[] = 'lib/class.cells_tpl.php';
         $ar_files[] = 'lib/class.db.cache.php';

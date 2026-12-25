@@ -304,6 +304,16 @@ try {
         $row = $result ? $result->row_array() : [];
         return ($row['Field'] ?? '') === 'flag_code';
     };
+    // Databases created by 1.8.12 and earlier keep a tinyint abbreviation ID. New rows need a wider key.
+    $abbr_id_ready = static function ($connection) use ($db, $run_query): bool {
+        $row = $run_query(
+            $connection,
+            'SELECT DATA_TYPE AS data_type FROM information_schema.COLUMNS'
+            . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            [$db->dbprefix('abbr'), 'id_abbr']
+        )->row_array();
+        return in_array(strtolower((string) ($row['data_type'] ?? '')), ['int', 'bigint'], true);
+    };
     $has_captcha_token_column = static function ($connection) use ($table) {
         $result = $connection->query('SHOW COLUMNS FROM ' . $table('captcha') . " LIKE 'token'");
         $row = $result ? $result->row_array() : [];
@@ -416,8 +426,9 @@ try {
         $default_locale = '';
         $default_row = $run_query(
             $connection,
-            'SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key = ?',
-            ['locale_name']
+            'SELECT settings_val FROM ' . $table('settings') . ' WHERE settings_key IN (?, ?)',
+            // Settings keys are usually stored with the legacy encoding.
+            ['locale\\_name', 'locale_name']
         )->row_array();
         if (!empty($default_row['settings_val'])) {
             $default_locale = trim((string) $default_row['settings_val']);
@@ -873,6 +884,7 @@ try {
         $column_exists,
         $password_column,
         $has_abbr_flag_column,
+        $abbr_id_ready,
         $has_captcha_token_column,
         $pages_schema_ready,
         $counter_columns,
@@ -884,6 +896,7 @@ try {
         $dict_table_name_ready
     ): bool {
         if ($password_column($connection) < 255 || !$has_abbr_flag_column($connection)
+            || !$abbr_id_ready($connection)
             || !$has_captcha_token_column($connection) || !$pages_schema_ready($connection)
             || !$column_exists($connection, $table('virtual_keyboard'), 'is_index_page')
             || !$languages_schema_ready($connection) || !$column_exists($connection, $table('languages'), 'is_default')
@@ -904,6 +917,7 @@ try {
     $apply_basic_schema = static function ($connection) use (
         $password_column,
         $has_abbr_flag_column,
+        $abbr_id_ready,
         $table,
         $apply_counter_columns,
         $apply_captcha_schema,
@@ -930,6 +944,17 @@ try {
                 $fail($t->_(20110));
             }
         }
+        if (!$abbr_id_ready($connection)) {
+            $run_query(
+                $connection,
+                'ALTER TABLE ' . $table('abbr') . ' MODIFY COLUMN `id_abbr` int(10) unsigned NOT NULL AUTO_INCREMENT',
+                false,
+                false
+            );
+            if (!$abbr_id_ready($connection)) {
+                $fail($t->_(20117));
+            }
+        }
         $apply_counter_columns($connection);
         $apply_captcha_schema($connection);
         $apply_pages_schema($connection);
@@ -945,14 +970,14 @@ try {
             );
         }
     };
-    $tvs_schema_ready = static function ($connection) use ($db, $run_query): bool {
+    $tvs_schema_ready = static function ($connection) use ($db, $run_query, $column_exists, $table): bool {
         $row = $run_query(
             $connection,
             'SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()'
             . " AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME IN (?, ?, ?)",
             array_map([$db, 'dbprefix'], ['pid', 'pid_meta', 'tvs'])
         )->row_array();
-        return (int) $row['n'] === 3;
+        return (int) $row['n'] === 3 && $column_exists($connection, $table('tvs'), 'is_custom');
     };
     $languages_menu_ready = static function () use ($query, $table): bool {
         $row = $query(
@@ -986,14 +1011,13 @@ try {
     };
     $tvs_menu_ready = static function () use ($query, $table): bool {
         $row = $query(
-            'SELECT 1 FROM ' . $table('component') . ' AS c'
+            'SELECT COUNT(DISTINCT ca.aname_sys) AS n FROM ' . $table('component') . ' AS c'
             . ' JOIN ' . $table('component_map') . ' AS cm ON cm.id_component = c.id_component'
             . ' JOIN ' . $table('component_actions') . ' AS ca ON ca.id_action = cm.id_action'
-            . ' WHERE c.id_component_name = ? AND ca.aname_sys = ? AND cm.is_active_map = 1'
-            . ' AND cm.req_permission_map = ? LIMIT 1',
-            ['tvs', 'browse', ':is-tvs:']
+            . " WHERE c.id_component_name = 'tvs' AND ca.aname_sys IN ('browse', 'import', 'export')"
+            . " AND cm.is_active_map = 1 AND cm.req_permission_map = ':is-tvs:'"
         )->row_array();
-        return !empty($row);
+        return (int) $row['n'] === 3;
     };
     $apply_tvs_menu = static function () use ($query, $table): void {
         $component = $query(
@@ -1026,7 +1050,8 @@ try {
         $query(
             'UPDATE ' . $table('component_map')
             . ' SET id_action = ?, is_active_map = 1, is_in_menu = 1, int_sort = 10, req_permission_map = ?'
-            . ' WHERE id_component = ?',
+            . ' WHERE id_component = ? AND id_action NOT IN (SELECT id_action FROM ' . $table('component_actions')
+            . " WHERE aname_sys IN ('import', 'export'))",
             [(int) $action['id_action'], ':is-tvs:', (int) $component['id_component']],
             false
         );
@@ -1043,6 +1068,16 @@ try {
                 false
             );
         }
+        $query(
+            'INSERT INTO ' . $table('component_map')
+            . ' (id_component, id_action, is_active_map, is_in_menu, int_sort, req_permission_map)'
+            . " SELECT ?, a.id_action, 1, 1, CASE a.aname_sys WHEN 'import' THEN 20 ELSE 30 END, ':is-tvs:'"
+            . ' FROM ' . $table('component_actions') . ' AS a'
+            . ' LEFT JOIN ' . $table('component_map') . ' AS m ON m.id_component = ? AND m.id_action = a.id_action'
+            . " WHERE a.aname_sys IN ('import', 'export') AND m.id IS NULL",
+            [(int) $component['id_component'], (int) $component['id_component']],
+            false
+        );
         foreach ($old_actions as $old_action) {
             $old_id = (int) $old_action['id_action'];
             if ($old_id === (int) $action['id_action']) {
@@ -2196,6 +2231,7 @@ try {
     $complete = $marked_complete && $status_ready && $basic_schema_ready($schema)
         && $has_intelligence($schema) && !$has_orphan_abbr($schema)
         && $tvs_schema_ready($schema) && $tvs_menu_ready() && $languages_menu_ready()
+        && $read_setting(GW_INSTALL_TVS_CHECKSUM) === gw_install_tvs_checksum()
         && $parts_of_speech_ready()
         && $abbreviation_translations_ready()
         && $user_schema_ready() && $admin_tvs_ready() && gw_guest_credentials_disabled($query, $table);
@@ -2422,7 +2458,9 @@ try {
             if (!$tvs_schema_ready($schema)) {
                 gw_upgrade_tvs_schema($schema_query, $params['db_prefix']);
             }
-            gw_upgrade_tvs_seed($query, $table);
+            gw_upgrade_languages_seed($query, $table);
+            gw_install_tvs_import($db);
+            gw_upgrade_tvs_directories($db);
             $finalize_statuses_and_themes();
             $apply_tvs_menu();
             $apply_languages_menu();

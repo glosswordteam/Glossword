@@ -86,10 +86,17 @@ $tmp['ar_queries'] = [
 				WHERE p.id_pid = "%d"
 				LIMIT 1
 			',
-    'get-tvs-variant' => 'SELECT tv.id_pid
+    'get-tvs-variant' => 'SELECT tv.id_pid, tv.tv_value
 				FROM `' . $sys['tbl_prefix'] . 'tvs` AS tv
 				WHERE tv.id_pid = "%d"
 				AND tv.id_lang = "%d"
 				LIMIT 1
+			',
+    'get-tvs-export' => 'SELECT p.phrase_key, tv.tv_value,
+				(SELECT MIN(pm.meta_value) FROM `' . gw_get_tbl_name('pid_meta') . '` AS pm
+					WHERE pm.id_pid = p.id_pid AND pm.meta_type = "topic") AS topic
+				FROM `' . gw_get_tbl_name('tvs') . '` AS tv
+				JOIN `' . gw_get_tbl_name('pid') . '` AS p ON p.id_pid = tv.id_pid
+				WHERE tv.id_lang = "%d"
 			',
 ];

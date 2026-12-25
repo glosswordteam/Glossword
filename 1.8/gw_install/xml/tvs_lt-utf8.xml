@@ -1,0 +1,906 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossword version="1.8.18">
+<tvs locale="lt-utf8">
+	<entry key="000" topic="global"><![CDATA[-nė vienas-]]></entry>
+	<entry key="1001" topic="actions"><![CDATA[Siųsti žinutę Glossword pagalbos komandai]]></entry>
+	<entry key="1002" topic="actions"><![CDATA[Ieškoti nenaudotų raktažodžių]]></entry>
+	<entry key="1003" topic="actions"><![CDATA[Perskaičiuoti terminų kiekį kiekviename žodyne]]></entry>
+	<entry key="1004" topic="actions"><![CDATA[Atminties naudojimas]]></entry>
+	<entry key="1005" topic="actions"><![CDATA[Sulieti žodynus]]></entry>
+	<entry key="1006" topic="actions"><![CDATA[Išvalyti paieškos užklausų atmintį]]></entry>
+	<entry key="1007" topic="actions"><![CDATA[Gauti paieškos formos HTML kodą]]></entry>
+	<entry key="1008" topic="admin"><![CDATA[Tikrinami nenaudojami raktažodžiai]]></entry>
+	<entry key="1009" topic="admin"><![CDATA[<p>Ši užduotis patikrins nenaudojamus raktažodžus duombazėje. Jei jų bus rasta Jūs galėsite juos ištrinti taip sutaupydami keletą kilobaitų diske ir pagreitindami paieškos mechanizmą.</p> 
+
+<p>Užduotis reikalauja daug pastangų iš duomenų bazės. Bendras proceso laikas priklauso nuo egzistuojančio raktažodžių skaičiaus. Būkite pasiruošę keletą minučių palaukti.</p>
+
+<p>Atminkite, kad nenaudojami raktažodiai yra naudingi pridedant terminus ateityje, kadangi naujų terminų importavimo procesas veikia geriau su esamais raktažodžiais. Be to, jie užima tik keletą baitų duomenų bazėje.</p>]]></entry>
+	<entry key="1010" topic="admin"><![CDATA[Bendras raktažodžių kiekis]]></entry>
+	<entry key="1011" topic="admin"><![CDATA[Nenaudojamų raktažodžių kiekis]]></entry>
+	<entry key="1012" topic="admin"><![CDATA[Po optimizacijos indeksuotų raktažodžių kiekis]]></entry>
+	<entry key="1013" topic="admin"><![CDATA[Faktinis duombazės dydis, baitais]]></entry>
+	<entry key="1014" topic="admin"><![CDATA[Vidutinis sutaupytas dydis, baitais]]></entry>
+	<entry key="1015" topic="admin"><![CDATA[Vidutinis faktinis dydis po optimizavimo, baitais]]></entry>
+	<entry key="1016" topic="admin"><![CDATA[Ar tikrai norite optimizuoti duombazę?]]></entry>
+	<entry key="1017" topic="admin"><![CDATA[Nėra raktažodžių trinti]]></entry>
+	<entry key="1018" topic="admin"><![CDATA[Nenaudojami raktažodžiai ištrinti]]></entry>
+	<entry key="1019" topic="admin"><![CDATA[Duombazė optimizuota]]></entry>
+	<entry key="1020" topic="admin"><![CDATA[Paieškos sistemos atmintis, baitais]]></entry>
+	<entry key="1021" topic="admin"><![CDATA[Atmintyje esančių objektų kiekis]]></entry>
+	<entry key="1022" topic="admin"><![CDATA[Failų atmintis, baitais]]></entry>
+	<entry key="1023" topic="actions"><![CDATA[Ar tikrai norite valyti atmintį?]]></entry>
+	<entry key="1024" topic="admin"><![CDATA[Pridėti sistemos informaciją siekiant tiksliausių atsakymų]]></entry>
+	<entry key="1025" topic="options"><![CDATA[Produkto versija]]></entry>
+	<entry key="1026" topic="options"><![CDATA[PHP versija]]></entry>
+	<entry key="1027" topic="options"><![CDATA[Operacinės sistema]]></entry>
+	<entry key="1028" topic="tht"><![CDATA[Duombazės versija]]></entry>
+	<entry key="1029" topic="options"><![CDATA[Bendrieji klausimai]]></entry>
+	<entry key="1030" topic="options"><![CDATA[Konfigūracijos klausimai]]></entry>
+	<entry key="1031" topic="options"><![CDATA[Pasiūlymai ir prašymai]]></entry>
+	<entry key="1032" topic="options"><![CDATA[Pritaikymo ginčai]]></entry>
+	<entry key="1033" topic="options"><![CDATA[Sąsajos vertimo klaidos]]></entry>
+	<entry key="1034" topic="options"><![CDATA[Dokumentacijos klaidos]]></entry>
+	<entry key="1035" topic="actions"><![CDATA[Peržiūrėti]]></entry>
+	<entry key="1036" topic="actions"><![CDATA[Siųsti]]></entry>
+	<entry key="1037" topic="tht"><![CDATA[Teisės]]></entry>
+	<entry key="1038" topic="options"><![CDATA[Paieška negalima]]></entry>
+	<entry key="1039" topic="options"><![CDATA[Laikyti tarpą simboliu]]></entry>
+	<entry key="1040" topic="options"><![CDATA[Konvertuoti pabėgimo sekas]]></entry>
+	<entry key="1041" topic="export_sql"><![CDATA[Naudoti šešioliktinainį formatą]]></entry>
+	<entry key="1044" topic="options"><![CDATA[Versijos suderinamumas]]></entry>
+	<entry key="1046" topic="options"><![CDATA[Filtruoti specialius simbolius]]></entry>
+	<entry key="1047" topic="options"><![CDATA[Filtruoti draudžiamus žodžius]]></entry>
+	<entry key="1048" topic="options"><![CDATA[Jautrus skaičiams [0-9]]]></entry>
+	<entry key="1049" topic="options"><![CDATA[Jautrus diakritiniams ženklams [ā-ž]]]></entry>
+	<entry key="1050" topic="options"><![CDATA[Pagrindinis lotynų]]></entry>
+	<entry key="1051" topic="options"><![CDATA[Diakritiniai ženklai]]></entry>
+	<entry key="1052" topic="options"><![CDATA[Pusės pločio ir pilno pločio formos]]></entry>
+	<entry key="1053" topic="options"><![CDATA[Sąvokiniai simboliai]]></entry>
+	<entry key="1054" topic="options"><![CDATA[Jautrus skaičiams ir raidėms [a-z 0-9]]]></entry>
+	<entry key="1055" topic="options"><![CDATA[Jautrus raidėms [a-z ir raidės iš nacionalinės abėcėlės]]]></entry>
+	<entry key="1056" topic="tdb"><![CDATA[Vietinio paieškos variklio nustatymai]]></entry>
+	<entry key="1058" topic="options"><![CDATA[Turinys]]></entry>
+	<entry key="1059" topic="options"><![CDATA[Programos kodas]]></entry>
+	<entry key="1060" topic="options"><![CDATA[Ikonos failas]]></entry>
+	<entry key="1061" topic="tdb"><![CDATA[Turinio nustatymai]]></entry>
+	<entry key="1062" topic="options"><![CDATA[Neseniai atnaujintų žodynų skaičus]]></entry>
+	<entry key="1063" topic="options"><![CDATA[Žodynų skaičius Top 10 sąraše]]></entry>
+	<entry key="1064" topic="options"><![CDATA[Rodyti terminų kiekį žodyno kataloge]]></entry>
+	<entry key="1065" topic="options"><![CDATA[Rodyti ikonas kataloge]]></entry>
+	<entry key="1066" topic="options"><![CDATA[Rodyti žodyno trumpą aprašymą kataloge]]></entry>
+	<entry key="1068" topic="options"><![CDATA[Kelias iki eksportuotų failų]]></entry>
+	<entry key="1071" topic="global"><![CDATA[Su pasirinktais]]></entry>
+	<entry key="1072" topic="actions"><![CDATA[Perkelti į]]></entry>
+	<entry key="1073" topic="options"><![CDATA[URI]]></entry>
+	<entry key="1074" topic="options"><![CDATA[Pridėti subpuslapį]]></entry>
+	<entry key="1075" topic="global"><![CDATA[<p><strong>Ieškoti pagalbos</strong></p>
+<ul>
+<li><p>Paieškos užklausoms didžiosios ir mažosios raidės įtakos nedaro.</p></li>
+
+<li><p>Pagal nutylėjimą iškoma „pagal visus raktažodžius“.
+Jūs galite patikslinti savo paiešką pridėdami daugiau žodžių į paieškos užklausas, kurias jau įvedėte.</p></li>
+
+<li><p>Jūs galite kombinuoti * ir ? savo užklausoje. Pavyzdžiui:</p>
+<ul>
+<li>užklausa „ab*“ grąžins visus žodžius prasidedančius raidėmis „ab“.</li>
+<li>užklausa „*as“ grąžins visus žodžius basibaigiančius raidėmis „as“.</li>
+<li>užklausa „b?la“ gražins įrašus „byla“ ir „bala“.</li>
+</ul>
+&#160;]]></entry>
+	<entry key="1077" topic="options"><![CDATA[Prenumeratoriai]]></entry>
+	<entry key="1079" topic="err"><![CDATA[Klaidos]]></entry>
+	<entry key="1080" topic="options"><![CDATA[Tema]]></entry>
+	<entry key="1084" topic="options"><![CDATA[Pasirinkti žodyną]]></entry>
+	<entry key="1086" topic="admin"><![CDATA[Nėra aktyvių prenumeratų]]></entry>
+	<entry key="1087" topic="actions"><![CDATA[Prenumeruoti]]></entry>
+	<entry key="1090" topic="err"><![CDATA[Neteisingas el. pašto adresas. Bandykite dar kartą]]></entry>
+	<entry key="1093" topic="actions"><![CDATA[Nebeprenumeruoti]]></entry>
+	<entry key="1095" topic="actions"><![CDATA[Pasiūlyti terminą]]></entry>
+	<entry key="1096" topic="options"><![CDATA[Terminų kiekis paieškos rezultatų puslapyje]]></entry>
+	<entry key="1097" topic="options"><![CDATA[Ženklas, naudojamas kaip skirtukas &lt;title&gt;]]></entry>
+	<entry key="1098" topic="options"><![CDATA[Ženklas, naudojamas kaip skirtukas navigacijoje]]></entry>
+	<entry key="1099" topic="options"><![CDATA[Įjungti nukreipiančių puslapių registravimą]]></entry>
+	<entry key="1100" topic="options"><![CDATA[Įjungi el. pašto žinučių registravimą]]></entry>
+	<entry key="1101" topic="options"><![CDATA[Įjungti paieškos užklausų registravimą]]></entry>
+	<entry key="1103" topic="options"><![CDATA[Laikas įtraukiant dabartinį patikslinimą yra]]></entry>
+	<entry key="1104" topic="global"><![CDATA[Laiko zona]]></entry>
+	<entry key="1105" topic="actions"><![CDATA[Siųsti el. laišką]]></entry>
+	<entry key="1106" topic="tht"><![CDATA[Kontaktinė informacija]]></entry>
+	<entry key="1107" topic="status"><![CDATA[Peržiūrimas profilis]]></entry>
+	<entry key="1108" topic="global"><![CDATA[Įkelti naują piešinėlį iš kompiuterio]]></entry>
+	<entry key="1109" topic="global"><![CDATA[Jūsų avataras turi būti nedidesnis nei %1 x %2 pikselių.
+Iš kompiuterio įkelti avatari negali būti didesni nei %3 KB.]]></entry>
+	<entry key="1110" topic="options"><![CDATA[Leidžiami šie failų tipai:]]></entry>
+	<entry key="1111" topic="options"><![CDATA[Jūsų dabartinis avataras]]></entry>
+	<entry key="1112" topic="global"><![CDATA[Tvarkytojai]]></entry>
+	<entry key="1113" topic="global"><![CDATA[Bet kas]]></entry>
+	<entry key="1114" topic="global"><![CDATA[Bet kas]]></entry>
+	<entry key="1115" topic="global"><![CDATA[Visi žodynai]]></entry>
+	<entry key="1116" topic="tdb"><![CDATA[Avataro nustatymai]]></entry>
+	<entry key="1117" topic="options"><![CDATA[Paveikslėliai bus sumažinti jei bus per dideli (pagal pikselius)]]></entry>
+	<entry key="1118" topic="options"><![CDATA[Automatiškai atpažinti hipertekstą]]></entry>
+	<entry key="1119" topic="options"><![CDATA[Laukai pagal terminus]]></entry>
+	<entry key="1120" topic="options"><![CDATA[Laukai apsupti]]></entry>
+	<entry key="1122" topic="options"><![CDATA[Paaiškinimai pagal terminą]]></entry>
+	<entry key="1123" topic="options"><![CDATA[Skaityti pirmą eilutę]]></entry>
+	<entry key="1124" topic="options"><![CDATA[Pasirinkti žodynai bus sulieti į]]></entry>
+	<entry key="1125" topic="options"><![CDATA[Pasirinkite vieną ar daugiau žodynų suliejimui.]]></entry>
+	<entry key="1126" topic="options"><![CDATA[Norint pasirinkti keletą elementų naudokite CTRL klavišą ir kairį pelės mygtuką.]]></entry>
+	<entry key="1127" topic="options"><![CDATA[Valyti pasirinktus žodynus po suliejimo]]></entry>
+	<entry key="1128" topic="options"><![CDATA[Dienų skaičius paieškos užklausų atmintyje]]></entry>
+	<entry key="1129" topic="options"><![CDATA[Dienų skaičius paieškos užklausų registre]]></entry>
+	<entry key="1130" topic="options"><![CDATA[Maksimalus plotis (pikseliais)]]></entry>
+	<entry key="1131" topic="options"><![CDATA[Maksimalus aukštis (pikseliais)]]></entry>
+	<entry key="1132" topic="options"><![CDATA[Maksimalus dydis]]></entry>
+	<entry key="1133" topic="options"><![CDATA[Maksimalus simbolių skaičius kiekvienam paaiškinimu terminų sąraše]]></entry>
+	<entry key="1135" topic="tdb"><![CDATA[Kelių pavadinimai]]></entry>
+	<entry key="1136" topic="tdb"><![CDATA[Vizualiniai nustatymai]]></entry>
+	<entry key="1137" topic="tdb"><![CDATA[Pagrindiniai nustatymai]]></entry>
+	<entry key="1138" topic="tdb"><![CDATA[Sistemos nustatymai]]></entry>
+	<entry key="1139" topic="options"><![CDATA[Ieškoti esamo termino]]></entry>
+	<entry key="1140" topic="options"><![CDATA[Autorius]]></entry>
+	<entry key="1141" topic="addon_visual-themes"><![CDATA[Spalvos]]></entry>
+	<entry key="1142" topic="addon_visual-themes"><![CDATA[Kintamieji]]></entry>
+	<entry key="1143" topic="addon_visual-themes"><![CDATA[Antraštinis puslapis]]></entry>
+	<entry key="1144" topic="global"><![CDATA[Paieškos rezultatai]]></entry>
+	<entry key="1145" topic="addon_visual-themes"><![CDATA[Įterpti blokai]]></entry>
+	<entry key="1146" topic="addon_visual-themes"><![CDATA[Pasirenkant stilių importuojamas stilius bus sulietas su esamu stiliumi perrašant visus nustatymus]]></entry>
+	<entry key="1147" topic="addon_visual-themes"><![CDATA[Sulieti į temą]]></entry>
+	<entry key="1148" topic="addon_visual-themes"><![CDATA[Sukurti naują vizualinę temą]]></entry>
+	<entry key="1149" topic="options"><![CDATA[Vidutinis greitis]]></entry>
+	<entry key="1150" topic="options"><![CDATA[terminai/sek.]]></entry>
+	<entry key="1151" topic="global"><![CDATA[Mėnesio diena]]></entry>
+	<entry key="1152" topic="options"><![CDATA[Importuotos reikšmės pilnai pakeis esamas]]></entry>
+	<entry key="1153" topic="options"><![CDATA[Įtraukti kūrimo ir modifikavimo datą]]></entry>
+	<entry key="1154" topic="options"><![CDATA[Rodyti temų aprašymus kataloge]]></entry>
+	<entry key="1156" topic="addon_custom-pages"><![CDATA[Tėvininis puslapis]]></entry>
+	<entry key="1157" topic="addon_custom-pages"><![CDATA[Pašalinti puslapį]]></entry>
+	<entry key="1158" topic="options"><![CDATA[Sulieti naujas reikšmes su esamomis]]></entry>
+	<entry key="1159" topic="tdb"><![CDATA[Paskutinės paieškos užklausos]]></entry>
+	<entry key="1160" topic="tdb"><![CDATA[Populiarios paieškos užklausos]]></entry>
+	<entry key="1168" topic="global"><![CDATA[Žingsnis]]></entry>
+	<entry key="1183" topic="global"><![CDATA[Eiti prie kito žingsnio.]]></entry>
+	<entry key="1185" topic="global"><![CDATA[Kitas žingsnis]]></entry>
+	<entry key="1212" topic="global"><![CDATA[OK]]></entry>
+	<entry key="1213" topic="global"><![CDATA[Įsiminti pasirinkimą]]></entry>
+	<entry key="1214" topic="global"><![CDATA[Pašto žinutės]]></entry>
+	<entry key="1233" topic="global"><![CDATA[Nerasta]]></entry>
+	<entry key="1234" topic="global"><![CDATA[Rasta]]></entry>
+	<entry key="1254" topic="err"><![CDATA[Per daug įrašų. Maksimalus skaičius: %1. Jūs įvedėte: %2.]]></entry>
+	<entry key="1255" topic="err"><![CDATA[Nėra duomenų]]></entry>
+	<entry key="1256" topic="options"><![CDATA[Leisti nuorodas terminams šiame laukelyje]]></entry>
+	<entry key="1257" topic="options"><![CDATA[Leista kurti ir taisyti savo temas]]></entry>
+	<entry key="1258" topic="options"><![CDATA[Leista kurti ir taisyti savo žodynus]]></entry>
+	<entry key="1259" topic="options"><![CDATA[Leisti taisyti kitų naudotojų terminus]]></entry>
+	<entry key="1260" topic="options"><![CDATA[Leista taisyti kitų naudotojų žodynų nustatymus]]></entry>
+	<entry key="1261" topic="options"><![CDATA[Leista kurti ir taisyti savo terminus]]></entry>
+	<entry key="1262" topic="options"><![CDATA[Leista kurti ir taisyti naudotojų profilius]]></entry>
+	<entry key="1263" topic="options"><![CDATA[Leista importuoti terminus]]></entry>
+	<entry key="1264" topic="options"><![CDATA[Leista eksportuoti terminus]]></entry>
+	<entry key="1265" topic="options"><![CDATA[Leista keisti programos nustatymus]]></entry>
+	<entry key="1266" topic="tht"><![CDATA[Atsarginė kopija]]></entry>
+	<entry key="1267" topic="options"><![CDATA[Terminas baigtas]]></entry>
+	<entry key="1268" topic="options"><![CDATA[Nebaigti terminai]]></entry>
+	<entry key="1269" topic="global"><![CDATA[Patvirtinimo kodas]]></entry>
+	<entry key="1270" topic="options"><![CDATA[Taip kaip ir sistemos nustatymuose]]></entry>
+	<entry key="1271" topic="options"><![CDATA[Pridėti į paiešką]]></entry>
+	<entry key="1272" topic="options"><![CDATA[Pagal datą]]></entry>
+	<entry key="1273" topic="options"><![CDATA[Pagal pavadinimą]]></entry>
+	<entry key="1274" topic="options"><![CDATA[Rikiavimas]]></entry>
+	<entry key="1275" topic="options"><![CDATA[Bendrinti]]></entry>
+	<entry key="1276" topic="global"><![CDATA[Peržiūrėk šį puslapį. Aš tikiu, kad Tau jis patiks.
+%1
+%2]]></entry>
+	<entry key="1277" topic="global"><![CDATA[Įdomus puslapis]]></entry>
+	<entry key="1278" topic="options"><![CDATA[Draugo el. pašto adresas]]></entry>
+	<entry key="1279" topic="options"><![CDATA[Perkrauti paveikslėlį]]></entry>
+	<entry key="1280" topic="options"><![CDATA[Nėra skirtumo tarp didžių ir mažųjų raidžių (A = a).]]></entry>
+	<entry key="1281" topic="global"><![CDATA[Terminai prasidedantys „%1“]]></entry>
+	<entry key="1282" topic="global"><![CDATA[Terminai apybrėžti kaip „%1“]]></entry>
+	<entry key="1283" topic="actions"><![CDATA[Žiūrėti terminą]]></entry>
+	<entry key="1284" topic="actions"><![CDATA[Žiūrėti raktažodžius]]></entry>
+	<entry key="1285" topic="global"><![CDATA[Asmens duomenys nebus saugomi.]]></entry>
+	<entry key="1286" topic="options"><![CDATA[Kaip lentelę]]></entry>
+	<entry key="1287" topic="options"><![CDATA[Kaip sąrašą]]></entry>
+	<entry key="1288" topic="options"><![CDATA[Rodyti]]></entry>
+	<entry key="1289" topic="global"><![CDATA[Profilio pavadinimas]]></entry>
+	<entry key="1291" topic="addon_custom-az"><![CDATA[Aktyvuoti profilį]]></entry>
+	<entry key="1292" topic="addon_custom-az"><![CDATA[Raidės]]></entry>
+	<entry key="1293" topic="addon_custom-az"><![CDATA[Standartinė rikiavimo tvarka]]></entry>
+	<entry key="1294" topic="options"><![CDATA[Pakeitimų istorija]]></entry>
+	<entry key="1295" topic="actions"><![CDATA[Keitimų atšaukimas]]></entry>
+	<entry key="1296" topic="options"><![CDATA[Dienų skaičius pakeitimų istorijoje]]></entry>
+	<entry key="1297" topic="err"><![CDATA[Nerasta įrašų]]></entry>
+	<entry key="1298" topic="options"><![CDATA[Pašalinti terminai]]></entry>
+	<entry key="1299" topic="options"><![CDATA[Išsaugoti kaip failą]]></entry>
+	<entry key="1300" topic="options"><![CDATA[Tik iš skaitmenų]]></entry>
+	<entry key="1301" topic="options"><![CDATA[Iš raidžių ir skaitmenų]]></entry>
+	<entry key="1302" topic="options"><![CDATA[Tekstas]]></entry>
+	<entry key="1303" topic="options"><![CDATA[Nuorodų kūrimo rėžimas]]></entry>
+	<entry key="1304" topic="options"><![CDATA[Leisti draugiškus paieškos sistemoms URL]]></entry>
+	<entry key="1305" topic="actions"><![CDATA[Valyti pakeitimų istoriją]]></entry>
+	<entry key="1306" topic="addon_virtual-keyboards"><![CDATA[Raidės]]></entry>
+	<entry key="1307" topic="addon_virtual-keyboards"><![CDATA[Pridėkite raides atskiriant kableliu (pvz.: Ä,Á,Ă)]]></entry>
+	<entry key="1308" topic="options"><![CDATA[Nebaigti terminai pažymėti simboliu %1]]></entry>
+	<entry key="1309" topic="options"><![CDATA[Rikiavimas]]></entry>
+	<entry key="1310" topic="options"><![CDATA[Didžiosiomis raidėmis.]]></entry>
+	<entry key="1311" topic="options"><![CDATA[Neveskite skyrybos ženklų jei nenorite jų įtraukti į rikiavimą]]></entry>
+	<entry key="1312" topic="options"><![CDATA[Leista keisti kitų naudotojų temas]]></entry>
+	<entry key="1313" topic="options"><![CDATA[Leista paleisti tvarkymo užduotis]]></entry>
+	<entry key="1314" topic="options"><![CDATA[Leista keisti el. pašto adresą]]></entry>
+	<entry key="1315" topic="options"><![CDATA[Leista keisti prisijungimą]]></entry>
+	<entry key="1316" topic="options"><![CDATA[Leista keisti slaptažodį]]></entry>
+	<entry key="1317" topic="options"><![CDATA[Leista kurti ir taisyti savo puslapius]]></entry>
+	<entry key="1318" topic="options"><![CDATA[Leista taisyti kitų naudotojų puslapius]]></entry>
+	<entry key="1319" topic="options"><![CDATA[Meniu tvarkytojas]]></entry>
+	<entry key="1320" topic="options"><![CDATA[Paskelbta]]></entry>
+	<entry key="1321" topic="options"><![CDATA[Failo pavadinimas]]></entry>
+	<entry key="1322" topic="options"><![CDATA[Vertimo eilutė]]></entry>
+	<entry key="1323" topic="options"><![CDATA[Vieta]]></entry>
+	<entry key="1324" topic="options"><![CDATA[Pirminis meniu]]></entry>
+	<entry key="1325" topic="options"><![CDATA[Antrinis meniu]]></entry>
+	<entry key="1326" topic="options"><![CDATA[Paslėpta]]></entry>
+	<entry key="1327" topic="options"><![CDATA[Kurti naują]]></entry>
+	<entry key="1328" topic="options"><![CDATA[Ikona]]></entry>
+	<entry key="1329" topic="options"><![CDATA[Pridėti meniu elementą]]></entry>
+	<entry key="1330" topic="options"><![CDATA[Pridėti komponentą]]></entry>
+	<entry key="1331" topic="global"><![CDATA[Komponentas]]></entry>
+	<entry key="1332" topic="global"><![CDATA[Nustatymai išsaugoti]]></entry>
+	<entry key="1333" topic="global"><![CDATA[Temos]]></entry>
+	<entry key="1334" topic="global"><![CDATA[Vizualinės temos]]></entry>
+	<entry key="1335" topic="global"><![CDATA[Žodynai]]></entry>
+	<entry key="1336" topic="global"><![CDATA[Santrumpos]]></entry>
+	<entry key="1337" topic="global"><![CDATA[Naudotojai]]></entry>
+	<entry key="1338" topic="global"><![CDATA[Pirmas vardas]]></entry>
+	<entry key="1339" topic="global"><![CDATA[Antras vardas]]></entry>
+	<entry key="1340" topic="global"><![CDATA[Vasaros laikas/<acronym title="Vasaros laikas">DST</acronym>]]></entry>
+	<entry key="1341" topic="global"><![CDATA[Pasirinkti profilį]]></entry>
+	<entry key="1342" topic="err"><![CDATA[Sesija baigėsi dėl neaktyvumo]]></entry>
+	<entry key="1343" topic="err"><![CDATA[Autorizacija būtina. Sesija neegzistuoja]]></entry>
+	<entry key="1344" topic="err"><![CDATA[Jūs atsijungėte]]></entry>
+	<entry key="1345" topic="err"><![CDATA[Autorizacija būtina. Sesija baigėsi arba neegzistuoja]]></entry>
+	<entry key="1346" topic="err"><![CDATA[Praėjo minučių: %1]]></entry>
+	<entry key="1347" topic="err"><![CDATA[Neaktyvumo laikas (min): %1]]></entry>
+	<entry key="1348" topic="err"><![CDATA[Niekas nepasirinkta]]></entry>
+	<entry key="1349" topic="global"><![CDATA[Nurodykite savo el. pašto adresą arba prisijungimo vardą. El. laiškas su slaptažodžio atstatymo nuoroda bus išsiųstas Jūsų sąskaitoje nurodytu el. pašto adresu.]]></entry>
+	<entry key="1350" topic="mail"><![CDATA[Automatinis pranešimas iš svetainės %1]]></entry>
+	<entry key="1351" topic="tdb"><![CDATA[El. pašto nustatymai]]></entry>
+	<entry key="1352" topic="options"><![CDATA[Priešdėlis objektams]]></entry>
+	<entry key="1353" topic="global"><![CDATA[Siuntėjas]]></entry>
+	<entry key="1354" topic="options"><![CDATA[Gauti sistemos įvykius]]></entry>
+	<entry key="1355" topic="options"><![CDATA[Leista taisyti savo profilius]]></entry>
+	<entry key="1356" topic="options"><![CDATA[UTC koordinuotas pasaulinis laikas]]></entry>
+	<entry key="1357" topic="tht"><![CDATA[Meniu elementai]]></entry>
+	<entry key="1358" topic="tht"><![CDATA[Sistemos failai]]></entry>
+	<entry key="1359" topic="options"><![CDATA[Sulieti identiškus terminus]]></entry>
+	<entry key="1360" topic="options"><![CDATA[Paskelbti importuotus terminus]]></entry>
+	<entry key="1361" topic="options"><![CDATA[Leisti prisijungimus vienu metu]]></entry>
+	<entry key="1362" topic="actions"><![CDATA[Mano nustatymai]]></entry>
+	<entry key="1363" topic="global"><![CDATA[Pakeisti žodyno ID]]></entry>
+	<entry key="1364" topic="options"><![CDATA[Žodyno ID]]></entry>
+	<entry key="1365" topic="global"><![CDATA[Maksimalus vykdymo laikas]]></entry>
+	<entry key="1366" topic="global"><![CDATA[Sunaudotas atminties kiekis]]></entry>
+	<entry key="1367" topic="global"><![CDATA[Vykdymo laikas]]></entry>
+	<entry key="1368" topic="global"><![CDATA[sek.]]></entry>
+	<entry key="1369" topic="options"><![CDATA[Užduoties vykdymo laikas]]></entry>
+	<entry key="1370" topic="err"><![CDATA[Rasta netinkamų laukelių]]></entry>
+	<entry key="1371" topic="global"><![CDATA[Visi terminai]]></entry>
+	<entry key="1372" topic="global"><![CDATA[Ar tikrai norite pažymėti visus terminus žodyne?]]></entry>
+	<entry key="1373" topic="global"><![CDATA[Patikrinta]]></entry>
+	<entry key="1374" topic="options"><![CDATA[Išsaugoti pakeitimų istorijoje]]></entry>
+	<entry key="1375" topic="global"><![CDATA[Siųskite naują terminą šiam žodynui.]]></entry>
+	<entry key="1376" topic="global"><![CDATA[Praneškite mums apie kiekvieną spragą, kurią radote.]]></entry>
+	<entry key="1377" topic="global"><![CDATA[Įtraukti šį žodyną į Jūsų naršyklės paieškos sistemas.]]></entry>
+	<entry key="1378" topic="global"><![CDATA[Rodyti spausdinimui tinkamą šio puslapio versiją.]]></entry>
+	<entry key="1379" topic="global"><![CDATA[Spausdinti]]></entry>
+	<entry key="1400" topic="global"><![CDATA[Admin vartotojas turi prieigą prie visų žodynų.]]></entry>
+	<entry key="1401" topic="options"><![CDATA[Rodyti pagal nutylėjimą]]></entry>
+	<entry key="1_nextd" topic="actions"><![CDATA[%1 -->]]></entry>
+	<entry key="1_nextpage" topic="global"><![CDATA[Pirmyn]]></entry>
+	<entry key="1_prevd" topic="actions"><![CDATA[<-- %1]]></entry>
+	<entry key="1_prevpage" topic="actions"><![CDATA[Atgal]]></entry>
+	<entry key="24_hours" topic="actions"><![CDATA[24 val.]]></entry>
+	<entry key="2_continue" topic="actions"><![CDATA[Tęsti]]></entry>
+	<entry key="2_login" topic="global"><![CDATA[Registruoti autoriai]]></entry>
+	<entry key="2_page_17" topic="status"><![CDATA[Atnaujinamas terminas]]></entry>
+	<entry key="2_page_22" topic="global"><![CDATA[Keičiame slaptažodį]]></entry>
+	<entry key="2_page_32" topic="status"><![CDATA[Naršomos esamos prenumeratos]]></entry>
+	<entry key="2_page__" topic="admin"><![CDATA[Nustatymų panelės pradžia]]></entry>
+	<entry key="2_page__srch" topic="status"><![CDATA[Ieškoma...]]></entry>
+	<entry key="2_page_custom_az_browse" topic="status"><![CDATA[Naršomi profiliai]]></entry>
+	<entry key="2_page_custom_pages_browse" topic="addon_custom-pages"><![CDATA[Individualių puslapių sąrašas]]></entry>
+	<entry key="2_page_dict_browse" topic="tht"><![CDATA[Žodynų sąrašas]]></entry>
+	<entry key="2_page_sys_maintenance" topic="status"><![CDATA[Sistemos atnaujinimo darbai]]></entry>
+	<entry key="2_page_term_browse" topic="status"><![CDATA[Terminų sąrašas]]></entry>
+	<entry key="2_page_term_viewkeywords" topic="status"><![CDATA[Žiūrimi paieškos raktažodžiai]]></entry>
+	<entry key="2_page_topic_browse" topic="addon_topics"><![CDATA[Temų sąrašas]]></entry>
+	<entry key="2_page_user_browse" topic="status"><![CDATA[Naudotojų sąrašas]]></entry>
+	<entry key="2_page_user_register" topic="mail"><![CDATA[Naujo naudotojo registracija]]></entry>
+	<entry key="2_page_virtual_keyboard_browse" topic="addon_virtual-keyboards"><![CDATA[Virtualių klaviatūrų sąrašas]]></entry>
+	<entry key="2_success" topic="global"><![CDATA[Operacija sėkmingai atlikta]]></entry>
+	<entry key="2_tip" topic="tht"><![CDATA[Patarimai]]></entry>
+	<entry key="3_add" topic="actions"><![CDATA[Pridėti]]></entry>
+	<entry key="3_add_abbr" topic="actions"><![CDATA[Pridėti santrumpą]]></entry>
+	<entry key="3_add_defn" topic="actions"><![CDATA[Pridėti paaiškinimą]]></entry>
+	<entry key="3_add_dict" topic="actions"><![CDATA[Naujas žodynas]]></entry>
+	<entry key="3_add_subtopic" topic="addon_topics"><![CDATA[Pridėti subtemą]]></entry>
+	<entry key="3_add_term" topic="actions"><![CDATA[Pridėti terminą]]></entry>
+	<entry key="3_add_topic" topic="addon_topics"><![CDATA[Nauja tema]]></entry>
+	<entry key="3_add_trns" topic="actions"><![CDATA[Pridėti vertimą]]></entry>
+	<entry key="3_all_time" topic="global"><![CDATA[Visas laikas]]></entry>
+	<entry key="3_browse" topic="actions"><![CDATA[Naršyti]]></entry>
+	<entry key="3_cancel" topic="actions"><![CDATA[Atšaukti]]></entry>
+	<entry key="3_cfg" topic="actions"><![CDATA[Konfigūracija]]></entry>
+	<entry key="3_change" topic="actions"><![CDATA[Keisti]]></entry>
+	<entry key="3_clean" topic="actions"><![CDATA[Valyti]]></entry>
+	<entry key="3_create" topic="actions"><![CDATA[Kurti]]></entry>
+	<entry key="3_down" topic="actions"><![CDATA[Žemyn]]></entry>
+	<entry key="3_edit" topic="actions"><![CDATA[Taisyti]]></entry>
+	<entry key="3_export" topic="actions"><![CDATA[Eksportuoti]]></entry>
+	<entry key="3_import" topic="actions"><![CDATA[Importuoti]]></entry>
+	<entry key="3_login" topic="global"><![CDATA[Įvesti]]></entry>
+	<entry key="3_logout" topic="actions"><![CDATA[Atsijungti]]></entry>
+	<entry key="3_maintenance" topic="actions"><![CDATA[Tvarkymas]]></entry>
+	<entry key="3_more" topic="actions"><![CDATA[More&#8230;]]></entry>
+	<entry key="3_next" topic="actions"><![CDATA[Toliau]]></entry>
+	<entry key="3_no" topic="global"><![CDATA[Ne]]></entry>
+	<entry key="3_password_lost" topic="global"><![CDATA[Pamiršote slaptažodį?]]></entry>
+	<entry key="3_password_send" topic="global"><![CDATA[Siųsti slaptažodį]]></entry>
+	<entry key="3_profile" topic="global"><![CDATA[Profilis]]></entry>
+	<entry key="3_property" topic="actions"><![CDATA[Savybės]]></entry>
+	<entry key="3_register" topic="actions"><![CDATA[Nauja sąskaita]]></entry>
+	<entry key="3_remove" topic="actions"><![CDATA[Pašalinti]]></entry>
+	<entry key="3_remove_abbr" topic="actions"><![CDATA[Pašalinti santrumpą]]></entry>
+	<entry key="3_remove_defn" topic="actions"><![CDATA[Pašalinti paaiškinimą]]></entry>
+	<entry key="3_remove_term" topic="actions"><![CDATA[Pašalinti terminą]]></entry>
+	<entry key="3_remove_topic" topic="addon_topics"><![CDATA[Pašalinti šią temą]]></entry>
+	<entry key="3_remove_trns" topic="actions"><![CDATA[Pašalinti vertimą]]></entry>
+	<entry key="3_reset" topic="actions"><![CDATA[Atstatyti]]></entry>
+	<entry key="3_save" topic="actions"><![CDATA[Išsaugoti]]></entry>
+	<entry key="3_send" topic="actions"><![CDATA[Siųsti]]></entry>
+	<entry key="3_srch_submit" topic="global"><![CDATA[Ieškoti]]></entry>
+	<entry key="3_subscription" topic="admin"><![CDATA[Prenumeratos]]></entry>
+	<entry key="3_tomain" topic="global"><![CDATA[į pirmą puslapį]]></entry>
+	<entry key="3_top" topic="global"><![CDATA[puslapio viršus]]></entry>
+	<entry key="3_undertopic" topic="addon_topics"><![CDATA[Tėvininė tema]]></entry>
+	<entry key="3_up" topic="actions"><![CDATA[Aukštyn]]></entry>
+	<entry key="3_update" topic="actions"><![CDATA[Atnaujinti]]></entry>
+	<entry key="3_yes" topic="global"><![CDATA[Taip]]></entry>
+	<entry key="9_remove" topic="global"><![CDATA[Ar tikrai?]]></entry>
+	<entry key="Default" topic="admin"><![CDATA[Numatytasis]]></entry>
+	<entry key="L_pages" topic="global"><![CDATA[Puslapiai]]></entry>
+	<entry key="abbr" topic="global"><![CDATA[Santrumpa]]></entry>
+	<entry key="abbr_deleted" topic="global"><![CDATA[Santrumpa ištrinta]]></entry>
+	<entry key="abbr_long" topic="addon_abbr"><![CDATA[Ilga forma]]></entry>
+	<entry key="abbr_short" topic="addon_abbr"><![CDATA[Trumpa forma]]></entry>
+	<entry key="action" topic="tht"><![CDATA[Veiksmas]]></entry>
+	<entry key="address" topic="global"><![CDATA[Adresas]]></entry>
+	<entry key="admin_host" topic="options"><![CDATA[Administracinis serveris]]></entry>
+	<entry key="admin_proto" topic="options"><![CDATA[Administracinis protokolas]]></entry>
+	<entry key="admin_search_results" topic="status"><![CDATA[Paieškos rezultatai]]></entry>
+	<entry key="admin_url" topic="options"><![CDATA[Kelias iki administratoriaus puslapio]]></entry>
+	<entry key="after_post" topic="options"><![CDATA[Po&3160;rašoma...]]></entry>
+	<entry key="after_post_1" topic="options"><![CDATA[Atnaujinti žodyno statistiką]]></entry>
+	<entry key="after_post_3" topic="options"><![CDATA[Atidaryti paskutinės paieškos rezultatus]]></entry>
+	<entry key="allow_htmleditor" topic="options"><![CDATA[Naudoti HTML tvarkyklę]]></entry>
+	<entry key="allow_letters" topic="options"><![CDATA[Rodyti abėcėlinę įrankių juostą (A-Z)]]></entry>
+	<entry key="allow_letters_second_row" topic="options"><![CDATA[Rodyti antrąją abėcėlinės įrankių juostos eilutę (AA-ZZ)]]></entry>
+	<entry key="allow_showcontact" topic="options"><![CDATA[Rodyti kontaktinę informaciją]]></entry>
+	<entry key="allow_user" topic="options"><![CDATA[Priėjimas leistas]]></entry>
+	<entry key="alphabetic_order" topic="options"><![CDATA[Abėcėlinė tvarka]]></entry>
+	<entry key="announce" topic="options"><![CDATA[Trumpas aprašymas]]></entry>
+	<entry key="antonym" topic="global"><![CDATA[Antonimas]]></entry>
+	<entry key="array_month_decl" topic="global"><![CDATA[Sausis Vasaris Kovas Balandis Gegužė Birželis Liepa Rugpjūtis Rugsėjis Spalis Lapkritis Gruodis]]></entry>
+	<entry key="array_month_long" topic="global"><![CDATA[Sausis Vasaris Kovas Balandis Gegužė Birželis Liepa Rugpjūtis Rugsėjis Spalis Lapkritis Gruodis]]></entry>
+	<entry key="array_month_short" topic="global"><![CDATA[Sau Vas Kov Bal Geg Bir Lie Rgp Rgs Spa Lap Gruo]]></entry>
+	<entry key="audio" topic="global"><![CDATA[Garso failas]]></entry>
+	<entry key="bug_report" topic="global"><![CDATA[Pranešti spragą]]></entry>
+	<entry key="bytes" topic="global"><![CDATA[baitai]]></entry>
+	<entry key="cache_is" topic="options"><![CDATA[Įgalinti atminties saugojimo variklį]]></entry>
+	<entry key="cache_lifetime" topic="options"><![CDATA[Atmintis baigsis per min. (0 - niekada)]]></entry>
+	<entry key="cache_zlib" topic="options"><![CDATA[Naudoti Gzip suspaudimą saugoti / skaityti atminties failus]]></entry>
+	<entry key="catalog" topic="tdb"><![CDATA[Katalogas]]></entry>
+	<entry key="contact_email" topic="global"><![CDATA[Kontaktinis el. paštas]]></entry>
+	<entry key="contact_name" topic="global"><![CDATA[Kontaktinis vardas]]></entry>
+	<entry key="custom" topic="addon_abbr"><![CDATA[Kiti]]></entry>
+	<entry key="custom_az" topic="global"><![CDATA[Individualizuota abėcėlinė tvarka]]></entry>
+	<entry key="custom_az_empty" topic="addon_custom-az"><![CDATA[Abėcėlinių rodyklių dar nėra.]]></entry>
+	<entry key="custom_page_deleted" topic="global"><![CDATA[Individualizuotas puslapis pašalintas]]></entry>
+	<entry key="custom_page_handler" topic="addon_custom-pages"><![CDATA[Puslapio doroklė]]></entry>
+	<entry key="custom_page_handler_catalog" topic="addon_custom-pages"><![CDATA[Žodynų katalogas ({%block:catalog%})]]></entry>
+	<entry key="custom_page_handler_feedback" topic="addon_custom-pages"><![CDATA[Atsiliepimų forma ({%block:feedback%})]]></entry>
+	<entry key="custom_page_handler_none" topic="addon_custom-pages"><![CDATA[Įprastas turinio puslapis]]></entry>
+	<entry key="custom_page_handler_redirect_admin" topic="addon_custom-pages"><![CDATA[Peradresuoti į administravimo skydelį]]></entry>
+	<entry key="custom_page_handler_top10" topic="addon_custom-pages"><![CDATA[Top 10 statistikos blokai]]></entry>
+	<entry key="custom_pages" topic="global"><![CDATA[Individualizuoti puslapiai]]></entry>
+	<entry key="date_created" topic="options"><![CDATA[Sukurta]]></entry>
+	<entry key="date_logged" topic="options"><![CDATA[Paskutinio prisijungimo data]]></entry>
+	<entry key="date_modif" topic="options"><![CDATA[Paskutinė modifikacija]]></entry>
+	<entry key="date_register" topic="options"><![CDATA[Registracijos vieta]]></entry>
+	<entry key="default_lang" topic="options"><![CDATA[Pagrindinė kalba]]></entry>
+	<entry key="definitions" topic="global"><![CDATA[Paaiškinimai]]></entry>
+	<entry key="defn" topic="global"><![CDATA[Paaiškinimas]]></entry>
+	<entry key="descr" topic="global"><![CDATA[Aprašymas]]></entry>
+	<entry key="dict" topic="global"><![CDATA[Žodynas]]></entry>
+	<entry key="dict_in_progress" topic="global"><![CDATA[Žodynas pildomas]]></entry>
+	<entry key="dict_main_page" topic="global"><![CDATA[Pagrindinis puslapis]]></entry>
+	<entry key="dict_name" topic="options"><![CDATA[Antraštė]]></entry>
+	<entry key="dictdump_custom" topic="export"><![CDATA[Individualizuoti numeriai]]></entry>
+	<entry key="dictdump_files" topic="export"><![CDATA[Failai]]></entry>
+	<entry key="dictdump_fmt" topic="export"><![CDATA[Duomenų išvedimo formatas]]></entry>
+	<entry key="dictdump_list" topic="options"><![CDATA[Iš sąrašo]]></entry>
+	<entry key="dictdump_split" topic="export"><![CDATA[Linijos padalijimas]]></entry>
+	<entry key="ed_bold" topic="html_editor"><![CDATA[pastorinimas]]></entry>
+	<entry key="ed_copyright" topic="html_editor"><![CDATA[saugomų teisių ženklas]]></entry>
+	<entry key="ed_degree" topic="html_editor"><![CDATA[laipsniai]]></entry>
+	<entry key="ed_dots" topic="html_editor"><![CDATA[taškai]]></entry>
+	<entry key="ed_elochki" topic="html_editor"><![CDATA[kabutės]]></entry>
+	<entry key="ed_em" topic="html_editor"><![CDATA[pavertimas]]></entry>
+	<entry key="ed_eurosign" topic="html_editor"><![CDATA[euro ženklas]]></entry>
+	<entry key="ed_lapki" topic="html_editor"><![CDATA[kabutės]]></entry>
+	<entry key="ed_nbsp" topic="html_editor"><![CDATA[neperlaužiamas tarpas]]></entry>
+	<entry key="ed_p" topic="html_editor"><![CDATA[paragrafas]]></entry>
+	<entry key="ed_quot" topic="html_editor"><![CDATA[kabutės]]></entry>
+	<entry key="ed_registered" topic="html_editor"><![CDATA[registravimo ženklas]]></entry>
+	<entry key="ed_tagclose" topic="html_editor"><![CDATA[žyma uždaryta]]></entry>
+	<entry key="ed_tagopen" topic="html_editor"><![CDATA[žyma atidaryta]]></entry>
+	<entry key="ed_trademark" topic="html_editor"><![CDATA[prekinis ženklas]]></entry>
+	<entry key="ed_underline" topic="html_editor"><![CDATA[pabraukimas]]></entry>
+	<entry key="ed_xref" topic="options"><![CDATA[įdėti nuorodą į terminą]]></entry>
+	<entry key="enter_xml" topic="options"><![CDATA[Įveskite tinkamą XML kodą]]></entry>
+	<entry key="fb_complete" topic="global"><![CDATA[Dėkojame už atsiliepimą.]]></entry>
+	<entry key="fb_fill" topic="global"><![CDATA[Prašome užpildyti formą.]]></entry>
+	<entry key="feedback_save_error" topic="global"><![CDATA[Nepavyko išsaugoti pasiūlyto termino.]]></entry>
+	<entry key="fields_to_edit" topic="options"><![CDATA[Laukai taisymui]]></entry>
+	<entry key="file_choose" topic="global"><![CDATA[Pasirinkti failą]]></entry>
+	<entry key="file_none" topic="global"><![CDATA[Failas nepasirinktas]]></entry>
+	<entry key="flag_code" topic="addon_abbr"><![CDATA[Vėliava]]></entry>
+	<entry key="flag_code_help" topic="addon_abbr"><![CDATA[Šalies vėliava, rodoma prie vertimo kalbos svetainėje. Palikite tuščią kalboms be šalies (bus rodoma neutrali piktograma).]]></entry>
+	<entry key="flag_country_ae" topic="addon_abbr"><![CDATA[Jungtiniai Arabų Emyratai]]></entry>
+	<entry key="flag_country_af" topic="addon_abbr"><![CDATA[Afganistanas]]></entry>
+	<entry key="flag_country_al" topic="addon_abbr"><![CDATA[Albanija]]></entry>
+	<entry key="flag_country_am" topic="addon_abbr"><![CDATA[Armėnija]]></entry>
+	<entry key="flag_country_ar" topic="addon_abbr"><![CDATA[Argentina]]></entry>
+	<entry key="flag_country_at" topic="addon_abbr"><![CDATA[Austrija]]></entry>
+	<entry key="flag_country_au" topic="addon_abbr"><![CDATA[Australija]]></entry>
+	<entry key="flag_country_az" topic="addon_abbr"><![CDATA[Azerbaidžanas]]></entry>
+	<entry key="flag_country_ba" topic="addon_abbr"><![CDATA[Bosnija ir Hercegovina]]></entry>
+	<entry key="flag_country_bd" topic="addon_abbr"><![CDATA[Bangladešas]]></entry>
+	<entry key="flag_country_be" topic="addon_abbr"><![CDATA[Belgija]]></entry>
+	<entry key="flag_country_bg" topic="addon_abbr"><![CDATA[Bulgarija]]></entry>
+	<entry key="flag_country_br" topic="addon_abbr"><![CDATA[Brazilija]]></entry>
+	<entry key="flag_country_bw" topic="addon_abbr"><![CDATA[Botsvana]]></entry>
+	<entry key="flag_country_by" topic="addon_abbr"><![CDATA[Baltarusija]]></entry>
+	<entry key="flag_country_ca" topic="addon_abbr"><![CDATA[Kanada]]></entry>
+	<entry key="flag_country_ch" topic="addon_abbr"><![CDATA[Šveicarija]]></entry>
+	<entry key="flag_country_cl" topic="addon_abbr"><![CDATA[Čilė]]></entry>
+	<entry key="flag_country_cn" topic="addon_abbr"><![CDATA[Kinija]]></entry>
+	<entry key="flag_country_co" topic="addon_abbr"><![CDATA[Kolumbija]]></entry>
+	<entry key="flag_country_cu" topic="addon_abbr"><![CDATA[Kuba]]></entry>
+	<entry key="flag_country_cy" topic="addon_abbr"><![CDATA[Kipras]]></entry>
+	<entry key="flag_country_cz" topic="addon_abbr"><![CDATA[Čekija]]></entry>
+	<entry key="flag_country_de" topic="addon_abbr"><![CDATA[Vokietija]]></entry>
+	<entry key="flag_country_dk" topic="addon_abbr"><![CDATA[Danija]]></entry>
+	<entry key="flag_country_ee" topic="addon_abbr"><![CDATA[Estija]]></entry>
+	<entry key="flag_country_eg" topic="addon_abbr"><![CDATA[Egiptas]]></entry>
+	<entry key="flag_country_es" topic="addon_abbr"><![CDATA[Ispanija]]></entry>
+	<entry key="flag_country_et" topic="addon_abbr"><![CDATA[Etiopija]]></entry>
+	<entry key="flag_country_fi" topic="addon_abbr"><![CDATA[Suomija]]></entry>
+	<entry key="flag_country_fr" topic="addon_abbr"><![CDATA[Prancūzija]]></entry>
+	<entry key="flag_country_gb" topic="addon_abbr"><![CDATA[Jungtinė Karalystė]]></entry>
+	<entry key="flag_country_ge" topic="addon_abbr"><![CDATA[Gruzija]]></entry>
+	<entry key="flag_country_gr" topic="addon_abbr"><![CDATA[Graikija]]></entry>
+	<entry key="flag_country_hr" topic="addon_abbr"><![CDATA[Kroatija]]></entry>
+	<entry key="flag_country_hu" topic="addon_abbr"><![CDATA[Vengrija]]></entry>
+	<entry key="flag_country_id" topic="addon_abbr"><![CDATA[Indonezija]]></entry>
+	<entry key="flag_country_ie" topic="addon_abbr"><![CDATA[Airija]]></entry>
+	<entry key="flag_country_il" topic="addon_abbr"><![CDATA[Izraelis]]></entry>
+	<entry key="flag_country_in" topic="addon_abbr"><![CDATA[Indija]]></entry>
+	<entry key="flag_country_ir" topic="addon_abbr"><![CDATA[Iranas]]></entry>
+	<entry key="flag_country_is" topic="addon_abbr"><![CDATA[Islandija]]></entry>
+	<entry key="flag_country_it" topic="addon_abbr"><![CDATA[Italija]]></entry>
+	<entry key="flag_country_jp" topic="addon_abbr"><![CDATA[Japonija]]></entry>
+	<entry key="flag_country_ke" topic="addon_abbr"><![CDATA[Kenija]]></entry>
+	<entry key="flag_country_kg" topic="addon_abbr"><![CDATA[Kirgizija]]></entry>
+	<entry key="flag_country_kr" topic="addon_abbr"><![CDATA[Pietų Korėja]]></entry>
+	<entry key="flag_country_kz" topic="addon_abbr"><![CDATA[Kazachstanas]]></entry>
+	<entry key="flag_country_lt" topic="addon_abbr"><![CDATA[Lietuva]]></entry>
+	<entry key="flag_country_lu" topic="addon_abbr"><![CDATA[Liuksemburgas]]></entry>
+	<entry key="flag_country_lv" topic="addon_abbr"><![CDATA[Latvija]]></entry>
+	<entry key="flag_country_ma" topic="addon_abbr"><![CDATA[Marokas]]></entry>
+	<entry key="flag_country_md" topic="addon_abbr"><![CDATA[Moldova]]></entry>
+	<entry key="flag_country_mk" topic="addon_abbr"><![CDATA[Šiaurės Makedonija]]></entry>
+	<entry key="flag_country_mn" topic="addon_abbr"><![CDATA[Mongolija]]></entry>
+	<entry key="flag_country_mt" topic="addon_abbr"><![CDATA[Malta]]></entry>
+	<entry key="flag_country_mx" topic="addon_abbr"><![CDATA[Meksika]]></entry>
+	<entry key="flag_country_my" topic="addon_abbr"><![CDATA[Malaizija]]></entry>
+	<entry key="flag_country_ng" topic="addon_abbr"><![CDATA[Nigerija]]></entry>
+	<entry key="flag_country_nl" topic="addon_abbr"><![CDATA[Nyderlandai]]></entry>
+	<entry key="flag_country_no" topic="addon_abbr"><![CDATA[Norvegija]]></entry>
+	<entry key="flag_country_nz" topic="addon_abbr"><![CDATA[Naujoji Zelandija]]></entry>
+	<entry key="flag_country_pe" topic="addon_abbr"><![CDATA[Peru]]></entry>
+	<entry key="flag_country_ph" topic="addon_abbr"><![CDATA[Filipinai]]></entry>
+	<entry key="flag_country_pk" topic="addon_abbr"><![CDATA[Pakistanas]]></entry>
+	<entry key="flag_country_pl" topic="addon_abbr"><![CDATA[Lenkija]]></entry>
+	<entry key="flag_country_pt" topic="addon_abbr"><![CDATA[Portugalija]]></entry>
+	<entry key="flag_country_ro" topic="addon_abbr"><![CDATA[Rumunija]]></entry>
+	<entry key="flag_country_rs" topic="addon_abbr"><![CDATA[Serbija]]></entry>
+	<entry key="flag_country_ru" topic="addon_abbr"><![CDATA[Rusija]]></entry>
+	<entry key="flag_country_sa" topic="addon_abbr"><![CDATA[Saudo Arabija]]></entry>
+	<entry key="flag_country_se" topic="addon_abbr"><![CDATA[Švedija]]></entry>
+	<entry key="flag_country_sg" topic="addon_abbr"><![CDATA[Singapūras]]></entry>
+	<entry key="flag_country_si" topic="addon_abbr"><![CDATA[Slovėnija]]></entry>
+	<entry key="flag_country_sk" topic="addon_abbr"><![CDATA[Slovakija]]></entry>
+	<entry key="flag_country_th" topic="addon_abbr"><![CDATA[Tailandas]]></entry>
+	<entry key="flag_country_tj" topic="addon_abbr"><![CDATA[Tadžikija]]></entry>
+	<entry key="flag_country_tm" topic="addon_abbr"><![CDATA[Turkmėnistanas]]></entry>
+	<entry key="flag_country_tr" topic="addon_abbr"><![CDATA[Turkija]]></entry>
+	<entry key="flag_country_tw" topic="addon_abbr"><![CDATA[Taivanas]]></entry>
+	<entry key="flag_country_tz" topic="addon_abbr"><![CDATA[Tanzanija]]></entry>
+	<entry key="flag_country_ua" topic="addon_abbr"><![CDATA[Ukraina]]></entry>
+	<entry key="flag_country_us" topic="addon_abbr"><![CDATA[Jungtinės Valstijos]]></entry>
+	<entry key="flag_country_uz" topic="addon_abbr"><![CDATA[Uzbekistanas]]></entry>
+	<entry key="flag_country_vn" topic="addon_abbr"><![CDATA[Vietnamas]]></entry>
+	<entry key="flag_country_za" topic="addon_abbr"><![CDATA[Pietų Afrika]]></entry>
+	<entry key="flag_none" topic="addon_abbr"><![CDATA[— Be šalies (neutrali piktograma)]]></entry>
+	<entry key="from_time" topic="options"><![CDATA[nuo]]></entry>
+	<entry key="id_abbr" topic="addon_abbr"><![CDATA[Santrumpos ID]]></entry>
+	<entry key="id_dict_help" topic="addon_abbr"><![CDATA[Žodynas, kuriame santrumpa bus naudojama]]></entry>
+	<entry key="id_group" topic="addon_abbr"><![CDATA[Grupė]]></entry>
+	<entry key="import_db_error" topic="global"><![CDATA[Duomenų bazės klaida nutraukė termino įrašymą.]]></entry>
+	<entry key="interface_language_active" topic="admin"><![CDATA[Aktyvi]]></entry>
+	<entry key="interface_language_code" topic="admin"><![CDATA[Lokalės kodas]]></entry>
+	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Numatytajai sąsajos kalbai pasirinkite įdiegtos lokalės kodą.]]></entry>
+	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[Numatytoji sąsajos kalba turi likti paskelbta.]]></entry>
+	<entry key="interface_language_direction" topic="admin"><![CDATA[Teksto kryptis]]></entry>
+	<entry key="interface_language_duplicate" topic="admin"><![CDATA[Šis lokalės kodas jau naudojamas.]]></entry>
+	<entry key="interface_language_ltr" topic="admin"><![CDATA[Iš kairės į dešinę]]></entry>
+	<entry key="interface_language_name" topic="admin"><![CDATA[Kalbos pavadinimas]]></entry>
+	<entry key="interface_language_native" topic="admin"><![CDATA[Pavadinimas gimtąja kalba]]></entry>
+	<entry key="interface_language_region" topic="admin"><![CDATA[Regiono kodas]]></entry>
+	<entry key="interface_language_remove_default" topic="admin"><![CDATA[Numatytosios sąsajos kalbos pašalinti negalima.]]></entry>
+	<entry key="interface_language_remove_in_use" topic="admin"><![CDATA[Šios kalbos pašalinti negalima, nes ji turi vertimų. Galite ją išjungti.]]></entry>
+	<entry key="interface_language_rtl" topic="admin"><![CDATA[Iš dešinės į kairę]]></entry>
+	<entry key="interface_languages" topic="admin"><![CDATA[Sąsajos kalbos]]></entry>
+	<entry key="is_0" topic="global"><![CDATA[Išjungta]]></entry>
+	<entry key="is_1" topic="global"><![CDATA[Įjungta]]></entry>
+	<entry key="is_abbr_long" topic="options"><![CDATA[Rodyti ilgą santrumpos formą]]></entry>
+	<entry key="is_dict_as_index" topic="options"><![CDATA[Priskirti žodyną kaip pagrindinį puslapį]]></entry>
+	<entry key="is_show_authors" topic="options"><![CDATA[Rodyti redaktorių sąrašą]]></entry>
+	<entry key="is_show_date_modified" topic="options"><![CDATA[Rodyti redagavimo datą]]></entry>
+	<entry key="is_show_full" topic="options"><![CDATA[Rodyti pilną paaiškinimo tekstą vietoj peržiūros]]></entry>
+	<entry key="is_specialchars" topic="options"><![CDATA[Įtraukti specialius simbolius kai tikrinamas esamas terminas]]></entry>
+	<entry key="is_use_avatar" topic="options"><![CDATA[Naudoti avatarą]]></entry>
+	<entry key="kb" topic="global"><![CDATA[KB]]></entry>
+	<entry key="keywords" topic="options"><![CDATA[Raktiniai žodžiai]]></entry>
+	<entry key="lang" topic="global"><![CDATA[Sąsajos kalba]]></entry>
+	<entry key="lang_source" topic="options"><![CDATA[Šaltinio kalba]]></entry>
+	<entry key="languages" topic="addon_abbr"><![CDATA[Kalbos pavadinimai]]></entry>
+	<entry key="linguistics" topic="addon_abbr"><![CDATA[Lingvistika]]></entry>
+	<entry key="log_search" topic="addon_log-search"><![CDATA[Paieškos užklausų registras]]></entry>
+	<entry key="log_search_found" topic="addon_log-search"><![CDATA[Populiarios užklausos su rezultatais]]></entry>
+	<entry key="log_search_not_found" topic="addon_log-search"><![CDATA[Populiarios užklausos be rezultatų]]></entry>
+	<entry key="log_search_recent" topic="addon_log-search"><![CDATA[Naujausios užklausos]]></entry>
+	<entry key="login" topic="global"><![CDATA[Prisijungimo vardas]]></entry>
+	<entry key="login_host" topic="options"><![CDATA[Prisijungimo serveris]]></entry>
+	<entry key="login_proto" topic="options"><![CDATA[Prisijungimo protokolas]]></entry>
+	<entry key="login_url" topic="options"><![CDATA[Kelias iki prisijungimo puslapio]]></entry>
+	<entry key="mail_newpass" topic="mail"><![CDATA[<p>Sveiki {USERNAME}.</p> <p>Jūs prašėte naujo slaptažodio svetainėje {SITENAME}. </p> <p>Norėdami naudoti naują slaptažodį spauskite nuorodą žemiau: <br /> {U_ACTIVATE}</p>]]></entry>
+	<entry key="mail_newpass_subj" topic="mail"><![CDATA[Naujas slaptažodis aktyvuotas]]></entry>
+	<entry key="mail_newuser" topic="mail"><![CDATA[<p>Sveiki {USERNAME}.</p>
+<p>Išsaugokite šį laišką. Jūsų sąskaitos informacija:</p>
+<p>{LOGIN}: <b>{U_LOGIN}</b> <br />{PASSWORD}: <b>{U_PASSWORD}</b></p>
+<p>Naudokitės nuoroda prisijungimui: <br />{LOGIN_URL}</p>
+<p>Jei turite klausimų, susisiekite el. paštu {CONTACT_EMAIL}.</p>]]></entry>
+	<entry key="mail_newuser_subj" topic="mail"><![CDATA[Sveiki atvykę į {SITENAME}]]></entry>
+	<entry key="maintenance_activity_days" topic="global"><![CDATA[%1 d.]]></entry>
+	<entry key="maintenance_activity_hours" topic="global"><![CDATA[%1 val.]]></entry>
+	<entry key="maintenance_activity_minutes" topic="global"><![CDATA[%1 min.]]></entry>
+	<entry key="maintenance_activity_months" topic="global"><![CDATA[%1 mėn.]]></entry>
+	<entry key="maintenance_activity_years" topic="global"><![CDATA[%1 m.]]></entry>
+	<entry key="maintenance_session_current" topic="global"><![CDATA[Dabartinis seansas]]></entry>
+	<entry key="maintenance_session_ip" topic="global"><![CDATA[IP adresas]]></entry>
+	<entry key="maintenance_session_last_activity" topic="global"><![CDATA[Paskutinė veikla]]></entry>
+	<entry key="maintenance_session_remove" topic="global"><![CDATA[Užbaigti seansą]]></entry>
+	<entry key="maintenance_session_remove_failed" topic="global"><![CDATA[Nepavyko pašalinti seanso.]]></entry>
+	<entry key="maintenance_session_time_left" topic="global"><![CDATA[Likęs laikas]]></entry>
+	<entry key="maintenance_session_user_agent" topic="global"><![CDATA[User-Agent]]></entry>
+	<entry key="maintenance_sessions" topic="global"><![CDATA[Aktyvūs seansai]]></entry>
+	<entry key="maintenance_sessions_new" topic="global"><![CDATA[naujiena!]]></entry>
+	<entry key="mb" topic="global"><![CDATA[MB]]></entry>
+	<entry key="message" topic="global"><![CDATA[Žinutė]]></entry>
+	<entry key="min_srch_length" topic="options"><![CDATA[Minimalus paieškos eilutės ilgis]]></entry>
+	<entry key="month" topic="global"><![CDATA[Mėnuo]]></entry>
+	<entry key="mrk_new" topic="global"><![CDATA[nauja]]></entry>
+	<entry key="mrk_upd" topic="global"><![CDATA[atnaujinta]]></entry>
+	<entry key="not_published" topic="options"><![CDATA[Nepaskelbta]]></entry>
+	<entry key="online" topic="global"><![CDATA[Prisijungęs]]></entry>
+	<entry key="options" topic="options"><![CDATA[Nuostatos]]></entry>
+	<entry key="order" topic="tht"><![CDATA[Tvarka]]></entry>
+	<entry key="overwrite" topic="options"><![CDATA[Perrašyti esamas reikšmes naujomis]]></entry>
+	<entry key="page" topic="global"><![CDATA[Puslapis]]></entry>
+	<entry key="page_fav" topic="global"><![CDATA[Pridėti prie mėgstamiausių]]></entry>
+	<entry key="page_fav_help" topic="global"><![CDATA[Norėdami išsaugoti šio termino žymelę, paspauskite Ctrl+D (Command+D „Mac“ kompiuteryje) arba naudokite naršyklės meniu.]]></entry>
+	<entry key="page_fav_tooltip" topic="global"><![CDATA[Įtraukti šį terminą į Jūsų naršyklės žymeles.]]></entry>
+	<entry key="page_limit" topic="options"><![CDATA[Terminų kiekis puslapyje]]></entry>
+	<entry key="page_link_dict" topic="global"><![CDATA[Nuoroda į žodyną]]></entry>
+	<entry key="page_link_term" topic="global"><![CDATA[Nuoroda į terminą]]></entry>
+	<entry key="page_options" topic="global"><![CDATA[Puslapio nustatymai]]></entry>
+	<entry key="page_refresh" topic="actions"><![CDATA[Perkrauti puslapį]]></entry>
+	<entry key="pass_confirm" topic="admin"><![CDATA[Patvirtinti slaptažodį]]></entry>
+	<entry key="pass_current" topic="admin"><![CDATA[Esamas slaptažodis]]></entry>
+	<entry key="pass_new" topic="admin"><![CDATA[Naujas slaptažodis]]></entry>
+	<entry key="password" topic="global"><![CDATA[Slaptažodis]]></entry>
+	<entry key="password_hide" topic="admin"><![CDATA[Slėpti slaptažodį]]></entry>
+	<entry key="password_show" topic="admin"><![CDATA[Rodyti slaptažodį]]></entry>
+	<entry key="path_cache" topic="options"><![CDATA[Kelias iki atmintyje saugomų sql užklausų]]></entry>
+	<entry key="path_log" topic="options"><![CDATA[Kelias iki registro failų]]></entry>
+	<entry key="period" topic="options"><![CDATA[Laikotarpis]]></entry>
+	<entry key="permission_tvs" topic="options"><![CDATA[Leista redaguoti kalbų vertimus]]></entry>
+	<entry key="phone" topic="global"><![CDATA[Telefono nr.]]></entry>
+	<entry key="printversion" topic="global"><![CDATA[Spausdinimo versija]]></entry>
+	<entry key="prompt_lnk" topic="html_editor"><![CDATA[Įveskite nuorodą (terminas paieškai)]]></entry>
+	<entry key="prompt_txt" topic="html_editor"><![CDATA[Įveskite tekstą (šis tekstas bus susietas)]]></entry>
+	<entry key="prompt_url" topic="html_editor"><![CDATA[Įveskite URL (Pavyzdžiui: http://glossword.biz/)]]></entry>
+	<entry key="quick_save" topic="actions"><![CDATA[Greitas išsaugojimas]]></entry>
+	<entry key="quick_save_error" topic="err"><![CDATA[Nepavyko išsaugoti pakeitimų.]]></entry>
+	<entry key="quick_saved" topic="global"><![CDATA[Išsaugota]]></entry>
+	<entry key="r_dict_averagehits" topic="tht"><![CDATA[Popiuliariausi žodynai]]></entry>
+	<entry key="r_dict_newest" topic="tht"><![CDATA[Paskutiniai pridėti žodynai]]></entry>
+	<entry key="r_dict_updated" topic="tht"><![CDATA[Neseniai atnaujinti žodynai]]></entry>
+	<entry key="r_term_newest" topic="tht"><![CDATA[Paskutiniai pridėti terminai]]></entry>
+	<entry key="r_term_updated" topic="tht"><![CDATA[Neseniai atnaujinti terminai]]></entry>
+	<entry key="reason_1" topic="err"><![CDATA[Paskutinė tema. Bent viena tema turi egzsituoti.]]></entry>
+	<entry key="reason_10" topic="err"><![CDATA[Failas '%1' nerastas.]]></entry>
+	<entry key="reason_11" topic="err"><![CDATA[Negalima ištrinti]]></entry>
+	<entry key="reason_12" topic="err"><![CDATA[Nėra tokios temos]]></entry>
+	<entry key="reason_13" topic="err"><![CDATA[Leidimas nesuteiktas]]></entry>
+	<entry key="reason_14" topic="err"><![CDATA[Naujas slaptažodis nesutampa. Bandykite dar kartą.]]></entry>
+	<entry key="reason_15" topic="err"><![CDATA[Pasirinktas prisijungimo vardas egzistuoja. Bandykite kitokį.]]></entry>
+	<entry key="reason_16" topic="err"><![CDATA[Ši sąskaita deaktyvuota arba laukia aktyvacijos.]]></entry>
+	<entry key="reason_17" topic="err"><![CDATA[Negalime išsiųsti laiško į %1.]]></entry>
+	<entry key="reason_18" topic="err"><![CDATA[Šis el. pašto adresas jau yra naudojamas.]]></entry>
+	<entry key="reason_19" topic="err"><![CDATA[Pasirinktas slaptažodis yra per ilgas]]></entry>
+	<entry key="reason_2" topic="err"><![CDATA[Šioje temoje yra daugiau temų.]]></entry>
+	<entry key="reason_20" topic="err"><![CDATA[Jūs nurodėte neteisingą naudotojo vardą arba slaptažodį.]]></entry>
+	<entry key="reason_21" topic="err"><![CDATA[Atsiprašome, bet Jūsų sąskaita šiuo metu nėra aktyvi. Susisiekite su administracija dėl išsamesnės informacijos.]]></entry>
+	<entry key="reason_22" topic="err"><![CDATA[Naujas slaptažodis sukurtas. Aktyvacijos raktas išsiųstas į Jūsų el. pašto dėžutę.]]></entry>
+	<entry key="reason_23" topic="err"><![CDATA[Blogas aktyvacijos raktas]]></entry>
+	<entry key="reason_24" topic="err"><![CDATA[Jūsų sąskaita buvo aktyvuota. Prisijungimo duomenys išsiųsti el. paštu, kurį nurodėte registruodamiesi.]]></entry>
+	<entry key="reason_25" topic="err"><![CDATA[Toks terminas jau yra]]></entry>
+	<entry key="reason_26" topic="err"><![CDATA[Terminas neegzistuoja]]></entry>
+	<entry key="reason_27" topic="err"><![CDATA[Veiksmas neatliktas: puslapis pasenęs. Atnaujinkite puslapį ir bandykite dar kartą.]]></entry>
+	<entry key="reason_3" topic="err"><![CDATA[Žodynai rasti pagal temą.]]></entry>
+	<entry key="reason_4" topic="err"><![CDATA[Žodynai nerasti.]]></entry>
+	<entry key="reason_5" topic="err"><![CDATA[Nėra atitikmenų.]]></entry>
+	<entry key="reason_7" topic="err"><![CDATA[Žodynai nerasti.]]></entry>
+	<entry key="reason_8" topic="err"><![CDATA[Funkcija %1 neįdiegta.]]></entry>
+	<entry key="reason_9" topic="err"><![CDATA[Neteisingai]]></entry>
+	<entry key="recent" topic="tht"><![CDATA[Neseniai pridėta]]></entry>
+	<entry key="requests_total" topic="global"><![CDATA[Prašymai iš viso]]></entry>
+	<entry key="role_administrator" topic="global"><![CDATA[Administratorius]]></entry>
+	<entry key="role_dict_editor" topic="global"><![CDATA[Žodynų redaktorius]]></entry>
+	<entry key="role_editor" topic="global"><![CDATA[Redaktorius]]></entry>
+	<entry key="role_moderator" topic="global"><![CDATA[Moderatorius]]></entry>
+	<entry key="root_topic" topic="global"><![CDATA[Pagrindinis skyrius]]></entry>
+	<entry key="science" topic="addon_abbr"><![CDATA[Mokslas]]></entry>
+	<entry key="sect_cache" topic="tdb"><![CDATA[Atminties (kešo) nustatymai]]></entry>
+	<entry key="sect_edit_dict" topic="tdb"><![CDATA[Žodyno elementų nustatymai]]></entry>
+	<entry key="sect_login" topic="tdb"><![CDATA[Prisijungimo nustatymai]]></entry>
+	<entry key="securenote" topic="admin"><![CDATA[Tik vidiniam naudojimui]]></entry>
+	<entry key="see" topic="global"><![CDATA[Taip pat žiūrėkite]]></entry>
+	<entry key="select_format" topic="export"><![CDATA[Pasirinkite duomenų formatą]]></entry>
+	<entry key="select_off" topic="global"><![CDATA[Atžymėti viską]]></entry>
+	<entry key="select_on" topic="global"><![CDATA[Pažymėti viską]]></entry>
+	<entry key="share_copy_link" topic="options"><![CDATA[Nukopijuokite nuorodą į šį terminą:]]></entry>
+	<entry key="share_open_term" topic="options"><![CDATA[Norėdami bendrinti terminą, atverkite jį ir pasirinkite „Bendrinti“.]]></entry>
+	<entry key="share_tooltip" topic="options"><![CDATA[Bendrinti arba nukopijuoti nuorodą į šį terminą.]]></entry>
+	<entry key="site_desc" topic="options"><![CDATA[Puslapio aprašymas]]></entry>
+	<entry key="site_name" topic="options"><![CDATA[Puslapio pavadinimas]]></entry>
+	<entry key="sitemap_enable" topic="options"><![CDATA[Įjungti XML svetainės žemėlapį]]></entry>
+	<entry key="sitemap_url_note" topic="options"><![CDATA[Svetainės žemėlapio URL, skirtas robots.txt (Sitemap: …) ir paieškos sistemų įrankiams:]]></entry>
+	<entry key="size" topic="global"><![CDATA[Dydis]]></entry>
+	<entry key="speech" topic="addon_abbr"><![CDATA[Kalbos dalys]]></entry>
+	<entry key="sql_data" topic="export_sql"><![CDATA[Duomenys]]></entry>
+	<entry key="sql_dict_descr" topic="export_sql"><![CDATA[Įtraukti žodyno aprašymą]]></entry>
+	<entry key="sql_dict_stats" topic="export_sql"><![CDATA[Įtraukti žodyno statistiką]]></entry>
+	<entry key="sql_droptable" topic="export_sql"><![CDATA[Pridėt &quot;DROP TABLE&quot;]]></entry>
+	<entry key="sql_keywords" topic="export_sql"><![CDATA[Įtraukti raktažodžius paieškos varikliams]]></entry>
+	<entry key="sql_s_and_d" topic="export_sql"><![CDATA[Struktūra ir duomenys]]></entry>
+	<entry key="sql_structure" topic="export_sql"><![CDATA[Struktūra]]></entry>
+	<entry key="src" topic="global"><![CDATA[Šaltinis]]></entry>
+	<entry key="srch_-1" topic="global"><![CDATA[Ieškoti terminuosi ir paaiškinimuose]]></entry>
+	<entry key="srch_0" topic="global"><![CDATA[Ieškoti tik paaiškinimuose]]></entry>
+	<entry key="srch_1" topic="global"><![CDATA[Ieškoti tik terminuose]]></entry>
+	<entry key="srch_2" topic="global"><![CDATA[Rasta žodynuose]]></entry>
+	<entry key="srch_3" topic="global"><![CDATA[Paieškos užklausa]]></entry>
+	<entry key="srch_5" topic="global"><![CDATA[prašymai per mėnesį]]></entry>
+	<entry key="srch_6" topic="global"><![CDATA[paieškos laikas]]></entry>
+	<entry key="srch_7" topic="options"><![CDATA[Nepatvirtinti terminai]]></entry>
+	<entry key="srch_all" topic="global"><![CDATA[Visi žodynai]]></entry>
+	<entry key="srch_dict" topic="options"><![CDATA[Ieškoti žodyne]]></entry>
+	<entry key="srch_matches" topic="global"><![CDATA[Rasta]]></entry>
+	<entry key="srch_phrase" topic="global"><![CDATA[Ieškoti]]></entry>
+	<entry key="srch_phrase_edit" topic="tdb"><![CDATA[Ieškoti termino redagavimui]]></entry>
+	<entry key="srch_selectdict" topic="options"><![CDATA[Pasirinkti žodyną]]></entry>
+	<entry key="srch_strict" topic="global"><![CDATA[tik šiame žodyne]]></entry>
+	<entry key="srch_topic" topic="options"><![CDATA[Ieškoti temoje]]></entry>
+	<entry key="srch_tryall" topic="global"><![CDATA[Bandykite <a href="%1">ieškoti per visus žodynus</a>.]]></entry>
+	<entry key="srch_trydefn" topic="global"><![CDATA[Bandykite <a href="%1">ieškoti paaiškinimų</a> arba <a href="%2">visuose žodynuose<a/>.]]></entry>
+	<entry key="srch_tryterm" topic="global"><![CDATA[Bandykite <a href="%1">ieškoti terminų</a>/]]></entry>
+	<entry key="stat_defn" topic="global"><![CDATA[Terminai]]></entry>
+	<entry key="stat_dict" topic="global"><![CDATA[Žodynai]]></entry>
+	<entry key="status" topic="global"><![CDATA[Statusas]]></entry>
+	<entry key="status_approved" topic="global"><![CDATA[Patvirtintas]]></entry>
+	<entry key="status_draft" topic="global"><![CDATA[Juodraštis]]></entry>
+	<entry key="status_in_review" topic="global"><![CDATA[Peržiūrimas]]></entry>
+	<entry key="status_published" topic="global"><![CDATA[Paskelbtas]]></entry>
+	<entry key="status_removed" topic="global"><![CDATA[Pašalintas]]></entry>
+	<entry key="str_on_page" topic="global"><![CDATA[pasirinkti terminai]]></entry>
+	<entry key="str_page_of_page" topic="global"><![CDATA[psl. %1 iš %2]]></entry>
+	<entry key="syn" topic="global"><![CDATA[Sinonimas]]></entry>
+	<entry key="sys" topic="options"><![CDATA[Sistema]]></entry>
+	<entry key="sysname" topic="options"><![CDATA[Duombazės lentelės pavadinimas]]></entry>
+	<entry key="task_list" topic="global"><![CDATA[Užduočių sąrašas]]></entry>
+	<entry key="term" topic="global"><![CDATA[Terminas]]></entry>
+	<entry key="term_add_definition" topic="options"><![CDATA[Pridėti apibrėžimą]]></entry>
+	<entry key="term_add_row" topic="options"><![CDATA[Pridėti eilutę]]></entry>
+	<entry key="term_after_return_search" topic="options"><![CDATA[Išsaugojus būsite grąžinti į paskutinius paieškos rezultatus.]]></entry>
+	<entry key="term_all_terms_in" topic="global"><![CDATA[Visi terminai]]></entry>
+	<entry key="term_antonyms_placeholder" topic="options"><![CDATA[Antonimai, atskirti kableliais...]]></entry>
+	<entry key="term_button_delete" topic="options"><![CDATA[Ištrinti]]></entry>
+	<entry key="term_button_save_changes" topic="options"><![CDATA[Išsaugoti pakeitimus]]></entry>
+	<entry key="term_clear_selection" topic="global"><![CDATA[Išvalyti pasirinkimą]]></entry>
+	<entry key="term_edit_html" topic="options"><![CDATA[Redaguoti HTML]]></entry>
+	<entry key="term_enable_links" topic="options"><![CDATA[Įjungti nuorodas]]></entry>
+	<entry key="term_html_preview" topic="options"><![CDATA[Sugeneruoto HTML peržiūra]]></entry>
+	<entry key="term_html_source" topic="options"><![CDATA[HTML šaltinis]]></entry>
+	<entry key="term_move_to_dictionary" topic="global"><![CDATA[Perkelti į žodyną…]]></entry>
+	<entry key="term_move_unavailable" topic="global"><![CDATA[Nėra kitų žodynų]]></entry>
+	<entry key="term_page_of" topic="global"><![CDATA[%1-%2 iš %3]]></entry>
+	<entry key="term_preview_html" topic="options"><![CDATA[Peržiūrėti HTML]]></entry>
+	<entry key="term_publish" topic="global"><![CDATA[Paskelbti]]></entry>
+	<entry key="term_save_add_another" topic="options"><![CDATA[Išsaugoti ir pridėti kitą]]></entry>
+	<entry key="term_see_also_placeholder" topic="options"><![CDATA[Terminai, atskirti kableliais...]]></entry>
+	<entry key="term_select_dictionary" topic="global"><![CDATA[Pažymėti viską žodyne]]></entry>
+	<entry key="term_select_page" topic="global"><![CDATA[Pažymėti viską puslapyje]]></entry>
+	<entry key="term_selected" topic="global"><![CDATA[pažymėta]]></entry>
+	<entry key="term_source_placeholder" topic="options"><![CDATA[Šaltinio leidinys, vadovas arba URL...]]></entry>
+	<entry key="term_synonyms_placeholder" topic="options"><![CDATA[Sinonimai, atskirti kableliais...]]></entry>
+	<entry key="term_transcription_placeholder" topic="options"><![CDATA[Tarimas, pvz. /ˈɡlɒsəri/...]]></entry>
+	<entry key="term_unpublish" topic="global"><![CDATA[Nepaskelbti]]></entry>
+	<entry key="term_usage_placeholder" topic="options"><![CDATA[Po vieną pavyzdį eilutėje...]]></entry>
+	<entry key="terms" topic="global"><![CDATA[Terminai]]></entry>
+	<entry key="termsamount" topic="global"><![CDATA[Terminų kiekis]]></entry>
+	<entry key="termsnewamount" topic="global"><![CDATA[Nauji terminai]]></entry>
+	<entry key="th_1" topic="tht"><![CDATA[Pavadinimas]]></entry>
+	<entry key="th_3" topic="tht"><![CDATA[Parodymų vidurkis]]></entry>
+	<entry key="th_4" topic="tht"><![CDATA[Viso parodymų]]></entry>
+	<entry key="th_5" topic="tht"><![CDATA[Paskutiniai įrašai]]></entry>
+	<entry key="theme_section_abbreviations" topic="global"><![CDATA[Santrumpos]]></entry>
+	<entry key="theme_section_crossrefs" topic="global"><![CDATA[Kryžminės nuorodos ir saitai]]></entry>
+	<entry key="theme_section_keyboard" topic="global"><![CDATA[Virtualioji klaviatūra]]></entry>
+	<entry key="theme_section_layout" topic="global"><![CDATA[Išdėstymas ir puslapiavimas]]></entry>
+	<entry key="theme_section_navigation" topic="global"><![CDATA[Navigacija]]></entry>
+	<entry key="theme_section_other" topic="global"><![CDATA[Kiti kintamieji]]></entry>
+	<entry key="theme_section_transcription" topic="global"><![CDATA[Transkripcija]]></entry>
+	<entry key="theme_section_translations" topic="global"><![CDATA[Vertimai ir apibrėžimai]]></entry>
+	<entry key="till_time" topic="options"><![CDATA[iki]]></entry>
+	<entry key="time_gmt" topic="global"><![CDATA[Visas laikas yra GMT]]></entry>
+	<entry key="time_new" topic="options"><![CDATA[Dienų skaičius kiek žodynai rodomi kaip nauji]]></entry>
+	<entry key="time_upd" topic="options"><![CDATA[Dienų skaičius kiek žodynai rodomi kaip atnaujinti]]></entry>
+	<entry key="timeframe" topic="export"><![CDATA[Laiko rėmas]]></entry>
+	<entry key="tip001" topic="tol"><![CDATA[Eksportuoti reikšmes, kurios pridėtos ar atnaujintos pasirinktu laikotarpiu.]]></entry>
+	<entry key="tip002" topic="tol"><![CDATA[Išskirkite terminus naujomis eilutėmis.]]></entry>
+	<entry key="tip004" topic="tol"><![CDATA[Pasirinkite direktorijos pavadinimą, kur HTML šablonai yra laikomi.]]></entry>
+	<entry key="tip005" topic="tol"><![CDATA[Pasirinkite kalbą žodyno sąsajai. Daugiakalbiams žodynams naudokite standartinę sistemos kalbą.]]></entry>
+	<entry key="tip006" topic="tol"><![CDATA[Pasirinkite temą iš katalogo.]]></entry>
+	<entry key="tip007" topic="tol"><![CDATA[Įveskite raktažodžius. Kiekvieną jų išskirkite kableliu (,). Naudojama META žymoms žodyno puslapiuose.]]></entry>
+	<entry key="tip008" topic="tol"><![CDATA[Įveskite aprašymą žodyno antraštiniam puslapiui.]]></entry>
+	<entry key="tip009" topic="tol"><![CDATA[Įveskite pranešimo tekstą katalogui.]]></entry>
+	<entry key="tip010" topic="tol"><![CDATA[Įvardinti žodyną.]]></entry>
+	<entry key="tip011" topic="tol"><![CDATA[Patikrinti XML kodo validumą.]]></entry>
+	<entry key="tip012" topic="tol"><![CDATA[Perrašyti esamus terminus ir paaiškinimus.]]></entry>
+	<entry key="tip013" topic="tol"><![CDATA[Papildomai tikrinti terminus su specialiais ženklais kaip !, @ ir pan.]]></entry>
+	<entry key="tip014" topic="global"><![CDATA[%1 - paskutinį kartą atnaujinta prieš %2 d.]]></entry>
+	<entry key="tip015" topic="tol"><![CDATA[%1 - nauji per paskutines %2 dienas.]]></entry>
+	<entry key="tip016" topic="tol"><![CDATA[Kurti naują žodyną]]></entry>
+	<entry key="tip019" topic="tol"><![CDATA[Žodynas &#8594; Pridėti &#8594; Užpildyti formą, tada spausti &quot;Išsaugoti&quot;.]]></entry>
+	<entry key="tip020" topic="tol"><![CDATA[Žodynas &#8594; Naršyti &#8594; Pasirinkti žodyną iš temos &#8594; Pridėti terminą &#8594; Užpildyti formą, tada spausti &quot;Išsaugoti&quot;.]]></entry>
+	<entry key="tip021" topic="tol"><![CDATA[Žodynas &#8594; Naršyti &#8594; Pasirinkti žodyną iš temos &#8594; Taisyti &#8594; tikrinti &quot;Paskelbtas&quot; spausti &quot;Save&quot;.]]></entry>
+	<entry key="tip022" topic="tol"><![CDATA[Jūs turite patvirtinti savo esamą slaptažodį jei norite pakeisti jį.]]></entry>
+	<entry key="tip023" topic="tol"><![CDATA[Jums reikia pateikti naują slaptažodį tik jei norite pakeisti esamą.]]></entry>
+	<entry key="tip024" topic="tol"><![CDATA[Jums reikia patvirtinti slaptažodį tik jei keitėte jį viršuje.]]></entry>
+	<entry key="tip025" topic="tol"><![CDATA[Įveskite pavadinimą prisijungimo panaudojimui. Nelotyniški simboliai taip pat palaikomi.]]></entry>
+	<entry key="tip026" topic="tol"><![CDATA[Palikti tarpo ženklus, &amp;#009; bus išsaugota.]]></entry>
+	<entry key="tip027" topic="tol"><![CDATA[Konvertuoti pabėgimo sekas į ženklus. \t bus pakeista į &amp;#009;.]]></entry>
+	<entry key="tip028" topic="tol"><![CDATA[Puslapio antraštė]]></entry>
+	<entry key="tip029" topic="tol"><![CDATA[Puslapio trumpas aprašymas. Naudojamas subpuslapių sąraše.]]></entry>
+	<entry key="tip030" topic="tol"><![CDATA[Puslapio turiniai. Galimi kintamieji yra:
+<ul class="noindent">
+<li><tt>{%block:page_descr%}</tt> - puslapio trumpas aprašymas;</li>
+<li><tt>{%subpages_cnt%}</tt> - subpuslapių kiekis;</li>
+<li><tt>{%subpages_ul%}</tt> - subpuslapių sąrašas.</li>
+<li><tt>{%subpages_dl%}</tt> - subpuslapių sąrašas su trumpu aprašymu;</li>
+</ul>]]></entry>
+	<entry key="tip031" topic="tol"><![CDATA[Puslapis nustatytas naudojant <tt>mod_rewrite</tt>.]]></entry>
+	<entry key="tip032" topic="tol"><![CDATA[Tinkintas PHP kodas turi būti paleistas puslapiui. Pavyzdžiui:
+<ul class="noindent">
+<li><tt>print_r( $arV );</tt> - rodyti visus puslapio nustatymus.</li>
+<li><tt>print_r( $sys );</tt> - rodyti visus sistemos nustatymus.</li>
+<li><tt>$oTpl->addVal( 'v:custom_var', '123');</tt> - pridėti `123'
+jei <tt>{%v:custom_var%}</tt> yra panaudota puslapio turinyje
+ar HTML šablonuose.</li>
+</ul>
+]]></entry>
+	<entry key="tip_custom_page_handler" topic="addon_custom-pages"><![CDATA[Integruota puslapio elgsena. Palaikomus blokus taip pat galima įterpti tiesiai į puslapio turinį: <tt>{%block:feedback%}</tt>, <tt>{%block:catalog%}</tt>, <tt>{%block:average_hits%}</tt>, <tt>{%block:dict_newest%}</tt>, <tt>{%block:dict_updated%}</tt>, <tt>{%block:search_last%}</tt>, <tt>{%block:user_top%}</tt>, <tt>{%block:term_updated%}</tt>.]]></entry>
+	<entry key="tip_is_multiple" topic="options"><![CDATA[Jei išjungta, prisijungiant pašalinamos visos naudotojo sesijos.]]></entry>
+	<entry key="title_search" topic="tht"><![CDATA[Paieškos terminai]]></entry>
+	<entry key="today" topic="global"><![CDATA[Šiandien]]></entry>
+	<entry key="topic" topic="global"><![CDATA[Tema]]></entry>
+	<entry key="topic_list" topic="global"><![CDATA[Temų sąrašas]]></entry>
+	<entry key="topic_removed" topic="global"><![CDATA[Tema ištrinta]]></entry>
+	<entry key="total" topic="global"><![CDATA[Viso]]></entry>
+	<entry key="tpl_cache_bytes" topic="admin"><![CDATA[Sukompiliuotų šablonų podėlis, baitai]]></entry>
+	<entry key="tpl_export_format" topic="addon_visual-themes"><![CDATA[Formatas]]></entry>
+	<entry key="tpl_export_zip" topic="addon_visual-themes"><![CDATA[Šablonų failai (ZIP)]]></entry>
+	<entry key="tpl_export_zip_note" topic="addon_visual-themes"><![CDATA[Yra pasirinktų puslapių šablonai. Išskleiskite archyvą į šablonų failų katalogą:]]></entry>
+	<entry key="tpl_file_note" topic="addon_visual-themes"><![CDATA[Šis šablonas įkeliamas iš failo. Redaguokite failą; ištrinkite jį, kad vėl būtų naudojama duomenų bazės versija.]]></entry>
+	<entry key="tpl_list" topic="tdb"><![CDATA[Šablonų sąrašas]]></entry>
+	<entry key="tpl_path_error" topic="addon_visual-themes"><![CDATA[PHP negali skaityti šablonų failų katalogo, todėl puslapių šablonai įkeliami iš duomenų bazės. Patikrinkite nustatymą path_tpl_files, katalogo teises ir open_basedir:]]></entry>
+	<entry key="tpl_source_db" topic="addon_visual-themes"><![CDATA[Duomenų bazė]]></entry>
+	<entry key="tpl_source_file" topic="addon_visual-themes"><![CDATA[Failas]]></entry>
+	<entry key="tpl_tip_db" topic="addon_visual-themes"><![CDATA[Šablonas skaitomas iš duomenų bazės ir redaguojamas šiame puslapyje.]]></entry>
+	<entry key="tpl_tip_file" topic="addon_visual-themes"><![CDATA[Puslapio šabloną taip pat galima laikyti diske kaip failą, pavyzdžiui: %1. Tokie šablonai pažymimi [Failas]. Čia jie rodomi tik skaitymui, o redaguojami faile. Norėdami gauti failus, naudokite eksportą formatu „Šablonų failai (ZIP)“.]]></entry>
+	<entry key="tpl_tip_path" topic="addon_visual-themes"><![CDATA[Kad failai būtų laikomi už žiniatinklio šakninio katalogo ribų, nurodykite katalogą faile %1, pavyzdžiui: %2]]></entry>
+	<entry key="trns" topic="global"><![CDATA[Vertimas]]></entry>
+	<entry key="trsp" topic="global"><![CDATA[Nuorašas]]></entry>
+	<entry key="tvs_import_done" topic="addon_tvs"><![CDATA[Frazių faile: %1. Pakeista: %2. Nepakeista: %3.]]></entry>
+	<entry key="tvs_import_invalid" topic="addon_tvs"><![CDATA[Tai nėra tinkamas Glossword vertimo failas.]]></entry>
+	<entry key="tvs_import_skipped" topic="addon_tvs"><![CDATA[Praleista, nes šioje Glossword versijoje tokių frazių nėra: %1.]]></entry>
+	<entry key="tvs_import_unknown_language" topic="addon_tvs"><![CDATA[Šio failo kalbos nėra sąsajos kalbų sąraše. Pirmiausia pridėkite kalbą.]]></entry>
+	<entry key="tvs_no_complete_source" topic="addon_tvs"><![CDATA[Nėra kalbos su pilnu vertimu]]></entry>
+	<entry key="tvs_no_match" topic="addon_tvs"><![CDATA[Nėra frazių, atitinkančių paiešką.]]></entry>
+	<entry key="tvs_no_missing" topic="addon_tvs"><![CDATA[Nėra neišverstų frazių.]]></entry>
+	<entry key="tvs_no_second_language" topic="addon_tvs"><![CDATA[Nėra antros aktyvios kalbos.]]></entry>
+	<entry key="tvs_not_found" topic="addon_tvs"><![CDATA[Frazė neegzistuoja.]]></entry>
+	<entry key="tvs_nothing_to_save" topic="addon_tvs"><![CDATA[Nėra ką išsaugoti.]]></entry>
+	<entry key="tvs_phrase" topic="addon_tvs"><![CDATA[Frazė]]></entry>
+	<entry key="tvs_phrases" topic="addon_tvs"><![CDATA[Verčiamos frazės]]></entry>
+	<entry key="tvs_saved" topic="addon_tvs"><![CDATA[Frazė išsaugota.]]></entry>
+	<entry key="tvs_search" topic="addon_tvs"><![CDATA[Ieškoti frazių]]></entry>
+	<entry key="tvs_source" topic="addon_tvs"><![CDATA[Šaltinio tekstas]]></entry>
+	<entry key="tvs_too_long" topic="addon_tvs"><![CDATA[Frazės tekstas per ilgas.]]></entry>
+	<entry key="tvs_topic" topic="addon_tvs"><![CDATA[Tema]]></entry>
+	<entry key="tvs_translation" topic="addon_tvs"><![CDATA[Vertimas]]></entry>
+	<entry key="tvs_untranslated" topic="addon_tvs"><![CDATA[Tik be vertimo]]></entry>
+	<entry key="user" topic="global"><![CDATA[Naudotojas]]></entry>
+	<entry key="user_affiliation" topic="global"><![CDATA[Organizacija, skyrius / katedra]]></entry>
+	<entry key="user_dictionaries" topic="options"><![CDATA[Priskirti žodynai]]></entry>
+	<entry key="user_location" topic="global"><![CDATA[Šalis, miestas]]></entry>
+	<entry key="user_login_as" topic="options"><![CDATA[Prisijungti kaip šis naudotojas]]></entry>
+	<entry key="user_notice" topic="options"><![CDATA[Siųsti registracijos pranešimą]]></entry>
+	<entry key="user_notice_no_email" topic="err"><![CDATA[Nurodykite el. pašto adresą, kad būtų išsiųstas pranešimas apie registraciją.]]></entry>
+	<entry key="user_profile" topic="tdb"><![CDATA[Profilio informacija]]></entry>
+	<entry key="user_reginfo" topic="tdb"><![CDATA[Registracijos informacija]]></entry>
+	<entry key="user_remove_account" topic="global"><![CDATA[Pašalinti paskyrą]]></entry>
+	<entry key="user_remove_confirmation_required" topic="global"><![CDATA[Šį veiksmą reikia patvirtinti.]]></entry>
+	<entry key="user_remove_sessions" topic="global"><![CDATA[Užbaigti seansus]]></entry>
+	<entry key="user_sessions_removed" topic="global"><![CDATA[Naudotojo seansai užbaigti.]]></entry>
+	<entry key="usg" topic="global"><![CDATA[Termino naudojimas]]></entry>
+	<entry key="validate" topic="options"><![CDATA[Patvirtinti]]></entry>
+	<entry key="virtual_keyboard" topic="global"><![CDATA[Virtuali klaviatūra]]></entry>
+	<entry key="visual_theme" topic="options"><![CDATA[Vizualinė ema]]></entry>
+	<entry key="visual_theme_deleted" topic="addon_visual-themes"><![CDATA[Vizualinė tema ištrinta]]></entry>
+	<entry key="visual_theme_template_deleted" topic="addon_visual-themes"><![CDATA[Šablonas ištrintas]]></entry>
+	<entry key="vkbd_deleted" topic="global"><![CDATA[Virtualioji klaviatūra ištrinta]]></entry>
+	<entry key="web_m_fb" topic="global"><![CDATA[Atsiliepimas]]></entry>
+	<entry key="web_m_top10" topic="global"><![CDATA[Top 10]]></entry>
+	<entry key="web_stat" topic="global"><![CDATA[Statistikos]]></entry>
+	<entry key="week" topic="global"><![CDATA[Savaitė]]></entry>
+	<entry key="xml_is_term_id" topic="options"><![CDATA[Termino ID]]></entry>
+	<entry key="y_email" topic="global"><![CDATA[Jūsų el. paštas]]></entry>
+	<entry key="y_name" topic="global"><![CDATA[Jūsų vardas]]></entry>
+	<entry key="yesterday" topic="global"><![CDATA[Vakar]]></entry>
+</tvs>
+</glossword>

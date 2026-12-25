@@ -35,117 +35,153 @@ function gw_upgrade_tvs_schema(callable $query, string $prefix): void
         $ddl = substr_replace($ddl, ' IF NOT EXISTS', strlen('CREATE TABLE'), 0);
         $query(str_replace('{prefix}', str_replace('`', '``', $prefix), $ddl), false, false);
     }
-}
-
-/** Read the bundled one-tuple-per-line seed as derived tables of SQL literals. */
-function gw_install_tvs_seed_batches(string $seed, string $table, int $batch_size): iterable
-{
-    $insert = gw_install_tvs_statement($seed, 'INSERT INTO', $table);
-    [$header, $body] = explode("\n", $insert, 2);
-    if (!preg_match('/\AINSERT INTO `\{prefix\}\w+` \((`\w+`(?:, `\w+`)*)\) VALUES\z/', $header, $matches)) {
-        throw new UnexpectedValueException('Invalid bundled TVS header for ' . $table);
-    }
-    $columns = explode(', ', $matches[1]);
-    $aliases = implode(', ', array_map(static fn ($column) => 'NULL AS ' . $column, $columns));
-    // Quoted values use doubled apostrophes; values with backslashes or line breaks use hex literals.
-    $literal = <<<'REGEX'
-(?:'(?:[^'\\]++|'')*'|0x[0-9a-fA-F]+|[0-9]+|NULL)
-REGEX;
-    $pattern = '/\A\((' . $literal . '(?:, ' . $literal . '){' . (count($columns) - 1) . '})\),?\z/';
-    foreach (array_chunk(explode("\n", $body), $batch_size) as $batch) {
-        $parts = ['SELECT ' . $aliases . ' WHERE 1 = 0'];
-        foreach ($batch as $row) {
-            if (!preg_match($pattern, $row, $matches)) {
-                throw new UnexpectedValueException('Invalid bundled TVS row for ' . $table);
-            }
-            $parts[] = 'SELECT ' . $matches[1];
-        }
-        yield '(' . implode(' UNION ALL ', $parts) . ')';
+    $tvs = '`' . str_replace('`', '``', $prefix . 'tvs') . '`';
+    if (!$query('SHOW COLUMNS FROM ' . $tvs . " LIKE 'is_custom'")->row_array()) {
+        $query('ALTER TABLE ' . $tvs . " ADD COLUMN `is_custom` tinyint(1) unsigned NOT NULL DEFAULT '0'", false, false);
     }
 }
 
-/** Compare seed text using the same collation as the destination column, not the connection default. */
-function gw_install_tvs_collation(callable $query, string $table, string $column): string
-{
-    $info = $query('SHOW FULL COLUMNS FROM ' . $table . ' WHERE Field = ?', [$column])->row_array();
-    $collation = $info['Collation'] ?? '';
-    if (preg_match('/\Autf8mb4_[a-z0-9_]+\z/i', $collation) !== 1) {
-        throw new UnexpectedValueException('Unexpected TVS collation for ' . $column);
-    }
-    return ' COLLATE ' . $collation;
-}
-
-/** Merge the seed with ordinary INSERT/SELECT statements; retain all existing overrides. */
-function gw_upgrade_tvs_seed(callable $query, callable $table): void
+/** Add bundled languages that are missing from the registry; keep the existing rows unchanged. */
+function gw_upgrade_languages_seed(callable $query, callable $table): void
 {
     $seed = str_replace("\r\n", "\n", (string) file_get_contents(__DIR__ . '/../sql/install-data.sql'));
-    $languages = $table('languages');
-    $pid = $table('pid');
-    $meta = $table('pid_meta');
-    $tvs = $table('tvs');
-    $locale_collation = gw_install_tvs_collation($query, $languages, 'locale_code');
-    $phrase_collation = gw_install_tvs_collation($query, $pid, 'phrase_key');
-    $meta_collation = gw_install_tvs_collation($query, $meta, 'meta_type');
-
-    // Retain the seed IDs only in the derived tables. Resolve destination IDs by locale and phrase key.
-    $language_batches = [];
-    foreach (gw_install_tvs_seed_batches($seed, 'languages', 300) as $batch) {
-        $language_batches[] = $batch;
-        $query('INSERT INTO ' . $languages
-            . ' (locale_code, lang_name, lang_native, region, direction, is_active, is_default)'
-            . ' SELECT s.locale_code, s.lang_name, s.lang_native, s.region, s.direction, s.is_active, s.is_default'
-            . ' FROM ' . $batch . ' AS s LEFT JOIN ' . $languages . ' AS l'
-            . ' ON l.locale_code = CONVERT(s.locale_code USING utf8mb4)' . $locale_collation
-            . ' WHERE l.id_lang IS NULL ORDER BY s.id_lang', false, false);
+    [$header, $body] = explode("\n", gw_install_tvs_statement($seed, 'INSERT INTO', 'languages'), 2);
+    $columns = 'locale_code, lang_name, lang_native, region, direction, is_active, is_default';
+    if (!str_contains(str_replace('`', '', $header), '(id_lang, ' . $columns . ') VALUES')) {
+        throw new UnexpectedValueException('Invalid bundled language header');
     }
-    $phrase_batches = [];
-    foreach (gw_install_tvs_seed_batches($seed, 'pid', 300) as $batch) {
-        $phrase_batches[] = $batch;
-        $query('INSERT INTO ' . $pid . ' (phrase_key, cdate, mdate)'
-            . ' SELECT s.phrase_key, s.cdate, s.mdate FROM ' . $batch . ' AS s'
-            . ' LEFT JOIN ' . $pid . ' AS p ON p.phrase_key = CONVERT(s.phrase_key USING utf8mb4)' . $phrase_collation
-            . ' WHERE p.id_pid IS NULL ORDER BY s.id_pid', false, false);
-    }
-    $locale_map = gw_install_tvs_seed_id_map($query, $language_batches, $languages, 'id_lang', 'locale_code', $locale_collation);
-    $phrase_map = gw_install_tvs_seed_id_map($query, $phrase_batches, $pid, 'id_pid', 'phrase_key', $phrase_collation);
-    foreach (gw_install_tvs_seed_batches($seed, 'pid_meta', 300) as $batch) {
-        $query('INSERT INTO ' . $meta . ' (id_pid, meta_type, meta_value)'
-            . ' SELECT p.id, s.meta_type, s.meta_value FROM ' . $batch . ' AS s'
-            . ' JOIN ' . $phrase_map . ' AS p ON p.seed_id = s.id_pid'
-            . ' LEFT JOIN ' . $meta . ' AS m ON m.id_pid = p.id'
-            . ' AND m.meta_type = CONVERT(s.meta_type USING utf8mb4)' . $meta_collation
-            . ' WHERE m.id_meta IS NULL ORDER BY s.id_meta', false, false);
-    }
-    foreach (gw_install_tvs_seed_batches($seed, 'tvs', 300) as $batch) {
-        $query('INSERT INTO ' . $tvs . ' (id_lang, id_pid, tv_value)'
-            . ' SELECT l.id, p.id, s.tv_value FROM ' . $batch . ' AS s'
-            . ' JOIN ' . $locale_map . ' AS l ON l.seed_id = s.id_lang'
-            . ' JOIN ' . $phrase_map . ' AS p ON p.seed_id = s.id_pid'
-            . ' LEFT JOIN ' . $tvs . ' AS t ON t.id_lang = l.id AND t.id_pid = p.id'
-            . ' WHERE t.id_pid IS NULL ORDER BY s.id_lang, s.id_pid', false, false);
+    $existing = array_map('strtolower', array_column(
+        $query('SELECT locale_code FROM ' . $table('languages'))->result_array(),
+        'locale_code'
+    ));
+    foreach (explode("\n", $body) as $row) {
+        if (!preg_match("/\\A\\(\\d+, ('([a-z0-9_-]+)', .+)\\),?\\z/", $row, $matches)) {
+            throw new UnexpectedValueException('Invalid bundled language row');
+        }
+        if (!in_array($matches[2], $existing, true)) {
+            $query('INSERT INTO ' . $table('languages') . ' (' . $columns . ') VALUES (' . $matches[1] . ')', false, false);
+        }
     }
 }
 
-/** Build a numeric-only derived table mapping snapshot IDs to IDs in the destination. */
-function gw_install_tvs_seed_id_map(
-    callable $query,
-    array $batches,
-    string $table,
-    string $id,
-    string $key,
-    string $collation
-): string {
-    $parts = ['SELECT 0 AS seed_id, 0 AS id WHERE 1 = 0'];
-    foreach ($batches as $batch) {
-        $rows = $query('SELECT s.' . $id . ' AS seed_id, d.' . $id . ' AS id FROM ' . $batch . ' AS s'
-            . ' LEFT JOIN ' . $table . ' AS d ON d.' . $key
-            . ' = CONVERT(s.' . $key . ' USING utf8mb4)' . $collation)->result_array();
-        foreach ($rows as $row) {
-            if ($row['id'] === null) {
-                throw new UnexpectedValueException('Could not resolve a bundled TVS ID for ' . $key);
+/** List the bundled translation files. */
+function gw_install_tvs_files(): array
+{
+    return glob(__DIR__ . '/../xml/tvs_*.xml') ?: [];
+}
+
+/** Settings key with the checksum of the translation files that were imported last. */
+const GW_INSTALL_TVS_CHECKSUM = 'tvs_files_checksum';
+
+/** Checksum of the bundled translation files; a difference means that the database needs an import. */
+function gw_install_tvs_checksum(): string
+{
+    return md5(implode('', array_map('md5_file', gw_install_tvs_files())));
+}
+
+/**
+ * Database callbacks for gw_tvs_import().
+ *
+ * @param object $db Installer database object.
+ * @return array{0:callable,1:callable,2:callable} Run a statement, escape a value, quote a table name.
+ */
+function gw_install_tvs_db(object $db): array
+{
+    require_once __DIR__ . '/../../inc/func.sql.inc.php';
+    require_once __DIR__ . '/../../inc/func.tvs.inc.php';
+
+    return [
+        static function (string $sql) use ($db): array {
+            $result = $db->query($sql);
+            if ($result === false) {
+                throw new UnexpectedValueException('Translation import: database error ' . $db->_error_number());
             }
-            $parts[] = 'SELECT ' . (int) $row['seed_id'] . ', ' . (int) $row['id'];
+            return is_object($result) ? $result->result_array() : [];
+        },
+        [$db, 'escape_str'],
+        static fn (string $name): string => '`' . str_replace('`', '``', $db->dbprefix($name)) . '`',
+    ];
+}
+
+/**
+ * Import the bundled translations with the function used by the administration area.
+ *
+ * @param object $db Installer database object; the caller owns the transaction.
+ */
+function gw_install_tvs_import(object $db): void
+{
+    [$run, $escape, $table] = gw_install_tvs_db($db);
+    $files = gw_install_tvs_files();
+    if ($files === []) {
+        throw new UnexpectedValueException('Missing bundled translation files');
+    }
+    foreach ($files as $file) {
+        try {
+            gw_tvs_import(gw_tvs_parse_xml((string) file_get_contents($file)), $run, $escape, $table, true);
+        } catch (UnexpectedValueException $error) {
+            throw new UnexpectedValueException(basename($file) . ': ' . $error->getMessage(), 0, $error);
         }
     }
-    return '(' . implode(' UNION ALL ', $parts) . ')';
+    $checksum = gw_install_tvs_checksum();
+    $run('INSERT INTO ' . $table('settings') . " (settings_key, settings_val) VALUES ('" . GW_INSTALL_TVS_CHECKSUM . "', '"
+        . $checksum . "') ON DUPLICATE KEY UPDATE settings_val = '" . $checksum . "'");
+}
+
+/** Read the phrases of one language directory made for the versions that kept translations in PHP files. */
+function gw_upgrade_tvs_read_directory(string $dir): array
+{
+    $phrases = [];
+    // Phrases of the other files replaced the same phrases of global.php.
+    foreach (array_unique([...glob($dir . '/global.php') ?: [], ...glob($dir . '/*.php') ?: []]) as $file) {
+        // These two files are still read from the directory.
+        if (in_array(basename($file), ['custom.php', 'stop_words.php'], true)) {
+            continue;
+        }
+        try {
+            $values = (static function (string $file): array {
+                $lang = [];
+                ob_start();
+                try {
+                    include $file;
+                } finally {
+                    ob_end_clean();
+                }
+                return is_array($lang) ? $lang : [];
+            })($file);
+        } catch (Throwable $error) {
+            error_log('Glossword updater: ' . $file . ': ' . $error->getMessage());
+            continue;
+        }
+        foreach ($values as $key => $value) {
+            if (is_string($value) && strlen($value) <= GW_TVS_MAX_BYTES && mb_check_encoding($value, 'UTF-8')) {
+                $phrases[$key] = ['topic' => '', 'value' => gw_tvs_normalize($value)];
+            }
+        }
+    }
+
+    return $phrases;
+}
+
+/**
+ * Move translations added by the site owner from gw_locale/ to the database.
+ *
+ * Only languages without any translation are filled, so later changes are kept.
+ *
+ * @param object $db Installer database object; the caller owns the transaction.
+ */
+function gw_upgrade_tvs_directories(object $db): void
+{
+    [$run, $escape, $table] = gw_install_tvs_db($db);
+    $languages = $run('SELECT l.locale_code FROM ' . $table('languages') . ' AS l'
+        . ' WHERE NOT EXISTS (SELECT 1 FROM ' . $table('tvs') . ' AS tv WHERE tv.id_lang = l.id_lang)');
+    foreach (array_column($languages, 'locale_code') as $locale) {
+        $dir = __DIR__ . '/../../gw_locale/' . $locale;
+        if (preg_match('/\A[a-z0-9_-]{1,35}\z/i', $locale) !== 1 || !is_dir($dir)) {
+            continue;
+        }
+        $phrases = gw_upgrade_tvs_read_directory($dir);
+        if ($phrases !== []) {
+            gw_tvs_import(['locale' => $locale, 'phrases' => $phrases], $run, $escape, $table, false);
+        }
+    }
 }

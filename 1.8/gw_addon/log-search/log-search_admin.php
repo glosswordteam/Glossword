@@ -29,9 +29,7 @@ class gw_addon_log_search_admin extends gw_addon
     public function __construct()
     {
         $this->init();
-        $this->oL->applyCustomPhrases('export', $this->oSess->user_get('locale_name'));
         $this->oL->setHomeDir($this->sys['path_locale']);
-        $this->oL->applyCustomPhrases('addon_' . $this->addon_name, $this->gw_this['vars'][GW_LANG_I] . '-' . $this->gw_this['vars']['lang_enc']);
     }
 
     /**

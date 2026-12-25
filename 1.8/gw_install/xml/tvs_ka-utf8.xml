@@ -1,0 +1,912 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossword version="1.8.18">
+<tvs locale="ka-utf8">
+	<entry key="000" topic="global"><![CDATA[-არცერთი-]]></entry>
+	<entry key="1001" topic="actions"><![CDATA[შეტყობინების გაგზავნა Glossword-ის მხარდაჭერის გუნდისთვის]]></entry>
+	<entry key="1002" topic="actions"><![CDATA[გამოუყენებელი საკვანძო სიტყვების შემოწმება]]></entry>
+	<entry key="1003" topic="actions"><![CDATA[თითოეული ლექსიკონის ტერმინების რაოდენობის გადათვლა]]></entry>
+	<entry key="1004" topic="actions"><![CDATA[ქეშის გამოყენება]]></entry>
+	<entry key="1005" topic="actions"><![CDATA[ლექსიკონების გაერთიანება]]></entry>
+	<entry key="1006" topic="actions"><![CDATA[საძიებო მოთხოვნების ქეშის გასუფთავება]]></entry>
+	<entry key="1007" topic="actions"><![CDATA[საძიებო ფორმის HTML-კოდის მიღება]]></entry>
+	<entry key="1008" topic="admin"><![CDATA[გამოუყენებელი საკვანძო სიტყვების შემოწმება]]></entry>
+	<entry key="1009" topic="admin"><![CDATA[<p>ეს ამოცანა შეამოწმებს მონაცემთა ბაზას გამოუყენებელ საკვანძო სიტყვებზე. თუ ასეთები მოიძებნა, შეგიძლიათ წაშალოთ ისინი, რათა დაზოგოთ რამდენიმე კილობაიტი დისკზე და ოდნავ დააჩქაროთ ძებნა.</p>
+
+<p>ამოცანა მონაცემთა ბაზას მნიშვნელოვნად ტვირთავს. შესრულების საერთო დრო დამოკიდებულია არსებული საკვანძო სიტყვების რაოდენობაზე, ამიტომ მოემზადეთ რამდენიმე წუთით ლოდინისთვის.</p>
+
+<p>გაითვალისწინეთ, რომ გამოუყენებელი საკვანძო სიტყვები სასარგებლოა მომავალი ტერმინების დამატებისას, რადგან ახალი ტერმინების იმპორტი არსებული საკვანძო სიტყვებით უფრო სწრაფად მიმდინარეობს. მანამდე კი ისინი მხოლოდ ადგილს იკავებენ მონაცემთა ბაზაში.</p>]]></entry>
+	<entry key="1010" topic="admin"><![CDATA[საკვანძო სიტყვების საერთო რაოდენობა]]></entry>
+	<entry key="1011" topic="admin"><![CDATA[გამოუყენებელი საკვანძო სიტყვების რაოდენობა]]></entry>
+	<entry key="1012" topic="admin"><![CDATA[ინდექსირებული საკვანძო სიტყვების რაოდენობა ოპტიმიზაციის შემდეგ]]></entry>
+	<entry key="1013" topic="admin"><![CDATA[მონაცემთა ბაზის ფაქტობრივი ზომა, ბაიტი]]></entry>
+	<entry key="1014" topic="admin"><![CDATA[საშუალოდ დაზოგილი ზომა, ბაიტი]]></entry>
+	<entry key="1015" topic="admin"><![CDATA[საშუალო ფაქტობრივი ზომა ოპტიმიზაციის შემდეგ, ბაიტი]]></entry>
+	<entry key="1016" topic="admin"><![CDATA[ნამდვილად გსურთ მონაცემთა ბაზის ოპტიმიზაცია?]]></entry>
+	<entry key="1017" topic="admin"><![CDATA[წასაშლელი საკვანძო სიტყვები არ არის]]></entry>
+	<entry key="1018" topic="admin"><![CDATA[გამოუყენებელი საკვანძო სიტყვები წაიშალა]]></entry>
+	<entry key="1019" topic="admin"><![CDATA[მონაცემთა ბაზა ოპტიმიზებულია]]></entry>
+	<entry key="1020" topic="admin"><![CDATA[საძიებო მოთხოვნების ქეში, ბაიტი]]></entry>
+	<entry key="1021" topic="admin"><![CDATA[ქეშირებული ობიექტების რაოდენობა]]></entry>
+	<entry key="1022" topic="admin"><![CDATA[ფაილების ქეში, ბაიტი]]></entry>
+	<entry key="1023" topic="actions"><![CDATA[ნამდვილად გსურთ ქეშის გასუფთავება?]]></entry>
+	<entry key="1024" topic="admin"><![CDATA[დაურთეთ სისტემური ინფორმაცია, რათა მიიღოთ ყველაზე ზუსტი პასუხი.]]></entry>
+	<entry key="1025" topic="options"><![CDATA[პროდუქტის ვერსია]]></entry>
+	<entry key="1026" topic="options"><![CDATA[PHP-ის ვერსია]]></entry>
+	<entry key="1027" topic="options"><![CDATA[ოპერაციული სისტემა]]></entry>
+	<entry key="1028" topic="tht"><![CDATA[მონაცემთა ბაზის ვერსია]]></entry>
+	<entry key="1029" topic="options"><![CDATA[ზოგადი საკითხები]]></entry>
+	<entry key="1030" topic="options"><![CDATA[კონფიგურაციის საკითხები]]></entry>
+	<entry key="1031" topic="options"><![CDATA[წინადადებები და მოთხოვნები]]></entry>
+	<entry key="1032" topic="options"><![CDATA[მორგების საკითხები]]></entry>
+	<entry key="1033" topic="options"><![CDATA[ინტერფეისის თარგმანის შეცდომები]]></entry>
+	<entry key="1034" topic="options"><![CDATA[დოკუმენტაციის შეცდომები]]></entry>
+	<entry key="1035" topic="actions"><![CDATA[გადახედვა]]></entry>
+	<entry key="1036" topic="actions"><![CDATA[გაგზავნა]]></entry>
+	<entry key="1037" topic="tht"><![CDATA[უფლებები]]></entry>
+	<entry key="1038" topic="options"><![CDATA[ძებნა გამორთულია]]></entry>
+	<entry key="1039" topic="options"><![CDATA[ჰარების შენარჩუნება]]></entry>
+	<entry key="1040" topic="options"><![CDATA[escape-მიმდევრობების გარდაქმნა]]></entry>
+	<entry key="1041" topic="export_sql"><![CDATA[თექვსმეტობითი ფორმატის გამოყენება]]></entry>
+	<entry key="1044" topic="options"><![CDATA[ვერსიების თავსებადობა]]></entry>
+	<entry key="1046" topic="options"><![CDATA[სპეციალური სიმბოლოების გაფილტვრა]]></entry>
+	<entry key="1047" topic="options"><![CDATA[სტოპ-სიტყვების გაფილტვრა]]></entry>
+	<entry key="1048" topic="options"><![CDATA[ციფრებისადმი მგრძნობიარე [0-9]]]></entry>
+	<entry key="1049" topic="options"><![CDATA[დიაკრიტიკული ნიშნებისადმი მგრძნობიარე [ā-ž]]]></entry>
+	<entry key="1050" topic="options"><![CDATA[საბაზისო ლათინური]]></entry>
+	<entry key="1051" topic="options"><![CDATA[დიაკრიტიკული ნიშნები]]></entry>
+	<entry key="1052" topic="options"><![CDATA[ნახევარსიგანისა და სრულსიგანის ფორმები]]></entry>
+	<entry key="1053" topic="options"><![CDATA[იდეოგრაფიული სიმბოლოები]]></entry>
+	<entry key="1054" topic="options"><![CDATA[ასოციფრული სიმბოლოებისადმი მგრძნობიარე [a-z0-9]]]></entry>
+	<entry key="1055" topic="options"><![CDATA[ასოებისადმი მგრძნობიარე [a-z და ეროვნული ანბანის ასოები]]]></entry>
+	<entry key="1056" topic="tdb"><![CDATA[შიდა საძიებო სისტემის პარამეტრები]]></entry>
+	<entry key="1058" topic="options"><![CDATA[შიგთავსი]]></entry>
+	<entry key="1059" topic="options"><![CDATA[პროგრამული კოდი]]></entry>
+	<entry key="1060" topic="options"><![CDATA[ხატულის ფაილი]]></entry>
+	<entry key="1061" topic="tdb"><![CDATA[შიგთავსის პარამეტრები]]></entry>
+	<entry key="1062" topic="options"><![CDATA[ბოლოს განახლებული ლექსიკონების რაოდენობა]]></entry>
+	<entry key="1063" topic="options"><![CDATA[ლექსიკონების რაოდენობა „10 საუკეთესოში“]]></entry>
+	<entry key="1064" topic="options"><![CDATA[კატალოგში თითოეული ლექსიკონის ტერმინების რაოდენობის ჩვენება]]></entry>
+	<entry key="1065" topic="options"><![CDATA[კატალოგში ხატულების ჩვენება]]></entry>
+	<entry key="1066" topic="options"><![CDATA[კატალოგში ლექსიკონის მოკლე აღწერის ჩვენება]]></entry>
+	<entry key="1068" topic="options"><![CDATA[ექსპორტირებული ფაილების გზა]]></entry>
+	<entry key="1071" topic="global"><![CDATA[მონიშნულებით]]></entry>
+	<entry key="1072" topic="actions"><![CDATA[გადატანა]]></entry>
+	<entry key="1073" topic="options"><![CDATA[რესურსის ერთიანი იდენტიფიკატორი (URI)]]></entry>
+	<entry key="1074" topic="options"><![CDATA[ქვეგვერდის დამატება]]></entry>
+	<entry key="1075" topic="global"><![CDATA[<p><strong>ძებნის დახმარება</strong></p>
+<ul>
+<li><p>ძებნა არ არის მგრძნობიარე ასოების რეგისტრისა და დიაკრიტიკული ნიშნების მიმართ.</p></li>
+
+<li><p>ნაგულისხმევად ძებნა ხდება „ყველა საკვანძო სიტყვის მიხედვით“.
+ძებნის დასაზუსტებლად უკვე შეყვანილ მოთხოვნას დაუმატეთ
+კიდევ რამდენიმე სიტყვა.</p></li>
+
+<li><p>მოთხოვნაში შეგიძლიათ გამოიყენოთ ‘*’ და ‘?’ სიმბოლოები. მაგალითად:</p>
+<ul>
+<li>მოთხოვნა ‘აბ*’ დააბრუნებს ყველა სიტყვას, რომელიც იწყება ასოებით ‘აბ’.</li>
+<li>მოთხოვნა ‘*ობა’ დააბრუნებს ყველა სიტყვას, რომელიც მთავრდება ასოებით ‘ობა’.</li>
+<li>მოთხოვნა ‘?არი’ დააბრუნებს ჩანაწერებს ‘ქარი’, ‘ზარი’ და ‘კარი’.</li>
+</ul>
+&#160;
+</li>
+
+<li><p>ლექსიკონის პარამეტრების მიხედვით, საძიებო სისტემამ შეიძლება
+უგულებელყოს ზოგიერთი ხშირი სიტყვა, მაგალითად ‘და’, ‘არის’, ‘ან’.</p></li>
+
+</ul>]]></entry>
+	<entry key="1077" topic="options"><![CDATA[გამომწერები]]></entry>
+	<entry key="1079" topic="err"><![CDATA[შეცდომები]]></entry>
+	<entry key="1080" topic="options"><![CDATA[თემა]]></entry>
+	<entry key="1084" topic="options"><![CDATA[აირჩიეთ ლექსიკონი]]></entry>
+	<entry key="1086" topic="admin"><![CDATA[აქტიური გამოწერები არ არის.]]></entry>
+	<entry key="1087" topic="actions"><![CDATA[გამოწერა]]></entry>
+	<entry key="1090" topic="err"><![CDATA[ელფოსტის მისამართი არასწორია. სცადეთ ხელახლა.]]></entry>
+	<entry key="1093" topic="actions"><![CDATA[გამოწერის გაუქმება]]></entry>
+	<entry key="1095" topic="actions"><![CDATA[ტერმინის შემოთავაზება]]></entry>
+	<entry key="1096" topic="options"><![CDATA[ტერმინების რაოდენობა გვერდზე ძებნის შედეგებში]]></entry>
+	<entry key="1097" topic="options"><![CDATA[&lt;title&gt;-ში გამოყენებული გამყოფი სიმბოლო]]></entry>
+	<entry key="1098" topic="options"><![CDATA[ნავიგაციის ჯაჭვის (breadcrumbs) გამყოფი სიმბოლო]]></entry>
+	<entry key="1099" topic="options"><![CDATA[მიმმართველი გვერდების ჟურნალის ჩართვა]]></entry>
+	<entry key="1100" topic="options"><![CDATA[ელფოსტის შეტყობინებების ჟურნალის ჩართვა]]></entry>
+	<entry key="1101" topic="options"><![CDATA[საძიებო მოთხოვნების ჟურნალის ჩართვა]]></entry>
+	<entry key="1103" topic="options"><![CDATA[მიმდინარე კორექტირების გათვალისწინებით დრო არის]]></entry>
+	<entry key="1104" topic="global"><![CDATA[სასაათო სარტყელი]]></entry>
+	<entry key="1105" topic="actions"><![CDATA[ელფოსტის გაგზავნა]]></entry>
+	<entry key="1106" topic="tht"><![CDATA[საკონტაქტო ინფორმაცია]]></entry>
+	<entry key="1107" topic="status"><![CDATA[პროფილის ნახვა]]></entry>
+	<entry key="1108" topic="global"><![CDATA[ახალი გამოსახულების ატვირთვა კომპიუტერიდან]]></entry>
+	<entry key="1109" topic="global"><![CDATA[ავატარის ზომა არ უნდა აღემატებოდეს %1 × %2 პიქსელს.
+კომპიუტერიდან ატვირთული ავატარის მოცულობა არ უნდა აღემატებოდეს %3 კბ-ს.]]></entry>
+	<entry key="1110" topic="options"><![CDATA[დაშვებულია შემდეგი ტიპის ფაილები]]></entry>
+	<entry key="1111" topic="options"><![CDATA[თქვენი ამჟამინდელი ავატარი]]></entry>
+	<entry key="1112" topic="global"><![CDATA[რედაქტორები]]></entry>
+	<entry key="1113" topic="global"><![CDATA[ნებისმიერი]]></entry>
+	<entry key="1114" topic="global"><![CDATA[ნებისმიერი]]></entry>
+	<entry key="1115" topic="global"><![CDATA[ყველა ლექსიკონი]]></entry>
+	<entry key="1116" topic="tdb"><![CDATA[ავატარის პარამეტრები]]></entry>
+	<entry key="1117" topic="options"><![CDATA[სურათი შემცირდება, თუ მისი ზომა პიქსელებში ძალიან დიდია.]]></entry>
+	<entry key="1118" topic="options"><![CDATA[ჰიპერბმულების ავტომატური ამოცნობა]]></entry>
+	<entry key="1119" topic="options"><![CDATA[ველების გამყოფი]]></entry>
+	<entry key="1120" topic="options"><![CDATA[ველების შემომსაზღვრელი სიმბოლო]]></entry>
+	<entry key="1122" topic="options"><![CDATA[განმარტებების გამყოფი]]></entry>
+	<entry key="1123" topic="options"><![CDATA[პირველი სტრიქონის წაკითხვა]]></entry>
+	<entry key="1124" topic="options"><![CDATA[არჩეული ლექსიკონები გაერთიანდება ლექსიკონში]]></entry>
+	<entry key="1125" topic="options"><![CDATA[აირჩიეთ ერთი ან მეტი ლექსიკონი გასაერთიანებლად.]]></entry>
+	<entry key="1126" topic="options"><![CDATA[რამდენიმე ელემენტის ასარჩევად გამოიყენეთ CTRL ღილაკი და მაუსის მარცხენა ღილაკი.]]></entry>
+	<entry key="1127" topic="options"><![CDATA[გაერთიანების შემდეგ არჩეული ლექსიკონების გასუფთავება]]></entry>
+	<entry key="1128" topic="options"><![CDATA[საძიებო მოთხოვნების ქეშში შენახვის დღეების რაოდენობა]]></entry>
+	<entry key="1129" topic="options"><![CDATA[საძიებო მოთხოვნების ჟურნალში შენახვის დღეების რაოდენობა]]></entry>
+	<entry key="1130" topic="options"><![CDATA[მაქსიმალური სიგანე, პიქსელი]]></entry>
+	<entry key="1131" topic="options"><![CDATA[მაქსიმალური სიმაღლე, პიქსელი]]></entry>
+	<entry key="1132" topic="options"><![CDATA[მაქსიმალური ზომა]]></entry>
+	<entry key="1133" topic="options"><![CDATA[თითოეული განმარტების სიმბოლოების მაქსიმალური რაოდენობა ტერმინების სიაში]]></entry>
+	<entry key="1135" topic="tdb"><![CDATA[გზები]]></entry>
+	<entry key="1136" topic="tdb"><![CDATA[ვიზუალური პარამეტრები]]></entry>
+	<entry key="1137" topic="tdb"><![CDATA[ზოგადი პარამეტრები]]></entry>
+	<entry key="1138" topic="tdb"><![CDATA[სისტემის პარამეტრები]]></entry>
+	<entry key="1139" topic="options"><![CDATA[არსებული ტერმინის შემოწმება]]></entry>
+	<entry key="1140" topic="options"><![CDATA[ავტორი]]></entry>
+	<entry key="1141" topic="addon_visual-themes"><![CDATA[ფერები]]></entry>
+	<entry key="1142" topic="addon_visual-themes"><![CDATA[ცვლადები]]></entry>
+	<entry key="1143" topic="addon_visual-themes"><![CDATA[სათაურის გვერდი]]></entry>
+	<entry key="1144" topic="global"><![CDATA[ძებნის შედეგები]]></entry>
+	<entry key="1145" topic="addon_visual-themes"><![CDATA[ჩაშენებული ბლოკები]]></entry>
+	<entry key="1146" topic="addon_visual-themes"><![CDATA[სტილის არჩევის შემთხვევაში იმპორტირებული სტილი გაერთიანდება არსებულთან და გადაწერს ყველა პარამეტრს.]]></entry>
+	<entry key="1147" topic="addon_visual-themes"><![CDATA[თემასთან გაერთიანება]]></entry>
+	<entry key="1148" topic="addon_visual-themes"><![CDATA[ახალი ვიზუალური თემის შექმნა]]></entry>
+	<entry key="1149" topic="options"><![CDATA[საშუალო სიჩქარე]]></entry>
+	<entry key="1150" topic="options"><![CDATA[ტერმინი/წმ]]></entry>
+	<entry key="1151" topic="global"><![CDATA[თვის დღე]]></entry>
+	<entry key="1152" topic="options"><![CDATA[იმპორტირებული მნიშვნელობები სრულად ჩაანაცვლებს არსებულებს]]></entry>
+	<entry key="1153" topic="options"><![CDATA[შექმნისა და შეცვლის თარიღის ჩართვა]]></entry>
+	<entry key="1154" topic="options"><![CDATA[კატალოგში თემების აღწერის ჩვენება]]></entry>
+	<entry key="1156" topic="addon_custom-pages"><![CDATA[მშობელი გვერდი]]></entry>
+	<entry key="1157" topic="addon_custom-pages"><![CDATA[ამ გვერდის წაშლა]]></entry>
+	<entry key="1158" topic="options"><![CDATA[ახალი მნიშვნელობების გაერთიანება არსებულებთან]]></entry>
+	<entry key="1159" topic="tdb"><![CDATA[ბოლო საძიებო მოთხოვნები]]></entry>
+	<entry key="1160" topic="tdb"><![CDATA[პოპულარული საძიებო მოთხოვნები]]></entry>
+	<entry key="1168" topic="global"><![CDATA[ნაბიჯი]]></entry>
+	<entry key="1183" topic="global"><![CDATA[შემდეგ ნაბიჯზე გადასვლა.]]></entry>
+	<entry key="1185" topic="global"><![CDATA[შემდეგი ნაბიჯი]]></entry>
+	<entry key="1212" topic="global"><![CDATA[OK]]></entry>
+	<entry key="1213" topic="global"><![CDATA[არჩევანის დამახსოვრება]]></entry>
+	<entry key="1214" topic="global"><![CDATA[საფოსტო შეტყობინებები]]></entry>
+	<entry key="1233" topic="global"><![CDATA[ვერ მოიძებნა]]></entry>
+	<entry key="1234" topic="global"><![CDATA[ნაპოვნია]]></entry>
+	<entry key="1254" topic="err"><![CDATA[ჩანაწერების რაოდენობა ძალიან დიდია. მაქსიმალური რაოდენობა: %1. თქვენ შეიყვანეთ: %2.]]></entry>
+	<entry key="1255" topic="err"><![CDATA[მონაცემები არ არის]]></entry>
+	<entry key="1256" topic="options"><![CDATA[ამ ველში ტერმინების ბმულების ჩართვა]]></entry>
+	<entry key="1257" topic="options"><![CDATA[საკუთარი თემების შექმნისა და რედაქტირების უფლება]]></entry>
+	<entry key="1258" topic="options"><![CDATA[საკუთარი ლექსიკონების შექმნისა და რედაქტირების უფლება]]></entry>
+	<entry key="1259" topic="options"><![CDATA[სხვა მომხმარებლების ტერმინების რედაქტირების უფლება]]></entry>
+	<entry key="1260" topic="options"><![CDATA[სხვა მომხმარებლების ლექსიკონების პარამეტრების რედაქტირების უფლება]]></entry>
+	<entry key="1261" topic="options"><![CDATA[საკუთარი ტერმინების შექმნისა და რედაქტირების უფლება]]></entry>
+	<entry key="1262" topic="options"><![CDATA[მომხმარებლების პროფილების შექმნისა და რედაქტირების უფლება]]></entry>
+	<entry key="1263" topic="options"><![CDATA[ტერმინების იმპორტის უფლება]]></entry>
+	<entry key="1264" topic="options"><![CDATA[ტერმინების ექსპორტის უფლება]]></entry>
+	<entry key="1265" topic="options"><![CDATA[პროგრამის პარამეტრების რედაქტირების უფლება]]></entry>
+	<entry key="1266" topic="tht"><![CDATA[სარეზერვო ასლი]]></entry>
+	<entry key="1267" topic="options"><![CDATA[ტერმინი დასრულებულია]]></entry>
+	<entry key="1268" topic="options"><![CDATA[დაუსრულებელი ტერმინები]]></entry>
+	<entry key="1269" topic="global"><![CDATA[დადასტურების კოდი]]></entry>
+	<entry key="1270" topic="options"><![CDATA[როგორც სისტემის პარამეტრებშია]]></entry>
+	<entry key="1271" topic="options"><![CDATA[ძებნაში დამატება]]></entry>
+	<entry key="1272" topic="options"><![CDATA[თარიღის მიხედვით]]></entry>
+	<entry key="1273" topic="options"><![CDATA[სახელის მიხედვით]]></entry>
+	<entry key="1274" topic="options"><![CDATA[დალაგება]]></entry>
+	<entry key="1275" topic="options"><![CDATA[გაზიარება]]></entry>
+	<entry key="1276" topic="global"><![CDATA[გთხოვთ, გადახედოთ ამ გვერდს. ვფიქრობ, მოგეწონებათ.
+%1
+%2]]></entry>
+	<entry key="1277" topic="global"><![CDATA[საინტერესო გვერდი]]></entry>
+	<entry key="1278" topic="options"><![CDATA[მეგობრის ელფოსტა]]></entry>
+	<entry key="1279" topic="options"><![CDATA[სურათის განახლება]]></entry>
+	<entry key="1280" topic="options"><![CDATA[ასოების რეგისტრი არ არის გათვალისწინებული (A = a).]]></entry>
+	<entry key="1281" topic="global"><![CDATA[„%1“-ით დაწყებული ტერმინები]]></entry>
+	<entry key="1282" topic="global"><![CDATA[ტერმინები, რომლებიც განმარტებულია „%1“-ში]]></entry>
+	<entry key="1283" topic="actions"><![CDATA[ტერმინის ნახვა]]></entry>
+	<entry key="1284" topic="actions"><![CDATA[საკვანძო სიტყვების ნახვა]]></entry>
+	<entry key="1285" topic="global"><![CDATA[პერსონალური მონაცემები არ შეინახება.]]></entry>
+	<entry key="1286" topic="options"><![CDATA[ცხრილის სახით]]></entry>
+	<entry key="1287" topic="options"><![CDATA[სიის სახით]]></entry>
+	<entry key="1288" topic="options"><![CDATA[ჩვენება]]></entry>
+	<entry key="1289" topic="global"><![CDATA[პროფილის სახელი]]></entry>
+	<entry key="1291" topic="addon_custom-az"><![CDATA[პროფილის გააქტიურება]]></entry>
+	<entry key="1292" topic="addon_custom-az"><![CDATA[ასო]]></entry>
+	<entry key="1293" topic="addon_custom-az"><![CDATA[ნაგულისხმევი დალაგების რიგი]]></entry>
+	<entry key="1294" topic="options"><![CDATA[ცვლილებების ისტორია]]></entry>
+	<entry key="1295" topic="actions"><![CDATA[დაბრუნება]]></entry>
+	<entry key="1296" topic="options"><![CDATA[ცვლილებების ისტორიაში შენახვის დღეების რაოდენობა]]></entry>
+	<entry key="1297" topic="err"><![CDATA[ჩანაწერები ვერ მოიძებნა.]]></entry>
+	<entry key="1298" topic="options"><![CDATA[წაშლილი ტერმინები]]></entry>
+	<entry key="1299" topic="options"><![CDATA[ფაილად შენახვა]]></entry>
+	<entry key="1300" topic="options"><![CDATA[მხოლოდ ციფრული]]></entry>
+	<entry key="1301" topic="options"><![CDATA[ასოციფრული]]></entry>
+	<entry key="1302" topic="options"><![CDATA[ტექსტი]]></entry>
+	<entry key="1303" topic="options"><![CDATA[ბმულების შექმნის რეჟიმი]]></entry>
+	<entry key="1304" topic="options"><![CDATA[SEF-ის ჩართვა (საძიებო სისტემებისთვის მოსახერხებელი URL-ები)]]></entry>
+	<entry key="1305" topic="actions"><![CDATA[ცვლილებების ისტორიის გასუფთავება]]></entry>
+	<entry key="1306" topic="addon_virtual-keyboards"><![CDATA[ასოები]]></entry>
+	<entry key="1307" topic="addon_virtual-keyboards"><![CDATA[შეიყვანეთ ასოები მძიმით გამოყოფილი (მაგალითად: Ä, Á, Ă)]]></entry>
+	<entry key="1308" topic="options"><![CDATA[დაუსრულებელი ტერმინები აღნიშნულია სიმბოლოთი „%1“]]></entry>
+	<entry key="1309" topic="options"><![CDATA[დალაგება]]></entry>
+	<entry key="1310" topic="options"><![CDATA[დიდი ასოები.]]></entry>
+	<entry key="1311" topic="options"><![CDATA[არ შეიყვანოთ დიაკრიტიკული ნიშნები, თუ არ გსურთ მათი გათვალისწინება დალაგებისას.]]></entry>
+	<entry key="1312" topic="options"><![CDATA[სხვა მომხმარებლების თემების რედაქტირების უფლება]]></entry>
+	<entry key="1313" topic="options"><![CDATA[ტექნიკური მომსახურების ამოცანების გაშვების უფლება]]></entry>
+	<entry key="1314" topic="options"><![CDATA[ელფოსტის მისამართის შეცვლის უფლება]]></entry>
+	<entry key="1315" topic="options"><![CDATA[მომხმარებლის სახელის შეცვლის უფლება]]></entry>
+	<entry key="1316" topic="options"><![CDATA[პაროლის შეცვლის უფლება]]></entry>
+	<entry key="1317" topic="options"><![CDATA[საკუთარი გვერდების შექმნისა და რედაქტირების უფლება]]></entry>
+	<entry key="1318" topic="options"><![CDATA[სხვა მომხმარებლების გვერდების რედაქტირების უფლება]]></entry>
+	<entry key="1319" topic="options"><![CDATA[მენიუს მენეჯერი]]></entry>
+	<entry key="1320" topic="options"><![CDATA[გამოქვეყნებული]]></entry>
+	<entry key="1321" topic="options"><![CDATA[ფაილის სახელი]]></entry>
+	<entry key="1322" topic="options"><![CDATA[თარგმანის სტრიქონი]]></entry>
+	<entry key="1323" topic="options"><![CDATA[განთავსება]]></entry>
+	<entry key="1324" topic="options"><![CDATA[მთავარი მენიუ]]></entry>
+	<entry key="1325" topic="options"><![CDATA[მეორადი მენიუ]]></entry>
+	<entry key="1326" topic="options"><![CDATA[დამალული]]></entry>
+	<entry key="1327" topic="options"><![CDATA[ახლის შექმნა]]></entry>
+	<entry key="1328" topic="options"><![CDATA[ხატულა]]></entry>
+	<entry key="1329" topic="options"><![CDATA[მენიუს პუნქტის დამატება]]></entry>
+	<entry key="1330" topic="options"><![CDATA[კომპონენტის დამატება]]></entry>
+	<entry key="1331" topic="global"><![CDATA[კომპონენტი]]></entry>
+	<entry key="1332" topic="global"><![CDATA[პარამეტრები შენახულია]]></entry>
+	<entry key="1333" topic="global"><![CDATA[თემები]]></entry>
+	<entry key="1334" topic="global"><![CDATA[ვიზუალური თემები]]></entry>
+	<entry key="1335" topic="global"><![CDATA[ლექსიკონები]]></entry>
+	<entry key="1336" topic="global"><![CDATA[აბრევიატურები]]></entry>
+	<entry key="1337" topic="global"><![CDATA[მომხმარებლები]]></entry>
+	<entry key="1338" topic="global"><![CDATA[სახელი]]></entry>
+	<entry key="1339" topic="global"><![CDATA[მეორე სახელი]]></entry>
+	<entry key="1340" topic="global"><![CDATA[ზაფხულის დრო/<acronym title="Daylight Saving Time">DST</acronym>]]></entry>
+	<entry key="1341" topic="global"><![CDATA[აირჩიეთ პროფილი]]></entry>
+	<entry key="1342" topic="err"><![CDATA[სესიის ვადა ამოიწურა უმოქმედობის გამო.]]></entry>
+	<entry key="1343" topic="err"><![CDATA[საჭიროა ავტორიზაცია. სესია არ არსებობს.]]></entry>
+	<entry key="1344" topic="err"><![CDATA[თქვენ გამოხვედით სისტემიდან.]]></entry>
+	<entry key="1345" topic="err"><![CDATA[საჭიროა ავტორიზაცია. სესიის ვადა ამოიწურა ან სესია არ არსებობს.]]></entry>
+	<entry key="1346" topic="err"><![CDATA[გასული წუთები: %1]]></entry>
+	<entry key="1347" topic="err"><![CDATA[უმოქმედობის დრო, წუთი: %1]]></entry>
+	<entry key="1348" topic="err"><![CDATA[არცერთი ელემენტი არ არის არჩეული]]></entry>
+	<entry key="1349" topic="global"><![CDATA[მიუთითეთ თქვენი ელფოსტის მისამართი ან მომხმარებლის სახელი. თქვენი ანგარიშის ელფოსტის მისამართზე გამოიგზავნება წერილი პაროლის აღდგენის ბმულით.]]></entry>
+	<entry key="1350" topic="mail"><![CDATA[ავტომატური შეტყობინება საიტიდან %1]]></entry>
+	<entry key="1351" topic="tdb"><![CDATA[ელფოსტის პარამეტრები]]></entry>
+	<entry key="1352" topic="options"><![CDATA[თემის (Subject) პრეფიქსი]]></entry>
+	<entry key="1353" topic="global"><![CDATA[გამგზავნი]]></entry>
+	<entry key="1354" topic="options"><![CDATA[სისტემური მოვლენების მიღება]]></entry>
+	<entry key="1355" topic="options"><![CDATA[საკუთარი პროფილის რედაქტირების უფლება]]></entry>
+	<entry key="1356" topic="options"><![CDATA[UTC კოორდინირებული მსოფლიო დრო]]></entry>
+	<entry key="1357" topic="tht"><![CDATA[მენიუს პუნქტი]]></entry>
+	<entry key="1358" topic="tht"><![CDATA[სისტემური ფაილები]]></entry>
+	<entry key="1359" topic="options"><![CDATA[იდენტური ტერმინების გაერთიანება]]></entry>
+	<entry key="1360" topic="options"><![CDATA[იმპორტირებული ტერმინების გამოქვეყნება]]></entry>
+	<entry key="1361" topic="options"><![CDATA[ერთდროული წვდომის დაშვება]]></entry>
+	<entry key="1362" topic="actions"><![CDATA[ჩემი პარამეტრები]]></entry>
+	<entry key="1363" topic="global"><![CDATA[ლექსიკონის ID-ის შეცვლა]]></entry>
+	<entry key="1364" topic="options"><![CDATA[ლექსიკონის ID]]></entry>
+	<entry key="1365" topic="global"><![CDATA[შესრულების მაქსიმალური დრო]]></entry>
+	<entry key="1366" topic="global"><![CDATA[გამოყენებული მეხსიერება]]></entry>
+	<entry key="1367" topic="global"><![CDATA[შესრულების დრო]]></entry>
+	<entry key="1368" topic="global"><![CDATA[წამი]]></entry>
+	<entry key="1369" topic="options"><![CDATA[ამოცანის შესრულების დრო]]></entry>
+	<entry key="1370" topic="err"><![CDATA[აღმოჩენილია არასწორად შევსებული ველები.]]></entry>
+	<entry key="1371" topic="global"><![CDATA[ყველა ტერმინი]]></entry>
+	<entry key="1372" topic="global"><![CDATA[ნამდვილად გსურთ ლექსიკონის ყველა ტერმინის მონიშვნა?]]></entry>
+	<entry key="1373" topic="global"><![CDATA[მონიშნულია]]></entry>
+	<entry key="1374" topic="options"><![CDATA[ცვლილებების ისტორიაში შენახვა]]></entry>
+	<entry key="1375" topic="global"><![CDATA[ახალი ტერმინის გაგზავნა ამ ლექსიკონისთვის.]]></entry>
+	<entry key="1376" topic="global"><![CDATA[შეგვატყობინეთ თქვენ მიერ აღმოჩენილი შეცდომის შესახებ.]]></entry>
+	<entry key="1377" topic="global"><![CDATA[ამ ლექსიკონის დამატება ბრაუზერის საძიებო სისტემებში.]]></entry>
+	<entry key="1378" topic="global"><![CDATA[ამ გვერდის დასაბეჭდი ვერსიის ჩვენება.]]></entry>
+	<entry key="1379" topic="global"><![CDATA[ბეჭდვა]]></entry>
+	<entry key="1400" topic="global"><![CDATA[ადმინისტრატორს აქვს წვდომა ყველა ლექსიკონზე.]]></entry>
+	<entry key="1401" topic="options"><![CDATA[ნაგულისხმევად ჩვენება]]></entry>
+	<entry key="1_nextd" topic="actions"><![CDATA[შემდეგი %1]]></entry>
+	<entry key="1_nextpage" topic="global"><![CDATA[შემდეგი]]></entry>
+	<entry key="1_prevd" topic="actions"><![CDATA[წინა %1]]></entry>
+	<entry key="1_prevpage" topic="actions"><![CDATA[წინა]]></entry>
+	<entry key="24_hours" topic="actions"><![CDATA[24 საათი]]></entry>
+	<entry key="2_continue" topic="actions"><![CDATA[გაგრძელება]]></entry>
+	<entry key="2_login" topic="global"><![CDATA[რეგისტრირებული ავტორები]]></entry>
+	<entry key="2_page_17" topic="status"><![CDATA[ტერმინის განახლება]]></entry>
+	<entry key="2_page_22" topic="global"><![CDATA[პაროლის შეცვლა]]></entry>
+	<entry key="2_page_32" topic="status"><![CDATA[მიმდინარე გამოწერების დათვალიერება]]></entry>
+	<entry key="2_page__" topic="admin"><![CDATA[მართვის პანელის მთავარი გვერდი]]></entry>
+	<entry key="2_page__srch" topic="status"><![CDATA[ძებნა...]]></entry>
+	<entry key="2_page_custom_az_browse" topic="status"><![CDATA[პროფილების დათვალიერება]]></entry>
+	<entry key="2_page_custom_pages_browse" topic="addon_custom-pages"><![CDATA[დამატებითი გვერდების სია]]></entry>
+	<entry key="2_page_dict_browse" topic="tht"><![CDATA[ლექსიკონების სია]]></entry>
+	<entry key="2_page_sys_maintenance" topic="status"><![CDATA[სისტემის ტექნიკური მომსახურება]]></entry>
+	<entry key="2_page_term_browse" topic="status"><![CDATA[ტერმინების სია]]></entry>
+	<entry key="2_page_term_viewkeywords" topic="status"><![CDATA[საძიებო საკვანძო სიტყვების ნახვა]]></entry>
+	<entry key="2_page_topic_browse" topic="addon_topics"><![CDATA[თემების სია]]></entry>
+	<entry key="2_page_user_browse" topic="status"><![CDATA[მომხმარებლების სია]]></entry>
+	<entry key="2_page_user_register" topic="mail"><![CDATA[ახალი მომხმარებლის რეგისტრაცია]]></entry>
+	<entry key="2_page_virtual_keyboard_browse" topic="addon_virtual-keyboards"><![CDATA[ვირტუალური კლავიატურების სია]]></entry>
+	<entry key="2_success" topic="global"><![CDATA[ოპერაცია წარმატებით დასრულდა.]]></entry>
+	<entry key="2_tip" topic="tht"><![CDATA[რჩევები]]></entry>
+	<entry key="3_add" topic="actions"><![CDATA[დამატება]]></entry>
+	<entry key="3_add_abbr" topic="actions"><![CDATA[აბრევიატურის დამატება]]></entry>
+	<entry key="3_add_defn" topic="actions"><![CDATA[განმარტების დამატება]]></entry>
+	<entry key="3_add_dict" topic="actions"><![CDATA[ახალი ლექსიკონი]]></entry>
+	<entry key="3_add_subtopic" topic="addon_topics"><![CDATA[ქვეთემის დამატება]]></entry>
+	<entry key="3_add_term" topic="actions"><![CDATA[ტერმინის დამატება]]></entry>
+	<entry key="3_add_topic" topic="addon_topics"><![CDATA[ახალი თემა]]></entry>
+	<entry key="3_add_trns" topic="actions"><![CDATA[თარგმანის დამატება]]></entry>
+	<entry key="3_all_time" topic="global"><![CDATA[მთელი პერიოდი]]></entry>
+	<entry key="3_browse" topic="actions"><![CDATA[დათვალიერება]]></entry>
+	<entry key="3_cancel" topic="actions"><![CDATA[გაუქმება]]></entry>
+	<entry key="3_cfg" topic="actions"><![CDATA[კონფიგურაცია]]></entry>
+	<entry key="3_change" topic="actions"><![CDATA[შეცვლა]]></entry>
+	<entry key="3_clean" topic="actions"><![CDATA[გასუფთავება]]></entry>
+	<entry key="3_create" topic="actions"><![CDATA[შექმნა]]></entry>
+	<entry key="3_down" topic="actions"><![CDATA[ქვემოთ]]></entry>
+	<entry key="3_edit" topic="actions"><![CDATA[რედაქტირება]]></entry>
+	<entry key="3_export" topic="actions"><![CDATA[ექსპორტი]]></entry>
+	<entry key="3_import" topic="actions"><![CDATA[იმპორტი]]></entry>
+	<entry key="3_login" topic="global"><![CDATA[შესვლა]]></entry>
+	<entry key="3_logout" topic="actions"><![CDATA[გასვლა]]></entry>
+	<entry key="3_maintenance" topic="actions"><![CDATA[ტექნიკური მომსახურება]]></entry>
+	<entry key="3_more" topic="actions"><![CDATA[მეტი&#8230;]]></entry>
+	<entry key="3_next" topic="actions"><![CDATA[შემდეგი]]></entry>
+	<entry key="3_no" topic="global"><![CDATA[არა]]></entry>
+	<entry key="3_password_lost" topic="global"><![CDATA[დაგავიწყდათ პაროლი?]]></entry>
+	<entry key="3_password_send" topic="global"><![CDATA[პაროლის გაგზავნა]]></entry>
+	<entry key="3_profile" topic="global"><![CDATA[პროფილი]]></entry>
+	<entry key="3_property" topic="actions"><![CDATA[თვისებები]]></entry>
+	<entry key="3_register" topic="actions"><![CDATA[ახალი ანგარიში]]></entry>
+	<entry key="3_remove" topic="actions"><![CDATA[წაშლა]]></entry>
+	<entry key="3_remove_abbr" topic="actions"><![CDATA[ამ აბრევიატურის წაშლა]]></entry>
+	<entry key="3_remove_defn" topic="actions"><![CDATA[ბლოკის წაშლა]]></entry>
+	<entry key="3_remove_term" topic="actions"><![CDATA[ამ ტერმინის წაშლა]]></entry>
+	<entry key="3_remove_topic" topic="addon_topics"><![CDATA[ამ თემის წაშლა]]></entry>
+	<entry key="3_remove_trns" topic="actions"><![CDATA[ამ თარგმანის წაშლა]]></entry>
+	<entry key="3_reset" topic="actions"><![CDATA[გადაყენება]]></entry>
+	<entry key="3_save" topic="actions"><![CDATA[შენახვა]]></entry>
+	<entry key="3_send" topic="actions"><![CDATA[გაგზავნა]]></entry>
+	<entry key="3_srch_submit" topic="global"><![CDATA[ძებნა]]></entry>
+	<entry key="3_subscription" topic="admin"><![CDATA[გამოწერები]]></entry>
+	<entry key="3_tomain" topic="global"><![CDATA[მთავარ გვერდზე]]></entry>
+	<entry key="3_top" topic="global"><![CDATA[გვერდის დასაწყისი]]></entry>
+	<entry key="3_undertopic" topic="addon_topics"><![CDATA[მშობელი თემა]]></entry>
+	<entry key="3_up" topic="actions"><![CDATA[ზემოთ]]></entry>
+	<entry key="3_update" topic="actions"><![CDATA[განახლება]]></entry>
+	<entry key="3_yes" topic="global"><![CDATA[დიახ]]></entry>
+	<entry key="9_remove" topic="global"><![CDATA[დარწმუნებული ხართ?]]></entry>
+	<entry key="Default" topic="admin"><![CDATA[ნაგულისხმევი]]></entry>
+	<entry key="L_pages" topic="global"><![CDATA[გვერდები]]></entry>
+	<entry key="abbr" topic="global"><![CDATA[აბრევიატურა]]></entry>
+	<entry key="abbr_deleted" topic="global"><![CDATA[აბრევიატურა წაშლილია]]></entry>
+	<entry key="abbr_long" topic="addon_abbr"><![CDATA[სრული ფორმა]]></entry>
+	<entry key="abbr_short" topic="addon_abbr"><![CDATA[მოკლე ფორმა]]></entry>
+	<entry key="action" topic="tht"><![CDATA[მოქმედება]]></entry>
+	<entry key="address" topic="global"><![CDATA[მისამართი]]></entry>
+	<entry key="admin_host" topic="options"><![CDATA[ადმინისტრირების ჰოსტი]]></entry>
+	<entry key="admin_proto" topic="options"><![CDATA[ადმინისტრირების პროტოკოლი]]></entry>
+	<entry key="admin_search_results" topic="status"><![CDATA[ძებნის შედეგები]]></entry>
+	<entry key="admin_url" topic="options"><![CDATA[ადმინისტრირების გვერდის გზა]]></entry>
+	<entry key="after_post" topic="options"><![CDATA[გაგზავნის&#160;შემდეგ…]]></entry>
+	<entry key="after_post_1" topic="options"><![CDATA[ლექსიკონის სტატისტიკის განახლება]]></entry>
+	<entry key="after_post_3" topic="options"><![CDATA[ძებნის ბოლო შედეგების გახსნა]]></entry>
+	<entry key="allow_htmleditor" topic="options"><![CDATA[HTML-რედაქტორის გამოყენება]]></entry>
+	<entry key="allow_letters" topic="options"><![CDATA[ანბანური პანელის ჩვენება (A-Z)]]></entry>
+	<entry key="allow_letters_second_row" topic="options"><![CDATA[ანბანური პანელის მეორე რიგის ჩვენება (AA-ZZ)]]></entry>
+	<entry key="allow_showcontact" topic="options"><![CDATA[საკონტაქტო ინფორმაციის ჩვენება]]></entry>
+	<entry key="allow_user" topic="options"><![CDATA[წვდომა დაშვებულია]]></entry>
+	<entry key="alphabetic_order" topic="options"><![CDATA[ანბანური რიგი]]></entry>
+	<entry key="announce" topic="options"><![CDATA[მოკლე აღწერა]]></entry>
+	<entry key="antonym" topic="global"><![CDATA[ანტონიმი]]></entry>
+	<entry key="array_month_decl" topic="global"><![CDATA[იანვარი თებერვალი მარტი აპრილი მაისი ივნისი ივლისი აგვისტო სექტემბერი ოქტომბერი ნოემბერი დეკემბერი]]></entry>
+	<entry key="array_month_long" topic="global"><![CDATA[იანვარი თებერვალი მარტი აპრილი მაისი ივნისი ივლისი აგვისტო სექტემბერი ოქტომბერი ნოემბერი დეკემბერი]]></entry>
+	<entry key="array_month_short" topic="global"><![CDATA[იან თებ მარ აპრ მაი ივნ ივლ აგვ სექ ოქტ ნოე დეკ]]></entry>
+	<entry key="audio" topic="global"><![CDATA[აუდიოფაილი]]></entry>
+	<entry key="bug_report" topic="global"><![CDATA[შეცდომის შეტყობინება]]></entry>
+	<entry key="bytes" topic="global"><![CDATA[ბაიტი]]></entry>
+	<entry key="cache_is" topic="options"><![CDATA[ქეშირების ჩართვა]]></entry>
+	<entry key="cache_lifetime" topic="options"><![CDATA[ქეშის ვადა წუთებში (0 - უვადო)]]></entry>
+	<entry key="cache_zlib" topic="options"><![CDATA[GZip შეკუმშვის გამოყენება ქეშის ფაილების შესანახად/წასაკითხად]]></entry>
+	<entry key="catalog" topic="tdb"><![CDATA[კატალოგი]]></entry>
+	<entry key="contact_email" topic="global"><![CDATA[საკონტაქტო ელფოსტა]]></entry>
+	<entry key="contact_name" topic="global"><![CDATA[საკონტაქტო პირი]]></entry>
+	<entry key="custom" topic="addon_abbr"><![CDATA[საკუთარი]]></entry>
+	<entry key="custom_az" topic="global"><![CDATA[ანბანის საკუთარი რიგი]]></entry>
+	<entry key="custom_az_empty" topic="addon_custom-az"><![CDATA[ანბანური საძიებლები ჯერ არ არის.]]></entry>
+	<entry key="custom_page_deleted" topic="global"><![CDATA[გვერდი წაშლილია]]></entry>
+	<entry key="custom_page_handler" topic="addon_custom-pages"><![CDATA[გვერდის დამმუშავებელი]]></entry>
+	<entry key="custom_page_handler_catalog" topic="addon_custom-pages"><![CDATA[ლექსიკონების კატალოგი ({%block:catalog%})]]></entry>
+	<entry key="custom_page_handler_feedback" topic="addon_custom-pages"><![CDATA[უკუკავშირის ფორმა ({%block:feedback%})]]></entry>
+	<entry key="custom_page_handler_none" topic="addon_custom-pages"><![CDATA[ჩვეულებრივი ტექსტური გვერდი]]></entry>
+	<entry key="custom_page_handler_redirect_admin" topic="addon_custom-pages"><![CDATA[გადამისამართება მართვის პანელზე]]></entry>
+	<entry key="custom_page_handler_top10" topic="addon_custom-pages"><![CDATA[ტოპ-10 სტატისტიკის ბლოკები]]></entry>
+	<entry key="custom_pages" topic="global"><![CDATA[დამატებითი გვერდები]]></entry>
+	<entry key="date_created" topic="options"><![CDATA[შექმნის თარიღი]]></entry>
+	<entry key="date_logged" topic="options"><![CDATA[ბოლო შესვლის თარიღი]]></entry>
+	<entry key="date_modif" topic="options"><![CDATA[ბოლო ცვლილება]]></entry>
+	<entry key="date_register" topic="options"><![CDATA[რეგისტრაციის თარიღი]]></entry>
+	<entry key="default_lang" topic="options"><![CDATA[ნაგულისხმევი ენა]]></entry>
+	<entry key="definitions" topic="global"><![CDATA[განმარტებები]]></entry>
+	<entry key="defn" topic="global"><![CDATA[განმარტება]]></entry>
+	<entry key="descr" topic="global"><![CDATA[აღწერა]]></entry>
+	<entry key="dict" topic="global"><![CDATA[ლექსიკონი]]></entry>
+	<entry key="dict_in_progress" topic="global"><![CDATA[ლექსიკონი ივსება]]></entry>
+	<entry key="dict_main_page" topic="global"><![CDATA[მთავარი გვერდი]]></entry>
+	<entry key="dict_name" topic="options"><![CDATA[სათაური]]></entry>
+	<entry key="dictdump_custom" topic="export"><![CDATA[საკუთარი რაოდენობა]]></entry>
+	<entry key="dictdump_files" topic="export"><![CDATA[ფაილები]]></entry>
+	<entry key="dictdump_fmt" topic="export"><![CDATA[გამომავალი მონაცემების ფორმატი]]></entry>
+	<entry key="dictdump_list" topic="options"><![CDATA[სიიდან]]></entry>
+	<entry key="dictdump_split" topic="export"><![CDATA[სტრიქონების დაყოფა]]></entry>
+	<entry key="ed_bold" topic="html_editor"><![CDATA[მუქი]]></entry>
+	<entry key="ed_copyright" topic="html_editor"><![CDATA[საავტორო უფლების ნიშანი]]></entry>
+	<entry key="ed_degree" topic="html_editor"><![CDATA[გრადუსი]]></entry>
+	<entry key="ed_dots" topic="html_editor"><![CDATA[მრავალწერტილი]]></entry>
+	<entry key="ed_elochki" topic="html_editor"><![CDATA[ბრჭყალები]]></entry>
+	<entry key="ed_em" topic="html_editor"><![CDATA[დახრილი]]></entry>
+	<entry key="ed_eurosign" topic="html_editor"><![CDATA[ევროს ნიშანი]]></entry>
+	<entry key="ed_lapki" topic="html_editor"><![CDATA[ბრჭყალები]]></entry>
+	<entry key="ed_nbsp" topic="html_editor"><![CDATA[განუყოფელი ჰარი]]></entry>
+	<entry key="ed_p" topic="html_editor"><![CDATA[აბზაცი]]></entry>
+	<entry key="ed_quot" topic="html_editor"><![CDATA[ბრჭყალები]]></entry>
+	<entry key="ed_registered" topic="html_editor"><![CDATA[რეგისტრირებული ნიშანი]]></entry>
+	<entry key="ed_tagclose" topic="html_editor"><![CDATA[დამხურავი ტეგი]]></entry>
+	<entry key="ed_tagopen" topic="html_editor"><![CDATA[გამხსნელი ტეგი]]></entry>
+	<entry key="ed_trademark" topic="html_editor"><![CDATA[სასაქონლო ნიშანი]]></entry>
+	<entry key="ed_underline" topic="html_editor"><![CDATA[ხაზგასმული]]></entry>
+	<entry key="ed_xref" topic="options"><![CDATA[ტერმინის ბმულის ჩასმა]]></entry>
+	<entry key="enter_xml" topic="options"><![CDATA[შეიყვანეთ სწორი XML-კოდი]]></entry>
+	<entry key="fb_complete" topic="global"><![CDATA[გმადლობთ გამოხმაურებისთვის.]]></entry>
+	<entry key="fb_fill" topic="global"><![CDATA[გთხოვთ, შეავსოთ ფორმა.]]></entry>
+	<entry key="feedback_save_error" topic="global"><![CDATA[შემოთავაზებული ტერმინის შენახვა ვერ მოხერხდა.]]></entry>
+	<entry key="fields_to_edit" topic="options"><![CDATA[რედაქტირებადი ველები]]></entry>
+	<entry key="file_choose" topic="global"><![CDATA[ფაილის არჩევა]]></entry>
+	<entry key="file_none" topic="global"><![CDATA[ფაილი არ არის არჩეული]]></entry>
+	<entry key="flag_code" topic="addon_abbr"><![CDATA[დროშა]]></entry>
+	<entry key="flag_code_help" topic="addon_abbr"><![CDATA[ქვეყნის დროშა, რომელიც საიტზე თარგმანის ენის გვერდით გამოჩნდება. დატოვეთ ცარიელი იმ ენებისთვის, რომლებსაც ქვეყანა არ აქვთ (გამოჩნდება ნეიტრალური ხატულა).]]></entry>
+	<entry key="flag_country_ae" topic="addon_abbr"><![CDATA[არაბთა გაერთიანებული საამიროები]]></entry>
+	<entry key="flag_country_af" topic="addon_abbr"><![CDATA[ავღანეთი]]></entry>
+	<entry key="flag_country_al" topic="addon_abbr"><![CDATA[ალბანეთი]]></entry>
+	<entry key="flag_country_am" topic="addon_abbr"><![CDATA[სომხეთი]]></entry>
+	<entry key="flag_country_ar" topic="addon_abbr"><![CDATA[არგენტინა]]></entry>
+	<entry key="flag_country_at" topic="addon_abbr"><![CDATA[ავსტრია]]></entry>
+	<entry key="flag_country_au" topic="addon_abbr"><![CDATA[ავსტრალია]]></entry>
+	<entry key="flag_country_az" topic="addon_abbr"><![CDATA[აზერბაიჯანი]]></entry>
+	<entry key="flag_country_ba" topic="addon_abbr"><![CDATA[ბოსნია და ჰერცეგოვინა]]></entry>
+	<entry key="flag_country_bd" topic="addon_abbr"><![CDATA[ბანგლადეში]]></entry>
+	<entry key="flag_country_be" topic="addon_abbr"><![CDATA[ბელგია]]></entry>
+	<entry key="flag_country_bg" topic="addon_abbr"><![CDATA[ბულგარეთი]]></entry>
+	<entry key="flag_country_br" topic="addon_abbr"><![CDATA[ბრაზილია]]></entry>
+	<entry key="flag_country_bw" topic="addon_abbr"><![CDATA[ბოტსვანა]]></entry>
+	<entry key="flag_country_by" topic="addon_abbr"><![CDATA[ბელარუსი]]></entry>
+	<entry key="flag_country_ca" topic="addon_abbr"><![CDATA[კანადა]]></entry>
+	<entry key="flag_country_ch" topic="addon_abbr"><![CDATA[შვეიცარია]]></entry>
+	<entry key="flag_country_cl" topic="addon_abbr"><![CDATA[ჩილე]]></entry>
+	<entry key="flag_country_cn" topic="addon_abbr"><![CDATA[ჩინეთი]]></entry>
+	<entry key="flag_country_co" topic="addon_abbr"><![CDATA[კოლუმბია]]></entry>
+	<entry key="flag_country_cu" topic="addon_abbr"><![CDATA[კუბა]]></entry>
+	<entry key="flag_country_cy" topic="addon_abbr"><![CDATA[კვიპროსი]]></entry>
+	<entry key="flag_country_cz" topic="addon_abbr"><![CDATA[ჩეხეთი]]></entry>
+	<entry key="flag_country_de" topic="addon_abbr"><![CDATA[გერმანია]]></entry>
+	<entry key="flag_country_dk" topic="addon_abbr"><![CDATA[დანია]]></entry>
+	<entry key="flag_country_ee" topic="addon_abbr"><![CDATA[ესტონეთი]]></entry>
+	<entry key="flag_country_eg" topic="addon_abbr"><![CDATA[ეგვიპტე]]></entry>
+	<entry key="flag_country_es" topic="addon_abbr"><![CDATA[ესპანეთი]]></entry>
+	<entry key="flag_country_et" topic="addon_abbr"><![CDATA[ეთიოპია]]></entry>
+	<entry key="flag_country_fi" topic="addon_abbr"><![CDATA[ფინეთი]]></entry>
+	<entry key="flag_country_fr" topic="addon_abbr"><![CDATA[საფრანგეთი]]></entry>
+	<entry key="flag_country_gb" topic="addon_abbr"><![CDATA[გაერთიანებული სამეფო]]></entry>
+	<entry key="flag_country_ge" topic="addon_abbr"><![CDATA[საქართველო]]></entry>
+	<entry key="flag_country_gr" topic="addon_abbr"><![CDATA[საბერძნეთი]]></entry>
+	<entry key="flag_country_hr" topic="addon_abbr"><![CDATA[ხორვატია]]></entry>
+	<entry key="flag_country_hu" topic="addon_abbr"><![CDATA[უნგრეთი]]></entry>
+	<entry key="flag_country_id" topic="addon_abbr"><![CDATA[ინდონეზია]]></entry>
+	<entry key="flag_country_ie" topic="addon_abbr"><![CDATA[ირლანდია]]></entry>
+	<entry key="flag_country_il" topic="addon_abbr"><![CDATA[ისრაელი]]></entry>
+	<entry key="flag_country_in" topic="addon_abbr"><![CDATA[ინდოეთი]]></entry>
+	<entry key="flag_country_ir" topic="addon_abbr"><![CDATA[ირანი]]></entry>
+	<entry key="flag_country_is" topic="addon_abbr"><![CDATA[ისლანდია]]></entry>
+	<entry key="flag_country_it" topic="addon_abbr"><![CDATA[იტალია]]></entry>
+	<entry key="flag_country_jp" topic="addon_abbr"><![CDATA[იაპონია]]></entry>
+	<entry key="flag_country_ke" topic="addon_abbr"><![CDATA[კენია]]></entry>
+	<entry key="flag_country_kg" topic="addon_abbr"><![CDATA[ყირგიზეთი]]></entry>
+	<entry key="flag_country_kr" topic="addon_abbr"><![CDATA[სამხრეთ კორეა]]></entry>
+	<entry key="flag_country_kz" topic="addon_abbr"><![CDATA[ყაზახეთი]]></entry>
+	<entry key="flag_country_lt" topic="addon_abbr"><![CDATA[ლიეტუვა]]></entry>
+	<entry key="flag_country_lu" topic="addon_abbr"><![CDATA[ლუქსემბურგი]]></entry>
+	<entry key="flag_country_lv" topic="addon_abbr"><![CDATA[ლატვია]]></entry>
+	<entry key="flag_country_ma" topic="addon_abbr"><![CDATA[მაროკო]]></entry>
+	<entry key="flag_country_md" topic="addon_abbr"><![CDATA[მოლდოვა]]></entry>
+	<entry key="flag_country_mk" topic="addon_abbr"><![CDATA[ჩრდილოეთ მაკედონია]]></entry>
+	<entry key="flag_country_mn" topic="addon_abbr"><![CDATA[მონღოლეთი]]></entry>
+	<entry key="flag_country_mt" topic="addon_abbr"><![CDATA[მალტა]]></entry>
+	<entry key="flag_country_mx" topic="addon_abbr"><![CDATA[მექსიკა]]></entry>
+	<entry key="flag_country_my" topic="addon_abbr"><![CDATA[მალაიზია]]></entry>
+	<entry key="flag_country_ng" topic="addon_abbr"><![CDATA[ნიგერია]]></entry>
+	<entry key="flag_country_nl" topic="addon_abbr"><![CDATA[ნიდერლანდები]]></entry>
+	<entry key="flag_country_no" topic="addon_abbr"><![CDATA[ნორვეგია]]></entry>
+	<entry key="flag_country_nz" topic="addon_abbr"><![CDATA[ახალი ზელანდია]]></entry>
+	<entry key="flag_country_pe" topic="addon_abbr"><![CDATA[პერუ]]></entry>
+	<entry key="flag_country_ph" topic="addon_abbr"><![CDATA[ფილიპინები]]></entry>
+	<entry key="flag_country_pk" topic="addon_abbr"><![CDATA[პაკისტანი]]></entry>
+	<entry key="flag_country_pl" topic="addon_abbr"><![CDATA[პოლონეთი]]></entry>
+	<entry key="flag_country_pt" topic="addon_abbr"><![CDATA[პორტუგალია]]></entry>
+	<entry key="flag_country_ro" topic="addon_abbr"><![CDATA[რუმინეთი]]></entry>
+	<entry key="flag_country_rs" topic="addon_abbr"><![CDATA[სერბეთი]]></entry>
+	<entry key="flag_country_ru" topic="addon_abbr"><![CDATA[რუსეთი]]></entry>
+	<entry key="flag_country_sa" topic="addon_abbr"><![CDATA[საუდის არაბეთი]]></entry>
+	<entry key="flag_country_se" topic="addon_abbr"><![CDATA[შვედეთი]]></entry>
+	<entry key="flag_country_sg" topic="addon_abbr"><![CDATA[სინგაპური]]></entry>
+	<entry key="flag_country_si" topic="addon_abbr"><![CDATA[სლოვენია]]></entry>
+	<entry key="flag_country_sk" topic="addon_abbr"><![CDATA[სლოვაკეთი]]></entry>
+	<entry key="flag_country_th" topic="addon_abbr"><![CDATA[ტაილანდი]]></entry>
+	<entry key="flag_country_tj" topic="addon_abbr"><![CDATA[ტაჯიკეთი]]></entry>
+	<entry key="flag_country_tm" topic="addon_abbr"><![CDATA[თურქმენეთი]]></entry>
+	<entry key="flag_country_tr" topic="addon_abbr"><![CDATA[თურქეთი]]></entry>
+	<entry key="flag_country_tw" topic="addon_abbr"><![CDATA[ტაივანი]]></entry>
+	<entry key="flag_country_tz" topic="addon_abbr"><![CDATA[ტანზანია]]></entry>
+	<entry key="flag_country_ua" topic="addon_abbr"><![CDATA[უკრაინა]]></entry>
+	<entry key="flag_country_us" topic="addon_abbr"><![CDATA[ამერიკის შეერთებული შტატები]]></entry>
+	<entry key="flag_country_uz" topic="addon_abbr"><![CDATA[უზბეკეთი]]></entry>
+	<entry key="flag_country_vn" topic="addon_abbr"><![CDATA[ვიეტნამი]]></entry>
+	<entry key="flag_country_za" topic="addon_abbr"><![CDATA[სამხრეთ აფრიკის რესპუბლიკა]]></entry>
+	<entry key="flag_none" topic="addon_abbr"><![CDATA[— ქვეყნის გარეშე (ნეიტრალური ხატულა)]]></entry>
+	<entry key="from_time" topic="options"><![CDATA[თარიღიდან]]></entry>
+	<entry key="id_abbr" topic="addon_abbr"><![CDATA[აბრევიატურის ID]]></entry>
+	<entry key="id_dict_help" topic="addon_abbr"><![CDATA[ლექსიკონი, რომელშიც გამოყენებული იქნება აბრევიატურა.]]></entry>
+	<entry key="id_group" topic="addon_abbr"><![CDATA[ჯგუფი]]></entry>
+	<entry key="import_db_error" topic="global"><![CDATA[მონაცემთა ბაზის შეცდომამ ტერმინის ჩაწერა შეწყვიტა.]]></entry>
+	<entry key="interface_language_active" topic="admin"><![CDATA[აქტიური]]></entry>
+	<entry key="interface_language_code" topic="admin"><![CDATA[ლოკალის კოდი]]></entry>
+	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[ინტერფეისის ნაგულისხმევი ენისთვის აირჩიეთ დაყენებული ლოკალის კოდი.]]></entry>
+	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[ინტერფეისის ნაგულისხმევი ენა გამოქვეყნებული უნდა დარჩეს.]]></entry>
+	<entry key="interface_language_direction" topic="admin"><![CDATA[ტექსტის მიმართულება]]></entry>
+	<entry key="interface_language_duplicate" topic="admin"><![CDATA[ლოკალის ეს კოდი უკვე გამოიყენება.]]></entry>
+	<entry key="interface_language_ltr" topic="admin"><![CDATA[მარცხნიდან მარჯვნივ]]></entry>
+	<entry key="interface_language_name" topic="admin"><![CDATA[ენის სახელი]]></entry>
+	<entry key="interface_language_native" topic="admin"><![CDATA[სახელი მშობლიურ ენაზე]]></entry>
+	<entry key="interface_language_region" topic="admin"><![CDATA[რეგიონის კოდი]]></entry>
+	<entry key="interface_language_remove_default" topic="admin"><![CDATA[ინტერფეისის ნაგულისხმევი ენის წაშლა შეუძლებელია.]]></entry>
+	<entry key="interface_language_remove_in_use" topic="admin"><![CDATA[ამ ენაზე თარგმანები არსებობს, ამიტომ მისი წაშლა შეუძლებელია. შეგიძლიათ გამორთოთ ეს ენა.]]></entry>
+	<entry key="interface_language_rtl" topic="admin"><![CDATA[მარჯვნიდან მარცხნივ]]></entry>
+	<entry key="interface_languages" topic="admin"><![CDATA[ინტერფეისის ენები]]></entry>
+	<entry key="is_0" topic="global"><![CDATA[გამორთ.]]></entry>
+	<entry key="is_1" topic="global"><![CDATA[ჩართ.]]></entry>
+	<entry key="is_abbr_long" topic="options"><![CDATA[აბრევიატურის სრული ფორმის ჩვენება]]></entry>
+	<entry key="is_dict_as_index" topic="options"><![CDATA[ამ ლექსიკონის მთავარ გვერდად დანიშვნა]]></entry>
+	<entry key="is_show_authors" topic="options"><![CDATA[რედაქტორების სიის ჩვენება]]></entry>
+	<entry key="is_show_date_modified" topic="options"><![CDATA[შეცვლის თარიღის ჩვენება]]></entry>
+	<entry key="is_show_full" topic="options"><![CDATA[განმარტებების სრული ტექსტის ჩვენება მოკლე ფრაგმენტის ნაცვლად]]></entry>
+	<entry key="is_specialchars" topic="options"><![CDATA[არსებული ტერმინის შემოწმებისას სპეციალური სიმბოლოების გათვალისწინება]]></entry>
+	<entry key="is_use_avatar" topic="options"><![CDATA[ავატარის გამოყენება]]></entry>
+	<entry key="kb" topic="global"><![CDATA[კბ]]></entry>
+	<entry key="keywords" topic="options"><![CDATA[საკვანძო სიტყვები]]></entry>
+	<entry key="lang" topic="global"><![CDATA[ინტერფეისის ენა]]></entry>
+	<entry key="lang_source" topic="options"><![CDATA[წყარო ენა]]></entry>
+	<entry key="languages" topic="addon_abbr"><![CDATA[ენების სახელწოდებები]]></entry>
+	<entry key="linguistics" topic="addon_abbr"><![CDATA[ლინგვისტიკა]]></entry>
+	<entry key="log_search" topic="addon_log-search"><![CDATA[საძიებო მოთხოვნების ჟურნალი]]></entry>
+	<entry key="log_search_found" topic="addon_log-search"><![CDATA[პოპულარული მოთხოვნები შედეგებით]]></entry>
+	<entry key="log_search_not_found" topic="addon_log-search"><![CDATA[პოპულარული მოთხოვნები შედეგების გარეშე]]></entry>
+	<entry key="log_search_recent" topic="addon_log-search"><![CDATA[ბოლო მოთხოვნები]]></entry>
+	<entry key="login" topic="global"><![CDATA[მომხმარებლის სახელი]]></entry>
+	<entry key="login_host" topic="options"><![CDATA[შესვლის ჰოსტი]]></entry>
+	<entry key="login_proto" topic="options"><![CDATA[შესვლის პროტოკოლი]]></entry>
+	<entry key="login_url" topic="options"><![CDATA[შესვლის გვერდის გზა]]></entry>
+	<entry key="mail_newpass" topic="mail"><![CDATA[<p>გამარჯობა, {USERNAME}</p> <p>თქვენ მოითხოვეთ ახალი პაროლის გაგზავნა თქვენი ანგარიშისთვის საიტზე {SITENAME}.</p> <p>ახალი პაროლის გამოსაყენებლად გადადით ქვემოთ მოცემულ ბმულზე: <br/> {U_ACTIVATE}</p>]]></entry>
+	<entry key="mail_newpass_subj" topic="mail"><![CDATA[ახალი პაროლის აქტივაცია]]></entry>
+	<entry key="mail_newuser" topic="mail"><![CDATA[<p>გამარჯობა, {USERNAME}.</p>
+<p>გთხოვთ, შეინახოთ ეს წერილი. თქვენი ანგარიშის მონაცემები:</p>
+<p>{LOGIN}: <b>{U_LOGIN}</b> <br />{PASSWORD}: <b>{U_PASSWORD}</b></p>
+<p>შესასვლელად გამოიყენეთ შემდეგი მისამართი: <br/>{LOGIN_URL}</p>
+<p>შეკითხვების შემთხვევაში მიმართეთ: {CONTACT_EMAIL}.</p>]]></entry>
+	<entry key="mail_newuser_subj" topic="mail"><![CDATA[კეთილი იყოს თქვენი მობრძანება საიტზე {SITENAME}]]></entry>
+	<entry key="maintenance_activity_days" topic="global"><![CDATA[%1 დ]]></entry>
+	<entry key="maintenance_activity_hours" topic="global"><![CDATA[%1 სთ]]></entry>
+	<entry key="maintenance_activity_minutes" topic="global"><![CDATA[%1 წთ]]></entry>
+	<entry key="maintenance_activity_months" topic="global"><![CDATA[%1 თვე]]></entry>
+	<entry key="maintenance_activity_years" topic="global"><![CDATA[%1 წ]]></entry>
+	<entry key="maintenance_session_current" topic="global"><![CDATA[მიმდინარე სესია]]></entry>
+	<entry key="maintenance_session_ip" topic="global"><![CDATA[IP მისამართი]]></entry>
+	<entry key="maintenance_session_last_activity" topic="global"><![CDATA[ბოლო აქტივობა]]></entry>
+	<entry key="maintenance_session_remove" topic="global"><![CDATA[სესიის დასრულება]]></entry>
+	<entry key="maintenance_session_remove_failed" topic="global"><![CDATA[სესიის წაშლა ვერ მოხერხდა.]]></entry>
+	<entry key="maintenance_session_time_left" topic="global"><![CDATA[დარჩენილი დრო]]></entry>
+	<entry key="maintenance_session_user_agent" topic="global"><![CDATA[User-Agent]]></entry>
+	<entry key="maintenance_sessions" topic="global"><![CDATA[აქტიური სესიები]]></entry>
+	<entry key="maintenance_sessions_new" topic="global"><![CDATA[სიახლე!]]></entry>
+	<entry key="mb" topic="global"><![CDATA[მბ]]></entry>
+	<entry key="message" topic="global"><![CDATA[შეტყობინება]]></entry>
+	<entry key="min_srch_length" topic="options"><![CDATA[საძიებო სტრიქონის მინიმალური სიგრძე]]></entry>
+	<entry key="month" topic="global"><![CDATA[თვე]]></entry>
+	<entry key="mrk_new" topic="global"><![CDATA[ახალი]]></entry>
+	<entry key="mrk_upd" topic="global"><![CDATA[განახლებული]]></entry>
+	<entry key="not_published" topic="options"><![CDATA[გამოუქვეყნებელი]]></entry>
+	<entry key="online" topic="global"><![CDATA[ონლაინ]]></entry>
+	<entry key="options" topic="options"><![CDATA[პარამეტრები]]></entry>
+	<entry key="order" topic="tht"><![CDATA[რიგი]]></entry>
+	<entry key="overwrite" topic="options"><![CDATA[არსებული მნიშვნელობების ახლით გადაწერა]]></entry>
+	<entry key="page" topic="global"><![CDATA[გვერდი]]></entry>
+	<entry key="page_fav" topic="global"><![CDATA[რჩეულებში დამატება]]></entry>
+	<entry key="page_fav_help" topic="global"><![CDATA[ამ ტერმინის სანიშნედ შესანახად დააჭირეთ Ctrl+D-ს (Mac-ზე Command+D) ან გამოიყენეთ ბრაუზერის მენიუ.]]></entry>
+	<entry key="page_fav_tooltip" topic="global"><![CDATA[ამ ტერმინის დამატება ბრაუზერის სანიშნეებში.]]></entry>
+	<entry key="page_limit" topic="options"><![CDATA[ტერმინების რაოდენობა გვერდზე]]></entry>
+	<entry key="page_link_dict" topic="global"><![CDATA[ბმული ლექსიკონზე]]></entry>
+	<entry key="page_link_term" topic="global"><![CDATA[ბმული ტერმინზე]]></entry>
+	<entry key="page_options" topic="global"><![CDATA[გვერდის პარამეტრები]]></entry>
+	<entry key="page_refresh" topic="actions"><![CDATA[გვერდის განახლება]]></entry>
+	<entry key="pass_confirm" topic="admin"><![CDATA[პაროლის დადასტურება]]></entry>
+	<entry key="pass_current" topic="admin"><![CDATA[მიმდინარე პაროლი]]></entry>
+	<entry key="pass_new" topic="admin"><![CDATA[ახალი პაროლი]]></entry>
+	<entry key="password" topic="global"><![CDATA[პაროლი]]></entry>
+	<entry key="password_hide" topic="admin"><![CDATA[პაროლის დამალვა]]></entry>
+	<entry key="password_show" topic="admin"><![CDATA[პაროლის ჩვენება]]></entry>
+	<entry key="path_cache" topic="options"><![CDATA[ქეშირებული SQL-მოთხოვნების გზა]]></entry>
+	<entry key="path_log" topic="options"><![CDATA[ჟურნალის ფაილების გზა]]></entry>
+	<entry key="period" topic="options"><![CDATA[პერიოდი]]></entry>
+	<entry key="permission_tvs" topic="options"><![CDATA[ენობრივი თარგმანების რედაქტირების უფლება]]></entry>
+	<entry key="phone" topic="global"><![CDATA[ტელეფონის ნომერი]]></entry>
+	<entry key="printversion" topic="global"><![CDATA[დასაბეჭდი ვერსია]]></entry>
+	<entry key="prompt_lnk" topic="html_editor"><![CDATA[შეიყვანეთ ბმული (საძიებო ტერმინი)]]></entry>
+	<entry key="prompt_txt" topic="html_editor"><![CDATA[შეიყვანეთ ტექსტი (ეს ტექსტი იქნება ბმული)]]></entry>
+	<entry key="prompt_url" topic="html_editor"><![CDATA[შეიყვანეთ URL (მაგალითად: http://glossword.biz/)]]></entry>
+	<entry key="quick_save" topic="actions"><![CDATA[სწრაფი შენახვა]]></entry>
+	<entry key="quick_save_error" topic="err"><![CDATA[ცვლილებების შენახვა ვერ მოხერხდა.]]></entry>
+	<entry key="quick_saved" topic="global"><![CDATA[შენახულია]]></entry>
+	<entry key="r_dict_averagehits" topic="tht"><![CDATA[ყველაზე პოპულარული ლექსიკონები]]></entry>
+	<entry key="r_dict_newest" topic="tht"><![CDATA[ბოლოს დამატებული ლექსიკონები]]></entry>
+	<entry key="r_dict_updated" topic="tht"><![CDATA[ბოლოს განახლებული ლექსიკონები]]></entry>
+	<entry key="r_term_newest" topic="tht"><![CDATA[ბოლოს დამატებული ტერმინები]]></entry>
+	<entry key="r_term_updated" topic="tht"><![CDATA[ბოლოს განახლებული ტერმინები]]></entry>
+	<entry key="reason_1" topic="err"><![CDATA[ბოლო თემა. უნდა არსებობდეს მინიმუმ ერთი თემა.]]></entry>
+	<entry key="reason_10" topic="err"><![CDATA[ფაილი `%1` ვერ მოიძებნა.]]></entry>
+	<entry key="reason_11" topic="err"><![CDATA[წაშლა შეუძლებელია]]></entry>
+	<entry key="reason_12" topic="err"><![CDATA[ასეთი თემა არ არსებობს]]></entry>
+	<entry key="reason_13" topic="err"><![CDATA[წვდომა აკრძალულია]]></entry>
+	<entry key="reason_14" topic="err"><![CDATA[ახალი პაროლები არ ემთხვევა. სცადეთ ხელახლა.]]></entry>
+	<entry key="reason_15" topic="err"><![CDATA[არჩეული მომხმარებლის სახელი უკვე არსებობს. სცადეთ სხვა.]]></entry>
+	<entry key="reason_16" topic="err"><![CDATA[ანგარიში გათიშულია ან აქტივაციას ელოდება.]]></entry>
+	<entry key="reason_17" topic="err"><![CDATA[წერილის გაგზავნა %1-ზე ვერ მოხერხდა.]]></entry>
+	<entry key="reason_18" topic="err"><![CDATA[ამ ელფოსტის მისამართის გამოყენება შეუძლებელია, რადგან ის უკვე არსებობს.]]></entry>
+	<entry key="reason_19" topic="err"><![CDATA[მითითებული პაროლი ძალიან გრძელია.]]></entry>
+	<entry key="reason_2" topic="err"><![CDATA[ამ თემაში არის სხვა ქვეთემები.]]></entry>
+	<entry key="reason_20" topic="err"><![CDATA[მომხმარებლის სახელი ან პაროლი არასწორია.]]></entry>
+	<entry key="reason_21" topic="err"><![CDATA[სამწუხაროდ, თქვენი ანგარიში ამჟამად არააქტიურია. დამატებითი ინფორმაციისთვის დაუკავშირდით საიტის ადმინისტრატორს.]]></entry>
+	<entry key="reason_22" topic="err"><![CDATA[შეიქმნა ახალი პაროლი. აქტივაციის გასაღები გაიგზავნა თქვენი ანგარიშის ელფოსტის მისამართზე.]]></entry>
+	<entry key="reason_23" topic="err"><![CDATA[აქტივაციის გასაღები არასწორია.]]></entry>
+	<entry key="reason_24" topic="err"><![CDATA[თქვენი ანგარიში გააქტიურებულია. მომხმარებლის სახელი და პაროლი გაიგზავნა რეგისტრაციისას მითითებულ ელფოსტაზე.]]></entry>
+	<entry key="reason_25" topic="err"><![CDATA[ტერმინი უკვე არსებობს]]></entry>
+	<entry key="reason_26" topic="err"><![CDATA[ტერმინი არ არსებობს.]]></entry>
+	<entry key="reason_27" topic="err"><![CDATA[მოქმედება არ შესრულდა: გვერდი მოძველებულია. განაახლეთ გვერდი და სცადეთ თავიდან.]]></entry>
+	<entry key="reason_3" topic="err"><![CDATA[ამ თემაში არის ლექსიკონები.]]></entry>
+	<entry key="reason_4" topic="err"><![CDATA[ლექსიკონები ვერ მოიძებნა.]]></entry>
+	<entry key="reason_5" topic="err"><![CDATA[დამთხვევები არ არის.]]></entry>
+	<entry key="reason_7" topic="err"><![CDATA[ლექსიკონები ვერ მოიძებნა.]]></entry>
+	<entry key="reason_8" topic="err"><![CDATA[ფუნქცია %1 არ არის დაინსტალირებული.]]></entry>
+	<entry key="reason_9" topic="err"><![CDATA[არასწორია]]></entry>
+	<entry key="recent" topic="tht"><![CDATA[ბოლოს დამატებული]]></entry>
+	<entry key="requests_total" topic="global"><![CDATA[სულ მოთხოვნა]]></entry>
+	<entry key="role_administrator" topic="global"><![CDATA[ადმინისტრატორი]]></entry>
+	<entry key="role_dict_editor" topic="global"><![CDATA[ლექსიკონის რედაქტორი]]></entry>
+	<entry key="role_editor" topic="global"><![CDATA[რედაქტორი]]></entry>
+	<entry key="role_moderator" topic="global"><![CDATA[მოდერატორი]]></entry>
+	<entry key="root_topic" topic="global"><![CDATA[ძირეული განშტოება]]></entry>
+	<entry key="science" topic="addon_abbr"><![CDATA[მეცნიერება]]></entry>
+	<entry key="sect_cache" topic="tdb"><![CDATA[ქეშის პარამეტრები]]></entry>
+	<entry key="sect_edit_dict" topic="tdb"><![CDATA[ლექსიკონის ელემენტების პარამეტრები]]></entry>
+	<entry key="sect_login" topic="tdb"><![CDATA[შესვლის პარამეტრები]]></entry>
+	<entry key="securenote" topic="admin"><![CDATA[მხოლოდ შიდა გამოყენებისთვის]]></entry>
+	<entry key="see" topic="global"><![CDATA[იხილეთ აგრეთვე]]></entry>
+	<entry key="select_format" topic="export"><![CDATA[აირჩიეთ მონაცემთა ფორმატი]]></entry>
+	<entry key="select_off" topic="global"><![CDATA[მონიშვნის მოხსნა]]></entry>
+	<entry key="select_on" topic="global"><![CDATA[ყველას მონიშვნა]]></entry>
+	<entry key="share_copy_link" topic="options"><![CDATA[დააკოპირეთ ამ ტერმინის ბმული:]]></entry>
+	<entry key="share_open_term" topic="options"><![CDATA[ტერმინის გასაზიარებლად გახსენით ის და აირჩიეთ გაზიარება.]]></entry>
+	<entry key="share_tooltip" topic="options"><![CDATA[გაზიარება ან ამ ტერმინის ბმულის კოპირება.]]></entry>
+	<entry key="site_desc" topic="options"><![CDATA[საიტის აღწერა]]></entry>
+	<entry key="site_name" topic="options"><![CDATA[საიტის სახელი]]></entry>
+	<entry key="sitemap_enable" topic="options"><![CDATA[XML საიტის რუკის ჩართვა]]></entry>
+	<entry key="sitemap_url_note" topic="options"><![CDATA[საიტის რუკის URL robots.txt-ისთვის (Sitemap: …) და საძიებო სისტემების ხელსაწყოებისთვის:]]></entry>
+	<entry key="size" topic="global"><![CDATA[ზომა]]></entry>
+	<entry key="speech" topic="addon_abbr"><![CDATA[მეტყველების ნაწილები]]></entry>
+	<entry key="sql_data" topic="export_sql"><![CDATA[მონაცემები]]></entry>
+	<entry key="sql_dict_descr" topic="export_sql"><![CDATA[ლექსიკონის აღწერის ჩართვა]]></entry>
+	<entry key="sql_dict_stats" topic="export_sql"><![CDATA[ლექსიკონის სტატისტიკის ჩართვა]]></entry>
+	<entry key="sql_droptable" topic="export_sql"><![CDATA[&quot;DROP TABLE&quot;-ის დამატება]]></entry>
+	<entry key="sql_keywords" topic="export_sql"><![CDATA[საძიებო სისტემის საკვანძო სიტყვების ჩართვა]]></entry>
+	<entry key="sql_s_and_d" topic="export_sql"><![CDATA[სტრუქტურა და მონაცემები]]></entry>
+	<entry key="sql_structure" topic="export_sql"><![CDATA[სტრუქტურა]]></entry>
+	<entry key="src" topic="global"><![CDATA[წყარო]]></entry>
+	<entry key="srch_-1" topic="global"><![CDATA[ძებნა ტერმინებსა და განმარტებებში]]></entry>
+	<entry key="srch_0" topic="global"><![CDATA[ძებნა მხოლოდ განმარტებებში]]></entry>
+	<entry key="srch_1" topic="global"><![CDATA[ძებნა მხოლოდ ტერმინებში]]></entry>
+	<entry key="srch_2" topic="global"><![CDATA[ნაპოვნია ლექსიკონებში]]></entry>
+	<entry key="srch_3" topic="global"><![CDATA[საძიებო მოთხოვნა]]></entry>
+	<entry key="srch_5" topic="global"><![CDATA[მოთხოვნა თვეში]]></entry>
+	<entry key="srch_6" topic="global"><![CDATA[ძებნის დრო]]></entry>
+	<entry key="srch_7" topic="options"><![CDATA[დაუმტკიცებელი ტერმინები]]></entry>
+	<entry key="srch_all" topic="global"><![CDATA[ყველა ლექსიკონი]]></entry>
+	<entry key="srch_dict" topic="options"><![CDATA[ძებნა ლექსიკონში]]></entry>
+	<entry key="srch_matches" topic="global"><![CDATA[ნაპოვნია]]></entry>
+	<entry key="srch_phrase" topic="global"><![CDATA[საძიებო ფრაზა]]></entry>
+	<entry key="srch_phrase_edit" topic="tdb"><![CDATA[რედაქტირებისთვის ტერმინის ძებნა]]></entry>
+	<entry key="srch_selectdict" topic="options"><![CDATA[აირჩიეთ ლექსიკონი]]></entry>
+	<entry key="srch_strict" topic="global"><![CDATA[მხოლოდ ამ ლექსიკონში]]></entry>
+	<entry key="srch_topic" topic="options"><![CDATA[ძებნა თემაში]]></entry>
+	<entry key="srch_tryall" topic="global"><![CDATA[სცადეთ <a href="%1">ძებნა ყველა ლექსიკონში</a>.]]></entry>
+	<entry key="srch_trydefn" topic="global"><![CDATA[სცადეთ <a href="%1">ძებნა განმარტებებში</a> ან <a href="%2">ყველა ლექსიკონში</a>.]]></entry>
+	<entry key="srch_tryterm" topic="global"><![CDATA[სცადეთ <a href="%1">ძებნა ტერმინებში</a>.]]></entry>
+	<entry key="stat_defn" topic="global"><![CDATA[ტერმინები]]></entry>
+	<entry key="stat_dict" topic="global"><![CDATA[ლექსიკონები]]></entry>
+	<entry key="status" topic="global"><![CDATA[სტატუსი]]></entry>
+	<entry key="status_approved" topic="global"><![CDATA[დამტკიცებული]]></entry>
+	<entry key="status_draft" topic="global"><![CDATA[მონახაზი]]></entry>
+	<entry key="status_in_review" topic="global"><![CDATA[შემოწმებაზე]]></entry>
+	<entry key="status_published" topic="global"><![CDATA[გამოქვეყნებული]]></entry>
+	<entry key="status_removed" topic="global"><![CDATA[წაშლილი]]></entry>
+	<entry key="str_on_page" topic="global"><![CDATA[შერჩეული ტერმინები]]></entry>
+	<entry key="str_page_of_page" topic="global"><![CDATA[გვერდი %1 / %2]]></entry>
+	<entry key="syn" topic="global"><![CDATA[სინონიმი]]></entry>
+	<entry key="sys" topic="options"><![CDATA[სისტემა]]></entry>
+	<entry key="sysname" topic="options"><![CDATA[მონაცემთა ბაზის ცხრილის სახელი]]></entry>
+	<entry key="task_list" topic="global"><![CDATA[ამოცანების სია]]></entry>
+	<entry key="term" topic="global"><![CDATA[ტერმინი]]></entry>
+	<entry key="term_add_definition" topic="options"><![CDATA[განმარტების დამატება]]></entry>
+	<entry key="term_add_row" topic="options"><![CDATA[სტრიქონის დამატება]]></entry>
+	<entry key="term_after_return_search" topic="options"><![CDATA[შენახვის შემდეგ დაბრუნდებით ძებნის ბოლო შედეგებზე.]]></entry>
+	<entry key="term_all_terms_in" topic="global"><![CDATA[ყველა ტერმინი ლექსიკონში]]></entry>
+	<entry key="term_antonyms_placeholder" topic="options"><![CDATA[ანტონიმები, მძიმით გამოყოფილი...]]></entry>
+	<entry key="term_button_delete" topic="options"><![CDATA[წაშლა]]></entry>
+	<entry key="term_button_save_changes" topic="options"><![CDATA[ცვლილებების შენახვა]]></entry>
+	<entry key="term_clear_selection" topic="global"><![CDATA[მონიშვნის მოხსნა]]></entry>
+	<entry key="term_edit_html" topic="options"><![CDATA[HTML-ის რედაქტირება]]></entry>
+	<entry key="term_enable_links" topic="options"><![CDATA[ბმულების ჩართვა]]></entry>
+	<entry key="term_html_preview" topic="options"><![CDATA[HTML-ის წინასწარი ხედი]]></entry>
+	<entry key="term_html_source" topic="options"><![CDATA[HTML კოდი]]></entry>
+	<entry key="term_move_to_dictionary" topic="global"><![CDATA[ლექსიკონში გადატანა…]]></entry>
+	<entry key="term_move_unavailable" topic="global"><![CDATA[სხვა ლექსიკონი არ არის ხელმისაწვდომი]]></entry>
+	<entry key="term_page_of" topic="global"><![CDATA[%1-%2 / %3]]></entry>
+	<entry key="term_preview_html" topic="options"><![CDATA[HTML-ის გადახედვა]]></entry>
+	<entry key="term_publish" topic="global"><![CDATA[გამოქვეყნება]]></entry>
+	<entry key="term_save_add_another" topic="options"><![CDATA[შენახვა და ახლის დამატება]]></entry>
+	<entry key="term_see_also_placeholder" topic="options"><![CDATA[ტერმინები, მძიმით გამოყოფილი...]]></entry>
+	<entry key="term_select_dictionary" topic="global"><![CDATA[ლექსიკონში ყველას მონიშვნა]]></entry>
+	<entry key="term_select_page" topic="global"><![CDATA[გვერდზე ყველას მონიშვნა]]></entry>
+	<entry key="term_selected" topic="global"><![CDATA[მონიშნულია]]></entry>
+	<entry key="term_source_placeholder" topic="options"><![CDATA[გამოცემა, სახელმძღვანელო ან URL...]]></entry>
+	<entry key="term_synonyms_placeholder" topic="options"><![CDATA[სინონიმები, მძიმით გამოყოფილი...]]></entry>
+	<entry key="term_transcription_placeholder" topic="options"><![CDATA[გამოთქმა, მაგ. /ˈɡlɒsəri/...]]></entry>
+	<entry key="term_unpublish" topic="global"><![CDATA[გამოქვეყნების გაუქმება]]></entry>
+	<entry key="term_usage_placeholder" topic="options"><![CDATA[თითო მაგალითი თითო ხაზზე...]]></entry>
+	<entry key="terms" topic="global"><![CDATA[ტერმინები]]></entry>
+	<entry key="termsamount" topic="global"><![CDATA[ტერმინების რაოდენობა]]></entry>
+	<entry key="termsnewamount" topic="global"><![CDATA[ახალი ტერმინები]]></entry>
+	<entry key="th_1" topic="tht"><![CDATA[სახელი]]></entry>
+	<entry key="th_3" topic="tht"><![CDATA[საშუალო მიმართვა]]></entry>
+	<entry key="th_4" topic="tht"><![CDATA[სულ მიმართვა]]></entry>
+	<entry key="th_5" topic="tht"><![CDATA[ბოლო ჩანაწერი]]></entry>
+	<entry key="theme_section_abbreviations" topic="global"><![CDATA[აბრევიატურები]]></entry>
+	<entry key="theme_section_crossrefs" topic="global"><![CDATA[ჯვარედინი მითითებები და ბმულები]]></entry>
+	<entry key="theme_section_keyboard" topic="global"><![CDATA[ვირტუალური კლავიატურა]]></entry>
+	<entry key="theme_section_layout" topic="global"><![CDATA[განლაგება და გვერდებად დაყოფა]]></entry>
+	<entry key="theme_section_navigation" topic="global"><![CDATA[ნავიგაცია]]></entry>
+	<entry key="theme_section_other" topic="global"><![CDATA[სხვა ცვლადები]]></entry>
+	<entry key="theme_section_transcription" topic="global"><![CDATA[ტრანსკრიფცია]]></entry>
+	<entry key="theme_section_translations" topic="global"><![CDATA[თარგმანები და განმარტებები]]></entry>
+	<entry key="till_time" topic="options"><![CDATA[თარიღამდე]]></entry>
+	<entry key="time_gmt" topic="global"><![CDATA[დრო მითითებულია GMT-ით]]></entry>
+	<entry key="time_new" topic="options"><![CDATA[რამდენი დღის განმავლობაში აღინიშნოს ლექსიკონი ახლად]]></entry>
+	<entry key="time_upd" topic="options"><![CDATA[რამდენი დღის განმავლობაში აღინიშნოს ლექსიკონი განახლებულად]]></entry>
+	<entry key="timeframe" topic="export"><![CDATA[დროის პერიოდი]]></entry>
+	<entry key="tip001" topic="tol"><![CDATA[მითითებულ პერიოდში დამატებული ან განახლებული მნიშვნელობების ექსპორტი.]]></entry>
+	<entry key="tip002" topic="tol"><![CDATA[თითოეული ტერმინი ახალ სტრიქონზე.]]></entry>
+	<entry key="tip004" topic="tol"><![CDATA[აირჩიეთ საქაღალდე, სადაც HTML-შაბლონებია შენახული.]]></entry>
+	<entry key="tip005" topic="tol"><![CDATA[აირჩიეთ ლექსიკონის ინტერფეისის ენა. მრავალენოვანი ლექსიკონებისთვის აირჩიეთ სისტემის ნაგულისხმევი ენა.]]></entry>
+	<entry key="tip006" topic="tol"><![CDATA[აირჩიეთ თემა კატალოგიდან.]]></entry>
+	<entry key="tip007" topic="tol"><![CDATA[შეიყვანეთ საკვანძო სიტყვები, გამოყავით მძიმით (,). გამოიყენება ლექსიკონის გვერდების META-ტეგისთვის.]]></entry>
+	<entry key="tip008" topic="tol"><![CDATA[შეიყვანეთ აღწერა ლექსიკონის სათაურის გვერდისთვის.]]></entry>
+	<entry key="tip009" topic="tol"><![CDATA[შეიყვანეთ ანონსის ტექსტი კატალოგისთვის.]]></entry>
+	<entry key="tip010" topic="tol"><![CDATA[მიუთითეთ ლექსიკონის სახელი.]]></entry>
+	<entry key="tip011" topic="tol"><![CDATA[მონიშნეთ XML-კოდის შესამოწმებლად.]]></entry>
+	<entry key="tip012" topic="tol"><![CDATA[არსებული ტერმინებისა და განმარტებების გადაწერა.]]></entry>
+	<entry key="tip013" topic="tol"><![CDATA[დამატებით შემოწმდეს ტერმინები სპეციალური სიმბოლოებით, როგორიცაა !, @, #, $ და ა.შ.]]></entry>
+	<entry key="tip014" topic="global"><![CDATA[%1 - განახლებულია ბოლო %2 დღის განმავლობაში.]]></entry>
+	<entry key="tip015" topic="tol"><![CDATA[%1 - ახალი ბოლო %2 დღის განმავლობაში.]]></entry>
+	<entry key="tip016" topic="tol"><![CDATA[ახალი ლექსიკონის შექმნა]]></entry>
+	<entry key="tip019" topic="tol"><![CDATA[ლექსიკონი &#8594; დამატება &#8594; შეავსეთ ფორმა, შემდეგ დააჭირეთ &quot;შენახვა&quot;-ს.]]></entry>
+	<entry key="tip020" topic="tol"><![CDATA[ლექსიკონი &#8594; დათვალიერება &#8594; აირჩიეთ ლექსიკონი თემიდან &#8594; ტერმინის დამატება &#8594; შეავსეთ ფორმა, შემდეგ დააჭირეთ &quot;შენახვა&quot;-ს.]]></entry>
+	<entry key="tip021" topic="tol"><![CDATA[ლექსიკონი &#8594; დათვალიერება &#8594; აირჩიეთ ლექსიკონი თემიდან &#8594; რედაქტირება &#8594; მონიშნეთ &quot;გამოქვეყნებული&quot;, შემდეგ დააჭირეთ &quot;შენახვა&quot;-ს.]]></entry>
+	<entry key="tip022" topic="tol"><![CDATA[მიმდინარე პაროლის შესაცვლელად უნდა დაადასტუროთ იგი.]]></entry>
+	<entry key="tip023" topic="tol"><![CDATA[ახალი პაროლის მითითება საჭიროა მხოლოდ მაშინ, თუ გსურთ მიმდინარის შეცვლა.]]></entry>
+	<entry key="tip024" topic="tol"><![CDATA[პაროლის დადასტურება საჭიროა მხოლოდ მაშინ, თუ ზემოთ შეცვალეთ იგი.]]></entry>
+	<entry key="tip025" topic="tol"><![CDATA[შეიყვანეთ სახელი, რომელიც გამოყენებული იქნება შესასვლელად. არალათინური სიმბოლოები დაშვებულია.]]></entry>
+	<entry key="tip026" topic="tol"><![CDATA[ჰარის სიმბოლოების შენარჩუნება; &amp;#009; შეინახება.]]></entry>
+	<entry key="tip027" topic="tol"><![CDATA[მმართველი მიმდევრობების სიმბოლოებად გარდაქმნა. \t გარდაიქმნება &amp;#009;-ად.]]></entry>
+	<entry key="tip028" topic="tol"><![CDATA[გვერდის სათაური]]></entry>
+	<entry key="tip029" topic="tol"><![CDATA[გვერდის მოკლე აღწერა. გამოიყენება ჩადგმული გვერდების სიაში.]]></entry>
+	<entry key="tip030" topic="tol"><![CDATA[გვერდის შიგთავსი. შესაძლო ცვლადებია:
+<ul class="noindent">
+<li><tt>{%block:page_descr%}</tt> - გვერდის მოკლე აღწერა;</li>
+<li><tt>{%subpages_cnt%}</tt> - ჩადგმული გვერდების რაოდენობა;</li>
+<li><tt>{%subpages_ul%}</tt> - ჩადგმული გვერდების სია, მხოლოდ სათაურები.</li>
+<li><tt>{%subpages_dl%}</tt> - ჩადგმული გვერდების სია მოკლე აღწერით;</li>
+</ul>]]></entry>
+	<entry key="tip031" topic="tol"><![CDATA[გვერდის იდენტიფიკატორი, გამოიყენება ჩართული <tt>mod_rewrite</tt>-ის დროს.]]></entry>
+	<entry key="tip032" topic="tol"><![CDATA[გვერდისთვის შესასრულებელი საკუთარი PHP-კოდი. მაგალითად:
+<ul class="noindent">
+<li><tt>print_r( $arV );</tt> - გვერდის ყველა პარამეტრის ჩვენება.</li>
+<li><tt>print_r( $sys );</tt> - სისტემის ყველა პარამეტრის ჩვენება.</li>
+<li><tt>$oTpl->addVal( 'v:custom_var', '123');</tt> - დაამატებს ტექსტს `123',
+თუ <tt>{%v:custom_var%}</tt> მოცემულია გვერდის შიგთავსში
+ან HTML-შაბლონებში.</li>
+</ul>]]></entry>
+	<entry key="tip_custom_page_handler" topic="addon_custom-pages"><![CDATA[გვერდის ჩაშენებული ქცევა. მხარდაჭერილი ბლოკების ჩასმა პირდაპირ გვერდის შიგთავსშიც შესაძლებელია: <tt>{%block:feedback%}</tt>, <tt>{%block:catalog%}</tt>, <tt>{%block:average_hits%}</tt>, <tt>{%block:dict_newest%}</tt>, <tt>{%block:dict_updated%}</tt>, <tt>{%block:search_last%}</tt>, <tt>{%block:user_top%}</tt>, <tt>{%block:term_updated%}</tt>.]]></entry>
+	<entry key="tip_is_multiple" topic="options"><![CDATA[თუ გამორთულია, შესვლისას მომხმარებლის ყველა სესია წაიშლება.]]></entry>
+	<entry key="title_search" topic="tht"><![CDATA[ტერმინების ძებნა]]></entry>
+	<entry key="today" topic="global"><![CDATA[დღეს]]></entry>
+	<entry key="topic" topic="global"><![CDATA[თემა]]></entry>
+	<entry key="topic_list" topic="global"><![CDATA[თემების სია]]></entry>
+	<entry key="topic_removed" topic="global"><![CDATA[თემა წაშლილია]]></entry>
+	<entry key="total" topic="global"><![CDATA[სულ]]></entry>
+	<entry key="tpl_cache_bytes" topic="admin"><![CDATA[კომპილირებული შაბლონების ქეში, ბაიტი]]></entry>
+	<entry key="tpl_export_format" topic="addon_visual-themes"><![CDATA[ფორმატი]]></entry>
+	<entry key="tpl_export_zip" topic="addon_visual-themes"><![CDATA[შაბლონის ფაილები (ZIP)]]></entry>
+	<entry key="tpl_export_zip_note" topic="addon_visual-themes"><![CDATA[შეიცავს არჩეული გვერდების შაბლონებს. გახსენით არქივი შაბლონის ფაილების საქაღალდეში:]]></entry>
+	<entry key="tpl_file_note" topic="addon_visual-themes"><![CDATA[ეს შაბლონი იტვირთება ფაილიდან. დაარედაქტირეთ ფაილი; წაშალეთ იგი, რომ კვლავ გამოიყენოთ მონაცემთა ბაზის ვერსია.]]></entry>
+	<entry key="tpl_list" topic="tdb"><![CDATA[შაბლონების სია]]></entry>
+	<entry key="tpl_path_error" topic="addon_visual-themes"><![CDATA[PHP ვერ კითხულობს შაბლონის ფაილების საქაღალდეს, ამიტომ გვერდის შაბლონები იტვირთება მონაცემთა ბაზიდან. შეამოწმეთ path_tpl_files პარამეტრი, საქაღალდის უფლებები და open_basedir:]]></entry>
+	<entry key="tpl_source_db" topic="addon_visual-themes"><![CDATA[მონაცემთა ბაზა]]></entry>
+	<entry key="tpl_source_file" topic="addon_visual-themes"><![CDATA[ფაილი]]></entry>
+	<entry key="tpl_tip_db" topic="addon_visual-themes"><![CDATA[შაბლონი იკითხება მონაცემთა ბაზიდან და რედაქტირდება ამ გვერდზე.]]></entry>
+	<entry key="tpl_tip_file" topic="addon_visual-themes"><![CDATA[გვერდის შაბლონი ასევე შეიძლება შეინახოს დისკზე ფაილად, მაგალითად: %1. ასეთი შაბლონები მონიშნულია როგორც [ფაილი]. აქ ისინი ნაჩვენებია მხოლოდ წასაკითხად და რედაქტირდება ფაილში. ფაილების მისაღებად გამოიყენეთ ექსპორტი ფორმატით „შაბლონის ფაილები (ZIP)“.]]></entry>
+	<entry key="tpl_tip_path" topic="addon_visual-themes"><![CDATA[ფაილების ვებ-ძირის გარეთ შესანახად მიუთითეთ საქაღალდე %1-ში, მაგალითად: %2]]></entry>
+	<entry key="trns" topic="global"><![CDATA[თარგმანი]]></entry>
+	<entry key="trsp" topic="global"><![CDATA[ტრანსკრიფცია]]></entry>
+	<entry key="tvs_import_done" topic="addon_tvs"><![CDATA[ფრაზები ფაილში: %1. შეცვლილი: %2. უცვლელი: %3.]]></entry>
+	<entry key="tvs_import_invalid" topic="addon_tvs"><![CDATA[ეს არ არის Glossword-ის თარგმანის სწორი ფაილი.]]></entry>
+	<entry key="tvs_import_skipped" topic="addon_tvs"><![CDATA[გამოტოვებულია, რადგან Glossword-ის ამ ვერსიაში ასეთი ფრაზები არ არის: %1.]]></entry>
+	<entry key="tvs_import_unknown_language" topic="addon_tvs"><![CDATA[ამ ფაილის ენა ინტერფეისის ენების სიაში არ არის. ჯერ დაამატეთ ენა.]]></entry>
+	<entry key="tvs_no_complete_source" topic="addon_tvs"><![CDATA[სრულად ნათარგმნი ენა არ არის]]></entry>
+	<entry key="tvs_no_match" topic="addon_tvs"><![CDATA[არცერთი ფრაზა არ ემთხვევა ძიებას.]]></entry>
+	<entry key="tvs_no_missing" topic="addon_tvs"><![CDATA[თარგმნის გარეშე ფრაზები არ არის.]]></entry>
+	<entry key="tvs_no_second_language" topic="addon_tvs"><![CDATA[მეორე აქტიური ენა არ არის.]]></entry>
+	<entry key="tvs_not_found" topic="addon_tvs"><![CDATA[ფრაზა არ არსებობს.]]></entry>
+	<entry key="tvs_nothing_to_save" topic="addon_tvs"><![CDATA[შესანახი არაფერია.]]></entry>
+	<entry key="tvs_phrase" topic="addon_tvs"><![CDATA[ფრაზა]]></entry>
+	<entry key="tvs_phrases" topic="addon_tvs"><![CDATA[სათარგმნი ფრაზები]]></entry>
+	<entry key="tvs_saved" topic="addon_tvs"><![CDATA[ფრაზა შენახულია.]]></entry>
+	<entry key="tvs_search" topic="addon_tvs"><![CDATA[ფრაზების ძიება]]></entry>
+	<entry key="tvs_source" topic="addon_tvs"><![CDATA[საწყისი ტექსტი]]></entry>
+	<entry key="tvs_too_long" topic="addon_tvs"><![CDATA[ფრაზის ტექსტი ძალიან გრძელია.]]></entry>
+	<entry key="tvs_topic" topic="addon_tvs"><![CDATA[თემა]]></entry>
+	<entry key="tvs_translation" topic="addon_tvs"><![CDATA[თარგმანი]]></entry>
+	<entry key="tvs_untranslated" topic="addon_tvs"><![CDATA[მხოლოდ თარგმნის გარეშე]]></entry>
+	<entry key="user" topic="global"><![CDATA[მომხმარებელი]]></entry>
+	<entry key="user_affiliation" topic="global"><![CDATA[ორგანიზაცია, განყოფილება / კათედრა]]></entry>
+	<entry key="user_dictionaries" topic="options"><![CDATA[მინიჭებული ლექსიკონები]]></entry>
+	<entry key="user_location" topic="global"><![CDATA[ქვეყანა, ქალაქი]]></entry>
+	<entry key="user_login_as" topic="options"><![CDATA[ამ მომხმარებლის სახელით შესვლა]]></entry>
+	<entry key="user_notice" topic="options"><![CDATA[რეგისტრაციის შეტყობინების გაგზავნა]]></entry>
+	<entry key="user_notice_no_email" topic="err"><![CDATA[შეიყვანეთ ელფოსტის მისამართი რეგისტრაციის შეტყობინების გასაგზავნად.]]></entry>
+	<entry key="user_profile" topic="tdb"><![CDATA[პროფილის ინფორმაცია]]></entry>
+	<entry key="user_reginfo" topic="tdb"><![CDATA[სარეგისტრაციო ინფორმაცია]]></entry>
+	<entry key="user_remove_account" topic="global"><![CDATA[ანგარიშის წაშლა]]></entry>
+	<entry key="user_remove_confirmation_required" topic="global"><![CDATA[ეს მოქმედება დადასტურებას მოითხოვს.]]></entry>
+	<entry key="user_remove_sessions" topic="global"><![CDATA[სესიების დასრულება]]></entry>
+	<entry key="user_sessions_removed" topic="global"><![CDATA[მომხმარებლის სესიები დასრულებულია.]]></entry>
+	<entry key="usg" topic="global"><![CDATA[ტერმინის გამოყენება]]></entry>
+	<entry key="validate" topic="options"><![CDATA[შემოწმება]]></entry>
+	<entry key="virtual_keyboard" topic="global"><![CDATA[ვირტუალური კლავიატურა]]></entry>
+	<entry key="visual_theme" topic="options"><![CDATA[ვიზუალური თემა]]></entry>
+	<entry key="visual_theme_deleted" topic="addon_visual-themes"><![CDATA[ვიზუალური თემა წაშლილია]]></entry>
+	<entry key="visual_theme_template_deleted" topic="addon_visual-themes"><![CDATA[შაბლონი წაშლილია]]></entry>
+	<entry key="vkbd_deleted" topic="global"><![CDATA[ვირტუალური კლავიატურა წაშლილია]]></entry>
+	<entry key="web_m_fb" topic="global"><![CDATA[დაგვიკავშირდით]]></entry>
+	<entry key="web_m_top10" topic="global"><![CDATA[10 საუკეთესო]]></entry>
+	<entry key="web_stat" topic="global"><![CDATA[სტატისტიკა]]></entry>
+	<entry key="week" topic="global"><![CDATA[კვირა]]></entry>
+	<entry key="xml_is_term_id" topic="options"><![CDATA[ტერმინის ID]]></entry>
+	<entry key="y_email" topic="global"><![CDATA[თქვენი ელფოსტა]]></entry>
+	<entry key="y_name" topic="global"><![CDATA[თქვენი სახელი]]></entry>
+	<entry key="yesterday" topic="global"><![CDATA[გუშინ]]></entry>
+</tvs>
+</glossword>

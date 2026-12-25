@@ -1107,6 +1107,7 @@ start_timer_full_path();
         ];
         /* Change default settings */
         require_once __DIR__ . '/../../inc/func.sql.inc.php';
+        require_once __DIR__ . '/../includes/tvs-migration.php';
         $default_theme = 'intelligence';
         $version_row = $is_return ? $this->oDb->get_where('settings', ['settings_key' => 'version'], 1) : false;
         // The empty version row is written only when the seed and settings transaction commits.
@@ -1117,8 +1118,16 @@ start_timer_full_path();
             $seed_sql,
             $default_theme
         ): bool {
-            if ($version === null && !$fn_run_install_sql($seed_sql)) {
-                return false;
+            if ($version === null) {
+                if (!$fn_run_install_sql($seed_sql)) {
+                    return false;
+                }
+                try {
+                    gw_install_tvs_import($this->oDb);
+                } catch (UnexpectedValueException $error) {
+                    error_log('Glossword installer: ' . $error->getMessage());
+                    return false;
+                }
             }
             if (!$this->oDb->update('users', [
                 'password'      => password_hash(
@@ -1180,6 +1189,17 @@ start_timer_full_path();
             'status'  => $settings_written,
         ];
 
+        /* The bundled translations are imported in the same transaction. */
+        $ar_items = array_map('basename', gw_install_tvs_files());
+        $ar_results[] = [
+            'tag'     => 'file',
+            'name'    => $this->oTkit->_(20010) . ': ' . $this->oTkit->_(20129),
+            'val_ini' => $settings_written,
+            'val_req' => true,
+            'point'   => '',
+            'descr'   => '(' . count($ar_items) . ') ' . implode(', ', $ar_items),
+            'status'  => $settings_written,
+        ];
 
         /* Import custom pages */
         $pages_imported = $settings_written && $this->import_custom_pages_file('xml/gw_custom_pages.xml');

@@ -167,7 +167,8 @@ if ($this->gw_this['vars']['post'] == '') {
 
         /* */
         if ($arPost['is_send_notice']) {
-            $this->oL->applyCustomPhrases('mail', $this->sys['locale_name'], 'join');
+            /* The message is written in the default language of the site */
+            $this->oL->setLocale($this->sys['locale_name']);
 
             /* Start new messenger */
             $oMail = new tkit_mail('mail_feedback');
@@ -204,6 +205,7 @@ if ($this->gw_this['vars']['post'] == '') {
                 $oMail->create_message($str_subject, $str_body),
                 $this->sys['is_debug_mail']
             );
+            $this->oL->setLocale($this->gw_this['vars']['locale_name']);
         }
 
         /* Assigned dictionaries */

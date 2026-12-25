@@ -156,7 +156,7 @@ foreach ($sessions as $session) {
             'w1' => 11,
             'remove' => $removal_handle($session['id_sess']),
         ]);
-        $this->str .= '<a href="' . htmlspecialchars($this->oSess->url($confirm_url), ENT_QUOTES, 'UTF-8') . '">'
+        $this->str .= '<a class="submitdel" href="' . htmlspecialchars($this->oSess->url($confirm_url), ENT_QUOTES, 'UTF-8') . '">'
             . $remove_label . '</a>';
     }
     $this->str .= '</td></tr>';

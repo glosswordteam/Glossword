@@ -279,7 +279,7 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Change interface language */
         if ($this->sys['is_profile_owner']) {
             $this->gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $arPost['user_settings']['locale_name']);
-            $this->gw_this['vars']['lang_enc'] = preg_replace("/^([a-z0-9])+-/", '', $this->gw_this['vars']['lang_enc']);
+            $this->gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $this->gw_this['vars']['lang_enc']);
             $this->gw_this['vars']['locale_name'] = $this->gw_this['vars'][GW_LANG_I] . '-' . $this->gw_this['vars']['lang_enc'];
             $this->oL->setLocale($this->gw_this['vars'][GW_LANG_I] . '-' . $this->gw_this['vars']['lang_enc']);
         }
@@ -328,7 +328,7 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Update interface language */
         if ($this->sys['is_profile_owner']) {
             $gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $arPost['user_settings']['locale_name']);
-            $gw_this['vars']['lang_enc'] = preg_replace("/^([a-z0-9])+-/", '', $arPost['user_settings']['locale_name']);
+            $gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $arPost['user_settings']['locale_name']);
 
             /* Save interface language, set cookie */
             gw_setcookie('gw_' . GW_LANG_I . $this->sys['token'], $gw_this['vars'][GW_LANG_I], $this->sys['time_now'] + $this->sys['time_sec_y'], $this->sys['server_dir'], '');
