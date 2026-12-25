@@ -271,12 +271,10 @@ try {
         $source = $read_version(true); // Serialize upgrade steps on the unique version row.
     }
     $progress = json_decode($read_setting($progress_key) ?? 'null', true);
-    $themes = [];
-    if (version_compare($source, '1.8.13', '<')) {
-        $themes = glob(__DIR__ . '/../xml/visual-themes_*.xml') ?: [];
-        if (!$themes) {
-            $fail($t->_(20103));
-        }
+    // Every update reimports all bundled themes, so a theme fix reaches existing sites.
+    $themes = $this->get_visual_theme_files();
+    if (!$themes) {
+        $fail($t->_(20103));
     }
     $theme_files = array_map('basename', $themes);
     // Steps are idempotent. Progress from another release is discarded and the update starts again.
@@ -2244,13 +2242,11 @@ try {
             );
         }
     };
-    $finalize_statuses_and_themes = function (bool $import_intelligence) use (
+    $finalize_statuses_and_themes = function () use (
         $query,
         $table,
         $quoted_table_name,
-        $convert_theme_templates,
-        $fail,
-        $t
+        $convert_theme_templates
     ): void {
         // Match the maintenance recount: scheduled terms do not count before their publication date.
         $now = $this->g('time_gmt');
@@ -2272,13 +2268,6 @@ try {
             );
         }
 
-        // Repairing an already-current installation preserves its existing theme.
-        if ($import_intelligence && !$this->import_visual_themes_file(__DIR__ . '/../xml/visual-themes_intelligence_2026-12[Dec]-15.xml')) {
-            $fail($t->_(20111));
-        }
-        if (!$this->refresh_gw_admin_search_theme(true)) {
-            $fail($t->_(20106));
-        }
         $convert_theme_templates($now);
         // 1.8.17: the XHTML Content-Type option was removed. Keys may be stored legacy-encoded.
         $query(
@@ -2434,7 +2423,7 @@ try {
                 gw_upgrade_tvs_schema($schema_query, $params['db_prefix']);
             }
             gw_upgrade_tvs_seed($query, $table);
-            $finalize_statuses_and_themes($source !== $target || !$has_intelligence($schema));
+            $finalize_statuses_and_themes();
             $apply_tvs_menu();
             $apply_languages_menu();
             if (!$tvs_menu_ready() || !$languages_menu_ready()) {
@@ -2535,8 +2524,7 @@ if ($show_form) {
         $content .= '<p>' . $this->oTkit->_(20008) . '</p>';
         $content .= '<p class="state-warning">' . $escape($t->_(20126)) . '</p>';
     }
-    if (!$complete && version_compare($source, '1.8.13', '<')
-        && ($progress === null || $progress['next'] <= count($themes))) {
+    if (!$complete && ($progress === null || $progress['next'] <= count($themes))) {
         $theme_titles = array_map(
             static fn ($filename) => '<strong>'
                 . htmlspecialchars(preg_replace('/^visual-themes_(.+?)_\d{4}-.*$/', '$1', basename($filename)), ENT_QUOTES, 'UTF-8')

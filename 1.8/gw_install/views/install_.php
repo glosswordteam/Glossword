@@ -1351,14 +1351,14 @@ start_timer_full_path();
         ];
 
         /* Import visual themes */
-        $theme_files = glob('xml/visual-themes_*.xml') ?: [];
+        $theme_files = $this->get_visual_theme_files();
         $is_return = $theme_files !== [];
         $ar_items = [];
         foreach ($theme_files as $filename) {
             if (!$this->import_visual_themes_file($filename)) {
                 $is_return = false;
             }
-            $ar_items[] = str_replace('xml/', '', $filename);
+            $ar_items[] = basename($filename);
         }
         $ar_results[] = [
             'tag'     => 'file',

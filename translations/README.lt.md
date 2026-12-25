@@ -65,11 +65,10 @@ trūkstamus pakeitimus:
    režimą. Norėdami atšaukti iš dalies atliktą atnaujinimą, atkurkite ir
    duomenų bazę, ir failus.
 
-Atnaujinant iš **1.8.9**–**1.8.12** versijų, vizualinės temos importuojamos iš
-naujo ir jų pakeitimai perrašomi. Atnaujinant iš **1.8.13**–**1.8.17** versijų,
-vedlys prideda kartu tiekiamą temą „Intelligence“ (`intelligence`), jei jos
-nėra, ir atnaujina `gw_admin` šablonus bei išteklius; kitos temos ir aktyvi
-tema nekeičiamos.
+Kiekvieno atnaujinimo metu vedlys iš naujo importuoja visas kartu tiekiamas
+vizualines temas ir perrašo jų nustatymus bei failus. Šiose temose atlikti
+pakeitimai bus prarasti. Prieš tęsdami išsaugokite pakeistų kartu tiekiamų
+temų kopijas. Jūsų sukurtos temos ir pasirinkta aktyvi tema išlieka.
 
 Diegimo vedlys neatnaujina senesnių nei 1.8.9 versijų. Jei toks atnaujinimas
 vis tiek reikalingas, sukurkite [issue](https://github.com/glosswordteam/Glossword/issues).

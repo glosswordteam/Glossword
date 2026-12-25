@@ -79,11 +79,10 @@ changes, so existing installations can update straight to 1.8.18:
    been created again, then disable web server maintenance mode. To roll
    back a partially applied upgrade, restore both the database and files.
 
-Updating from **1.8.9**–**1.8.12** reimports the visual themes and overwrites
-custom changes to them. Updating from **1.8.13**–**1.8.17** adds the bundled
-Intelligence theme (`intelligence`) if it is missing and refreshes the bundled
-`gw_admin` templates and assets; other themes and the active theme stay
-unchanged.
+Every update reimports all bundled visual themes and overwrites their settings
+and files. Custom changes to bundled themes are lost. Save copies of any
+customized bundled themes before continuing. User-created themes and the
+selected active theme stay.
 
 Versions older than 1.8.9 cannot be updated with the setup wizard. If you still
 need that update, open an [issue](https://github.com/glosswordteam/Glossword/issues).

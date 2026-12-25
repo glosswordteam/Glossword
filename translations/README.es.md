@@ -70,11 +70,11 @@ directamente a 1.8.18:
    servidor web. Para revertir una actualización aplicada parcialmente,
    restaura tanto la base de datos como los archivos.
 
-Al actualizar desde las versiones **1.8.9**–**1.8.12**, los temas visuales se
-importan de nuevo y se sobrescriben sus personalizaciones. Al actualizar desde
-las versiones **1.8.13**–**1.8.17**, el asistente añade el tema incluido
-Intelligence (`intelligence`) si falta y actualiza las plantillas y los
-recursos de `gw_admin`; los demás temas y el tema activo no cambian.
+Cada actualización vuelve a importar todos los temas visuales incluidos y
+sobrescribe sus ajustes y archivos. Los cambios personalizados en los temas
+incluidos se perderán. Guarda copias de los temas incluidos modificados antes
+de continuar. Los temas creados por el usuario y el tema activo seleccionado
+se conservan.
 
 El asistente de instalación no actualiza versiones anteriores a 1.8.9.
 Si aun así necesitas esa actualización, abre un [issue](https://github.com/glosswordteam/Glossword/issues).

@@ -22,11 +22,12 @@ then bump the release version to `1.8.<NN>` in the same commit.
    version badge, the "Latest release" and "Download source" links, the
    install step 1 download link, the update-wizard paragraph (supported
    sources are "from 1.8.9 through 1.8.<NN-1>", and the action is "Update
-   from 1.8.9 to 1.8.<NN>"), the Intelligence theme paragraph (same previous
-   release as the upper bound), and the release-notes link. Write source
-   versions as a range, not as a list of every release. Use a static Shields
-   badge for the branch release. Do not use the GitHub latest-release badge:
-   it can show another branch.
+   from 1.8.9 to 1.8.<NN>"), the visual-theme overwrite paragraph (all bundled
+   themes are reimported on every update; do not limit it to a version range or
+   an individual theme), and the release-notes link. Write source versions as a
+   range, not as a list of every release. Use a static Shields badge for the
+   branch release. Do not use the GitHub latest-release badge: it can show
+   another branch.
 
 Do not change:
 

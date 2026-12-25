@@ -197,6 +197,18 @@ Dictionary field numeric keys are a stable import/export format. Do not renumber
 - Do not edit generated PHP in `1.8/gw_install/temp/`. Edit the source template.
 - Admin JavaScript lives in `1.8/gw_temp/t/gw_admin/scripts.js` and is embedded
   in `1.8/gw_install/xml/visual-themes_gw_admin_2012-09[Sep]-30.xml`. Change both.
+- The bundled visual themes are `1.8/gw_install/xml/visual-themes_*.xml`. Keep
+  their settings and binary files in sync with `1.8/gw_temp/t/<theme>/`.
+
+## Visual themes on installation and update
+
+- The installer imports every bundled visual theme from
+  `1.8/gw_install/xml/visual-themes_*.xml`.
+- The updater always reimports and overwrites every bundled visual theme for
+  every supported source version. Do not make theme import conditional on the
+  source version or on whether a theme already exists.
+- The update form must warn before themes are overwritten (installer phrase
+  `20083`) for every supported source version.
 
 ## Leave alone unless the task says otherwise
 
