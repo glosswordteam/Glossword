@@ -60,6 +60,9 @@ $ar_tables = [
     'virtual_keyboard',
     'auth_restore',
     'import_sessions',
+    'tvs',
+    'pid_meta',
+    'pid',
     'languages',
 ];
 /* Read database configuration file */

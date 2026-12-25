@@ -145,7 +145,7 @@ try {
                 && is_string($password) && $password !== '' && strlen($password) <= 4096) {
                 require_once __DIR__ . '/../../inc/func.sql.inc.php';
                 require_once __DIR__ . '/../../lib/class.session-1.9.php';
-                // The user editor stores escaped names; the installer writes them as entered.
+                // Older installers could store the login as entered, without the legacy encoding.
                 $stored_login = strtr($login, gw_db_legacy_chars());
                 $user = $query(
                     $account_query . ' AND login IN (?, ?) ORDER BY (login = ?) DESC, id_user LIMIT 1',
@@ -195,6 +195,7 @@ try {
     // Signing in and confirming migration are separate steps.
     $post = $post && !$auth_attempt;
     require_once __DIR__ . '/../includes/user-schema-migration.php';
+    require_once __DIR__ . '/../includes/tvs-migration.php';
 
     // DDL commits implicitly. Convert on a separate connection so the settings lock is kept.
     $ensure_innodb = static function ($ddl, $name, $prefixed = false) use ($db, $table, $fail, $t) {
@@ -377,7 +378,7 @@ try {
                 . '`is_active` tinyint(1) unsigned NOT NULL DEFAULT 1,'
                 . '`is_default` tinyint(1) unsigned NOT NULL DEFAULT 0,'
                 . 'PRIMARY KEY (`id_lang`),'
-                . 'UNIQUE KEY `uq_' . $db->dbprefix('languages_locale_code') . '` (`locale_code`)'
+                . 'UNIQUE KEY `uq_languages_locale_code` (`locale_code`)'
                 . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4',
                 false,
                 false
@@ -497,12 +498,12 @@ try {
         if ($type === '' || str_contains($type, 'char') || str_contains($type, 'text')) {
             return false;
         }
-        $fk_name = 'fk_' . $db->dbprefix('abbr_phrase_language');
         return (bool) $run_query(
             $connection,
-            'SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()'
-            . ' AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?',
-            [$db->dbprefix('abbr_phrase'), $fk_name, 'FOREIGN KEY']
+            'SELECT 1 FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE()'
+            . ' AND TABLE_NAME = ? AND COLUMN_NAME = ? AND REFERENCED_TABLE_SCHEMA = DATABASE()'
+            . ' AND REFERENCED_TABLE_NAME = ? AND REFERENCED_COLUMN_NAME = ? LIMIT 1',
+            [$db->dbprefix('abbr_phrase'), 'id_lang', $db->dbprefix('languages'), 'id_lang']
         )->row_array();
     };
     $apply_abbr_phrase_lang_schema = static function ($connection) use (
@@ -518,6 +519,9 @@ try {
         $t
     ): void {
         if ($abbr_phrase_lang_ready($connection)) {
+            if (!$column_exists($connection, $table('languages'), 'is_default')) {
+                $apply_languages_schema($connection);
+            }
             return;
         }
         $apply_languages_schema($connection);
@@ -566,31 +570,21 @@ try {
                 false
             );
         }
-        $index_name = 'idx_' . $db->dbprefix('abbr_phrase_lang');
-        $fk_name = 'fk_' . $db->dbprefix('abbr_phrase_language');
+        // Index names are table-local; the foreign key name must also fit with a legacy 46-character prefix.
         $has_index = (bool) $run_query(
             $connection,
             'SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()'
-            . ' AND TABLE_NAME = ? AND INDEX_NAME = ?',
-            [$db->dbprefix('abbr_phrase'), $index_name]
+            . ' AND TABLE_NAME = ? AND COLUMN_NAME = ? AND SEQ_IN_INDEX = 1 LIMIT 1',
+            [$db->dbprefix('abbr_phrase'), 'id_lang']
         )->row_array();
-        $has_fk = (bool) $run_query(
+        $fk_name = 'fk_' . str_replace('`', '``', $db->dbprefix('abbr_lang'));
+        $run_query(
             $connection,
-            'SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()'
-            . ' AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?',
-            [$db->dbprefix('abbr_phrase'), $fk_name, 'FOREIGN KEY']
-        )->row_array();
-        $alter = [];
-        if (!$has_index) {
-            $alter[] = 'ADD KEY `' . $index_name . '` (`id_lang`)';
-        }
-        if (!$has_fk) {
-            $alter[] = 'ADD CONSTRAINT `' . $fk_name . '` FOREIGN KEY (`id_lang`) REFERENCES '
-                . $table('languages') . ' (`id_lang`)';
-        }
-        if ($alter !== []) {
-            $run_query($connection, 'ALTER TABLE ' . $abbr_phrase . ' ' . implode(', ', $alter), false, false);
-        }
+            'ALTER TABLE ' . $abbr_phrase . ($has_index ? ' ' : ' ADD KEY `idx_abbr_phrase_lang` (`id_lang`), ')
+            . 'ADD CONSTRAINT `' . $fk_name . '` FOREIGN KEY (`id_lang`) REFERENCES ' . $table('languages') . ' (`id_lang`)',
+            false,
+            false
+        );
         if (!$abbr_phrase_lang_ready($connection)) {
             $fail($t->_(20117));
         }
@@ -867,6 +861,15 @@ try {
     $has_orphan_abbr = static fn ($connection): bool => (bool) $run_query($connection,
         'SELECT `id_abbr` FROM ' . $table('abbr') . ' WHERE ' . $orphan_abbr . ' LIMIT 1'
     )->row_array();
+    $dict_table_name_ready = static function ($connection) use ($db, $run_query): bool {
+        $row = $run_query(
+            $connection,
+            'SELECT CHARACTER_MAXIMUM_LENGTH AS max_length FROM information_schema.COLUMNS'
+            . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            [$db->dbprefix('dict'), 'tablename']
+        )->row_array();
+        return (int) ($row['max_length'] ?? 0) >= 64;
+    };
     $basic_schema_ready = static function ($connection) use (
         $table,
         $column_exists,
@@ -879,13 +882,15 @@ try {
         $run_query,
         $languages_schema_ready,
         $abbr_phrase_lang_ready,
-        $abbr_phrase_text_ready
+        $abbr_phrase_text_ready,
+        $dict_table_name_ready
     ): bool {
         if ($password_column($connection) < 255 || !$has_abbr_flag_column($connection)
             || !$has_captcha_token_column($connection) || !$pages_schema_ready($connection)
             || !$column_exists($connection, $table('virtual_keyboard'), 'is_index_page')
-            || !$languages_schema_ready($connection) || !$abbr_phrase_lang_ready($connection)
-            || !$abbr_phrase_text_ready($connection)) {
+            || !$languages_schema_ready($connection) || !$column_exists($connection, $table('languages'), 'is_default')
+            || !$abbr_phrase_lang_ready($connection) || !$abbr_phrase_text_ready($connection)
+            || !$dict_table_name_ready($connection)) {
             return false;
         }
         foreach ($counter_columns as [$name, $column]) {
@@ -908,6 +913,8 @@ try {
         $apply_vkbd_schema,
         $apply_abbr_phrase_lang_schema,
         $apply_abbr_phrase_text_schema,
+        $dict_table_name_ready,
+        $run_query,
         $fail,
         $t
     ) {
@@ -931,6 +938,53 @@ try {
         $apply_vkbd_schema($connection);
         $apply_abbr_phrase_lang_schema($connection);
         $apply_abbr_phrase_text_schema($connection);
+        if (!$dict_table_name_ready($connection)) {
+            $run_query(
+                $connection,
+                'ALTER TABLE ' . $table('dict') . " MODIFY COLUMN `tablename` varchar(64) NOT NULL DEFAULT ''",
+                false,
+                false
+            );
+        }
+    };
+    $tvs_schema_ready = static function ($connection) use ($db, $run_query): bool {
+        $row = $run_query(
+            $connection,
+            'SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()'
+            . " AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME IN (?, ?, ?)",
+            array_map([$db, 'dbprefix'], ['pid', 'pid_meta', 'tvs'])
+        )->row_array();
+        return (int) $row['n'] === 3;
+    };
+    $languages_menu_ready = static function () use ($query, $table): bool {
+        $row = $query(
+            'SELECT COUNT(DISTINCT a.aname_sys) AS n FROM ' . $table('component') . ' AS c'
+            . ' JOIN ' . $table('component_map') . ' AS m ON m.id_component = c.id_component'
+            . ' JOIN ' . $table('component_actions') . ' AS a ON a.id_action = m.id_action'
+            . " WHERE c.id_component_name = 'languages' AND a.aname_sys IN ('browse', 'add', 'edit', 'remove')"
+        )->row_array();
+        return (int) $row['n'] === 4;
+    };
+    $apply_languages_menu = static function () use ($query, $table): void {
+        $component = $table('component');
+        $map = $table('component_map');
+        $query(
+            'INSERT INTO ' . $component . ' (id_component_name, is_active, int_sort, vv1, vv2, vv3, cname)'
+            . " SELECT 'languages', 1, 116, 1, 8, 18, 'interface_languages'"
+            . " WHERE NOT EXISTS (SELECT 1 FROM " . $component . " WHERE id_component_name = 'languages')",
+            false,
+            false
+        );
+        $query(
+            'INSERT INTO ' . $map . ' (id_component, id_action, is_active_map, is_in_menu, int_sort, req_permission_map)'
+            . " SELECT c.id_component, a.id_action, 1, a.aname_sys IN ('browse', 'add'),"
+            . " CASE a.aname_sys WHEN 'browse' THEN 10 WHEN 'add' THEN 20 WHEN 'edit' THEN 30 ELSE 40 END, ':is-tvs:'"
+            . ' FROM ' . $component . ' AS c CROSS JOIN ' . $table('component_actions') . ' AS a'
+            . ' LEFT JOIN ' . $map . ' AS m ON m.id_component = c.id_component AND m.id_action = a.id_action'
+            . " WHERE c.id_component_name = 'languages' AND a.aname_sys IN ('browse', 'add', 'edit', 'remove') AND m.id IS NULL",
+            false,
+            false
+        );
     };
     $tvs_menu_ready = static function () use ($query, $table): bool {
         $row = $query(
@@ -2142,7 +2196,8 @@ try {
     };
     $marked_complete = $source === $target && $read_setting($completion_key) === $target;
     $complete = $marked_complete && $status_ready && $basic_schema_ready($schema)
-        && $has_intelligence($schema) && !$has_orphan_abbr($schema) && $tvs_menu_ready()
+        && $has_intelligence($schema) && !$has_orphan_abbr($schema)
+        && $tvs_schema_ready($schema) && $tvs_menu_ready() && $languages_menu_ready()
         && $parts_of_speech_ready()
         && $abbreviation_translations_ready()
         && $user_schema_ready() && $admin_tvs_ready() && gw_guest_credentials_disabled($query, $table);
@@ -2375,9 +2430,14 @@ try {
             foreach (['dict', 'theme', 'theme_settings', 'abbr'] as $name) {
                 $ensure_innodb($schema, $name);
             }
+            if (!$tvs_schema_ready($schema)) {
+                gw_upgrade_tvs_schema($schema_query, $params['db_prefix']);
+            }
+            gw_upgrade_tvs_seed($query, $table);
             $finalize_statuses_and_themes($source !== $target || !$has_intelligence($schema));
             $apply_tvs_menu();
-            if (!$tvs_menu_ready()) {
+            $apply_languages_menu();
+            if (!$tvs_menu_ready() || !$languages_menu_ready()) {
                 $fail($t->_(20117));
             }
             $apply_parts_of_speech();

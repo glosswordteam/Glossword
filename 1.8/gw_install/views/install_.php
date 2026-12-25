@@ -15,6 +15,7 @@ if (!defined('IN_GW')) {
     die();
 }
 
+header('Cache-Control: no-store');
 $this->oHtml->append_html_title($this->oTkit->_(20002));
 
 $this->set_steps(7);
@@ -23,6 +24,11 @@ $this->set_steps(7);
 $file_config = '../db_config.php';
 /* Maximum password length in bytes: password_hash() with bcrypt uses only the first 72 bytes */
 $int_password_max_length = 72;
+$int_admin_name_max_length = 64;
+/* Match the login length accepted by the application's sign-in form. */
+$int_admin_login_max_length = 32;
+/* The longest built-in table suffix (custom_az_profiles) uses 18 of MySQL's 64 identifier characters. */
+$int_prefix_max_length = 46;
 
 /**
  * Get the full path of a file for messages.
@@ -94,6 +100,27 @@ $fn_run_install_sql = function (array $statements): bool {
     return $statements !== [];
 };
 
+/** Run data writes atomically, after all required CREATE TABLE statements have finished. */
+$fn_install_transaction = function (callable $write): bool {
+    if (!$this->oDb->query('START TRANSACTION', false, false)) {
+        return false;
+    }
+
+    $committed = false;
+    try {
+        $committed = $write() && $this->oDb->query('COMMIT', false, false);
+        return $committed;
+    } finally {
+        if (!$committed) {
+            $this->oDb->query('ROLLBACK', false, false);
+        }
+    }
+};
+
+/** Match a table prefix, which may be empty. */
+$fn_valid_prefix = static fn ($value): bool => is_string($value)
+    && strlen($value) <= $int_prefix_max_length && preg_match('/\A[a-z0-9_]*\z/i', $value) === 1;
+
 /**
  * Build the "You cannot continue" note with the Back button and, optionally, the Reload button.
  *
@@ -143,7 +170,7 @@ $fn_decode_install_state = static function ($encoded_state): ?array {
  *
  * @return array|null
  */
-$fn_validate_install_state = static function ($state): ?array {
+$fn_validate_install_state = static function ($state) use ($fn_valid_prefix): ?array {
     if (!is_array($state) || !isset($state['db_settings']) || !is_array($state['db_settings'])) {
         return null;
     }
@@ -167,7 +194,7 @@ $fn_validate_install_state = static function ($state): ?array {
 
     if ($db_settings['db_type'] !== 'mysqli'
         || !in_array($db_settings['use_db'], ['new', 'existent'], true)
-        || preg_match('/^[a-z0-9_]{0,46}$/i', $db_settings['db_prefix']) !== 1
+        || !$fn_valid_prefix($db_settings['db_prefix'])
         || $db_settings['db_host'] === ''
         || $db_settings['db_user'] === '') {
         return null;
@@ -359,7 +386,7 @@ switch ($this->gv['step']) {
 </label>
 
 <label for="arp-db-prefix-"><em>' . $this->oTkit->_(20037) . '</em>
-	<input id="arp-db-prefix-" type="text" class="inp w25" name="arp[db_prefix]" value="' . $this->gv['arp']['db_prefix'] . '" />
+	<input id="arp-db-prefix-" type="text" class="inp w25" name="arp[db_prefix]" maxlength="' . $int_prefix_max_length . '" value="' . $this->gv['arp']['db_prefix'] . '" />
 	<em class="tip">' . $this->oTkit->_(20038) . '</em>
 </label>
 
@@ -424,9 +451,10 @@ function INSTALL_select_db_name(id)
                 unset($this->ar_broken['db_name_new']);
             }
         }
-        /* Not required */
-        if (isset($this->ar_broken['db_prefix'])) {
+        if ($fn_valid_prefix($this->gv['arp']['db_prefix'] ?? null)) {
             unset($this->ar_broken['db_prefix']);
+        } else {
+            $this->ar_broken['db_prefix'] = true;
         }
         /* Fields are incorrect */
         if (!empty($this->ar_broken)) {
@@ -435,8 +463,8 @@ function INSTALL_select_db_name(id)
             $this->page_body();
             return;
         }
-        /* Check database connection */
-        $db_name = $this->gv['arp']['db_name_existent'] ? $this->gv['arp']['db_name_existent'] : $this->gv['arp']['db_name_new'];
+        /* A new database must not be selected until it has been created. */
+        $db_name = $this->gv['arp']['use_db'] === 'new' ? null : $this->gv['arp']['db_name_existent'];
         $db_conn = $this->_db_connect(
             $this->gv['arp']['db_host'],
             $this->gv['arp']['db_user'],
@@ -838,7 +866,7 @@ function INSTALL_select_db_name(id)
             '
 <fieldset><legend>' . $this->oTkit->_(20068) . '</legend>
 <label for="arp-admin-name-"' . $ar_class_incorrect['admin_name'] . '><em>' . $this->oTkit->_(20055) . '&#160;<strong class="state-warning">*</strong></em>
-	<input id="arp-admin-name-" type="text" class="inp w50" name="arp[admin_name]" value="' . $this->gv['arp']['admin_name'] . '" />
+	<input id="arp-admin-name-" type="text" class="inp w50" name="arp[admin_name]" maxlength="' . $int_admin_name_max_length . '" value="' . $this->gv['arp']['admin_name'] . '" />
 </label>
 
 <label for="arp-admin-email-"><em>' . $this->oTkit->_(20056) . '</em>
@@ -846,7 +874,7 @@ function INSTALL_select_db_name(id)
 </label>
 
 <label for="arp-admin-login-"' . $ar_class_incorrect['admin_login'] . '><em>' . $this->oTkit->_(20057) . '&#160;<strong class="state-warning">*</strong></em>
-	<input id="arp-admin-login-" type="text" class="inp w50" name="arp[admin_login]" value="' . $this->gv['arp']['admin_login'] . '" />
+	<input id="arp-admin-login-" type="text" class="inp w50" name="arp[admin_login]" maxlength="' . $int_admin_login_max_length . '" value="' . $this->gv['arp']['admin_login'] . '" />
 </label>
 
 <label for="arp-admin-pass-"' . $ar_class_incorrect['admin_pass'] . '><em>' . $this->oTkit->_(20058) . '&#160;<strong class="state-warning">*</strong></em>
@@ -898,7 +926,6 @@ start_timer_full_path();
         break;
     case 5:
         /* Validate */
-        $is_error_db_name_existent = $is_error_db_name_new = 0;
         foreach ($this->gv['arp'] as $k => $v) {
             if ($v == '') {
                 $this->ar_broken[$k] = true;
@@ -910,6 +937,14 @@ start_timer_full_path();
         }
         if (isset($this->ar_broken['server_dir'])) {
             unset($this->ar_broken['server_dir']);
+        }
+        $admin_name = $this->gv['arp']['admin_name'] ?? null;
+        if (!is_string($admin_name) || preg_match('/\A.{1,' . $int_admin_name_max_length . '}\z/su', $admin_name) !== 1) {
+            $this->ar_broken['admin_name'] = true;
+        }
+        $admin_login = $this->gv['arp']['admin_login'] ?? null;
+        if (!is_string($admin_login) || preg_match('/\A.{1,' . $int_admin_login_max_length . '}\z/su', $admin_login) !== 1) {
+            $this->ar_broken['admin_login'] = true;
         }
         if (strlen((string)$this->gv['arp']['admin_pass']) > $int_password_max_length) {
             $this->ar_broken['admin_pass'] = true;
@@ -1002,51 +1037,63 @@ start_timer_full_path();
         /* Connect to database */
         /* Set Database class */
         $this->oDb = $this->_init_db($db_settings);
-        $resume_import = false;
-        if (($install_progress['step'] ?? null) === 5 && $install_progress['state'] === $install_state) {
-            $version_row = $this->oDb->get_where('settings', ['settings_key' => 'version'], 1);
-            $version = $version_row ? ($version_row->row_array()['settings_val'] ?? null) : null;
-            $resume_import = is_string($version) && trim($version) === '';
-        }
-        $schema_sql = $fn_install_sql('sql/install-structure.sql', $db_settings['db_prefix']);
+        $schema_sql = array_values($fn_install_sql('sql/install-structure.sql', $db_settings['db_prefix']));
         $seed_sql = $fn_install_sql('sql/install-data.sql', $db_settings['db_prefix'], true);
-        $example_sql = isset($db_settings['is_preinstall'])
-            ? $fn_install_sql('sql/install-example.sql', $db_settings['db_prefix'])
-            : [];
-        $ar_sql_tables = [];
-        foreach (array_merge($schema_sql, $example_sql) as $sql) {
+        $schema_tables = [];
+        foreach ($schema_sql as $sql) {
             if (preg_match('/\ACREATE TABLE `([a-z0-9_]+)`/i', $sql, $matches)) {
-                $ar_sql_tables[] = $matches[1];
+                $schema_tables[] = $matches[1];
             }
         }
-        if (!$ar_sql_tables || !$schema_sql || !$seed_sql || (isset($db_settings['is_preinstall']) && !$example_sql)) {
+        if (!$schema_tables || count($schema_tables) !== count($schema_sql) || !$seed_sql) {
             $this->oTpl->addVal('v:text_inside', $fn_html_cannot_continue(false));
             break;
         }
+        $ar_sql_tables = $schema_tables;
+        if (isset($db_settings['is_preinstall'])) {
+            $ar_sql_tables[] = $db_settings['db_prefix'] . 'dict_example';
+        }
+
+        // Only resume tables this session created in this database, not tables that were already present.
+        $destination = [$db_settings['db_host'], $db_settings['db_name'], $db_settings['db_prefix']];
+        $created_tables = ($install_progress['step'] ?? null) === 5 && ($install_progress['destination'] ?? null) === $destination
+            ? $install_progress['created_tables']
+            : [];
+        $created_count = count($created_tables);
+        $placeholders = implode(', ', array_fill(0, count($ar_sql_tables), '?'));
+        $existing = $this->oDb->query(
+            'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()'
+            . ' AND TABLE_NAME IN (' . $placeholders . ') ORDER BY TABLE_NAME',
+            $ar_sql_tables
+        );
+        if (!$existing) {
+            $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20097), false));
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
+            break;
+        }
+        $existing_tables = array_column($existing->result_array(), 'TABLE_NAME');
+        $conflicts = array_diff($existing_tables, $created_tables);
+        if ($conflicts) {
+            $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost(
+                $this->oTkit->_(20127, gw_htmlspecialchars_ltgt(implode(', ', $conflicts))),
+                false
+            ));
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+            break;
+        }
+        if ($created_tables !== array_slice($schema_tables, 0, $created_count) || array_diff($created_tables, $existing_tables)) {
+            $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20097), false));
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
+            break;
+        }
+        $_SESSION['gw_install_progress'] = ['step' => 5, 'destination' => $destination, 'created_tables' => $created_tables];
         $is_return = true;
-        if (!$resume_import) {
-            // Check all destination names before DDL. Plain CREATE TABLE also refuses a concurrent collision.
-            $placeholders = implode(', ', array_fill(0, count($ar_sql_tables), '?'));
-            $existing = $this->oDb->query(
-                'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()'
-                . ' AND TABLE_NAME IN (' . $placeholders . ') ORDER BY TABLE_NAME',
-                $ar_sql_tables
-            );
-            if (!$existing) {
-                $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20097), false));
-                $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
+        for ($i = $created_count, $count = count($schema_sql); $i < $count; $i++) {
+            if (!$fn_run_install_sql([$schema_sql[$i]])) {
+                $is_return = false;
                 break;
             }
-            $conflicts = array_column($existing->result_array(), 'TABLE_NAME');
-            if ($conflicts) {
-                $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost(
-                    $this->oTkit->_(20127, gw_htmlspecialchars_ltgt(implode(', ', $conflicts))),
-                    false
-                ));
-                $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
-                break;
-            }
-            $is_return = $fn_run_install_sql($schema_sql) && $fn_run_install_sql($seed_sql);
+            $_SESSION['gw_install_progress']['created_tables'][] = $schema_tables[$i];
         }
         /* Step results */
         $ar_results[] = [
@@ -1061,14 +1108,25 @@ start_timer_full_path();
         /* Change default settings */
         require_once __DIR__ . '/../../inc/func.sql.inc.php';
         $default_theme = 'intelligence';
-        $settings_written = $resume_import || ($is_return && $this->oDb->update(
-            'users',
-            [
+        $version_row = $is_return ? $this->oDb->get_where('settings', ['settings_key' => 'version'], 1) : false;
+        // The empty version row is written only when the seed and settings transaction commits.
+        $version = $version_row ? ($version_row->row_array()['settings_val'] ?? null) : null;
+        $settings_written = $version_row && ($version === null || trim($version) === '') && $fn_install_transaction(function () use (
+            $version,
+            $fn_run_install_sql,
+            $seed_sql,
+            $default_theme
+        ): bool {
+            if ($version === null && !$fn_run_install_sql($seed_sql)) {
+                return false;
+            }
+            if (!$this->oDb->update('users', [
                 'password'      => password_hash(
                     (string)$this->gv['arp']['admin_pass'],
                     PASSWORD_DEFAULT
                 ),
-                'login'         => $this->gv['arp']['admin_login'],
+                // Store the legacy login format; the database driver handles SQL escaping separately.
+                'login'         => strtr($this->gv['arp']['admin_login'], gw_db_legacy_chars()),
                 'is_active'     => 1,
                 'date_reg'      => $this->g(
                     'time_gmt'
@@ -1093,12 +1151,10 @@ start_timer_full_path();
                     'visualtheme'   => $default_theme,
                     'dictionaries'  => [],
                 ]),
-            ],
-            ['id_user' => '2']
-        ));
-        /* Change system settings. The installed version is recorded only when
-           setup is complete, like the updater does. */
-        if (!$resume_import && $settings_written) {
+            ], ['id_user' => '2'])) {
+                return false;
+            }
+            /* The installed version is recorded only when setup is complete. */
             foreach ([
                 'y\_name' => $this->gv['arp']['admin_name'],
                 'y\_email' => $this->gv['arp']['admin_email'],
@@ -1109,11 +1165,11 @@ start_timer_full_path();
                 'site\_desc' => $this->g('site_desc'),
             ] as $key => $value) {
                 if (!$this->oDb->update('settings', ['settings_val' => $value], ['settings_key' => $key])) {
-                    $settings_written = false;
-                    break;
+                    return false;
                 }
             }
-        }
+            return true;
+        });
         $ar_results[] = [
             'tag'     => 'db',
             'name'    => $this->oTkit->_(20015),
@@ -1124,10 +1180,6 @@ start_timer_full_path();
             'status'  => $settings_written,
         ];
 
-        // Resume an import or file-write failure without rerunning DDL against the new tables.
-        if ($settings_written) {
-            $_SESSION['gw_install_progress'] = ['step' => 5, 'state' => $install_state];
-        }
 
         /* Import custom pages */
         $pages_imported = $settings_written && $this->import_custom_pages_file('xml/gw_custom_pages.xml');
@@ -1182,9 +1234,10 @@ start_timer_full_path();
         ]);
         $this->oTpl->tmp['d']['if:sequence'] = true;
         if (!$is_config_written) {
-            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue($settings_written));
+            $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
             break;
         }
+        unset($install_state['admin_pass']);
         $_SESSION['gw_install_progress'] = [
             'step' => 6,
             'state' => $install_state,
@@ -1247,10 +1300,26 @@ start_timer_full_path();
         /* Import sample data */
         if (isset($this->gv['arp']['db_settings']['is_preinstall'])) {
             if (empty($install_progress['sample_imported'])) {
-                $example_sql = $fn_install_sql('sql/install-example.sql', $this->gv['arp']['db_settings']['db_prefix']);
-                if (!$fn_run_install_sql($example_sql)) {
+                $prefix = $install_progress['state']['db_settings']['db_prefix'];
+                $example_sql = $fn_install_sql('sql/install-example.sql', $prefix);
+                $example_table = $prefix . 'dict_example';
+                $create = array_shift($example_sql);
+                $ready = is_string($create) && str_starts_with($create, 'CREATE TABLE `' . $example_table . '`')
+                    && $example_sql !== [];
+                if ($ready && empty($install_progress['sample_created'])) {
+                    $ready = $fn_run_install_sql([$create]);
+                    if ($ready) {
+                        $_SESSION['gw_install_progress']['sample_created'] = true;
+                    }
+                }
+                // The dictionary row is part of the same transaction as the example terms and index.
+                $sample_row = $ready ? $this->oDb->get_where('dict', ['id' => 1], 1) : false;
+                $sample_table = $sample_row ? ($sample_row->row_array()['tablename'] ?? null) : null;
+                $sample_imported = $sample_row && ($sample_table === $example_table || ($sample_table === null
+                    && $fn_install_transaction(static fn (): bool => $fn_run_install_sql($example_sql))));
+                if (!$sample_imported) {
                     $this->oTpl->addVal('v:text_inside', $this->oHtml->get_note_afterpost($this->oTkit->_(20097), false));
-                    $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(false));
+                    $this->oTpl->addVal('v:text_after', $fn_html_cannot_continue(true));
                     break;
                 }
                 $_SESSION['gw_install_progress']['sample_imported'] = true;
@@ -1442,10 +1511,6 @@ start_timer_full_path();
 <label>
 <em>' . $this->oTkit->_(20057) . '</em>
 <strong>' . htmlspecialchars((string)$this->gv['arp']['admin_login'], ENT_QUOTES, 'UTF-8') . '</strong>
-</label>
-<label>
-<em>' . $this->oTkit->_(20058) . '</em>
-<strong>' . htmlspecialchars((string)$this->gv['arp']['admin_pass'], ENT_QUOTES, 'UTF-8') . '</strong>
 </label>
 <label>
 <em>' . $this->oTkit->_(20068) . '</em>

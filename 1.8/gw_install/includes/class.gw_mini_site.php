@@ -399,7 +399,7 @@ class gw_mini_site
      * @param string $host
      * @param string $user
      * @param string $password
-     * @param string $database
+     * @param string|null $database Null connects without selecting a database.
      *
      * @return mysqli|false
      */

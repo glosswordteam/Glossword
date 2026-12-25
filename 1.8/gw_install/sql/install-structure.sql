@@ -13,8 +13,39 @@ CREATE TABLE `{prefix}languages` (
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `is_default` tinyint(1) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id_lang`),
-  UNIQUE KEY `uq_{prefix}languages_locale_code` (`locale_code`)
+  UNIQUE KEY `uq_languages_locale_code` (`locale_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+CREATE TABLE `{prefix}pid` (
+  `id_pid` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `phrase_key` varchar(255) NOT NULL,
+  `cdate` datetime NOT NULL,
+  `mdate` datetime NOT NULL,
+  PRIMARY KEY (`id_pid`),
+  UNIQUE KEY `uq_pid_phrase_key` (`phrase_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `{prefix}pid_meta` (
+  `id_meta` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `id_pid` int(10) unsigned NOT NULL,
+  `meta_type` varchar(32) NOT NULL,
+  `meta_value` text NOT NULL,
+  PRIMARY KEY (`id_meta`),
+  KEY `idx_pid_meta_phrase_type` (`id_pid`, `meta_type`),
+  CONSTRAINT `fk_{prefix}pid_meta_phrase` FOREIGN KEY (`id_pid`) REFERENCES `{prefix}pid` (`id_pid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `{prefix}tvs` (
+  `id_lang` int(10) unsigned NOT NULL,
+  `id_pid` int(10) unsigned NOT NULL,
+  `tv_value` text NOT NULL,
+  PRIMARY KEY (`id_lang`, `id_pid`),
+  KEY `idx_tv_pid` (`id_pid`),
+  CONSTRAINT `fk_{prefix}tv_language` FOREIGN KEY (`id_lang`) REFERENCES `{prefix}languages` (`id_lang`),
+  CONSTRAINT `fk_{prefix}tv_phrase` FOREIGN KEY (`id_pid`) REFERENCES `{prefix}pid` (`id_pid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -40,8 +71,8 @@ CREATE TABLE `{prefix}abbr_phrase` (
   `abbr_short` tinytext NOT NULL,
   `abbr_long` tinytext NOT NULL,
   PRIMARY KEY (`id_abbr_phrase`),
-  KEY `idx_{prefix}abbr_phrase_lang` (`id_lang`),
-  CONSTRAINT `fk_{prefix}abbr_phrase_language` FOREIGN KEY (`id_lang`) REFERENCES `{prefix}languages` (`id_lang`)
+  KEY `idx_abbr_phrase_lang` (`id_lang`),
+  CONSTRAINT `fk_{prefix}abbr_lang` FOREIGN KEY (`id_lang`) REFERENCES `{prefix}languages` (`id_lang`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -172,7 +203,7 @@ CREATE TABLE `{prefix}dict` (
   `int_terms` mediumint(8) unsigned NOT NULL DEFAULT '0',
   `int_terms_total` int(10) unsigned NOT NULL DEFAULT '0',
   `int_bytes` int(10) unsigned NOT NULL DEFAULT '0',
-  `tablename` varchar(32) NOT NULL DEFAULT '',
+  `tablename` varchar(64) NOT NULL DEFAULT '',
   `visualtheme` varchar(64) NOT NULL DEFAULT '0',
   `title` varbinary(255) NOT NULL DEFAULT '',
   `dict_uri` varbinary(255) NOT NULL DEFAULT '',
@@ -577,11 +608,3 @@ CREATE TABLE `{prefix}status_history` (
   KEY `status` (`id_status`,`date_changed`),
   KEY `user` (`id_user`,`date_changed`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
-INSERT INTO `{prefix}statuses` (`id_status`, `status_code`, `is_public`, `is_system`, `int_sort`, `color`) VALUES
-(0, 'draft', 0, 1, 10, '#6c757d'),
-(2, 'in_review', 0, 1, 20, '#ffc107'),
-(4, 'approved', 0, 1, 30, '#17a2b8'),
-(1, 'published', 1, 1, 40, '#28a745'),
-(3, 'removed', 0, 1, 90, '#dc3545');

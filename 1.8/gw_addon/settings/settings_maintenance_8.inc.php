@@ -71,7 +71,14 @@ function gw_export_sqltable($tablename)
     $dirname = 'sql_backup_' . date("Y-mM-d");
     $filename = $sys['path_export'] . '/' . $dirname . '/backup_' . $tablename . '_' . md5($tablename . time() . uniqid()) . '.sql';
     $is_users = $tablename === gw_get_tbl_name('users');
-    $strQ = ($is_users ? "SET NAMES 'utf8mb4';" : "SET NAMES 'utf8';") . CRLF;
+    $translation_columns = match ($tablename) {
+        gw_get_tbl_name('languages') => ['locale_code', 'lang_name', 'lang_native', 'region', 'direction'],
+        gw_get_tbl_name('pid') => ['phrase_key'],
+        gw_get_tbl_name('pid_meta') => ['meta_type', 'meta_value'],
+        gw_get_tbl_name('tvs') => ['tv_value'],
+        default => [],
+    };
+    $strQ = ($is_users || $translation_columns !== [] ? "SET NAMES 'utf8mb4';" : "SET NAMES 'utf8';") . CRLF;
     if ($tablename === gw_get_tbl_name('statuses')) {
         /* Preserve id_status = 0 (draft) on AUTO_INCREMENT restore. */
         $strQ .= 'SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, \',NO_AUTO_VALUE_ON_ZERO\');' . CRLF;
@@ -88,8 +95,11 @@ function gw_export_sqltable($tablename)
     $sql = 'SELECT SQL_BIG_RESULT ' . $fields . ' FROM `' . $tablename . '` AS src';
     $arSql = $oDb->sqlExec($sql);
     /* */
-    $plain_columns = $is_users ? ['user_perm', 'user_settings'] : [];
     foreach ($arSql as $arK => $arV) {
+        $plain_columns = $is_users ? ['user_perm', 'user_settings'] : array_values(array_filter(
+            $translation_columns,
+            static fn (string $column): bool => $arV[$column] !== null
+        ));
         foreach ($arV as $kV => $vV) {
             if (
                 !in_array($kV, $plain_columns, true)
@@ -125,6 +135,10 @@ function gw_backup()
 
             /* See also class.uninstall.php */
             $arTables = [
+                'languages',
+                'pid',
+                'pid_meta',
+                'tvs',
                 'abbr',
                 'abbr_phrase',
                 'component',
@@ -149,7 +163,6 @@ function gw_backup()
                 'custom_az_profiles',
                 'virtual_keyboard',
                 'auth_restore',
-                'languages',
             ];
             foreach ($arTables as $k => $tablename) {
                 /* Add table prefix */
