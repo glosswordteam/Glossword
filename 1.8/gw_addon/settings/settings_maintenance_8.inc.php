@@ -83,6 +83,8 @@ function gw_export_sqltable($tablename)
         /* Preserve id_status = 0 (draft) on AUTO_INCREMENT restore. */
         $strQ .= 'SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, \',NO_AUTO_VALUE_ON_ZERO\');' . CRLF;
     }
+    /* Allow restoring a table over the active schema with foreign keys. */
+    $strQ .= 'SET FOREIGN_KEY_CHECKS=0;' . CRLF;
     $strQ .= 'DROP TABLE IF EXISTS `' . $tablename . '`;' . CRLF;
 
     $sql = 'SHOW CREATE TABLE `' . $tablename . '`';
@@ -112,6 +114,7 @@ function gw_export_sqltable($tablename)
         }
         $strQ .= gw_sql_insert($arV, $tablename, 0, plain_columns: $plain_columns) . ';';
     }
+    $strQ .= CRLF . 'SET FOREIGN_KEY_CHECKS=1;' . CRLF;
     $oFunc->file_put_contents($sys['path_export'] . '/' . $dirname . '/index.html', '-', 'w');
     $isWrite = $oFunc->file_put_contents($filename, $strQ, 'w');
     return ($isWrite ? '<span class="xt"><span class="gray">' . $filename . '</span><br />' . $oFunc->number_format(strlen($strQ), 0, $oL->languagelist(4)) . ' ' . $oL->m('bytes') : $oL->m('error')) . '</span>';

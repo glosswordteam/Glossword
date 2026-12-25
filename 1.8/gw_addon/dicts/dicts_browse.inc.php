@@ -36,6 +36,7 @@ foreach ($arSql as $ar_dict_item) {
 
 /* The list of languages */
 $languagelist =& $this->gw_this['vars']['ar_languages'];
+$all_languages = $this->oL->languagelist();
 
 /* The map of topics */
 $ar =& $this->gw_this['ar_topics_list'];
@@ -176,7 +177,14 @@ foreach ($arDictMap as $tp => $arTopicDicts) {
             );
             $this->str .= '</td>';
             /* Interface language */
-            $this->str .= '<td class="xq" style="width:15%;text-align:center"><span class="gray">' . ($arV['lang'] ? $languagelist[$arV['lang']] : $languagelist[$this->sys['locale_name']]) . "</span></td>";
+            $lang_code = (string) ($arV['lang'] ?? '');
+            if ($lang_code !== '' && $lang_code !== '0') {
+                $lang_name = $languagelist[$lang_code] ?? $all_languages[$lang_code] ?? $lang_code;
+            } else {
+                $default_lang = $this->sys['locale_name'];
+                $lang_name = $languagelist[$default_lang] ?? $all_languages[$default_lang] ?? $default_lang;
+            }
+            $this->str .= '<td class="xq" style="width:15%;text-align:center"><span class="gray">' . gw_htmlspecialchars_ltgt($lang_name) . "</span></td>";
 
             /* 1.8.7: Turn on/off */
             $href_onoff = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&tid=' . $arV['id'] . '&id=' . $arV['id'] . '&w1=' . $this->gw_this['vars']['w1'] . '&' . gw_csrf_url_param();

@@ -92,10 +92,55 @@ class gw_addon_dicts_admin extends gw_addon
     }
 
     /**
+     * Build dictionary language choices, keeping the stored language selectable.
+     *
+     * @param string $current_lang Language currently stored in the dictionary.
+     *
+     * @return array<int|string,string>
+     */
+    private function _get_dict_language_options($current_lang = '')
+    {
+        $options = [0 => $this->oL->m('1270')];
+        $sql_dict_languages = $this->oSqlQ->getQ('get-complete-languages');
+        if ($sql_dict_languages !== '') {
+            $options += gw_admin_language_options(
+                $this->oDb->sqlExec($sql_dict_languages),
+                $this->oL->getLocale()
+            );
+        }
+        $current_lang = (string) $current_lang;
+        if ($current_lang !== '' && $current_lang !== '0' && !array_key_exists($current_lang, $options)) {
+            $name = $current_lang;
+            foreach ((array) $this->oDb->sqlExec($this->oSqlQ->getQ('get-languages')) as $language) {
+                if ((string) ($language['locale_code'] ?? '') === $current_lang) {
+                    $name = gw_admin_language_label($language, $this->oL->getLocale());
+                    break;
+                }
+            }
+            $options[$current_lang] = $name;
+        }
+
+        return $options;
+    }
+
+    /**
+     * Check a posted dictionary language against the available choices.
+     *
+     * @param mixed  $lang
+     * @param string $current_lang Language currently stored in the dictionary.
+     *
+     * @return bool
+     */
+    private function _is_valid_dict_language($lang, $current_lang = '')
+    {
+        return is_string($lang) && array_key_exists($lang, $this->_get_dict_language_options($current_lang));
+    }
+
+    /**
      * HTML-form for a profile
      */
     /** Render dictionary settings with consistent field widths, excluding legacy contact fields. */
-    public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
+    public function get_form_dict($vars, $runtime = 0, $ar_broken = [], $ar_req = [], $current_lang = '')
     {
         global $topic_mode, $arFields, $gw_this;
         $topic_mode = 'form';
@@ -149,16 +194,8 @@ class gw_addon_dicts_admin extends gw_addon
         /* Tree of topics */
         $arTopics = gw_create_tree_topics();
 
-        /* Default language: only active languages with a complete translation,
-           named in the interface locale */
-        $ar_dict_languages = [0 => $this->oL->m('1270')];
-        $sql_dict_languages = $this->oSqlQ->getQ('get-complete-languages');
-        if ($sql_dict_languages !== '') {
-            $ar_dict_languages += gw_admin_language_options(
-                $this->oDb->sqlExec($sql_dict_languages),
-                $this->oL->getLocale()
-            );
-        }
+        /* Default language: complete active languages and the stored one. */
+        $ar_dict_languages = $this->_get_dict_language_options($current_lang);
 
         /* */
         $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $oForm->get_header_quick_save());
@@ -201,7 +238,7 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '<tbody><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('default_lang') . ':' . $ar_req_msg['lang'] . '</td>' .
-                '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPost[lang]', $vars['lang'], '0', $ar_dict_languages) . '</td>' .
+                '<td class="' . $v_class_2 . '">' . $ar_broken_msg['lang'] . $oForm->field('select', 'arPost[lang]', $vars['lang'], '0', $ar_dict_languages) . '</td>' .
                 '</tr>';
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('visual_theme') . ':' . $ar_req_msg['visualtheme'] . '</td>' .
@@ -294,7 +331,7 @@ class gw_addon_dicts_admin extends gw_addon
             $str_form .= '<thead><tr><td style="width:' . $v_td1_width . '"></td><td></td></tr></thead><tbody>';
             $str_form .= '<tr>' .
                 '<td class="td1">' . $this->oL->m('default_lang') . ':' . $ar_req_msg['lang'] . '</td>' .
-                '<td class="td2">' . $oForm->field('select', 'arPost[lang]', $vars['lang'], 0, $ar_dict_languages)
+                '<td class="td2">' . $ar_broken_msg['lang'] . $oForm->field('select', 'arPost[lang]', $vars['lang'], 0, $ar_dict_languages)
                 . gw_admin_languages_edit_button($this->oSess->is('is-tvs')) . '</td>' .
                 '</tr>';
 

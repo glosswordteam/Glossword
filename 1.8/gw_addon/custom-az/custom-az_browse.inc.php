@@ -33,7 +33,9 @@ $this->str .= '</li></ul>';
 $this->str .= '</td>';
 $this->str .= '<td style="padding-left:1em;vertical-align:top">';
 
-if ($tid > 0) {
+if (empty($this->ar_profiles)) {
+    $this->str .= $this->_get_nav();
+} elseif ($tid > 0) {
     /* Display actions */
     $this->str .= $this->_get_nav();
 

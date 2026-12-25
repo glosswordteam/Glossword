@@ -102,7 +102,7 @@ if ($this->gw_this['vars']['post'] == '') {
     $gw_this['vars']['tid'] = $arDictParam['id_topic']; /* global */
     $arDictParam['date_created'] += $this->oSess->user_get_time_seconds();
     $arDictParam['date_modified'] += $this->oSess->user_get_time_seconds();
-    $this->str .= $this->get_form_dict($arDictParam, 0, 0, $ar_req_fields);
+    $this->str .= $this->get_form_dict($arDictParam, 0, 0, $ar_req_fields, (string) ($arDictParam['lang'] ?? ''));
 } else {
     /* */
     $arPost =& $this->gw_this['vars']['arPost'];
@@ -135,6 +135,9 @@ if ($this->gw_this['vars']['post'] == '') {
 
 
     $arBroken = validatePostWalk($arPost, $ar_req_fields);
+    if (!isset($arBroken['lang']) && !$this->_is_valid_dict_language($arPost['lang'] ?? '', $arDictParam['lang'] ?? '')) {
+        $arBroken['lang'] = true;
+    }
     if (isset($arPost['date_modifS'])) /* Fix date */ {
         $arPost['date_createdS'] = str_replace(":", "", $arPost['date_createdS']);
         if (!preg_match("/[0-9]{6}/", $arPost['date_createdS'])) {
@@ -202,7 +205,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPost['date_modified'] = $this->sys['time_now_gmt_unix'];
         $arPost['ar_filter_stopwords'] = $arDictParam['ar_filter_stopwords'];
         $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
-        $this->str .= $this->get_form_dict($arPost, 1, $arBroken, $ar_req_fields);
+        $this->str .= $this->get_form_dict($arPost, 1, $arBroken, $ar_req_fields, (string) ($arDictParam['lang'] ?? ''));
     }
     if (!$isPostError) /* Final update */ {
         $arQ = [];

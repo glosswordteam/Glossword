@@ -36,7 +36,7 @@ if ($this->gw_this['vars']['post'] == '') {
     $vars['is_active'] = 1;
     $vars['min_srch_length'] = 1;
 
-    $this->str .= $this->get_form_dict($vars, 0, 0, $ar_req_fields);
+    $this->str .= $this->get_form_dict($vars, 0, 0, $ar_req_fields, '');
     $arHelpMap = [
         'dict_name'    => 'tip010',
         #				'announce'    => 'tip009',
@@ -59,13 +59,16 @@ if ($this->gw_this['vars']['post'] == '') {
     $arPost = &$this->gw_this['vars']['arPost'];
 
     $arBroken = validatePostWalk($arPost, $ar_req_fields);
+    if (!isset($arBroken['lang']) && !$this->_is_valid_dict_language($arPost['lang'] ?? '', '')) {
+        $arBroken['lang'] = true;
+    }
     $arPost['is_active'] = isset($arPost['is_active']) ? $arPost['is_active'] : 0;
     $isPostError = 1;
     if (sizeof($arBroken) == 0) {
         $isPostError = 0;
     } else {
         $this->gw_this['vars']['tid'] = &$arPost['id_topic'];
-        $this->str .= $this->get_form_dict($arPost, 1, $arBroken, $ar_req_fields);
+        $this->str .= $this->get_form_dict($arPost, 1, $arBroken, $ar_req_fields, '');
     }
     if (!$isPostError) {
 #$this->sys['isDebugQ'] = 1;

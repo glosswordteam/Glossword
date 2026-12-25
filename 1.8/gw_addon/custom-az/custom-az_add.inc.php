@@ -53,7 +53,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $ar_insert = $ar_post;
 
         /* Legacy-compatible manual ID generation */
-        $ar_insert['id_profile'] = (int)$this->oDb->NextId($table_name, 'id_profile');
+        $ar_insert['id_profile'] = $this->get_new_profile_id();
 
         $ar_query[] = gw_sql_insert($ar_insert, $table_name);
 

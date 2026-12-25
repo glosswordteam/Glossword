@@ -46,8 +46,12 @@ class gw_addon_custom_az_admin extends gw_addon
         }
         $ar_sql = $this->oDb->sqlRun($sql, $this->component);
 
-        if (!is_array($ar_sql) || empty($ar_sql)) {
+        if (!is_array($ar_sql)) {
             $this->oDb->haltmsg('Query storage error');
+            return;
+        }
+        if ($ar_sql === []) {
+            $this->ar_profiles_browse[] = $this->oL->m('custom_az_empty');
             return;
         }
         foreach ($ar_sql as $ar_v) {
@@ -64,6 +68,16 @@ class gw_addon_custom_az_admin extends gw_addon
 
             $this->ar_profiles[$ar_v['id_profile']] = $ar_v['profile_name'];
         }
+    }
+
+    /**
+     * Get the ID for a new profile. ID 1 is reserved for the default sorting order.
+     *
+     * @return int
+     */
+    public function get_new_profile_id()
+    {
+        return max(2, (int) $this->oDb->NextId(gw_get_tbl_name('custom_az_profiles'), 'id_profile'));
     }
 
     public function _get_nav()
