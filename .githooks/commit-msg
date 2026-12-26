@@ -1,0 +1,4 @@
+#!/bin/sh
+# Remove all Co-Authored-By lines from the commit message
+sed -i.bak -E '/^[Cc]o-[Aa]uthored-[Bb]y:/d' "$1"
+rm -f "$1.bak"
