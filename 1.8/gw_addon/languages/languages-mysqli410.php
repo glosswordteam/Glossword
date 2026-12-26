@@ -19,7 +19,6 @@ if (!defined('IN_GW')) {
 $languages = gw_sql_identifier(gw_get_tbl_name('languages'));
 $tvs = gw_sql_identifier(gw_get_tbl_name('tvs'));
 $phrases = gw_sql_identifier(gw_get_tbl_name('pid'));
-$settings = gw_sql_identifier(gw_get_tbl_name('settings'));
 $topics_phrase = gw_sql_identifier(gw_get_tbl_name('topics_phrase'));
 $pages_phrase = gw_sql_identifier(gw_get_tbl_name('pages_phrase'));
 $dict = gw_sql_identifier(gw_get_tbl_name('dict'));
@@ -50,7 +49,5 @@ $tmp['ar_queries'] = [
     'get-locale-code-usage' => 'SELECT 1 FROM ' . $topics_phrase . " WHERE id_lang = '%s'
         UNION SELECT 1 FROM " . $pages_phrase . " WHERE id_lang = '%s'
         UNION SELECT 1 FROM " . $dict . " WHERE lang = '%s'
-        UNION SELECT 1 FROM " . $users . ' WHERE INSTR(user_settings, \'"locale_name":"%s"\') > 0',
-    'update-default-interface-locale' => 'REPLACE INTO ' . $settings . " (settings_key, settings_val)
-        VALUES ('locale_name', '%s')",
+        UNION SELECT 1 FROM " . $users . " WHERE JSON_UNQUOTE(JSON_EXTRACT(user_settings, '$.locale_name')) = '%s'",
 ];

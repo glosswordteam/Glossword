@@ -553,7 +553,7 @@ Iš kompiuterio įkelti avatari negali būti didesni nei %3 KB.]]></entry>
 	<entry key="interface_language_active" topic="admin"><![CDATA[Aktyvi]]></entry>
 	<entry key="interface_language_code" topic="admin"><![CDATA[Lokalės kodas]]></entry>
 	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[Lokalės kodo pakeisti negalima: jį jau naudoja temos, puslapiai, žodynai arba naudotojai.]]></entry>
-	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Numatytajai sąsajos kalbai pasirinkite įdiegtos lokalės kodą.]]></entry>
+	<entry key="interface_language_default_code_locked" topic="admin"><![CDATA[Numatytosios sąsajos kalbos lokalės kodo pakeisti negalima.]]></entry>
 	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[Numatytoji sąsajos kalba turi likti paskelbta.]]></entry>
 	<entry key="interface_language_direction" topic="admin"><![CDATA[Teksto kryptis]]></entry>
 	<entry key="interface_language_duplicate" topic="admin"><![CDATA[Šis lokalės kodas jau naudojamas.]]></entry>
@@ -562,6 +562,7 @@ Iš kompiuterio įkelti avatari negali būti didesni nei %3 KB.]]></entry>
 	<entry key="interface_language_native" topic="admin"><![CDATA[Pavadinimas gimtąja kalba]]></entry>
 	<entry key="interface_language_region" topic="admin"><![CDATA[Regiono kodas]]></entry>
 	<entry key="interface_language_remove_default" topic="admin"><![CDATA[Numatytosios sąsajos kalbos pašalinti negalima.]]></entry>
+	<entry key="interface_language_remove_has_content" topic="admin"><![CDATA[Ši kalba naudojama temose, puslapiuose, žodynuose arba naudotojų profiliuose, todėl jos pašalinti negalima. Vietoj to galite ją išjungti.]]></entry>
 	<entry key="interface_language_remove_in_use" topic="admin"><![CDATA[Šios kalbos pašalinti negalima, nes ji turi vertimų. Galite ją išjungti.]]></entry>
 	<entry key="interface_language_rtl" topic="admin"><![CDATA[Iš dešinės į kairę]]></entry>
 	<entry key="interface_languages" topic="admin"><![CDATA[Sąsajos kalbos]]></entry>

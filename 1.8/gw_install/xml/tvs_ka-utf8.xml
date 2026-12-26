@@ -560,7 +560,7 @@
 	<entry key="interface_language_active" topic="admin"><![CDATA[აქტიური]]></entry>
 	<entry key="interface_language_code" topic="admin"><![CDATA[ლოკალის კოდი]]></entry>
 	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[ლოკალის კოდის შეცვლა შეუძლებელია: მას უკვე იყენებენ თემები, გვერდები, ლექსიკონები ან მომხმარებლები.]]></entry>
-	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[ინტერფეისის ნაგულისხმევი ენისთვის აირჩიეთ დაყენებული ლოკალის კოდი.]]></entry>
+	<entry key="interface_language_default_code_locked" topic="admin"><![CDATA[ინტერფეისის ნაგულისხმევი ენის ლოკალის კოდის შეცვლა შეუძლებელია.]]></entry>
 	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[ინტერფეისის ნაგულისხმევი ენა გამოქვეყნებული უნდა დარჩეს.]]></entry>
 	<entry key="interface_language_direction" topic="admin"><![CDATA[ტექსტის მიმართულება]]></entry>
 	<entry key="interface_language_duplicate" topic="admin"><![CDATA[ლოკალის ეს კოდი უკვე გამოიყენება.]]></entry>
@@ -569,6 +569,7 @@
 	<entry key="interface_language_native" topic="admin"><![CDATA[სახელი მშობლიურ ენაზე]]></entry>
 	<entry key="interface_language_region" topic="admin"><![CDATA[რეგიონის კოდი]]></entry>
 	<entry key="interface_language_remove_default" topic="admin"><![CDATA[ინტერფეისის ნაგულისხმევი ენის წაშლა შეუძლებელია.]]></entry>
+	<entry key="interface_language_remove_has_content" topic="admin"><![CDATA[ეს ენა გამოიყენება თემებში, გვერდებზე, ლექსიკონებში ან მომხმარებელთა პროფილებში, ამიტომ მისი წაშლა შეუძლებელია. ამის ნაცვლად შეგიძლიათ გამორთოთ.]]></entry>
 	<entry key="interface_language_remove_in_use" topic="admin"><![CDATA[ამ ენაზე თარგმანები არსებობს, ამიტომ მისი წაშლა შეუძლებელია. შეგიძლიათ გამორთოთ ეს ენა.]]></entry>
 	<entry key="interface_language_rtl" topic="admin"><![CDATA[მარჯვნიდან მარცხნივ]]></entry>
 	<entry key="interface_languages" topic="admin"><![CDATA[ინტერფეისის ენები]]></entry>

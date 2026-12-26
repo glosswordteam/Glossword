@@ -560,7 +560,7 @@ Uploaded avatars from your computer must be no larger than %3 KB.]]></entry>
 	<entry key="interface_language_active" topic="admin"><![CDATA[Active]]></entry>
 	<entry key="interface_language_code" topic="admin"><![CDATA[Locale code]]></entry>
 	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[The locale code cannot be changed: topics, pages, dictionaries, or users already use it.]]></entry>
-	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Choose an installed locale code for the default interface language.]]></entry>
+	<entry key="interface_language_default_code_locked" topic="admin"><![CDATA[The locale code of the default interface language cannot be changed.]]></entry>
 	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[The default interface language must remain published.]]></entry>
 	<entry key="interface_language_direction" topic="admin"><![CDATA[Text direction]]></entry>
 	<entry key="interface_language_duplicate" topic="admin"><![CDATA[This locale code is already in use.]]></entry>
@@ -569,6 +569,7 @@ Uploaded avatars from your computer must be no larger than %3 KB.]]></entry>
 	<entry key="interface_language_native" topic="admin"><![CDATA[Native name]]></entry>
 	<entry key="interface_language_region" topic="admin"><![CDATA[Region code]]></entry>
 	<entry key="interface_language_remove_default" topic="admin"><![CDATA[The default interface language cannot be removed.]]></entry>
+	<entry key="interface_language_remove_has_content" topic="admin"><![CDATA[This language is used in topics, pages, dictionaries, or user profiles, so it cannot be removed. You can deactivate it instead.]]></entry>
 	<entry key="interface_language_remove_in_use" topic="admin"><![CDATA[This language has translations and cannot be removed. You can deactivate it instead.]]></entry>
 	<entry key="interface_language_rtl" topic="admin"><![CDATA[Right to left]]></entry>
 	<entry key="interface_languages" topic="admin"><![CDATA[Interface languages]]></entry>

@@ -119,7 +119,8 @@ if ($gw_this['vars'][GW_LANG_I] == '') {
     }
 }
 $gw_this['vars']['is']['save_' . GW_LANG_I] = (isset($gw_this['cookie']['gw_is_save_' . GW_LANG_I]) && $gw_this['cookie']['gw_is_save_' . GW_LANG_I] == 1) ? 1 : 0;
-$gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $gw_this['vars'][GW_LANG_I]);
+/* Remove the encoding only: the code may already be short and have a region, for example `pt-br` */
+$gw_this['vars'][GW_LANG_I] = preg_replace('/-(?:utf8|iso)$/', '', $gw_this['vars'][GW_LANG_I]);
 $gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $gw_this['vars']['lang_enc']);
 $gw_this['vars']['locale_name'] = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
 

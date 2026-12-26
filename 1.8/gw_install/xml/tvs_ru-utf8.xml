@@ -560,7 +560,7 @@
 	<entry key="interface_language_active" topic="admin"><![CDATA[Активен]]></entry>
 	<entry key="interface_language_code" topic="admin"><![CDATA[Код локали]]></entry>
 	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[Код локали нельзя изменить: он уже используется в темах, страницах, словарях или у пользователей.]]></entry>
-	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Для языка интерфейса по умолчанию выберите код установленной локали.]]></entry>
+	<entry key="interface_language_default_code_locked" topic="admin"><![CDATA[Код локали языка интерфейса по умолчанию нельзя изменить.]]></entry>
 	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[Язык интерфейса по умолчанию должен оставаться опубликованным.]]></entry>
 	<entry key="interface_language_direction" topic="admin"><![CDATA[Направление текста]]></entry>
 	<entry key="interface_language_duplicate" topic="admin"><![CDATA[Этот код локали уже используется.]]></entry>
@@ -569,6 +569,7 @@
 	<entry key="interface_language_native" topic="admin"><![CDATA[Самоназвание]]></entry>
 	<entry key="interface_language_region" topic="admin"><![CDATA[Код региона]]></entry>
 	<entry key="interface_language_remove_default" topic="admin"><![CDATA[Язык интерфейса по умолчанию нельзя удалить.]]></entry>
+	<entry key="interface_language_remove_has_content" topic="admin"><![CDATA[Этот язык используется в темах, страницах, словарях или у пользователей, поэтому его нельзя удалить. Вместо этого его можно деактивировать.]]></entry>
 	<entry key="interface_language_remove_in_use" topic="admin"><![CDATA[У этого языка есть переводы, поэтому его нельзя удалить. Вместо этого его можно деактивировать.]]></entry>
 	<entry key="interface_language_rtl" topic="admin"><![CDATA[Справа налево]]></entry>
 	<entry key="interface_languages" topic="admin"><![CDATA[Языки интерфейса]]></entry>

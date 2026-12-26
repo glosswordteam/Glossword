@@ -306,22 +306,16 @@ class gw_addon_languages_admin extends gw_addon
         ) {
             return $this->_error('1370', $this->_form($id_lang, $row));
         }
-        if ($id_lang > 0 && $row['locale_code'] !== $old_code
-            && $this->oDb->sqlExec($this->oSqlQ->getQ(
-                'get-locale-code-usage',
-                ...array_fill(0, 4, gw_sql_escape($old_code))
-            ))
-        ) {
+        $is_default = $id_lang > 0 && $old_code === $this->sys['locale_name'];
+        if ($is_default && $row['locale_code'] !== $old_code) {
+            return $this->_error('interface_language_default_code_locked', $this->_form($id_lang, ['locale_code' => $old_code] + $row));
+        }
+        if ($id_lang > 0 && $row['locale_code'] !== $old_code && $this->_is_code_used($old_code)) {
             return $this->_error('interface_language_code_in_use', $this->_form($id_lang, ['locale_code' => $old_code] + $row));
         }
 
-        $is_default = $id_lang > 0 && $old_code === $this->sys['locale_name'];
-        $rename_default = $is_default && $old_code !== $row['locale_code'];
         if ($is_default && !$row['is_active']) {
             return $this->_error('interface_language_default_must_stay_active', $this->_form($id_lang, $row));
-        }
-        if ($rename_default && !isset($this->gw_this['vars']['ar_languages'][$row['locale_code']])) {
-            return $this->_error('interface_language_default_locale_not_installed', $this->_form($id_lang, $row));
         }
 
         $values = array_map('gw_sql_escape', [
@@ -336,28 +330,13 @@ class gw_addon_languages_admin extends gw_addon
         }
 
         try {
-            if ($rename_default && !$this->oDb->sqlExec('START TRANSACTION')) {
-                return $this->_error('quick_save_error', $this->_form($id_lang, $row));
-            }
             $saved = $this->oDb->sqlExec($query);
-            if ($rename_default) {
-                $saved = $saved && $this->oDb->affected_rows() === 1
-                    && $this->oDb->sqlExec($this->oSqlQ->getQ('update-default-interface-locale', $values[0]));
-                $closed = $this->oDb->sqlExec($saved ? 'COMMIT' : 'ROLLBACK');
-                $saved = $saved && $closed;
-            }
         } catch (mysqli_sql_exception $error) {
-            if ($rename_default) {
-                $this->oDb->sqlExec('ROLLBACK');
-            }
             $key = $error->getCode() === 1062 ? 'interface_language_duplicate' : 'quick_save_error';
             return $this->_error($key, $this->_form($id_lang, $row));
         }
         if (!$saved) {
             return $this->_error('quick_save_error', $this->_form($id_lang, $row));
-        }
-        if ($rename_default) {
-            gw_tmp_clear();
         }
 
         $this->_finish($id_lang > 0 ? '1332' : '2_success');
@@ -369,7 +348,19 @@ class gw_addon_languages_admin extends gw_addon
         if ($row['locale_code'] === $this->sys['locale_name']) {
             return 'interface_language_remove_default';
         }
-        return $row['has_translations'] ? 'interface_language_remove_in_use' : '';
+        if ($row['has_translations']) {
+            return 'interface_language_remove_in_use';
+        }
+        return $this->_is_code_used($row['locale_code']) ? 'interface_language_remove_has_content' : '';
+    }
+
+    /** Tell whether topics, pages, dictionaries, or user profiles store the locale code. */
+    private function _is_code_used(string $locale_code): bool
+    {
+        return (bool) $this->oDb->sqlExec($this->oSqlQ->getQ(
+            'get-locale-code-usage',
+            ...array_fill(0, 4, gw_sql_escape($locale_code))
+        ));
     }
 
     /** Render a confirmation form without modifying the language. */
