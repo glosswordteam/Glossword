@@ -92,7 +92,7 @@ foreach ($arSql as $k => $arV) {
 
     /* 5 Oct 2010: Copy theme */
     if ($arV['id_theme'] != 'gw_admin') {
-        $a_actions[] = $this->oHtml->a($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $arV['id_theme'] . '&mode=copy&' . gw_csrf_url_param(), $this->oL->m('Copy'));
+        $a_actions[] = $this->oHtml->a($this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $arV['id_theme'] . '&mode=copy&' . gw_csrf_url_param(), $this->oL->m('3_copy'));
     }
 
     /* Import theme */
@@ -125,8 +125,8 @@ foreach ($arSql as $k => $arV) {
         $this->str .= gw_admin_published_control(
             $is_published,
             $is_published ? $url_off : $url_on,
-            $is_published ? '' : $this->oL->m('1057'),
-            gw_admin_published_ajax_attrs($is_published, $url_on, $url_off, '', $this->oL->m('1057'))
+            $is_published ? '' : $this->oL->m('term_publish'),
+            gw_admin_published_ajax_attrs($is_published, $url_on, $url_off, '', $this->oL->m('term_publish'))
         );
 
         /* 28 Sep 2010: Assign theme by default */

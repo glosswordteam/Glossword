@@ -354,7 +354,7 @@ $oTpl->addVal('v:glossword_version', $sys['version']);
 /* Current year, used in the copyright notice */
 $oTpl->addVal('v:current_year', date('Y'));
 $oTpl->addVal('termsamount', $oL->m('termsamount'));
-$oTpl->addVal('v:sitename', $oL->m('sitename'));
+$oTpl->addVal('v:sitename', $oL->m('site_name'));
 $oTpl->addVal('url:mailto_contact_name', $oFunc->text_mailto('<a href="mailto:' . $sys['y_email'] . '">' . $sys['y_name'] . '</a>'));
 $oTpl->addVal('sid_name', GW_SID);
 $oTpl->addVal('sid', '');
@@ -557,7 +557,7 @@ if ($gw_this['vars']['d']) {
     $href_onoff = $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . GW_T_DICTS . '&tid=' . $gw_this['vars']['id'] . '&id=' . $gw_this['vars']['id'] . '&' . gw_csrf_url_param();
     $str_is = ($arDictParam['is_active']
         ? $oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $oL->m('is_1') . '</span>')
-        : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('1057')));
+        : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('term_publish')));
     //
 #	$oHtml->setTag('a', 'style', 'font-size:110%;padding:3px');
     $strDictDetails .= '<table class="dictdetails" cellspacing="0" cellpadding="3" border="0" width="100%">';

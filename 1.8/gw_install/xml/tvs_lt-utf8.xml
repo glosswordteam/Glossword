@@ -333,6 +333,7 @@ Iš kompiuterio įkelti avatari negali būti didesni nei %3 KB.]]></entry>
 	<entry key="3_cfg" topic="actions"><![CDATA[Konfigūracija]]></entry>
 	<entry key="3_change" topic="actions"><![CDATA[Keisti]]></entry>
 	<entry key="3_clean" topic="actions"><![CDATA[Valyti]]></entry>
+	<entry key="3_copy" topic="actions"><![CDATA[Kopijuoti]]></entry>
 	<entry key="3_create" topic="actions"><![CDATA[Kurti]]></entry>
 	<entry key="3_down" topic="actions"><![CDATA[Žemyn]]></entry>
 	<entry key="3_edit" topic="actions"><![CDATA[Taisyti]]></entry>
@@ -341,7 +342,7 @@ Iš kompiuterio įkelti avatari negali būti didesni nei %3 KB.]]></entry>
 	<entry key="3_login" topic="global"><![CDATA[Įvesti]]></entry>
 	<entry key="3_logout" topic="actions"><![CDATA[Atsijungti]]></entry>
 	<entry key="3_maintenance" topic="actions"><![CDATA[Tvarkymas]]></entry>
-	<entry key="3_more" topic="actions"><![CDATA[More&#8230;]]></entry>
+	<entry key="3_more" topic="actions"><![CDATA[Daugiau&#8230;]]></entry>
 	<entry key="3_next" topic="actions"><![CDATA[Toliau]]></entry>
 	<entry key="3_no" topic="global"><![CDATA[Ne]]></entry>
 	<entry key="3_password_lost" topic="global"><![CDATA[Pamiršote slaptažodį?]]></entry>
@@ -448,6 +449,7 @@ Iš kompiuterio įkelti avatari negali būti didesni nei %3 KB.]]></entry>
 	<entry key="ed_underline" topic="html_editor"><![CDATA[pabraukimas]]></entry>
 	<entry key="ed_xref" topic="options"><![CDATA[įdėti nuorodą į terminą]]></entry>
 	<entry key="enter_xml" topic="options"><![CDATA[Įveskite tinkamą XML kodą]]></entry>
+	<entry key="error" topic="global"><![CDATA[Klaida]]></entry>
 	<entry key="fb_complete" topic="global"><![CDATA[Dėkojame už atsiliepimą.]]></entry>
 	<entry key="fb_fill" topic="global"><![CDATA[Prašome užpildyti formą.]]></entry>
 	<entry key="feedback_save_error" topic="global"><![CDATA[Nepavyko išsaugoti pasiūlyto termino.]]></entry>

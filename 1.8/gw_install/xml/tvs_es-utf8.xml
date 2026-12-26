@@ -340,6 +340,7 @@ Los avatares enviados desde su ordenador no deben superar los %3 KB.]]></entry>
 	<entry key="3_cfg" topic="actions"><![CDATA[Configuración]]></entry>
 	<entry key="3_change" topic="actions"><![CDATA[Cambiar]]></entry>
 	<entry key="3_clean" topic="actions"><![CDATA[Limpiar]]></entry>
+	<entry key="3_copy" topic="actions"><![CDATA[Copiar]]></entry>
 	<entry key="3_create" topic="actions"><![CDATA[Crear]]></entry>
 	<entry key="3_down" topic="actions"><![CDATA[Abajo]]></entry>
 	<entry key="3_edit" topic="actions"><![CDATA[Editar]]></entry>
@@ -455,6 +456,7 @@ Los avatares enviados desde su ordenador no deben superar los %3 KB.]]></entry>
 	<entry key="ed_underline" topic="html_editor"><![CDATA[subrayado]]></entry>
 	<entry key="ed_xref" topic="options"><![CDATA[Poner un enlace a un término]]></entry>
 	<entry key="enter_xml" topic="options"><![CDATA[Introducir código XML válido]]></entry>
+	<entry key="error" topic="global"><![CDATA[Error]]></entry>
 	<entry key="fb_complete" topic="global"><![CDATA[Gracias por escribirme.]]></entry>
 	<entry key="fb_fill" topic="global"><![CDATA[Por favor, rellene el formulario]]></entry>
 	<entry key="feedback_save_error" topic="global"><![CDATA[No se pudo guardar el término sugerido.]]></entry>

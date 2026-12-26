@@ -340,6 +340,7 @@
 	<entry key="3_cfg" topic="actions"><![CDATA[კონფიგურაცია]]></entry>
 	<entry key="3_change" topic="actions"><![CDATA[შეცვლა]]></entry>
 	<entry key="3_clean" topic="actions"><![CDATA[გასუფთავება]]></entry>
+	<entry key="3_copy" topic="actions"><![CDATA[კოპირება]]></entry>
 	<entry key="3_create" topic="actions"><![CDATA[შექმნა]]></entry>
 	<entry key="3_down" topic="actions"><![CDATA[ქვემოთ]]></entry>
 	<entry key="3_edit" topic="actions"><![CDATA[რედაქტირება]]></entry>
@@ -455,6 +456,7 @@
 	<entry key="ed_underline" topic="html_editor"><![CDATA[ხაზგასმული]]></entry>
 	<entry key="ed_xref" topic="options"><![CDATA[ტერმინის ბმულის ჩასმა]]></entry>
 	<entry key="enter_xml" topic="options"><![CDATA[შეიყვანეთ სწორი XML-კოდი]]></entry>
+	<entry key="error" topic="global"><![CDATA[შეცდომა]]></entry>
 	<entry key="fb_complete" topic="global"><![CDATA[გმადლობთ გამოხმაურებისთვის.]]></entry>
 	<entry key="fb_fill" topic="global"><![CDATA[გთხოვთ, შეავსოთ ფორმა.]]></entry>
 	<entry key="feedback_save_error" topic="global"><![CDATA[შემოთავაზებული ტერმინის შენახვა ვერ მოხერხდა.]]></entry>

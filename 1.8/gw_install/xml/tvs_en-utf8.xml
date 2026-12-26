@@ -340,6 +340,7 @@ Uploaded avatars from your computer must be no larger than %3 KB.]]></entry>
 	<entry key="3_cfg" topic="actions"><![CDATA[Configuration]]></entry>
 	<entry key="3_change" topic="actions"><![CDATA[Change]]></entry>
 	<entry key="3_clean" topic="actions"><![CDATA[Clean]]></entry>
+	<entry key="3_copy" topic="actions"><![CDATA[Copy]]></entry>
 	<entry key="3_create" topic="actions"><![CDATA[Create]]></entry>
 	<entry key="3_down" topic="actions"><![CDATA[Down]]></entry>
 	<entry key="3_edit" topic="actions"><![CDATA[Edit]]></entry>
@@ -455,6 +456,7 @@ Uploaded avatars from your computer must be no larger than %3 KB.]]></entry>
 	<entry key="ed_underline" topic="html_editor"><![CDATA[underline]]></entry>
 	<entry key="ed_xref" topic="options"><![CDATA[place link to a term]]></entry>
 	<entry key="enter_xml" topic="options"><![CDATA[Enter a valid XML-code]]></entry>
+	<entry key="error" topic="global"><![CDATA[Error]]></entry>
 	<entry key="fb_complete" topic="global"><![CDATA[Thank you for your feedback.]]></entry>
 	<entry key="fb_fill" topic="global"><![CDATA[Please, fill the form.]]></entry>
 	<entry key="feedback_save_error" topic="global"><![CDATA[Could not save the suggested term.]]></entry>

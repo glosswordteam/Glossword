@@ -340,6 +340,7 @@
 	<entry key="3_cfg" topic="actions"><![CDATA[Конфигурация]]></entry>
 	<entry key="3_change" topic="actions"><![CDATA[Сменить]]></entry>
 	<entry key="3_clean" topic="actions"><![CDATA[Очистить]]></entry>
+	<entry key="3_copy" topic="actions"><![CDATA[Копировать]]></entry>
 	<entry key="3_create" topic="actions"><![CDATA[Создать]]></entry>
 	<entry key="3_down" topic="actions"><![CDATA[Вниз]]></entry>
 	<entry key="3_edit" topic="actions"><![CDATA[Правка]]></entry>
@@ -455,6 +456,7 @@
 	<entry key="ed_underline" topic="html_editor"><![CDATA[подчеркнутый]]></entry>
 	<entry key="ed_xref" topic="options"><![CDATA[поставить ссылку на термин]]></entry>
 	<entry key="enter_xml" topic="options"><![CDATA[Введите корректный XML-код]]></entry>
+	<entry key="error" topic="global"><![CDATA[Ошибка]]></entry>
 	<entry key="fb_complete" topic="global"><![CDATA[Спасибо за сообщение.]]></entry>
 	<entry key="fb_fill" topic="global"><![CDATA[Пожалуйста, заполните форму.]]></entry>
 	<entry key="feedback_save_error" topic="global"><![CDATA[Не удалось сохранить предложенный термин.]]></entry>

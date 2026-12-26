@@ -559,7 +559,7 @@ function getCatalogTitle($ar, $arDictMap, $p, $depth, $dict_nmax, $runtime = 0)
 						} // end of dictionaries limit
 						elseif ($cntDict == $dict_nmax)
 						{
-							$str .= '<dt class="xt">' . $oHtml->a( $sys['page_index'] . '?a=catalog', $oL->m('more') . '&#8230;') . '</dt>';
+							$str .= '<dt class="xt">' . $oHtml->a( $sys['page_index'] . '?a=catalog', $oL->m('3_more')) . '</dt>';
 						}
 						else
 						{
@@ -594,7 +594,7 @@ function getCatalogTitle($ar, $arDictMap, $p, $depth, $dict_nmax, $runtime = 0)
 			{
 				$str .= '<dt class="xr">'
 					 .'<img src="'.$GLOBALS['sys']['path_img'] . '/16_folder.gif" width="16" height="16" alt="" />&#160;'
-					 . $oHtml->a( $sys['page_index'] . '?a=catalog', $oL->m('more') . '&#8230;') . '</dt>';
+					 . $oHtml->a( $sys['page_index'] . '?a=catalog', $oL->m('3_more')) . '</dt>';
 				$cntDict++;
 			}
 			else
@@ -1256,7 +1256,7 @@ function gw_get_thread_pages2($ar = [], $startId = 0, $cntRow = 1)
                 $str .= ($is_allow_edit
                     ? ($ar[$startId]['is_active']
                         ? $oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $oL->m('is_1') . '</span>')
-                        : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('1057'))
+                        : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('term_publish'))
                     )
                     : ($ar[$startId]['is_active']
                         ? '<del><span class="green">' . $oL->m('is_1') . '</span></del>'

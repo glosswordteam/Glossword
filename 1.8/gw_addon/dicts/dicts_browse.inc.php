@@ -194,7 +194,7 @@ foreach ($arDictMap as $tp => $arTopicDicts) {
                 $this->str .= gw_admin_published_control(
                     $is_published,
                     $href_onoff . ($is_published ? '&mode=off' : '&mode=on'),
-                    $is_published ? '' : $this->oL->m('1057')
+                    $is_published ? '' : $this->oL->m('term_publish')
                 );
                 /* Assign or unassign the dictionary as the main page */
                 $is_default = ($int_main_dict_id === (int) $arV['id']);
