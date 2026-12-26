@@ -108,6 +108,12 @@ if ($this->gw_this['vars']['post'] == '') {
     /* */
     $arPost =& $this->gw_this['vars']['arPost'];
 
+    /* The avatar file is set by an upload only, never by the submitted form */
+    if (!is_array($arPost['user_settings'] ?? null)) {
+        $arPost['user_settings'] = [];
+    }
+    unset($arPost['user_settings']['avatar_img'], $arPost['user_settings']['avatar_img_x'], $arPost['user_settings']['avatar_img_y']);
+
     /* Fix on/off options */
     $arIsV = ['is_show_contact', 'is_send_notice'];
     foreach ($arIsV as $k => $v) {
@@ -220,9 +226,7 @@ if ($this->gw_this['vars']['post'] == '') {
                         $bSuccess = false;
                     } else {
                         /* Remove old avatar after the new image is safely stored. */
-                        if (isset($ar_user['user_settings']['avatar_img']) && $ar_user['user_settings']['avatar_img'] != '') {
-                            @unlink($this->sys['path_temporary'] . '/a/' . $ar_user['user_settings']['avatar_img']);
-                        }
+                        $this->_remove_avatar_file($ar_user['user_settings']['avatar_img'] ?? '');
                         $arPost['user_settings']['avatar_img_x'] = $ar_img_size[0];
                         $arPost['user_settings']['avatar_img_y'] = $ar_img_size[1];
                         $arPost['user_settings']['avatar_img'] = $file_target;
@@ -303,7 +307,7 @@ if ($this->gw_this['vars']['post'] == '') {
 
         /* Update avatar settings */
         if ($arPost['is_remove_avatar']) {
-            $this->oFunc->file_remove_f($this->sys['path_temporary'] . '/a/' . $arPost['user_settings']['avatar_img']);
+            $this->_remove_avatar_file($arPost['user_settings']['avatar_img'] ?? '');
             $arPost['user_settings']['avatar_img_x'] = 0;
             $arPost['user_settings']['avatar_img_y'] = 0;
             $arPost['user_settings']['avatar_img'] = '';

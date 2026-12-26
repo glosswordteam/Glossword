@@ -587,6 +587,19 @@ document.forms[\'vbform\'][\'submit1\'].click();
         return $oForm->Output($str_form) . $login_as_form;
     }
 
+    /**
+     * Delete an avatar image. Only a plain file inside the avatar directory is deleted.
+     *
+     * @param mixed $filename File name saved in the user settings.
+     */
+    private function _remove_avatar_file($filename): void
+    {
+        if (!is_string($filename) || basename($filename) !== $filename || !preg_match('/\.(?:gif|jpe?g|png)\z/i', $filename)) {
+            return;
+        }
+        $this->oFunc->file_remove_f($this->sys['path_temporary'] . '/a/' . $filename);
+    }
+
     /** Check whether the current user can change the simultaneous-access setting. */
     private function _can_edit_simultaneous_access(): bool
     {

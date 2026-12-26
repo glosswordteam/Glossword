@@ -62,6 +62,12 @@ if ($this->gw_this['vars']['post'] == '') {
     /* */
     $arPost =& $this->gw_this['vars']['arPost'];
 
+    /* The avatar file is set by an upload only, never by the submitted form */
+    if (!is_array($arPost['user_settings'] ?? null)) {
+        $arPost['user_settings'] = [];
+    }
+    unset($arPost['user_settings']['avatar_img'], $arPost['user_settings']['avatar_img_x'], $arPost['user_settings']['avatar_img_y']);
+
     /* Fix on/off options */
     $arIsV = ['is_show_contact', 'is_send_notice'];
     foreach ($arIsV as $k => $v) {
