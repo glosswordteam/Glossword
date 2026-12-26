@@ -559,6 +559,7 @@ Los avatares enviados desde su ordenador no deben superar los %3 KB.]]></entry>
 	<entry key="import_db_error" topic="global"><![CDATA[Un error de la base de datos interrumpió la escritura del término.]]></entry>
 	<entry key="interface_language_active" topic="admin"><![CDATA[Activo]]></entry>
 	<entry key="interface_language_code" topic="admin"><![CDATA[Código de configuración regional]]></entry>
+	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[No se puede cambiar el código de idioma: ya se usa en categorías, páginas, diccionarios o usuarios.]]></entry>
 	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Elija un código de configuración regional instalado para el idioma predeterminado de la interfaz.]]></entry>
 	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[El idioma predeterminado de la interfaz debe permanecer publicado.]]></entry>
 	<entry key="interface_language_direction" topic="admin"><![CDATA[Dirección del texto]]></entry>

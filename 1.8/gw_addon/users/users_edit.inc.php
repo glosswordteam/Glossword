@@ -114,6 +114,8 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
     }
     $arBroken = [];
+    /* The reason why nothing is saved */
+    $error_note = $this->oL->m('1255');
 
     /* If someone edits other profile */
     $id_user = ($this->gw_this['vars']['w1'] != '') ? $this->gw_this['vars']['w1'] : $this->oSess->id_user;
@@ -125,11 +127,13 @@ if ($this->gw_this['vars']['post'] == '') {
         foreach ($arExistent as $k => $arV) {
             if (isset($arV['id_user']) && ($arV['id_user'] != $id_user)) {
                 $arBroken['login'] = true;
-                $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_15') . '</span></p>';
+                $error_note = $this->oL->m('reason_15');
+                $this->str .= '<p class="xr"><span class="red">' . $error_note . '</span></p>';
             }
         }
         if (!$arPost['login']) {
             $arBroken['login'] = true;
+            $error_note = $this->oL->m('1370');
         }
     }
     /* check e-mail */
@@ -139,7 +143,8 @@ if ($this->gw_this['vars']['post'] == '') {
             if (isset($arV['id_user']) && ($arV['id_user'] != $id_user)) {
                 $arBroken['user_email'] = true;
                 $bSuccess = false;
-                $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_18') . '</span></p>';
+                $error_note = $this->oL->m('reason_18');
+                $this->str .= '<p class="xr"><span class="red">' . $error_note . '</span></p>';
             }
         }
     }
@@ -148,12 +153,14 @@ if ($this->gw_this['vars']['post'] == '') {
     if (!empty($arPost['pass_new']) || !empty($arPost['pass_confirm'])) {
         if ($arPost['pass_new'] != $arPost['pass_confirm']) {
             $arBroken['pass_new'] = $arBroken['pass_confirm'] = true;
-            $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_14') . '</span></p>';
+            $error_note = $this->oL->m('reason_14');
+            $this->str .= '<p class="xr"><span class="red">' . $error_note . '</span></p>';
             $bSuccess = false;
         } else {
             if (strlen($arPost['pass_new']) > gw_session_1_9::PASSWORD_MAX_LENGTH) {
                 $arBroken['pass_new'] = $arBroken['pass_confirm'] = true;
-                $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_19') . '</span></p>';
+                $error_note = $this->oL->m('reason_19');
+                $this->str .= '<p class="xr"><span class="red">' . $error_note . '</span></p>';
                 $bSuccess = false;
             } else {
                 if ($this->gw_this['vars']['w1'] == $this->oSess->id_user) {
@@ -360,7 +367,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= postQuery($ar_q, $url_to . '&note_afterpost=' . urlencode($this->oL->m('1332')), $this->sys['isDebugQ'], $this->sys['isPause']);
     } else {
         $ar_q = [];
-        $this->str .= postQuery($ar_q, $url_to . '&error_afterpost=' . urlencode($this->oL->m('1255')), $this->sys['isDebugQ'], $this->sys['isPause']);
+        $this->str .= postQuery($ar_q, $url_to . '&error_afterpost=' . urlencode($error_note), $this->sys['isDebugQ'], $this->sys['isPause']);
     }
 
     unset($arPost['is_send_notice']);

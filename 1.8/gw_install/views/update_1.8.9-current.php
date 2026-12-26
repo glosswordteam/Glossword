@@ -414,6 +414,8 @@ try {
             'ru-utf8' => ['Russian', 'Русский', 'RU', 'ltr'],
         ];
         $codes = [];
+        // Languages added by the site owner were available on the site, so they stay active.
+        $installed = [];
         foreach (array_keys($shipped) as $code) {
             $codes[$code] = true;
         }
@@ -421,6 +423,7 @@ try {
             $code = basename($dir);
             if (preg_match('/\A[a-z0-9_\-]{1,35}\z/i', $code)) {
                 $codes[$code] = true;
+                $installed[$code] = is_file($dir . '/global.php');
             }
         }
         $default_locale = '';
@@ -482,7 +485,7 @@ try {
                     $meta[1],
                     $meta[2],
                     $meta[3],
-                    isset($shipped[$code]) ? 1 : 0,
+                    isset($shipped[$code]) || !empty($installed[$code]) ? 1 : 0,
                     $code === $default_locale ? 1 : 0,
                 ],
                 false

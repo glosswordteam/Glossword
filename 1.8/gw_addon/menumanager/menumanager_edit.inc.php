@@ -207,6 +207,9 @@ switch ($this->gw_this['vars']['w1']) {
             $ar_broken = validatePostWalk($arPost, $ar_req_fields);
             if (empty($ar_broken)) {
                 /* No errors */
+                if ($arPost['id_action'] !== $arPost['id_action_old']) {
+                    gw_admin_require_page_submit();
+                }
                 /* At least one permission should exist! */
                 if (!isset($arPost['is_permissions'])) {
                     $arPost['is_permissions'] = ['is-sys-settings'];

@@ -240,7 +240,7 @@ if (!defined('IS_CLASS_GWTK')) {
         }
 
         /**
-         * Return localized message by phrase key.
+         * Return localized message by phrase key. Sequential %s and %d are filled as %1, %2, ...
          *
          * @param string $t Phrase key or constant name
          * @param mixed  ...$args Nested key, then replacement values for %1, %2, ...
@@ -261,11 +261,20 @@ if (!defined('IS_CLASS_GWTK')) {
                 return $t;
             }
 
-            foreach ($args as $n => $arg) {
-                $value = str_replace('%' . ($n + 1), (string) $arg, $value);
+            if ($args === []) {
+                return $value;
             }
 
-            return $value;
+            // One pass keeps "%2" inside an inserted value. Phrases of the site owner may still have %s and %d.
+            $next = 0;
+            return preg_replace_callback(
+                '/%(?:(\d+)(?:\$[sd])?|[sd])/',
+                static function (array $match) use ($args, &$next): string {
+                    $n = isset($match[1]) ? (int) $match[1] - 1 : $next++;
+                    return isset($args[$n]) ? (string) $args[$n] : $match[0];
+                },
+                $value
+            );
         }
 
         /**

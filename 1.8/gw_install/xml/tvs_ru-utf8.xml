@@ -559,6 +559,7 @@
 	<entry key="import_db_error" topic="global"><![CDATA[Ошибка базы данных прервала запись термина.]]></entry>
 	<entry key="interface_language_active" topic="admin"><![CDATA[Активен]]></entry>
 	<entry key="interface_language_code" topic="admin"><![CDATA[Код локали]]></entry>
+	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[Код локали нельзя изменить: он уже используется в темах, страницах, словарях или у пользователей.]]></entry>
 	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Для языка интерфейса по умолчанию выберите код установленной локали.]]></entry>
 	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[Язык интерфейса по умолчанию должен оставаться опубликованным.]]></entry>
 	<entry key="interface_language_direction" topic="admin"><![CDATA[Направление текста]]></entry>

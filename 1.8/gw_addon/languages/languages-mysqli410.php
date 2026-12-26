@@ -20,6 +20,10 @@ $languages = gw_sql_identifier(gw_get_tbl_name('languages'));
 $tvs = gw_sql_identifier(gw_get_tbl_name('tvs'));
 $phrases = gw_sql_identifier(gw_get_tbl_name('pid'));
 $settings = gw_sql_identifier(gw_get_tbl_name('settings'));
+$topics_phrase = gw_sql_identifier(gw_get_tbl_name('topics_phrase'));
+$pages_phrase = gw_sql_identifier(gw_get_tbl_name('pages_phrase'));
+$dict = gw_sql_identifier(gw_get_tbl_name('dict'));
+$users = gw_sql_identifier(gw_get_tbl_name('users'));
 $select = 'SELECT l.id_lang, l.locale_code, l.lang_name, l.lang_native, l.region, l.direction, l.is_active,
         EXISTS (SELECT 1 FROM ' . $tvs . ' AS tv WHERE tv.id_lang = l.id_lang) AS has_translations';
 $from = ' FROM ' . $languages . ' AS l';
@@ -42,6 +46,11 @@ $tmp['ar_queries'] = [
         SET locale_code = '%s', lang_name = '%s', lang_native = NULLIF('%s', ''), region = NULLIF('%s', ''),
             direction = '%s', is_active = %d
         WHERE id_lang = %d",
+    // Content that stores the locale code itself instead of the language id.
+    'get-locale-code-usage' => 'SELECT 1 FROM ' . $topics_phrase . " WHERE id_lang = '%s'
+        UNION SELECT 1 FROM " . $pages_phrase . " WHERE id_lang = '%s'
+        UNION SELECT 1 FROM " . $dict . " WHERE lang = '%s'
+        UNION SELECT 1 FROM " . $users . ' WHERE INSTR(user_settings, \'"locale_name":"%s"\') > 0',
     'update-default-interface-locale' => 'REPLACE INTO ' . $settings . " (settings_key, settings_val)
         VALUES ('locale_name', '%s')",
 ];

@@ -289,6 +289,9 @@ if ($this->gw_this['vars']['post'] == '') {
         if ($this->gw_this['vars']['tid'] == 'gw_admin') {
             $vars['is_active'] = 1;
         }
+        if (isset($vars['id_theme']) && $vars['id_theme'] !== $this->gw_this['vars']['tid']) {
+            gw_admin_require_page_submit();
+        }
         foreach ($vars as $k => $v) {
             $q1[$k] = $v;
         }

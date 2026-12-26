@@ -381,9 +381,13 @@ class gw_addon_abbr_admin extends gw_addon
                     'flag_code' => $arPost['flag_code'],
                 ], gw_get_tbl_name('abbr'), 'id_abbr = "' . (int) $arPost['id_abbr'] . '"');
 
+                /* A phrase added by the previous Quick save has no id in the form */
+                $phrase_ids = array_column((array) $this->oDb->sqlExec(
+                    $this->oSqlQ->getQ('get-abbr-all-phrases', (int) $arPost['id_abbr'])
+                ), 'id_abbr_phrase', 'id_lang');
                 foreach ((array) ($arPost['phrase'] ?? []) as $arV) {
-                    $id_abbr_phrase = (int) ($arV['id_abbr_phrase'] ?? 0);
                     $id_lang = (int) ($arV['id_lang'] ?? 0);
+                    $id_abbr_phrase = (int) ($arV['id_abbr_phrase'] ?? 0) ?: (int) ($phrase_ids[$id_lang] ?? 0);
                     if ($id_abbr_phrase > 0) {
                         $ar_query[] = gw_sql_update([
                             'abbr_short' => $arV['abbr_short'],

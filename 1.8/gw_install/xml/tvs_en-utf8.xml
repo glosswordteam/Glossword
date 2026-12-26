@@ -559,6 +559,7 @@ Uploaded avatars from your computer must be no larger than %3 KB.]]></entry>
 	<entry key="import_db_error" topic="global"><![CDATA[A database error interrupted writing the term.]]></entry>
 	<entry key="interface_language_active" topic="admin"><![CDATA[Active]]></entry>
 	<entry key="interface_language_code" topic="admin"><![CDATA[Locale code]]></entry>
+	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[The locale code cannot be changed: topics, pages, dictionaries, or users already use it.]]></entry>
 	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Choose an installed locale code for the default interface language.]]></entry>
 	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[The default interface language must remain published.]]></entry>
 	<entry key="interface_language_direction" topic="admin"><![CDATA[Text direction]]></entry>

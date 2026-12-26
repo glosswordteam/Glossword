@@ -552,6 +552,7 @@ Iš kompiuterio įkelti avatari negali būti didesni nei %3 KB.]]></entry>
 	<entry key="import_db_error" topic="global"><![CDATA[Duomenų bazės klaida nutraukė termino įrašymą.]]></entry>
 	<entry key="interface_language_active" topic="admin"><![CDATA[Aktyvi]]></entry>
 	<entry key="interface_language_code" topic="admin"><![CDATA[Lokalės kodas]]></entry>
+	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[Lokalės kodo pakeisti negalima: jį jau naudoja temos, puslapiai, žodynai arba naudotojai.]]></entry>
 	<entry key="interface_language_default_locale_not_installed" topic="admin"><![CDATA[Numatytajai sąsajos kalbai pasirinkite įdiegtos lokalės kodą.]]></entry>
 	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[Numatytoji sąsajos kalba turi likti paskelbta.]]></entry>
 	<entry key="interface_language_direction" topic="admin"><![CDATA[Teksto kryptis]]></entry>

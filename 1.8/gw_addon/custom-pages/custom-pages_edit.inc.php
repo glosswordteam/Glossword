@@ -148,6 +148,13 @@ if ($this->gw_this['vars']['post'] == '') {
         $ar_parsed = gw_ParsePre($ar_parsed, $ar_pre);
     }
 
+    $ar_parsed['page'] = gw_admin_add_language_rows((array) $ar_parsed['page'], [
+        'id_page_phrase' => 0,
+        'page_title'     => '',
+        'page_descr'     => '',
+        'page_content'   => '',
+        'page_keywords'  => '',
+    ]);
     $this->str .= $this->get_form($ar_parsed, $is_first, 0, $ar_req_fields);
 
     /* Editing tips. */
@@ -223,6 +230,9 @@ if ($this->gw_this['vars']['post'] == '') {
 
             if (isset($ar_v['id_page_phrase']) && (int) $ar_v['id_page_phrase'] > 0) {
                 $id_page_phrase = (int) $ar_v['id_page_phrase'];
+            } elseif (trim($page_title . $page_descr . $page_content . ($ar_v['page_keywords'] ?? '')) === '') {
+                /* Without a description the page uses the default language */
+                continue;
             } else {
                 $id_page_phrase = $id_page_phrase_base + (int) $page_offset;
             }

@@ -2069,7 +2069,8 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		/* Redirect to... */
 		if ($this->gw_this['vars']['int_items_total'])
 		{
-			$this->str .= postQuery($arQ, $str_url, $sys['isDebugQ'], $this->sys['isPause']);
+			/* Keep the page: it shows the import report */
+			$this->str .= postQuery($arQ, $str_url, $sys['isDebugQ'], 1);
 		}
 		$this->str .= $str_countdown;
 		return;

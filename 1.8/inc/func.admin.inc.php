@@ -489,7 +489,7 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
     /* */
     if (!empty($sys['is_ajax'])) {
         $oSess->user_close();
-        gw_admin_finish_request($urlTo);
+        gw_admin_finish_request($urlTo, gw_admin_url_notice($urlTo, true) === '' ? 'ok' : 'error');
     }
     if ($isPause) {
         global $strR;
@@ -811,6 +811,23 @@ function gw_admin_active_languages(): array
     }
 
     return gw_admin_language_options($oDb->sqlExec($sql), $oL->getLocale());
+}
+
+/**
+ * Add an empty form row for every active language that has no description yet.
+ *
+ * @param array $rows  Phrase rows with id_lang.
+ * @param array $empty Empty phrase row without id_lang.
+ * @return array
+ */
+function gw_admin_add_language_rows(array $rows, array $empty): array
+{
+    $missing = array_diff_key(gw_admin_active_languages(), array_column($rows, null, 'id_lang'));
+    foreach (array_keys($missing) as $locale_code) {
+        $rows[] = $empty + ['id_lang' => $locale_code];
+    }
+
+    return $rows;
 }
 
 /**
@@ -1229,6 +1246,25 @@ function gw_admin_finish_request($url = '', $status = 'ok', $message = '')
     }
 
     gwtk_header(append_url($url), $sys['is_delay_redirect'] ?? 0);
+}
+
+/**
+ * Make Quick save submit the form as a normal page request.
+ *
+ * Call it before saving when the save changes an identifier stored in the form:
+ * the page would keep the old one. The client submits the form normally when
+ * the answer is not JSON.
+ *
+ * @return void
+ */
+function gw_admin_require_page_submit()
+{
+    global $sys;
+
+    if (!empty($sys['is_ajax'])) {
+        header('Content-Type: text/html; charset=UTF-8');
+        exit;
+    }
 }
 
 /**

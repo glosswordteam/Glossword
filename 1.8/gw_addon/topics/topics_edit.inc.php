@@ -175,6 +175,10 @@ if ($this->gw_this['vars']['post'] == '') {
         $is_first = 0;
         $arParsed = gw_ParsePre($arParsed, $arPre);
     }
+    $arParsed['topic'] = gw_admin_add_language_rows(
+        (array) $arParsed['topic'],
+        ['id_topic_phrase' => '', 'topic_title' => '', 'topic_descr' => '']
+    );
     /* Not submitted */
     $this->str .= $this->get_form_topic($arParsed, $is_first, 0, $ar_req_fields);
 } else {
@@ -224,6 +228,10 @@ if ($this->gw_this['vars']['post'] == '') {
     }
     $id_topic_phrase = $this->oDb->NextId($this->sys['tbl_prefix'] . 'topics_phrase', 'id_topic_phrase');
     foreach ((is_array($arPre['topic']) ? $arPre['topic'] : []) as $elK => $arV) {
+        /* Without a description the topic uses the default language */
+        if ($arV['id_topic_phrase'] == '' && trim($arV['topic_title'] . $arV['topic_descr']) === '') {
+            continue;
+        }
         $arV['topic_title'] = str_replace(['{%', '%}'], ['{', '}'], $arV['topic_title']);
         $arV['topic_descr'] = str_replace(['{%', '%}'], ['{', '}'], $arV['topic_descr']);
         $q2['topic_title'] = $arV['topic_title'];

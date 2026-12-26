@@ -19,8 +19,9 @@ if (!defined('IN_GW')) {
 /** Administration of the interface language registry. */
 class gw_addon_languages_admin extends gw_addon
 {
+    /** Maximum lengths; topics_phrase.id_lang and pages_phrase.id_lang hold 10 characters of a locale code. */
     private const TEXT_FIELDS = [
-        'locale_code' => ['interface_language_code', 35],
+        'locale_code' => ['interface_language_code', 10],
         'lang_name' => ['interface_language_name', 128],
         'lang_native' => ['interface_language_native', 128],
         'region' => ['interface_language_region', 3],
@@ -240,7 +241,7 @@ class gw_addon_languages_admin extends gw_addon
             $name = 'arPost[' . $field . ']';
             $value = gw_htmlspecialchars_ltgt((string) $row[$field]);
 
-            $form->setTag('input', 'maxlength', $max_length);
+            $form->setTag('input', 'maxlength', max($max_length, mb_strlen((string) $row[$field], 'UTF-8')));
             $form->setTag('input', 'required', in_array($field, ['locale_code', 'lang_name'], true) ? 'required' : '');
             $form->setTag('input', 'placeholder', $placeholders[$field] ?? '');
             $form->setTag('input', 'dir', $field === 'locale_code' ? 'ltr' : '');
@@ -288,9 +289,10 @@ class gw_addon_languages_admin extends gw_addon
         $valid = true;
         foreach (self::TEXT_FIELDS as $field => [$label, $max_length]) {
             $value = $posted[$field] ?? '';
+            $stored = $id_lang > 0 ? (string) $row[$field] : null;
             $row[$field] = is_string($value) ? $value : '';
             $valid = $valid && is_string($value) && mb_check_encoding($value, 'UTF-8')
-                && mb_strlen($value, 'UTF-8') <= $max_length;
+                && ($value === $stored || mb_strlen($value, 'UTF-8') <= $max_length);
         }
         $direction = $posted['direction'] ?? '';
         $active = $posted['is_active'] ?? '0';
@@ -299,9 +301,18 @@ class gw_addon_languages_admin extends gw_addon
         if (!$valid || $row['lang_name'] === '' || !in_array($direction, ['ltr', 'rtl'], true)
             || !in_array($active, ['0', '1'], true)
             || !preg_match('/\A(?:[a-zA-Z]{2,3}|[0-9]{3})?\z/', $row['region'])
-            || !preg_match('/\A[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*\z/', $row['locale_code'])
+            || ($row['locale_code'] !== $old_code
+                && !preg_match('/\A[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*-utf8\z/', $row['locale_code']))
         ) {
             return $this->_error('1370', $this->_form($id_lang, $row));
+        }
+        if ($id_lang > 0 && $row['locale_code'] !== $old_code
+            && $this->oDb->sqlExec($this->oSqlQ->getQ(
+                'get-locale-code-usage',
+                ...array_fill(0, 4, gw_sql_escape($old_code))
+            ))
+        ) {
+            return $this->_error('interface_language_code_in_use', $this->_form($id_lang, ['locale_code' => $old_code] + $row));
         }
 
         $is_default = $id_lang > 0 && $old_code === $this->sys['locale_name'];
