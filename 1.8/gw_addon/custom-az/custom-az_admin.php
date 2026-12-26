@@ -46,8 +46,12 @@ class gw_addon_custom_az_admin extends gw_addon
         }
         $ar_sql = $this->oDb->sqlRun($sql, $this->component);
 
-        if (!is_array($ar_sql) || empty($ar_sql)) {
+        if (!is_array($ar_sql)) {
             $this->oDb->haltmsg('Query storage error');
+            return;
+        }
+        if ($ar_sql === []) {
+            $this->ar_profiles_browse[] = $this->oL->m('custom_az_empty');
             return;
         }
         foreach ($ar_sql as $ar_v) {
@@ -64,6 +68,16 @@ class gw_addon_custom_az_admin extends gw_addon
 
             $this->ar_profiles[$ar_v['id_profile']] = $ar_v['profile_name'];
         }
+    }
+
+    /**
+     * Get the ID for a new profile. ID 1 is reserved for the default sorting order.
+     *
+     * @return int
+     */
+    public function get_new_profile_id()
+    {
+        return max(2, (int) $this->oDb->NextId(gw_get_tbl_name('custom_az_profiles'), 'id_profile'));
     }
 
     public function _get_nav()
@@ -142,10 +156,10 @@ class gw_addon_custom_az_admin extends gw_addon
             $ar_broken_msg['profile_name'] = '';
         }
 
-        $str_form .= gw_get_form_title_nav(
-            $this->oL->m('1137'),
-            '<span style="float:right">' . $o_form->get_button('submit') . '</span>'
-        );
+        if ($action == GW_A_EDIT) {
+            $o_form->Set('isButtonQuickSave', 1);
+        }
+        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $o_form->get_header_quick_save());
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
         $str_form .= '<tbody><tr><td style="width:' . $td1_width . '"></td><td></td></tr>';
@@ -223,12 +237,12 @@ class gw_addon_custom_az_admin extends gw_addon
         if ($this->gw_this['vars'][GW_TARGET_ID] && isset($this->ar_profiles[$this->gw_this['vars'][GW_TARGET_ID]])) {
             $str_form .= gw_get_form_title_nav(
                 $this->ar_profiles[$this->gw_this['vars'][GW_TARGET_ID]],
-                '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
+                ''
             );
         } else {
             $str_form .= gw_get_form_title_nav(
                 $this->oL->m('3_profile'),
-                '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
+                ''
             );
         }
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
@@ -311,7 +325,7 @@ class gw_addon_custom_az_admin extends gw_addon
         /* */
         $str_form .= gw_get_form_title_nav(
             $this->ar_profile['profile_name'],
-            '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
+            ''
         );
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -320,12 +334,9 @@ class gw_addon_custom_az_admin extends gw_addon
         /* */
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $this->oL->m('1068') . '</td>' .
-            '<td class="disabled" style="text-align:left">' . wordwrap(
-                $this->sys['path_export'] . '/' . $this->filename,
-                16,
-                "\xe2\x80\x8b",
-                1
-            ) . '</td>' .
+            '<td class="' . $v_class_2 . '"><div class="form-value100 disabled">' . textcodetoform(
+                $this->sys['path_export'] . '/' . $this->filename
+            ) . '</div></td>' .
             '</tr>';
         $str_form .= '<tr>' .
             '<td class="' . $v_class_1 . '">' . $oForm->field(

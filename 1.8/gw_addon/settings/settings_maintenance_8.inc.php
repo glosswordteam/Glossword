@@ -64,40 +64,74 @@ function gw_show_form()
     return $arStatus;
 }
 
-/* */
+/**
+ * Write one table to an SQL file of the backup.
+ *
+ * @param string $tablename Full table name.
+ * @return string HTML with the file name and size, or an error message.
+ */
 function gw_export_sqltable($tablename)
 {
     global $sys, $oDb, $oFunc, $oL;
     $dirname = 'sql_backup_' . date("Y-mM-d");
     $filename = $sys['path_export'] . '/' . $dirname . '/backup_' . $tablename . '_' . md5($tablename . time() . uniqid()) . '.sql';
-    $strQ = '';
-    $strQ .= 'SET NAMES \'utf8\';' . CRLF;
+    $is_users = $tablename === gw_get_tbl_name('users');
+    $translation_columns = match ($tablename) {
+        gw_get_tbl_name('languages') => ['locale_code', 'lang_name', 'lang_native', 'region', 'direction'],
+        gw_get_tbl_name('pid') => ['phrase_key'],
+        gw_get_tbl_name('pid_meta') => ['meta_type', 'meta_value'],
+        gw_get_tbl_name('tvs') => ['tv_value'],
+        default => [],
+    };
+    $strQ = ($is_users || $translation_columns !== [] ? "SET NAMES 'utf8mb4';" : "SET NAMES 'utf8';") . CRLF;
     if ($tablename === gw_get_tbl_name('statuses')) {
         /* Preserve id_status = 0 (draft) on AUTO_INCREMENT restore. */
         $strQ .= 'SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, \',NO_AUTO_VALUE_ON_ZERO\');' . CRLF;
     }
+    /* Allow restoring a table over the active schema with foreign keys. */
+    $strQ .= 'SET FOREIGN_KEY_CHECKS=0;' . CRLF;
     $strQ .= 'DROP TABLE IF EXISTS `' . $tablename . '`;' . CRLF;
 
     $sql = 'SHOW CREATE TABLE `' . $tablename . '`';
     $arSql = $oDb->sqlExec($sql);
 
     $strQ .= ($arSql[0]['Create Table'] ?? '') . ';' . CRLF;
-    $q_mysql = 'SQL_BIG_RESULT';
-    $sql = 'SELECT ' . $q_mysql . ' * FROM `' . $tablename . '`';
+    /* A hexadecimal literal in a numeric column would be restored as another number. */
+    $numeric_columns = [];
+    foreach ($oDb->sqlExec('SHOW COLUMNS FROM `' . $tablename . '`') as $column) {
+        if (preg_match('/^(?:(?:tiny|small|medium|big)?int|decimal|float|double)\b/i', $column['Type'])) {
+            $numeric_columns[] = $column['Field'];
+        }
+    }
+    $fields = $is_users
+        ? 'src.*, CAST(src.`user_perm` AS BINARY) AS `user_perm`, CAST(src.`user_settings` AS BINARY) AS `user_settings`'
+        : 'src.*';
+    $sql = 'SELECT SQL_BIG_RESULT ' . $fields . ' FROM `' . $tablename . '` AS src';
     $arSql = $oDb->sqlExec($sql);
+    if ($tablename === gw_get_tbl_name('settings')) {
+        /* One key can be stored in two encodings. Keep the row that the application uses, the last one. */
+        $arSql = array_column($arSql, null, 'settings_key');
+    }
     /* */
     foreach ($arSql as $arK => $arV) {
+        $plain_columns = $is_users ? ['user_perm', 'user_settings'] : array_values(array_filter(
+            $translation_columns,
+            static fn (string $column): bool => $arV[$column] !== null
+        ));
         foreach ($arV as $kV => $vV) {
             if (
-                ($arV[$kV] != '')
+                !in_array($kV, $plain_columns, true)
+                && !in_array($kV, $numeric_columns, true)
+                && ($arV[$kV] != '')
                 && !preg_match('/^(?:id_|int_)|_id$/', $kV)
                 && preg_match('/(word_|abbr_|settings|code|topic|page_|character|term|defn)/', $kV)
             ) {
                 $arV[$kV] = '0x' . bin2hex($arV[$kV]);
             }
         }
-        $strQ .= gw_sql_insert($arV, $tablename, 0) . ';';
+        $strQ .= gw_sql_insert($arV, $tablename, 0, plain_columns: $plain_columns) . ';';
     }
+    $strQ .= CRLF . 'SET FOREIGN_KEY_CHECKS=1;' . CRLF;
     $oFunc->file_put_contents($sys['path_export'] . '/' . $dirname . '/index.html', '-', 'w');
     $isWrite = $oFunc->file_put_contents($filename, $strQ, 'w');
     return ($isWrite ? '<span class="xt"><span class="gray">' . $filename . '</span><br />' . $oFunc->number_format(strlen($strQ), 0, $oL->languagelist(4)) . ' ' . $oL->m('bytes') : $oL->m('error')) . '</span>';
@@ -121,6 +155,10 @@ function gw_backup()
 
             /* See also class.uninstall.php */
             $arTables = [
+                'languages',
+                'pid',
+                'pid_meta',
+                'tvs',
                 'abbr',
                 'abbr_phrase',
                 'component',
@@ -129,6 +167,7 @@ function gw_backup()
                 'dict',
                 'pages',
                 'pages_phrase',
+                'pages_legacy_php',
                 'search_results',
                 'sessions',
                 'settings',
@@ -274,4 +313,3 @@ $this->str .= gw_get_form_title_nav($this->oL->m('1266'));
 $this->str .= '<div class="margin-inside xu">';
 $this->str .= $str_proc;
 $this->str .= '</div>';
-

@@ -127,7 +127,7 @@ class gw_addon_terms_admin extends gw_addon
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
         /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('3_export'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $str_form .= gw_get_form_title_nav($this->oL->m('3_export'));
 
         $str_form .= '<table class="gw2TableFieldset" width="100%"><tbody><tr><td style="vertical-align:top">';
 
@@ -221,14 +221,17 @@ class gw_addon_terms_admin extends gw_addon
             $oForm->Set('enctype', 'multipart/form-data');
         }
         $oForm->load_abbr_trns();
+        $oForm->Set('ar_req', array_flip($ar_req));
+        $oForm->Set('ar_broken', is_array($ar_broken) ? $ar_broken : []);
         /* ---------------------------------------------------- */
         $str_form .= $oForm->field('hidden', GW_TARGET, GW_T_TERMS);
         $str_form .= $oForm->field('hidden', 'id', $this->gw_this['vars']['id']);
         $str_form .= $oForm->field('hidden', 'tid', $this->gw_this['vars']['tid']);
-        /* Save button in the form title, the same as in other admin forms; edit mode only */
+        /* The header button is Quick save on edit; the add form has no header button. */
         $str_title_nav = '';
-        if ($oForm->isButtonSubmit && $this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
-            $str_title_nav = '<span style="float:right">' . $oForm->get_button('submit') . '</span>';
+        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+            $oForm->Set('isButtonQuickSave', 1);
+            $str_title_nav = $oForm->get_header_quick_save();
         }
         if ($this->gw_this['vars'][GW_ACTION] == GW_A_ADD) {
             $tmp['intFormHeight'] = 8;

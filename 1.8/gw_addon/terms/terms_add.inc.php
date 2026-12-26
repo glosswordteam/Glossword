@@ -108,7 +108,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $arParsed = gw_ParsePre($arParsed, $arPre);
     }
     $oDom->setCustomArray($arParsed);
-    $this->str .= $this->get_form_term($arParsed, $is_first, $ar_req_fields);
+    $this->str .= $this->get_form_term($arParsed, $is_first, [], $ar_req_fields);
 } else {
     /* Debug mode for adding terms */
 #$this->sys['isDebugQ'] = 1;
@@ -130,8 +130,8 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPre['is_active'] = 1;
         $arPre['date_created'] = $arPre['date_modified'] = $this->sys['time_now_gmt_unix'];
 
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
-        $this->str .= $this->get_form_term($arPre, $is_first, $ar_req_fields);
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
+        $this->str .= $this->get_form_term($arPre, $is_first, ['term' => true], $ar_req_fields);
     }
     if (!$isPostError) // final update
     {
@@ -218,9 +218,10 @@ if ($this->gw_this['vars']['post'] == '') {
 
         if (empty($strR)) {
             /* Redirect to... */
-            $str_url = gw_after_redirect_url($arPost['after'], $arTermParam['tid']);
+            $str_url = gw_after_redirect_url($arPost['after']);
+            $str_url .= ($str_url === '' ? '' : '&') . 'note_afterpost=' . urlencode($this->oL->m('2_success'));
 #			print htmlspecialchars_ltgt(urldecode($str_url));
-            $this->str .= postQuery($arQ, $str_url, $this->sys['isDebugQ'], 0);
+            $this->str .= postQuery($arQ, $str_url, $this->sys['isDebugQ'], $this->sys['isPause']);
         }
     }
 }

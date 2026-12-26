@@ -51,20 +51,22 @@ if ($this->gw_this['vars']['post'] == '') {
     $arSql['user_email'] = '';
     $arSql['user_fname'] = '';
     $arSql['user_sname'] = '';
-    $arSql['user_perm'] = 'a:0:{}';
+
     $arSql['is_send_notice'] = 0;
     $arSql['dictionaries'] = [];
 
-    $ar_user_perm = $this->oSess->get_access_names();
-    foreach ($ar_user_perm as $k => $v) {
-        $ar_permissions[strtoupper($k)] = $v;
-    }
-    $arSql['user_perm'] = serialize($ar_permissions);
+    $arSql['user_perm'] = gw_user_settings_encode($this->oSess->get_access_names());
 
     $this->str .= $this->get_form_user($arSql, $is_first, 0, $ar_req_fields);
 } else {
     /* */
     $arPost =& $this->gw_this['vars']['arPost'];
+
+    /* The avatar file is set by an upload only, never by the submitted form */
+    if (!is_array($arPost['user_settings'] ?? null)) {
+        $arPost['user_settings'] = [];
+    }
+    unset($arPost['user_settings']['avatar_img'], $arPost['user_settings']['avatar_img_x'], $arPost['user_settings']['avatar_img_y']);
 
     /* Fix on/off options */
     $arIsV = ['is_show_contact', 'is_send_notice'];
@@ -72,7 +74,12 @@ if ($this->gw_this['vars']['post'] == '') {
         $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
     }
     $arBroken = [];
-
+    $permissions = [];
+    foreach ((array) ($arPost['is_permissions'] ?? []) as $permission) {
+        if (is_string($permission) && $permission !== '') {
+            $permissions[strtoupper($permission)] = 1;
+        }
+    }
 
     /* protect other's username from changing */
     if (isset($arPost['login']) && !$this->oSess->is('is-users') && $this->gw_this['vars']['w1'] != '') {
@@ -146,17 +153,10 @@ if ($this->gw_this['vars']['post'] == '') {
 
         $arPost['pass_new'] = '';
         $arPost['pass_confirm'] = '';
-        /* */
-        if (empty($arPost['is_permissions'])) {
-            $arPost['user_perm'] = serialize([]);
-        } else {
-            foreach ($arPost['is_permissions'] as $k => $v) {
-                $ar_permissions[strtoupper($v)] = 1;
-            }
-            $arPost['user_perm'] = serialize($ar_permissions);
-        }
+        $arPost['user_perm'] = gw_user_settings_encode($permissions);
 #prn_r( $arPost );
-        $this->str .= $this->get_form_user($arPost, 0, 0, $ar_req_fields);
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
+        $this->str .= $this->get_form_user($arPost, 0, $arBroken, $ar_req_fields);
     }
 
     /* final update */
@@ -173,7 +173,8 @@ if ($this->gw_this['vars']['post'] == '') {
 
         /* */
         if ($arPost['is_send_notice']) {
-            $this->oL->applyCustomPhrases('mail', $this->sys['locale_name'], 'join');
+            /* The message is written in the default language of the site */
+            $this->oL->setLocale($this->sys['locale_name']);
 
             /* Start new messenger */
             $oMail = new tkit_mail('mail_feedback');
@@ -210,17 +211,12 @@ if ($this->gw_this['vars']['post'] == '') {
                 $oMail->create_message($str_subject, $str_body),
                 $this->sys['is_debug_mail']
             );
+            $this->oL->setLocale($this->gw_this['vars']['locale_name']);
         }
 
         /* Assigned dictionaries */
         $arPost['user_settings']['dictionaries'] = isset($arPost['dictionaries']) ? $arPost['dictionaries'] : [];
 
-        /* Selected permissions */
-        $arPost['is_permissions'] = isset($arPost['is_permissions']) ? $arPost['is_permissions'] : [];
-        foreach ($arPost['is_permissions'] as $k => $v) {
-            $arPost['is_permissions'][strtoupper($v)] = 1;
-            unset($arPost['is_permissions'][$k]);
-        }
 
         $q1['id_user'] = $this->oDb->NextId($this->oSess->db_table_users, 'id_user');
         $q1['is_active'] = isset($arPost['is_active']) ? $arPost['is_active'] : 1;
@@ -229,13 +225,13 @@ if ($this->gw_this['vars']['post'] == '') {
         $q1['is_show_contact'] = 1;
         $q1['date_reg'] = $this->sys['time_now_gmt_unix'];
         $q1['user_email'] = $arPost['user_email'];
-        $q1['user_perm'] = serialize($arPost['is_permissions']);
+        $q1['user_perm'] = gw_user_settings_encode($permissions);
         $q1['user_fname'] = $arPost['user_fname'];
         $q1['user_sname'] = $arPost['user_sname'];
 #		$q1['user_settings'] = array_merge_clobber($ar_user['user_settings'], $arPost['user_settings']);
-        $q1['user_settings'] = serialize($arPost['user_settings']);
+        $q1['user_settings'] = gw_user_settings_encode($arPost['user_settings']);
 
-        $ar_q[] = gw_sql_insert($q1, $this->oSess->db_table_users, 'id_user = "' . $id_user . '"');
+        $ar_q[] = gw_sql_insert($q1, $this->oSess->db_table_users, plain_columns: ['user_perm', 'user_settings']);
 
         /* Assign dictionaries map */
         foreach ($arPost['user_settings']['dictionaries'] as $k => $v) {
@@ -251,11 +247,12 @@ if ($this->gw_this['vars']['post'] == '') {
         if ((int) $this->gw_this['vars']['w1'] !== (int) $this->oSess->id_user) {
             $ar_params['w1'] = (int) $this->gw_this['vars']['w1'];
         }
-        $ar_params['note_afterpost'] = $this->oL->m('user_added');
+        $ar_params['note_afterpost'] = $this->oL->m('2_success');
 
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_USERS, $ar_params);
         $this->str .= postQuery(
             $ar_q,
-            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_USERS, $ar_params),
+            $redirect_url,
             $this->sys['isDebugQ'],
             $this->sys['isPause']
         );
@@ -263,4 +260,3 @@ if ($this->gw_this['vars']['post'] == '') {
 
     unset($arPost['is_send_notice']);
 }
-

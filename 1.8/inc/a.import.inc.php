@@ -1071,7 +1071,7 @@ function gw_import_csv()
 		{
 			$is_continue = 0;
 			$ar_lines_csv = [];
-			$gw_this['vars']['arPost']['csv'] = sprintf($oL->m('1254'), $sys['max_lines_csv'], $int_lines);
+			$gw_this['vars']['arPost']['csv'] = $oL->m('1254', $sys['max_lines_csv'], $int_lines);
 			$gw_this['vars']['arPost']['xml'] = '';
 			$arBroken['csv'] = 1;
 			$gw_this['vars']['arPost']['file_location'] = '';
@@ -2039,6 +2039,11 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 			$this->oTpl->addVal( 'v:meta_refresh', gethtml_metarefresh($this->sys['page_admin'].'?'.$str_url, $this->sys['time_refresh']) );
 			$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'. sprintf("%s+:</td><td><strong>%s</strong></td></tr>", $oL->m('termsamount'), $this->oFunc->number_format($gw_this['vars']['int_items_left'], 0, $oL->languagelist(LOCALE_LANG_RULES)) );
 		}
+		/* Notify about the completed import */
+		if (!$this->gw_this['vars']['int_items_left'] && $str_url !== '')
+		{
+			$str_url .= '&note_afterpost=' . urlencode($oL->m('2_success'));
+		}
 		/* The number of total terms */
 		$this->str .= '<tr class="xt"><td style="text-align:'.$sys['css_align_right'].'">'
             .$oL->m('total').':</td><td><strong>'.$this->oFunc->number_format($this->gw_this['vars']['int_items_total'], 0, $oL->languagelist(LOCALE_LANG_RULES)).'</strong></td></tr>';
@@ -2064,6 +2069,7 @@ switch ($gw_this['vars']['arPost'][GW_ACTION])
 		/* Redirect to... */
 		if ($this->gw_this['vars']['int_items_total'])
 		{
+			/* Keep the page: it shows the import report */
 			$this->str .= postQuery($arQ, $str_url, $sys['isDebugQ'], 1);
 		}
 		$this->str .= $str_countdown;

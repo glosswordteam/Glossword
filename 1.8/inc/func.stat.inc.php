@@ -130,7 +130,7 @@ class tkit_mail
 		/* */
 		$this->oTpl->addVal( 'v:body', $body );
 		$this->oTpl->addVal( 'v:subject', $subject );
-		$this->oTpl->addVal( 'v:footer', sprintf($this->oL->m(1350), '<a onclick="window.open(this);return false" href="'.$this->sys['server_url'].'/">'.strip_tags($this->sys['site_name']).'</a>') );
+		$this->oTpl->addVal( 'v:footer', $this->oL->m(1350, '<a onclick="window.open(this);return false" href="'.$this->sys['server_url'].'/">'.strip_tags($this->sys['site_name']).'</a>') );
 		$this->oTpl->parse();
 		return $this->oTpl->output();
 	}

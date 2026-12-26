@@ -83,6 +83,13 @@ table.gw2TableFieldset {
 	border-spacing: 2px;
 	border-collapse: separate;
 }
+/* Admin browse tables: consistent Published and Action column widths on every screen. */
+table.tbl-browse th.col-published {
+	width: 100px;
+}
+table.tbl-browse th.col-action {
+	width: 180px;
+}
 /* Responsive term definition editor */
 .term-definitions {
 	width: 100%;
@@ -475,6 +482,359 @@ table.term-definition-fields .term-definition-preview {
 table.term-definition-fields .term-definition-preview > :first-child {
 	margin-top: 0;
 }
+/* Base button and color variants. The contextual selector keeps legacy
+   .actions-third rules from overriding buttons that opt in to .btn. */
+.btn,
+button.btn,
+.actions-third .btn {
+	box-sizing: border-box;
+	display: inline-block;
+	float: none;
+	margin: 0 1px;
+	padding: 2px 9px;
+	border-top: 1px solid #E6FFAF;
+	border-left: 1px solid #E6FFAF;
+	border-right: 1px solid #ACC872;
+	border-bottom: 1px solid #ACC872;
+	background: #EAF8CE url("{v:path_css}/bg_button_edit.png");
+	color: #344C01;
+	cursor: pointer;
+	font: 80% "Segoe UI", Arial, sans-serif;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.btn.submitok {
+	border-top-color: #FFF2A6;
+	border-left-color: #FFF2A6;
+	border-right-color: #FFA452;
+	border-bottom-color: #FFA452;
+	background: #FFD976 url("{v:path_css}/bg_button_ok.png");
+	color: #000;
+}
+.btn.submitcancel {
+	border-top-color: #EEE;
+	border-left-color: #EEE;
+	border-right-color: #B6B6B6;
+	border-bottom-color: #B6B6B6;
+	background: #D9D9D9 url("{v:path_css}/bg_button_cancel.png");
+	color: #000;
+}
+/* A button element keeps the width and padding of an input submit. */
+.btn.btnsubmit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 9em;
+	padding: 2px 0;
+}
+.btn.btnsubmit[data-quick-save="1"] {
+	width: auto;
+	min-width: min(9em, 100%);
+	max-width: 100%;
+	padding: 2px 9px;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.btn:hover,
+.btn:focus,
+button.btn:hover,
+button.btn:focus,
+.actions-third .btn:hover,
+.actions-third .btn:focus {
+	border-color: #A5DEF6;
+	background: #D1EEFB url("{v:path_css}/bg_button_hover.png");
+	color: #077CAE;
+	text-decoration: none;
+}
+.btn[disabled] {
+	cursor: wait;
+	opacity: .75;
+}
+/* Waiting spinner inside a button, as on the login form. */
+.btn .gw-spinner {
+	display: none;
+	box-sizing: border-box;
+	width: 14px;
+	height: 14px;
+	border: 2px solid rgba(0, 0, 0, 0.2);
+	border-top-color: #000;
+	border-radius: 50%;
+	animation: gw-spin 0.7s linear infinite;
+}
+.btn.is-waiting .gw-spinner {
+	display: inline-block;
+}
+/* Balance the spinner with an equal slot on the other side of the label. */
+.btn[data-quick-save="1"] .gw-spinner,
+.btn[data-quick-save="1"]::after {
+	flex: 0 0 14px;
+}
+.btn[data-quick-save="1"]::after {
+	content: "";
+}
+.btn[data-quick-save="1"] .gw-spinner {
+	display: inline-block;
+}
+.btn[data-quick-save="1"]:not(.is-waiting) .gw-spinner {
+	visibility: hidden;
+	animation: none;
+}
+@keyframes gw-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.btn .gw-spinner {
+		animation-duration: 2s;
+	}
+}
+.btn-group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	max-width: 100%;
+	vertical-align: middle;
+}
+.btn-group .btn {
+	margin: 0;
+}
+select.input.tvs-language-select {
+	border-radius: 0;
+	font-family: "Segoe UI", Arial, sans-serif;
+	font-size: 1rem;
+}
+table.tbl-browse.tvs-table {
+	table-layout: fixed;
+}
+table.tbl-browse.tvs-table .xq,
+table.tbl-browse.tvs-table .tvs-cell {
+	overflow-wrap: anywhere;
+}
+/* Cell matches a one-line active field, so opening it does not shift the row. */
+table.tbl-browse.tvs-table td {
+	line-height: 1.5;
+	padding-block: 2px;
+}
+table.tbl-browse.tvs-table .gw-tvs-text,
+table.tbl-browse.tvs-table .tvs-cell textarea.tvs-active-field {
+	min-height: calc(1lh + 4px);
+}
+table.tbl-browse.tvs-table .tvs-cell[data-field="tv_value2"] {
+	padding-left: 3px;
+	padding-right: 3px;
+}
+table.tbl-browse.tvs-table .tvs-cell.tvs-editable .gw-tvs-text {
+	padding: 0 3px;
+}
+table.tbl-browse.tvs-table .tvs-topic {
+	font-size: 115%;
+}
+/* Header labels match Topic: 115% of .xq (66%) ≈ 100% of thead th (76%). */
+table.tbl-browse.tvs-table .tvs-col-role {
+	font-size: 100%;
+}
+table.tbl-browse.tvs-table .tvs-cell textarea.tvs-active-field {
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 0 3px;
+	border: 0;
+	outline: 1px solid #3e6a76;
+	outline-offset: -1px;
+	background: #FFF;
+	color: #000;
+	font: inherit;
+	letter-spacing: inherit;
+	display: block;
+	resize: none;
+	overflow: hidden;
+}
+table.tbl-browse.tvs-table .tvs-cell.tvs-editable {
+	cursor: text;
+}
+table.tbl-browse.tvs-table .tvs-cell.tvs-empty {
+	background: #f3f0e4;
+}
+table.tbl-browse.tvs-table .tvs-row:hover > td {
+	background-color: inherit !important;
+	background-image: none !important;
+	color: inherit !important;
+}
+table.tbl-browse.tvs-table .tvs-row:hover > td {
+	border-bottom: 1px solid #E8E8E8 !important;
+}
+table.tbl-browse.tvs-table .tvs-row:hover > td.tvs-empty {
+	background-color: #f3f0e4 !important;
+}
+.tvs-col-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.tvs-col-role {
+	flex: 0 1 auto;
+	font-weight: normal;
+	overflow-wrap: anywhere;
+}
+.tvs-col-head select.input.tvs-language-select {
+	flex: 1 1 8rem;
+	min-width: 0;
+	width: auto;
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+	select.input.tvs-language-select,
+	.tvs-language-select::picker(select) {
+		appearance: base-select;
+		color: FieldText;
+		background: Field;
+	}
+	select.input.tvs-language-select {
+		gap: 0.3em;
+		padding: 3px 6px;
+	}
+	.tvs-language-select::picker(select) {
+		border: 1px solid #92cddc;
+		border-radius: 0;
+		box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.25);
+		max-block-size: min(24rem, 55dvh);
+		max-inline-size: min(32rem, calc(100vw - 1rem));
+		overflow: auto;
+	}
+	.tvs-language-select > button {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		text-align: start;
+	}
+	.tvs-language-select selectedcontent,
+	.tvs-language-select option {
+		display: flex;
+		align-items: center;
+		gap: 0.6em;
+	}
+	.tvs-language-select selectedcontent {
+		flex: 1 1 0;
+		min-inline-size: 0;
+		gap: 0.35em;
+	}
+	.tvs-language-select option {
+		padding: 0.35em 0.55em;
+		overflow-wrap: anywhere;
+	}
+	.tvs-language-status {
+		flex: none;
+		inline-size: 0.6em;
+		block-size: 0.6em;
+		border-radius: 50%;
+	}
+	.tvs-language-status-on {
+		background: #28a745;
+	}
+	.tvs-language-status-off {
+		background: #dc3545;
+	}
+	.tvs-language-select selectedcontent .tvs-language-name {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.tvs-language-count {
+		flex: none;
+		margin-inline-start: auto;
+		min-inline-size: 2ch;
+		padding: 0.1em 0.45em;
+		border: 1px solid transparent;
+		background: color-mix(in srgb, AccentColor 18%, transparent);
+		font-size: 0.875em;
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+		white-space: nowrap;
+	}
+	.tvs-language-count-empty {
+		border-color: color-mix(in srgb, currentColor 32%, transparent);
+		background: transparent;
+	}
+	.tvs-language-count > span {
+		display: none;
+	}
+}
+.tvs-pagination {
+	text-align: right;
+	padding: 8px 4px;
+	font: 15.4px/1.4 "Segoe UI", Arial, sans-serif;
+}
+.tvs-pagination a {
+	font: inherit;
+}
+.tvs-pagination-bottom {
+	text-align: center;
+}
+.tvs-pagination:empty {
+	display: none;
+}
+/* Quick save status box fallback. */
+.gw-quick-save-status {
+	margin: 6px 0 0;
+	padding: 4px 8px;
+	border: 1px solid #7B9CBC;
+	background: #FFF4C2;
+	color: #000;
+	font: 14px/1.35 "Segoe UI", Arial, sans-serif;
+	text-align: center;
+}
+.gw-quick-save-status.is-error {
+	border-color: #7A2C2C;
+	background: #4A1212;
+	color: #FFF;
+}
+.tvs-search {
+	display: inline-flex;
+	align-items: center;
+}
+.tvs-search input.tvs-search-input {
+	width: 16em;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+/* Search results: pagination as plain links, right aligned with padding,
+   matching the Phrases list. Overrides the generic .actions-third button skin. */
+.srch-toolbar-row .srch-toolbar-pages {
+	padding: 8px 4px;
+}
+.actions-third.srch-pager {
+	text-align: center;
+	padding: 8px 4px;
+	font: 15.4px/1.4 "Segoe UI", Arial, sans-serif;
+}
+.srch-toolbar-row .srch-toolbar-pages a,
+.srch-toolbar-row .srch-toolbar-pages a:visited,
+.actions-third.srch-pager a,
+.actions-third.srch-pager a:visited {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: {color_a_link};
+	font: inherit;
+	text-decoration: none;
+}
+.srch-toolbar-row .srch-toolbar-pages a:visited,
+.actions-third.srch-pager a:visited {
+	color: {color_a_visited};
+}
+.srch-toolbar-row .srch-toolbar-pages a:hover,
+.actions-third.srch-pager a:hover {
+	border: 0;
+	background: none;
+	color: {color_a_hover};
+	text-decoration: underline;
+}
 .term-action-main {
 	display: inline-flex;
 	align-items: center;
@@ -554,12 +914,18 @@ table.gw2TableFieldset td.td2 .input75
 { font-size: 120%; }
 .table-cells td { text-align: {v:css_align_left}; }
 
-/* Dictionary edit: System settings values match .input75 width */
-.dict-system-value {
+/* Form values matching .input50, .input75 and full-width fields */
+.form-value50,
+.form-value75,
+.form-value100 {
 	box-sizing: border-box;
-	width: 75%;
 }
-.dict-system-value.disabled {
+.form-value50 { width: 50%; }
+.form-value75 { width: 75%; }
+.form-value100 { width: 100%; }
+.form-value50.disabled,
+.form-value75.disabled,
+.form-value100.disabled {
 	font-family: consolas,"courier new",courier,monospace;
 	font-size: 150%;
 	color: #888;
@@ -587,6 +953,34 @@ fieldset.admform legend {
 }
 fieldset.admform legend.xt {
 	font-size: 0.8rem;
+}
+	/* Invalid mark sits outside td.td1/td.td2, so it needs the form font. */
+	table.term-root-fields fieldset.admform > .red {
+		font: 80% "Segoe UI", Arial, sans-serif;
+	}
+
+	.user-access-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 4px;
+}
+.actions-third.user-access-actions > :is(a, button) {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: min(9em, 100%);
+	max-width: 100%;
+	margin: 0;
+	padding: 2px 9px;
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.actions-third.user-access-actions > a.submitdel:not(:hover) {
+	border-color: #ffe8e7 #dba6a4 #dba6a4 #ffe8e7;
 }
 
 .theme-variable-form fieldset.admform { min-inline-size: 0; }
@@ -637,9 +1031,11 @@ fieldset.admform legend.xt {
 
 .badge-primary {
 	background-color: #47c0c7;
+	background-image: linear-gradient(to bottom, #59c6cc, #47c0c7);
 }
 .badge-secondary {
 	background-color: #738b8c;
+	background-image: linear-gradient(to bottom, #7f9697, #738b8c);
 }
 .badge-status {
 	padding: 0.35em 0.65em;
@@ -648,22 +1044,27 @@ fieldset.admform legend.xt {
 .badge-draft {
 	color: #fff;
 	background-color: #6c757d;
+	background-image: linear-gradient(to bottom, #78818a, #6c757d);
 }
 .badge-review {
 	color: #212529;
 	background-color: #ffc107;
+	background-image: linear-gradient(to bottom, #ffca2c, #ffc107);
 }
 .badge-approved {
 	color: #fff;
 	background-color: #17a2b8;
+	background-image: linear-gradient(to bottom, #2aaabd, #17a2b8);
 }
 .badge-published {
 	color: #fff;
 	background-color: #28a745;
+	background-image: linear-gradient(to bottom, #3aad54, #28a745);
 }
 .badge-removed {
 	color: #fff;
 	background-color: #dc3545;
+	background-image: linear-gradient(to bottom, #df4a59, #dc3545);
 }
 
 .gwsee a.href-see,
@@ -707,4 +1108,46 @@ fieldset.admform legend.xt {
 	box-shadow: none;
 	object-fit: contain;
 }
-@media print { .non-print { display:none; } }
+/* Floating notices, top right. A newer toast pushes the previous one down. */
+.gw-toasts {
+	position: fixed;
+	top: 16px;
+	right: 16px;
+	z-index: 40;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 8px;
+	width: 16rem;
+	max-width: calc(100vw - 32px);
+	pointer-events: none;
+}
+.gw-toast {
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 0.7em 1em;
+	border: #7B9CBC 1px solid;
+	border-radius: 0;
+	background: #FFF4C2;
+	color: #000;
+	font: 14px/1.35 "Segoe UI", Arial, sans-serif;
+	overflow-wrap: anywhere;
+	opacity: 1;
+	transition: opacity 1.6s linear, transform 0.25s ease;
+}
+.gw-toast.is-error {
+	background: #4a1212;
+	color: #fff;
+}
+.gw-toast.is-fading {
+	opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	.gw-toast {
+		transition: none;
+	}
+}
+@media print {
+	.non-print, .gw-toasts { display: none; }
+}

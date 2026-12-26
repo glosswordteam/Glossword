@@ -278,8 +278,8 @@ function getDictWordList($w1, $w2, $w3, $id_dict, $p, $is_descr = true, $is_full
 	}
 	$oTpl->addVal( 'v:terms_on_page', $oFunc->number_format($strA[1], 0, $oL->languagelist(LOCALE_LANG_RULES)) );
 	$oTpl->addVal( 'l:terms_on_page', $oL->m('str_on_page') );
-	$oTpl->addVal( 'v:page_of_page',  sprintf(
-        $oL->m('str_page_of_page'),
+	$oTpl->addVal( 'v:page_of_page',  $oL->m(
+        'str_page_of_page',
         $oFunc->number_format($p, 0, $oL->languagelist(LOCALE_LANG_RULES)), $oFunc->number_format($strA[3], 0, $oL->languagelist(LOCALE_LANG_RULES)))
     );
 
@@ -395,30 +395,22 @@ function getDictSrch($language = '', $x = 1, $y = 99, $qStrOrder = '', $is_form_
 /**
  * Get the list of dictionaries
  *
- * @param    string $v:language   Language
- * @param    int $dict_nmax  links per category
- * @param    int $x  X
- * @param    int $y  Y
- * @param    string  $qStrOrder   Order type for SQL-query
+ * @param    int $dict_nmax  Links per category
  * @return   string  html-code
- * @global   int    $sys
- * @global   int    $gw_this
- * @global   int    $ar_theme
+ * @global   array  $sys
+ * @global   array  $gw_this
  */
-function getDictList($language = '', $dict_nmax = 5, $x = 1, $y = 99, $qStrOrder = '')
+function getDictList($dict_nmax = 5)
 {
-    global $sys, $gw_this, $ar_theme;
-    global $oHtml, $oFunc, $oSess, $oL;
+    global $sys, $gw_this;
+    global $oL;
 
     $str = '';
     $arSql =& $gw_this['ar_dict_list'];
-    $languagelist =& $gw_this['vars']['ar_languages'];
     if (sizeof($arSql) == 0) // no dictionaries
     {
         return '<strong>' . $oL->m('reason_4') . '</strong>';
     }
-    $cnt = 0;
-    $strGroupBy = 'tpname';
     foreach ($arSql as $arK => $arV) {
         switch ($sys['pages_link_mode']) {
             case GW_PAGE_LINK_NAME:
@@ -440,7 +432,6 @@ function getDictList($language = '', $dict_nmax = 5, $x = 1, $y = 99, $qStrOrder
     }
     // display catalog in web mode
     if (GW_IS_BROWSE_WEB) {
-        $page_index =& $sys['page_index'];
         $str = getCatalogTitle($ar, $arDictMap, 0, 1, $dict_nmax);
     }
     return $str;
@@ -568,7 +559,7 @@ function getCatalogTitle($ar, $arDictMap, $p, $depth, $dict_nmax, $runtime = 0)
 						} // end of dictionaries limit
 						elseif ($cntDict == $dict_nmax)
 						{
-							$str .= '<dt class="xt">' . $oHtml->a( $sys['page_index'] . '?a=catalog', $oL->m('more') . '&#8230;') . '</dt>';
+							$str .= '<dt class="xt">' . $oHtml->a( $sys['page_index'] . '?a=catalog', $oL->m('3_more')) . '</dt>';
 						}
 						else
 						{
@@ -603,7 +594,7 @@ function getCatalogTitle($ar, $arDictMap, $p, $depth, $dict_nmax, $runtime = 0)
 			{
 				$str .= '<dt class="xr">'
 					 .'<img src="'.$GLOBALS['sys']['path_img'] . '/16_folder.gif" width="16" height="16" alt="" />&#160;'
-					 . $oHtml->a( $sys['page_index'] . '?a=catalog', $oL->m('more') . '&#8230;') . '</dt>';
+					 . $oHtml->a( $sys['page_index'] . '?a=catalog', $oL->m('3_more')) . '</dt>';
 				$cntDict++;
 			}
 			else
@@ -1265,7 +1256,7 @@ function gw_get_thread_pages2($ar = [], $startId = 0, $cntRow = 1)
                 $str .= ($is_allow_edit
                     ? ($ar[$startId]['is_active']
                         ? $oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $oL->m('is_1') . '</span>')
-                        : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('1057'))
+                        : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('term_publish'))
                     )
                     : ($ar[$startId]['is_active']
                         ? '<del><span class="green">' . $oL->m('is_1') . '</span></del>'
@@ -1605,6 +1596,36 @@ function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
 
             $str .= '</td>';
 
+            $is_published = (bool) $item['is_active'];
+            $publication_url = '';
+            $publication_attrs = [];
+            if ($is_allow_edit) {
+                $url_publish_on = $build_url(GW_A_EDIT, [
+                    GW_TARGET_ID => $row_id,
+                    'mode' => 'on',
+                    GW_CSRF => $oSess->get_csrf_token(),
+                ]);
+                $url_publish_off = $build_url(GW_A_EDIT, [
+                    GW_TARGET_ID => $row_id,
+                    'mode' => 'off',
+                    GW_CSRF => $oSess->get_csrf_token(),
+                ]);
+                $publication_url = $is_published ? $url_publish_off : $url_publish_on;
+                if ($target === GW_T_CUSTOMPAGE) {
+                    $publication_attrs = gw_admin_published_ajax_attrs(
+                        $is_published,
+                        $url_publish_on,
+                        $url_publish_off
+                    );
+                }
+            }
+            $str .= gw_admin_published_cell(
+                $is_published,
+                $publication_url,
+                $publication_url === '' ? $oL->m('reason_13') : '',
+                $publication_attrs
+            );
+
             // Actions
             $str .= '<td class="actions-third" style="text-align:center">';
 
@@ -1614,43 +1635,40 @@ function gw_get_thread_pages($items = [], $start_id = 0, $cnt_row = 1)
 
             $str .= ' ';
 
-            $oHtml->setTag('a', 'class', 'submitdel');
-            $oHtml->setTag('a', 'onclick', 'return confirm(\'' . $oL->m('3_remove') . ': &quot;' . htmlspecialchars($title) . '&quot;. ' . $oL->m('9_remove') . '\')');
+            if ($target === GW_T_TOPICS || $target === GW_T_CUSTOMPAGE) {
+                /* Topics and custom pages open the confirmation screen; topics with dictionaries cannot be removed. */
+                if ($is_allow_edit && (int) ($item['int_items'] ?? 0) === 0) {
+                    $oHtml->setTag('a', 'class', 'submitdel');
+                    $str .= $oHtml->a(
+                        $build_url(GW_A_EDIT, [
+                            'remove' => 1,
+                            GW_TARGET_ID => $row_id,
+                            GW_CSRF => $oSess->get_csrf_token(),
+                        ]),
+                        $oL->m('3_remove')
+                    );
+                    $oHtml->setTag('a', 'class', '');
+                } else {
+                    $str .= '<del>' . $oL->m('3_remove') . '</del>';
+                }
+            } else {
+                $oHtml->setTag('a', 'class', 'submitdel');
+                $oHtml->setTag('a', 'onclick', 'return confirm(\'' . $oL->m('3_remove') . ': &quot;' . htmlspecialchars($title) . '&quot;. ' . $oL->m('9_remove') . '\')');
 
-            $str .= $is_allow_edit
-                ? $oHtml->a(
-                    $build_url(GW_A_REMOVE, [
-                        'isConfirm' => 1,
-                        GW_TARGET_ID => $row_id,
-                        GW_CSRF => $oSess->get_csrf_token(),
-                    ]),
-                    $oL->m('3_remove')
-                )
-                : '<del>' . $oL->m('3_remove') . '</del>';
+                $str .= $is_allow_edit
+                    ? $oHtml->a(
+                        $build_url(GW_A_REMOVE, [
+                            'isConfirm' => 1,
+                            GW_TARGET_ID => $row_id,
+                            GW_CSRF => $oSess->get_csrf_token(),
+                        ]),
+                        $oL->m('3_remove')
+                    )
+                    : '<del>' . $oL->m('3_remove') . '</del>';
 
-            $oHtml->setTag('a', 'onclick', '');
-            $oHtml->setTag('a', 'class', '');
-
-            $str .= '</td>';
-
-            $href_onoff = $build_url(GW_A_EDIT, [
-                GW_TARGET_ID => $row_id,
-                GW_CSRF => $oSess->get_csrf_token(),
-            ]);
-
-            $str .= '<td class="actions-third" style="text-align:center">';
-
-            $str .= $is_allow_edit
-                ? (
-                $item['is_active']
-                    ? $oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $oL->m('is_1') . '</span>')
-                    : $oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $oL->m('is_0') . '</span>', $oL->m('1057'))
-                )
-                : (
-                $item['is_active']
-                    ? '<del><span class="green">' . $oL->m('is_1') . '</span></del>'
-                    : '<del><span class="red">' . $oL->m('is_0') . '</span></del>'
-                );
+                $oHtml->setTag('a', 'onclick', '');
+                $oHtml->setTag('a', 'class', '');
+            }
 
             $str .= '</td>';
             $str .= '</tr>';

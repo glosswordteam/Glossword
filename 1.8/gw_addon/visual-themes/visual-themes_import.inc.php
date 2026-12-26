@@ -135,10 +135,13 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= '</ul>';
         return;
     }
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+        'note_afterpost' => $this->oL->m('2_success'),
+    ]);
     $this->str .= postQuery(
         $arQ,
-        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+        $redirect_url,
         $this->sys['isDebugQ'],
-        1
+        $this->sys['isPause']
     );
 }

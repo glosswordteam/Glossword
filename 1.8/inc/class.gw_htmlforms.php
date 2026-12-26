@@ -40,6 +40,10 @@ class gw_htmlforms extends gwForms
     public $ar_status_options = [];
     /** @var int Selected term status */
     public $id_status = 1;
+    /** @var array Required field names (key => name) */
+    public $ar_req = [];
+    /** @var array Invalid field names */
+    public $ar_broken = [];
     public $is_abbr_short = 0; // [ 0 - abbreviation | 1 - abbr.   ]
 
     // available functions
@@ -188,8 +192,8 @@ class gw_htmlforms extends gwForms
 				$current_status = 1;
 			}
 			$radios = '<style>'
-				. '.term-status-options{display:inline-flex;align-items:center;gap:.7em;vertical-align:middle}'
-				. '.term-status-option{display:inline-flex;align-items:center;box-sizing:border-box;height:1.7em;line-height:1;white-space:nowrap;border:1px solid transparent;border-radius:3px;padding:0 8px}'
+				. '.term-status-options{display:inline-flex;align-items:center;gap:.7em}'
+				. '.term-status-option{display:inline-flex;align-items:center;box-sizing:border-box;height:1.385em;line-height:1;white-space:nowrap;border:1px solid transparent;border-radius:3px;padding:0 8px}'
 				. '.term-status-option input{margin:0 .25em 0 0;vertical-align:middle}'
 				. '.term-status-option label{margin:0;padding:0;line-height:1;font-weight:normal}'
 				. '.term-status-option:has(input:checked){background:#e7f6ea;border-color:#2e7d32}'
@@ -205,8 +209,8 @@ class gw_htmlforms extends gwForms
 			}
 			$radios .= '</span>';
 			$tmp['strform'] .= '<tr>';
-			$tmp['strform'] .= '<td class="td1" style="width:13%">' . $this->oL->m('status') . '</td>';
-			$tmp['strform'] .= '<td class="td2" style="white-space:nowrap">' . $radios . '</td>';
+			$tmp['strform'] .= '<td class="td1" style="width:13%;vertical-align:middle">' . $this->oL->m('status') . '</td>';
+			$tmp['strform'] .= '<td class="td2" style="white-space:nowrap;vertical-align:middle;line-height:0">' . $radios . '</td>';
 			$tmp['strform'] .= '</tr>';
 		}
 		$tmp['strform'] .= '</tbody></table>';
@@ -216,6 +220,10 @@ class gw_htmlforms extends gwForms
 		$this->setTag('textarea', 'style', 'height:2em;font-size:150%');
 
 #		$tmp['strform'] .= '<div><span class="xt">'.$this->oL->m('term').'</span><span class="red">*</span></div>';
+		/* Invalid mark appears after a failed post. */
+		if (isset($this->ar_broken[$fieldname])) {
+			$tmp['strform'] .= '<span class="red"><b>' . $this->oL->m('reason_9') . '</b></span><br />';
+		}
 		$tmp['strform'] .= $this->field('textarea', 'arPre['.$fieldname.'][0][value]', gw_fix_db_to_field($this->objDom->get_content($this->arEl[$fieldname][0]) ) );
 		$tmp['strform'] .= '</fieldset>';
 		/* */
@@ -391,7 +399,6 @@ $tmp['strform'] .= '/*]]>*/</script>';
 			/* enable HTML-editor events */
 			if ($this->arDictParam['is_htmled'] == 1)
 			{
-				$this->oL->applyCustomPhrases('html_editor', $gw_this['vars']['locale_name']);
 				$tmp['strHtmlTB'] = $this->html_editor_make_toolbar($elK);
 				include($this->Gsys['path_include'].'/edcode.js.php');
 #				$this->setTag('textarea', 'onfocus', 'toolbar_on(\''.$elK.'\')');

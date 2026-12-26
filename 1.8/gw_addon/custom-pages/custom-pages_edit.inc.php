@@ -148,6 +148,13 @@ if ($this->gw_this['vars']['post'] == '') {
         $ar_parsed = gw_ParsePre($ar_parsed, $ar_pre);
     }
 
+    $ar_parsed['page'] = gw_admin_add_language_rows((array) $ar_parsed['page'], [
+        'id_page_phrase' => 0,
+        'page_title'     => '',
+        'page_descr'     => '',
+        'page_content'   => '',
+        'page_keywords'  => '',
+    ]);
     $this->str .= $this->get_form($ar_parsed, $is_first, 0, $ar_req_fields);
 
     /* Editing tips. */
@@ -190,7 +197,28 @@ if ($this->gw_this['vars']['post'] == '') {
         'date_modified' => $this->sys['time_now_gmt_unix'],
     ];
 
-    $ar_queries[] = 'DELETE FROM `' . $table_pages_phrase . '` WHERE `id_page` = ' . $page_id;
+    /* Delete only the descriptions managed by the form: posted rows and active languages.
+       Descriptions of inactive languages stay in the database. */
+    $ar_delete_langs = [];
+    if (isset($ar_pre['page']) && is_array($ar_pre['page'])) {
+        foreach ($ar_pre['page'] as $ar_v) {
+            $lang_code = (string) ($ar_v['id_lang'] ?? '');
+            if ($lang_code !== '') {
+                $ar_delete_langs[$lang_code] = true;
+            }
+        }
+    }
+    foreach (array_keys($this->get_active_languages()) as $lang_code) {
+        $ar_delete_langs[(string) $lang_code] = true;
+    }
+    if ($ar_delete_langs !== []) {
+        $str_delete_langs = implode(', ', array_map(
+            static fn ($code) => '"' . gw_sql_escape($code) . '"',
+            array_keys($ar_delete_langs)
+        ));
+        $ar_queries[] = 'DELETE FROM `' . $table_pages_phrase . '` WHERE `id_page` = ' . $page_id
+            . ' AND `id_lang` IN (' . $str_delete_langs . ')';
+    }
 
     $id_page_phrase_base = (int) $this->oDb->NextId($table_pages_phrase, 'id_page_phrase');
 
@@ -202,6 +230,9 @@ if ($this->gw_this['vars']['post'] == '') {
 
             if (isset($ar_v['id_page_phrase']) && (int) $ar_v['id_page_phrase'] > 0) {
                 $id_page_phrase = (int) $ar_v['id_page_phrase'];
+            } elseif (trim($page_title . $page_descr . $page_content . ($ar_v['page_keywords'] ?? '')) === '') {
+                /* Without a description the page uses the default language */
+                continue;
             } else {
                 $id_page_phrase = $id_page_phrase_base + (int) $page_offset;
             }
@@ -226,13 +257,12 @@ if ($this->gw_this['vars']['post'] == '') {
 
     $ar_queries[] = gw_sql_update($q_page, $table_pages, 'id_page = ' . $page_id);
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->gw_this['vars'][GW_TARGET], [
+        'note_afterpost' => $this->oL->m('1332'),
+    ]);
     $this->str .= postQuery(
         $ar_queries,
-        $this->oUrlBuilder->build_admin_url(
-            GW_A_BROWSE,
-            $this->gw_this['vars'][GW_TARGET],
-            ['note_afterpost' => $this->oL->m('1332')]
-        ),
+        $redirect_url,
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );

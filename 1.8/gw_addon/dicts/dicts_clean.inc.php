@@ -102,5 +102,6 @@ $this->str .= gw_tmp_clear($this->gw_this['vars']['id']);
 /* Redirect to... */
 $arPost['after'] = GW_AFTER_DICT_UPDATE;
 $str_url = gw_after_redirect_url($arPost['after']);
-$this->str .= postQuery($arQ, $str_url, $this->sys['isDebugQ'], 0);
+$str_url .= '&note_afterpost=' . urlencode($this->oL->m('2_success'));
+$this->str .= postQuery($arQ, $str_url, $this->sys['isDebugQ'], $this->sys['isPause']);
 

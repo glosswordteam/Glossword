@@ -1,75 +1,89 @@
 # AGENTS.md — Glossword Developer Guide for AI Agents
 
-This file provides context and working rules for AI coding assistants contributing to the Glossword project.
+Context and working rules for AI coding assistants. Rules below apply to every
+task. The release-bump checklist is separate: read
+`.github/release-version-bump.md` only when starting a new release.
 
----
+## Project
 
-## Project Overview
+Glossword is a PHP glossary compiler. No framework, no Composer, no Node.
 
-Glossword is a PHP-based glossary/dictionary compiler.
+- Runtime: PHP 8.5. Do not use syntax or built-ins absent from that line.
+- Database: MariaDB 11.8 in the local stack; SQL must also run on MySQL 8.
+  No MySQL-8-only syntax unless the task requires it and says so.
+- Release version: `1.8/version.php` only. Do not copy it into installer PHP.
+- Application code is `1.8/`. Do not expose the repository root as the site.
+- `1.9/` is the archived Joomla 1.6 module, not the next application version.
+  Do not port 1.8 features there. CI still scans it.
+- Local stack: `docker-compose.yml`, `Dockerfile`, `entrypoint.sh`, `docker/`.
+  See `README.markdown`. Fixed passwords; development only.
 
-- **Runtime target:** the latest PHP 8.5.x release line; all new code must run on PHP 8.5.x
-- **Database target:** MariaDB 11.8 (local development stack), compatible with MySQL 8
+## Working rules
 
-The application release version is defined in `1.8/version.php`. Installer
-metadata and update scripts must read it rather than duplicate the current
-release number.
+- Reply to the user in Russian unless asked otherwise.
+- Code comments, commit messages, and pull request titles and descriptions are English.
+- Keep changes minimal, local, and backward-compatible. No drive-by renames,
+  no moving legacy files, no new top-level directories.
+- New and edited code follows PER-CS 2.0.0. Do not reformat unrelated legacy
+  code in the same file to match it.
+- New PHP files under `1.8/` copy the GPL header from a neighboring file and
+  start with `if (!defined('IN_GW')) { die('<!-- Not in App -->'); }`.
+- Do not commit `docs/`, `1.8/docs/`, `1.8/db_config.php`, `1.8/gw_temp/`
+  (except already tracked files, such as the bundled themes in
+  `1.8/gw_temp/t/<theme>/`), or
+  `1.8/gw_temp/install_lock.txt`.
+- Commits use `glosswordteam <team@glossword.biz>` as both author and
+  committer. Check both before pushing.
+- There is no automated test suite. Do not invent PHPUnit. Before a pull
+  request, run `php -l` on changed PHP files and, when the change affects
+  schema or behavior, check it on the local Docker stack. Semgrep, gitleaks,
+  and Trivy live in `.github/workflows/security.yml`; run them locally only
+  for a security change, and only if those tools are installed.
 
-The version badge in `README.markdown` must show the release version of the
-branch (for example, `1.8.15` on `1.8.15-dev`). Use a static Shields badge
-and update it in the same change as `1.8/version.php`. Do not use the GitHub
-latest-release badge for this purpose: it can show a different branch's release.
+## Style
 
----
+- Short array syntax `[]`.
+- `snake_case` for locals and arguments.
+- `gw_` prefix for global functions and legacy global methods.
+- `_` prefix for private properties and methods (`_data`, `_build()`).
+- Comments in code, SQL, and templates are English.
+- Add or update a short PHPDoc block on methods you add or change.
+- Fix inaccurate comments next to an edit. Do not rewrite unrelated ones.
 
-## Agent Response Rules
+Do not change public names, request keys, URL parameters, or storage formats
+unless the task is a protocol change. Prefer a local helper over a mass rename.
 
-- Respond to the user in Russian unless explicitly asked otherwise.
-- Keep code comments, commit messages, and Pull Request titles/descriptions in English.
-- Do not track or commit files from `/docs/` into git (the directory is ignored for local notes).
-- When analyzing code, explain risks, edge cases, and possible decomposition.
-- Prefer minimal, localized, and backward-compatible changes over broad rewrites.
-- Preserve existing project conventions unless the task explicitly requires changing them.
-- For Glossword commits, use only `glosswordteam <team@glossword.biz>` as both author and committer. Verify both identities before pushing.
-- Always run all available tests and checks independently before creating a Pull Request, including PHP syntax checks (`php -l`), functional/migration checks on the local Docker stack when relevant, and CI security checks (such as Semgrep from `.github/workflows/security.yml`). Do not open a PR until all checks pass.
+## Localization
 
----
+Never hardcode user-facing text in PHP, HTML, templates, or JavaScript.
 
-## Code Style
+- Application: `$oL->m('<key>')` / `$this->oL->m('<key>')`, or `{l:<key>}` in
+  templates. The application reads phrases from the database (`pid`, `tvs`).
+  Add, change, or remove a phrase in all five bundled translations
+  `1.8/gw_install/xml/tvs_{en,ru,es,ka,lt}-utf8.xml`; entries are sorted by
+  key and carry the topic of the neighboring phrases. New keys are descriptive
+  strings (`term_publish`), not new numeric ids. After a change, run the
+  updater on the local stack: it detects changed files and imports them.
+- `1.8/gw_locale/<locale>/` holds only `stop_words.php` (search) and
+  `custom.php` (phrases of the site owner for the public pages). Do not add
+  phrase files there.
+- Phrases are read from the database on every request, without a cache, so an
+  edit or an import is visible at once. This is deliberate: reading all phrases
+  of a language takes about 1.7 ms, and the former PHP files took 1.1 ms. Do
+  not add a phrase cache unless the task asks for it.
+- Installer (`1.8/gw_install/`): `$this->oTkit->_(<id>, ...)`. Add the id to
+  every `1.8/gw_install/locale/{english,russian,spanish,georgian,lithuanian}-gwinstall-global.php`
+  and update the phrase count in the matching `.txt` file.
 
-- Follow **PER-CS 2.0.0** PHP coding standard.
-- Use **short array syntax** `[]` instead of `array()`.
-- Use `snake_case` for local variables and function/method arguments.
-- Use `snake_case` with the `gw_` prefix for global functions and legacy-style global methods.
-- Prefix private properties and methods with `_`, for example `_data`, `_build()`.
-- Keep all code, SQL, and template comments strictly in **English**.
-- Add or update brief PHPDoc blocks for methods that are changed or introduced.
+## Routing and add-ons
 
-## Localization Rules
+Constants for actions, targets, and tables are in `1.8/inc/constants.inc.php`
+(`GW_ACTION` / `GW_A_*`, `GW_TARGET` / `GW_T_*`, `TBL_*`). Add a new action or
+target next to the existing ones. Do not invent a parallel router.
 
-- Never hardcode user-facing phrases (labels, buttons, notifications, status or error messages) in PHP, HTML, templates, or JavaScript.
-- Always resolve UI text through the translation module:
-  - In application code (`1.8/`): use `$oL->m('<key>')` / `$this->oL->m('<key>')` (or `{l:<key>}` in templates) and add the new phrase key to **all** supported locales in `1.8/gw_locale/{en,ru,es,ka,lt}-utf8/`.
-  - In installer and updater views (`1.8/gw_install/`): use `$this->oTkit->_(<id>, ...)` and add the new phrase ID to **all** supported installer locales in `1.8/gw_install/locale/{english,russian,spanish,georgian,lithuanian}-gwinstall-global.php` (updating the phrase count in the matching `.txt` metadata files).
-
----
-
-## Legacy Compatibility Rules
-
-- All code must remain executable on the latest PHP 8.5.x release line.
-- Do not use syntax or built-in functions unavailable in PHP 8.5.x.
-- Prefer changes that stay compatible with the newest PHP 8.5.x patch releases.
-- Do not replace project-specific legacy conventions with framework-style abstractions unless explicitly requested.
-- Preserve backward compatibility in public behavior, URL parameters, request keys, and storage-related structures unless the task explicitly requires changing them.
----
-
-## Domain Entities
-
-The main domain entities used in Glossword include constants and targets for dictionaries, terms, topics, users, visual themes, virtual keyboards, custom pages, custom alphabetical indexes, abbreviations, and admin menu management.
-
-| Entity | Project target/key |
+| Entity | Target |
 |---|---|
-| Dictionary topics | `topics` |
+| Topics | `topics` |
 | Dictionaries | `dicts` |
 | Terms | `terms` |
 | Users | `users` |
@@ -77,177 +91,164 @@ The main domain entities used in Glossword include constants and targets for dic
 | Visual themes | `visual-themes` |
 | Alphabetical indexes | `custom-az` |
 | Custom pages | `custom-pages` |
-| Admin menu items | `menumanager` |
+| Admin menu | `menumanager` |
 | Abbreviations | `abbr` |
+| Language translations | `tvs` |
+| Interface languages | `languages` |
 
----
+Also present: `settings`, `log-search`, `gw_feedback`, `maintenance`.
 
-## Directory Structure
+Included files in `1.8/gw_addon/<target>/` run inside a method of the
+`gw_addon_*_admin` class in that directory's `*_admin.php`. After the `IN_GW`
+guard and the `Included from $oAddonAdm->alpha();` comment, declare `$this`:
 
-The repository has a legacy-oriented layout, with the main application code in `1.8/` and environment/container files at repository root .
+```php
+/** @var gw_addon_dicts_admin $this */
+```
 
-- `1.8/` — main application source code for the current Glossword branch.
-    - This directory contains the legacy PHP application, business logic, admin/frontend handlers, libraries, templates, and feature-specific code.
-    - Most application-level code changes should happen here.
+Keep that annotation at the top of the file. Class names that do not match the
+directory: `topics` → `gw_addon_topic_admin`, `virtual-keyboards` →
+`gw_addon_vkbd_admin`, `visual-themes` → `gw_addon_visual_themes_admin`.
 
-- `docker/` — Docker-related helper files and environment-specific container assets .
-- `Dockerfile` — base container definition for the project runtime .
-- `entrypoint.sh` — container startup script .
-- `docker-compose.yml` — main local development stack definition .
-- `docker-compose.override.yml` — local override for development-specific adjustments .
-- `README.markdown` — top-level repository notes .
+A new mutating action must repeat the permission check used by the neighboring
+action in that add-on (`$this->oSess->is('is-...')` / `ar_permissions`).
+Denial uses an existing locale phrase (`reason_13` and the add-on's own
+messages), not a new hardcoded string. A mutating action with no permission
+check is a defect.
 
-### Structure inside `1.8/`
+## Addon screens
 
-The internal structure of `1.8/` follows a legacy application layout. When documenting or changing code, use the following responsibility areas as guidance:
+Edit, add, and browse screens share one behavior across add-ons.
 
-- bootstrap/config files — global constants, initialization, environment setup, backward-compatibility definitions
-- libraries/core classes — reusable low-level classes and shared infrastructure
-- feature-specific legacy handlers and modules — admin/frontend target-specific code
-- templates/views — rendering layer and HTML output
-- maintenance/import/export tools — technical scripts related to data processing and project maintenance
+- Edit form (`*_edit.inc.php` / add-on edit form): set
+  `$oForm->Set('isButtonQuickSave', 1)` and pass
+  `$oForm->get_header_quick_save()` as the header action to
+  `gw_get_form_title_nav()`. It returns the yellow Quick save button
+  (`$oForm->get_button('quicksave', 'submitok')`) wrapped for the header, or an
+  empty string when the flag is off. Quick save is never rendered at the
+  bottom of a form; `gwForms::Output()` does not add it. Bottom buttons are
+  Cancel, Remove (edit), and Save.
+- Add form: no header button and no Quick save. Leave `isButtonQuickSave` at
+  its default `0` and call `gw_get_form_title_nav($title, '')`. Only the bottom
+  Cancel and Save are shown.
+- Bottom Save is a normal POST-redirect-GET. The save handler redirects to the
+  list with `note_afterpost`: `3_save` / `1332` for edits, `2_success` for
+  adds. Do not add per-entity created keys.
+- Quick save is an AJAX submit marked with `data-quick-save="1"`. The button is
+  a `<button class="btn submitok btnsubmit">` (top yellow Quick save) with a
+  `<span class="gw-spinner">`. `gw_quick_save_wait()` adds `is-waiting`, the
+  spinner shows, and the result appears as a floating toast. Do not add
+  `.submitquicksave` styles. `.btn.btnsubmit` gives a button the width and
+  padding of an input submit; `.btn.submitok` is the yellow variant.
+- Admin notices: `gw_admin.php` renders `note_afterpost` / `error_afterpost`
+  from the request as a floating toast. Add-ons put the notice text in the URL;
+  do not add per-page toast code over `v:note_afterpost`. A validation error
+  that re-renders the form sets `v:note_afterpost` with
+  `gw_toast($text, false)`; never use the old `gw_get_note_afterpost()` banner.
+- Row Remove links in lists (`gw_get_thread_pages()` in
+  `1.8/inc/func.catalog.inc.php` for topics and custom pages) must not use
+  JavaScript `confirm()` or `isConfirm=1`. Link to the edit screen
+  confirmation (`a=edit&...&remove=1`), which renders the `gwConfirmWindow`
+  Remove screen. If removal is unavailable (no permission, topic with
+  dictionaries where `int_items > 0`), show `<del>Remove</del>`.
+- Remove and clean handlers redirect to the list with `note_afterpost`: a
+  specific deleted/cleared key when one exists, otherwise the universal
+  `2_success` message. Add a new key in all five locales (see Localization).
 
-### Directory Conventions for AI Agents
+## Request data, URLs, output
 
-- Prefer minimal and localized changes inside the existing directory layout.
-- Do not move legacy files between directories unless the task explicitly requires restructuring.
-- When adding new reusable code, place it near the existing responsibility area instead of creating a new top-level structure.
-- If a directory has mixed responsibilities because of legacy history, preserve the current organization and improve it incrementally.
+- Read request data from `$this->gw_this['vars']`. Not from `$_GET`, `$_POST`,
+  or `$_REQUEST` in add-on or included-file code.
+- Those values are already filtered. Do not normalize them again or re-apply
+  defaults in business code.
+- New request keys must be validated before they are stored in `vars`.
+  Do not hang ad-hoc keys on `$gw_this`.
+- Build admin URLs with `$this->oUrlBuilder` or the existing helpers that use
+  `GW_*` constants. Do not invent a query scheme.
+- A link that changes state (toggle, move, delete, start a task) includes
+  `gw_csrf_url_param()` or `GW_CSRF => $this->oSess->get_csrf_token()`.
 
-### Change Placement Rules
+Use the project helpers. Do not introduce PDO, a prepared-statement wrapper,
+or `htmlspecialchars()` as a replacement.
 
-- PHP application logic usually belongs inside `1.8/`.
-- Runtime and container changes usually belong in root files or `docker/`.
-- Do not duplicate constants or routing identifiers across files; reuse existing central definitions.
-- When new actions or targets are required, add them next to existing ones and keep naming consistent.
-- Use existing URL helpers and constants instead of inventing new routing schemes unless the task explicitly requires routing redesign.
-- Do not edit PHP files in `1.8/gw_install/temp/`; these are generated compiled-template output. Make changes in the original template/source files instead.
-- The `gw_admin` JavaScript template is in `1.8/gw_temp/t/gw_admin/scripts.js` and is also embedded in `1.8/gw_install/xml/visual-themes_gw_admin_2012-09[Sep]-30.xml`. When changing this script, update both copies so the live template and installer remain in sync.
+- SQL values: `gw_sql_escape()`. Queries go through the existing DB helpers
+  and query-storage files. Names of tables: `gw_get_tbl_name('<table>')`, not
+  `$this->sys['tbl_prefix'].'...'`.
+- HTML text: `gw_htmlspecialchars_ltgt()`. It also escapes `{`, `[`, and `"`.
+  A plain `htmlspecialchars()` call is not a substitute.
+- In a loop over a result row, do not re-check keys the query already returns.
 
----
+The repository is public. Commit messages, pull requests, release notes, and
+code comments describe what the code now does. They do not name an exploit,
+give a payload, or list steps to reproduce an attack.
 
-## Stability and "Handle with Care" Areas
+## Database lifecycle
 
-This is an actively maintained legacy project. Almost everything can be changed, but some areas should be treated as stable protocol and modified only with a clear reason.
+A new table is not done until all of these are updated in the same change:
 
-**Handle with care:**
+- `1.8/gw_install/sql/install-structure.sql` (and `install-data.sql` if seed
+  rows are required)
+- `1.8/gw_install/views/update_1.8.9-current.php`
+- `$ar_tables` in `1.8/gw_install/views/uninstall_.php`
+- `gw_backup()` in `1.8/gw_addon/settings/settings_maintenance_8.inc.php`
+  (and `gw_export_sqltable()` when restore needs `NO_AUTO_VALUE_ON_ZERO`)
 
-- License headers and copyright notices.
-- Core constants for actions, targets, and DB table names (`GWA*`, `GWT*`, `TBL_*`, etc.).
-- Dictionary field definitions and their numeric keys, because they are part of a stable storage/import-export format.
-- Existing URL parameter conventions such as `a`, `t`, `tid` / `GW_TARGET_ID`, `w1`, `w2`.
-- Environment and Docker configuration files in repository root .
-- Historical version markers and legacy comments tied to previous releases.
+If the table stores `id_dict` or `id_term`, also update
+`dicts_remove.inc.php`, `dicts_clean.inc.php`,
+`settings_maintenance_5.inc.php`, `settings_maintenance_10.inc.php`, and
+`terms_edit.inc.php`.
 
-If these areas are changed, there must be a clear reason such as protocol redesign, migration work, or explicit human review.
+Dictionary field numeric keys are a stable import/export format. Do not renumber them.
 
-**Usually safe to refactor in normal tasks:**
+## Generated files and sync copies
 
-- Internal helper methods and private functions.
-- Replacing old array syntax with `[]`.
-- Replacing manual table prefix concatenation with `gw_get_tbl_name()`.
-- Removing duplication by extracting private helper methods.
-- Improving PHPDoc, comments, and local variable naming without changing external behavior.
+- Do not edit generated PHP in `1.8/gw_install/temp/`. Edit the source template.
+- Admin JavaScript lives in `1.8/gw_temp/t/gw_admin/scripts.js` and is embedded
+  in `1.8/gw_install/xml/visual-themes_gw_admin_2012-09[Sep]-30.xml`. Change both.
+- The bundled visual themes are `1.8/gw_install/xml/visual-themes_*.xml`. Keep
+  their settings and binary files in sync with `1.8/gw_temp/t/<theme>/`.
 
----
+## Interface translations on installation and update
 
-## Architecture Conventions
+- The installer, the updater, and the administration area import translations
+  with `gw_tvs_import()` in `1.8/inc/func.tvs.inc.php`. Do not put phrases into
+  `install-data.sql`; it holds only the language registry.
+- `tvs.is_custom = 1` marks a text changed on the site, in the phrase editor or
+  by an administrator's import. The updater replaces only rows with
+  `is_custom = 0`. Do not set the flag when the text did not change.
+- `gw_install_tvs_import()` stores a checksum of the bundled files in
+  `settings`. The updater offers an update when the files differ from it.
+- `gw_upgrade_tvs_directories()` moves the PHP phrases of a site's own language
+  from `gw_locale/` to the database when that language has no translations yet.
 
-- Use `gw_get_tbl_name('<table_name>')` instead of `$this->sys['tbl_prefix'].'<table_name>'`.
-- `$this->gw_this['vars']` is already normalized, filtered, and validated; do **not** re-normalize it and do **not** re-apply defaults in business code.
-- SQL queries must be compatible with MariaDB 11.8 and MySQL 8.
-- Inside loops over DB result rows, do **not** add redundant key existence checks for columns that are already selected by the query.
-- Preserve existing public API names, request keys, and protocol-level parameter names unless the task explicitly requires changing them.
+## Visual themes on installation and update
 
-### Included Add-on Action Files
+- The installer imports every bundled visual theme from
+  `1.8/gw_install/xml/visual-themes_*.xml`.
+- The updater always reimports and overwrites every bundled visual theme for
+  every supported source version. Do not make theme import conditional on the
+  source version or on whether a theme already exists.
+- The update form must warn before themes are overwritten (installer phrase
+  `20083`) for every supported source version.
 
-- Action files in `1.8/gw_addon/<target>/` (for example `dicts_add.inc.php`) are included inside a method of the matching `gw_addon_*_admin` class declared in the same directory's `*_admin.php`.
-- Every included file in that context (including nested includes such as `settings_maintenance_*.inc.php`, `terms/export-*/index.inc.php`, and `users_edit-own.inc.php`) must declare the type of `$this` at the top of the file, right after the `IN_GW` guard and the `Included from $oAddonAdm->alpha();` comment:
-  ```php
-  /** @var gw_addon_dicts_admin $this */
-  ```
-- Keep the annotation at the top of the file so code added later is also covered; do not place it in the middle of the file.
-- Use the class declared in the matching `*_admin.php`. Some class names differ from the directory name: `topics` → `gw_addon_topic_admin`, `virtual-keyboards` → `gw_addon_vkbd_admin`, `visual-themes` → `gw_addon_visual_themes_admin`.
+## Leave alone unless the task says otherwise
 
-### `$this->gw_this` Structure
+- `1.8/inc/constants.inc.php` action, target, and table constants.
+- License headers.
+- Historical `// 1.8.<NN>:` comments. They record when a behavior appeared;
+  do not bump them to the current release.
+- `1.8/version.php` and the README version badge, except during a release bump
+  (see `.github/release-version-bump.md`).
 
-- `$gw_this` is a global associative array that stores project-wide runtime variables, settings, and internal structures.
-- Inside classes, it is accessed through `$this->gw_this`.
+Safe in a normal edit: private helpers, `array()` → `[]`, replacing a manual
+table-prefix concatenation with `gw_get_tbl_name()`, PHPDoc on the code you touch.
 
-Key points:
+## Review
 
-- `$gw_this['vars']` is a filtered and validated copy of `$_REQUEST`.
-- In class code, request data must be read through `$this->gw_this['vars']`, not directly from `$_GET`, `$_POST`, or `$_REQUEST`.
-- Values in `$this->gw_this['vars']` are already prepared for application use, including normalization and defaults where applicable.
-- Other keys in `$gw_this` may contain routing context, user/session-related runtime state, language/theme-related values, and module/addon-specific structures.
-- `$gw_this` is not a generic place for new ad-hoc data; new keys should be introduced only when justified at architecture level.
+When analyzing code, name the risk, the edge case, and a local split if one
+removes duplication. Keep the alternative inside the current architecture.
 
-Guidelines:
-
-- Treat `$this->gw_this` as read-only in most class-level code unless working on bootstrap/core initialization logic.
-- When adding new request parameters, ensure validation and normalization happen before values are placed into `$gw_this['vars']`.
-- Prefer reading shared per-request context from `$this->gw_this` instead of introducing new globals.
-
----
-
-## Database Conventions
-
-- SQL must be compatible with MariaDB 11.8 and MySQL 8.
-- Avoid MySQL-8-only syntax unless the task explicitly requires it and compatibility impact is addressed.
-- Reuse the project's existing DB helpers and query style instead of introducing a parallel DB access approach.
-- Keep schema-related assumptions compatible with legacy import/export and dictionary field definitions.
-- When adding a new database table, update **all** lifecycle touchpoints in the same change:
-  - Fresh installation schema: `1.8/gw_install/sql/install-structure.sql` (and `install-data.sql` if seed rows are required).
-  - Upgrade path: `1.8/gw_install/views/update_1.8.12-current.php`.
-  - Uninstaller: add the table to `$ar_tables` in `1.8/gw_install/views/uninstall_.php`.
-  - Database backup: add the table to `gw_backup()` in `1.8/gw_addon/settings/settings_maintenance_8.inc.php` (and handle special restore requirements such as `NO_AUTO_VALUE_ON_ZERO` in `gw_export_sqltable()` when needed).
-  - Dictionary/term maintenance: if the table stores `id_dict` or `id_term` references, also update dictionary removal (`dicts_remove.inc.php`), cleanup (`dicts_clean.inc.php`), merge (`settings_maintenance_5.inc.php`), ID change (`settings_maintenance_10.inc.php`), and term move (`terms_edit.inc.php`).
-
----
-
-## Naming and Refactoring Notes
-
-- Preserve existing public API names, array keys, and request parameter names unless the task explicitly includes protocol refactoring.
-- Prefer local cleanup and wrapper/helper methods over mass renaming in legacy code.
-- Keep global helper naming consistent with existing `gw_` conventions.
-- Do not perform broad stylistic rewrites in unrelated files.
-
----
-
-## Security
-
-- Always validate and sanitize user input before use.
-- Use the project's existing SQL abstraction and proper escaping/parameter handling consistently.
-- Be aware of XSS risks when outputting user-supplied data into HTML.
-- Be careful with request parameters reused in URLs, SQL, HTML attributes, and JavaScript contexts.
-- When refactoring legacy code, check whether the existing behavior relies on implicit trust boundaries and make such risks explicit.
-
-### Disclosure in Public Texts
-
-The repository is public. Commit messages, PR descriptions, release notes, changelogs and code comments must not explain how to exploit a vulnerability.
-
-- Describe a security fix by what the code now does, for example "Accept only 32-char hex session IDs; escape the ID in SQL queries".
-- Do not name the vulnerability class with its entry point or impact, for example "pre-auth SQL injection via `sid`" or "login without a password".
-- Do not include payloads, proof-of-concept requests, or steps to reproduce an attack.
-- Keep exploitation details in private channels only: chat with the maintainer, or local files that are not tracked.
-
----
-
-## When Reviewing or Writing Code
-
-- Suggest decomposition opportunities where they improve readability and maintenance.
-- Note best-practice alternatives for similar tasks, but keep recommendations compatible with the current project architecture.
-- Preserve existing comments where possible; fix inaccuracies, grammar, and outdated wording when editing nearby code.
-- Flag potential security vulnerabilities and backward-compatibility risks.
-- Prefer small, reviewable changes over large rewrites.
-
----
-
-## Environment
-
-The repository includes Docker-based local environment files at the top level, while the main application source code lives in `1.8/`.
-
-- `docker-compose.yml` / `docker-compose.override.yml` — local development stack
-- `Dockerfile` and `entrypoint.sh` — container runtime setup
-- `docker/` — helper files for containerized environment
-- `1.8/` — main legacy application source code
+Report real defects only: a mutating action without a permission or CSRF check,
+SQL or HTML that bypasses the helpers above, a missing schema touchpoint, a
+missing locale key, or a public parameter change the task did not ask for.
+Prefer a small fix over a rewrite proposal.

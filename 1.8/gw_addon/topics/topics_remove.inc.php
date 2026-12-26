@@ -66,17 +66,6 @@ if (!isset($ar_topics[$topic_id])) {
     $msg_error .= '<br />' . $this->oL->m('reason_12');
 }
 
-/* Topic cannot be removed when assigned to a dictionary */
-$sql = 'SELECT `id`, `title`
-        FROM `' . $this->sys['tbl_prefix'] . 'dict`
-        WHERE `id_topic` = ' . $topic_id;
-$ar_sql = $this->oDb->sqlExec($sql);
-
-if (!empty($ar_sql)) {
-    $is_error = 1;
-    $msg_error .= '<br />' . $this->oL->m('reason_3');
-}
-
 /* The last root topic cannot be deleted */
 if (
     isset($ar_topics[$topic_id]['id_parent'])
@@ -111,7 +100,23 @@ if (empty($ar_keys)) {
     return;
 }
 
-$sql_ids = implode(', ', $ar_keys);
+$sql_ids = implode(', ', array_map('intval', $ar_keys));
+
+/* A topic with dictionaries in its subtree cannot be removed */
+$sql = 'SELECT COUNT(*) AS n
+        FROM `' . gw_get_tbl_name('dict') . '`
+        WHERE `id_topic` IN (' . $sql_ids . ')';
+$ar_sql = $this->oDb->sqlExec($sql);
+
+if (!empty($ar_sql) && (int)$ar_sql[0]['n'] > 0) {
+    $this->str .= '<p class="xr"><span class="red">'
+        . $this->oL->m('reason_11')
+        . '</span> <br />'
+        . $this->oL->m('reason_3')
+        . '</p>';
+
+    return;
+}
 
 /* Remove topics */
 $ar_query[] = 'DELETE FROM `'
@@ -128,9 +133,12 @@ $ar_query[] = 'DELETE FROM `'
     . ')';
 
 /* Redirect */
+$redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+    'note_afterpost' => $this->oL->m('2_success'),
+]);
 $this->str .= postQuery(
     $ar_query,
-    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+    $redirect_url,
     $this->sys['isDebugQ'],
     $this->sys['isPause']
 );

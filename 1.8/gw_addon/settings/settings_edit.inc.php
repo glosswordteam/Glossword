@@ -104,9 +104,9 @@ if ($this->gw_this['vars']['post'] == '') {
             $ar_query[] = gw_sql_replace($q, $this->sys['tbl_prefix'] . 'settings', '`settings_key` = "' . gw_text_sql($k) . '"');
         }
         gw_tmp_clear();
-        $this->str .= postQuery($ar_query, GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&note_afterpost=' . $this->oL->m('1332') . '&r=' . time(), $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($ar_query, GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&note_afterpost=' . $this->oL->m('1332') . '&r=' . time(), $this->sys['isDebugQ'], $this->sys['isPause']);
     } else {
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form($arPost, 1, $ar_broken, $ar_req_fields);
     }
 }

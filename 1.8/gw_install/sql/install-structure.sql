@@ -1,6 +1,56 @@
 
-DROP TABLE IF EXISTS `{prefix}abbr`;
-CREATE TABLE IF NOT EXISTS `{prefix}abbr` (
+--
+-- Table structure for `{prefix}languages`
+--
+
+CREATE TABLE `{prefix}languages` (
+  `id_lang` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `locale_code` varchar(35) NOT NULL,
+  `lang_name` varchar(128) NOT NULL,
+  `lang_native` varchar(128) DEFAULT NULL,
+  `region` char(3) DEFAULT NULL,
+  `direction` enum('ltr','rtl') NOT NULL DEFAULT 'ltr',
+  `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
+  `is_default` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id_lang`),
+  UNIQUE KEY `uq_languages_locale_code` (`locale_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+CREATE TABLE `{prefix}pid` (
+  `id_pid` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `phrase_key` varchar(255) NOT NULL,
+  `cdate` datetime NOT NULL,
+  `mdate` datetime NOT NULL,
+  PRIMARY KEY (`id_pid`),
+  UNIQUE KEY `uq_pid_phrase_key` (`phrase_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `{prefix}pid_meta` (
+  `id_meta` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `id_pid` int(10) unsigned NOT NULL,
+  `meta_type` varchar(32) NOT NULL,
+  `meta_value` text NOT NULL,
+  PRIMARY KEY (`id_meta`),
+  KEY `idx_pid_meta_phrase_type` (`id_pid`, `meta_type`),
+  CONSTRAINT `fk_{prefix}pid_meta_phrase` FOREIGN KEY (`id_pid`) REFERENCES `{prefix}pid` (`id_pid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `{prefix}tvs` (
+  `id_lang` int(10) unsigned NOT NULL,
+  `id_pid` int(10) unsigned NOT NULL,
+  `tv_value` text NOT NULL,
+  `is_custom` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id_lang`, `id_pid`),
+  KEY `idx_tv_pid` (`id_pid`),
+  CONSTRAINT `fk_{prefix}tv_language` FOREIGN KEY (`id_lang`) REFERENCES `{prefix}languages` (`id_lang`),
+  CONSTRAINT `fk_{prefix}tv_phrase` FOREIGN KEY (`id_pid`) REFERENCES `{prefix}pid` (`id_pid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+CREATE TABLE `{prefix}abbr` (
   `id_abbr` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `id_dict` tinyint(3) unsigned NOT NULL DEFAULT '0',
@@ -15,14 +65,15 @@ CREATE TABLE IF NOT EXISTS `{prefix}abbr` (
 -- Table structure for `{prefix}abbr_phrase`
 --
 
-DROP TABLE IF EXISTS `{prefix}abbr_phrase`;
-CREATE TABLE IF NOT EXISTS `{prefix}abbr_phrase` (
+CREATE TABLE `{prefix}abbr_phrase` (
   `id_abbr_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_abbr` int(10) unsigned NOT NULL DEFAULT '0',
-  `id_lang` varchar(32) NOT NULL DEFAULT 'en-utf8',
-  `abbr_short` tinyblob NOT NULL,
-  `abbr_long` tinyblob NOT NULL,
-  PRIMARY KEY (`id_abbr_phrase`)
+  `id_lang` int(10) unsigned NOT NULL,
+  `abbr_short` tinytext NOT NULL,
+  `abbr_long` tinytext NOT NULL,
+  PRIMARY KEY (`id_abbr_phrase`),
+  KEY `idx_abbr_phrase_lang` (`id_lang`),
+  CONSTRAINT `fk_{prefix}abbr_lang` FOREIGN KEY (`id_lang`) REFERENCES `{prefix}languages` (`id_lang`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------
@@ -31,8 +82,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}abbr_phrase` (
 -- Table structure for `{prefix}auth_restore`
 --
 
-DROP TABLE IF EXISTS `{prefix}auth_restore`;
-CREATE TABLE IF NOT EXISTS `{prefix}auth_restore` (
+CREATE TABLE `{prefix}auth_restore` (
   `id_user` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `auth_key` int(10) unsigned NOT NULL,
   `date_created` int(10) unsigned NOT NULL DEFAULT '0',
@@ -45,8 +95,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}auth_restore` (
 -- Table structure for `{prefix}captcha`
 --
 
-DROP TABLE IF EXISTS `{prefix}captcha`;
-CREATE TABLE IF NOT EXISTS `{prefix}captcha` (
+CREATE TABLE `{prefix}captcha` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `date_created` int(10) unsigned NOT NULL,
   `captcha` varchar(5) NOT NULL,
@@ -62,8 +111,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}captcha` (
 -- Table structure for `{prefix}component`
 --
 
-DROP TABLE IF EXISTS `{prefix}component`;
-CREATE TABLE IF NOT EXISTS `{prefix}component` (
+CREATE TABLE `{prefix}component` (
   `id_component` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_component_name` varchar(64) NOT NULL,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -81,8 +129,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component` (
 -- Table structure for `{prefix}component_actions`
 --
 
-DROP TABLE IF EXISTS `{prefix}component_actions`;
-CREATE TABLE IF NOT EXISTS `{prefix}component_actions` (
+CREATE TABLE `{prefix}component_actions` (
   `id_action` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `aname` varchar(64) NOT NULL,
   `aname_sys` varchar(64) NOT NULL,
@@ -96,8 +143,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component_actions` (
 -- Table structure for `{prefix}component_map`
 --
 
-DROP TABLE IF EXISTS `{prefix}component_map`;
-CREATE TABLE IF NOT EXISTS `{prefix}component_map` (
+CREATE TABLE `{prefix}component_map` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_component` tinyint(2) unsigned NOT NULL DEFAULT '1',
   `id_action` tinyint(2) unsigned NOT NULL DEFAULT '1',
@@ -115,8 +161,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}component_map` (
 -- Table structure for `{prefix}custom_az`
 --
 
-DROP TABLE IF EXISTS `{prefix}custom_az`;
-CREATE TABLE IF NOT EXISTS `{prefix}custom_az` (
+CREATE TABLE `{prefix}custom_az` (
   `id_letter` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_profile` smallint(5) unsigned NOT NULL DEFAULT '1',
   `int_sort` int(10) unsigned NOT NULL DEFAULT '10',
@@ -133,8 +178,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}custom_az` (
 -- Table structure for `{prefix}custom_az_profiles`
 --
 
-DROP TABLE IF EXISTS `{prefix}custom_az_profiles`;
-CREATE TABLE IF NOT EXISTS `{prefix}custom_az_profiles` (
+CREATE TABLE `{prefix}custom_az_profiles` (
   `id_profile` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `profile_name` tinyblob NOT NULL,
@@ -147,12 +191,11 @@ CREATE TABLE IF NOT EXISTS `{prefix}custom_az_profiles` (
 -- Table structure for `{prefix}dict`
 --
 
-DROP TABLE IF EXISTS `{prefix}dict`;
-CREATE TABLE IF NOT EXISTS `{prefix}dict` (
+CREATE TABLE `{prefix}dict` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_topic` tinyint(3) unsigned NOT NULL DEFAULT '1',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '0',
-  `id_user` smallint(5) unsigned NOT NULL DEFAULT '1',
+  `id_user` int(10) unsigned NOT NULL DEFAULT '1',
   `id_custom_az` mediumint(8) unsigned NOT NULL DEFAULT '1',
   `id_vkbd` smallint(5) unsigned NOT NULL DEFAULT '0',
   `lang` varchar(12) NOT NULL DEFAULT 'en-utf8',
@@ -161,7 +204,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}dict` (
   `int_terms` mediumint(8) unsigned NOT NULL DEFAULT '0',
   `int_terms_total` int(10) unsigned NOT NULL DEFAULT '0',
   `int_bytes` int(10) unsigned NOT NULL DEFAULT '0',
-  `tablename` varchar(32) NOT NULL DEFAULT '',
+  `tablename` varchar(64) NOT NULL DEFAULT '',
   `visualtheme` varchar(64) NOT NULL DEFAULT '0',
   `title` varbinary(255) NOT NULL DEFAULT '',
   `dict_uri` varbinary(255) NOT NULL DEFAULT '',
@@ -179,8 +222,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}dict` (
 -- Table structure for `{prefix}history_terms`
 --
 
-DROP TABLE IF EXISTS `{prefix}history_terms`;
-CREATE TABLE IF NOT EXISTS `{prefix}history_terms` (
+CREATE TABLE `{prefix}history_terms` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_user` int(10) unsigned NOT NULL DEFAULT '0',
   `id_dict` int(10) unsigned NOT NULL DEFAULT '0',
@@ -213,8 +255,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}history_terms` (
 -- Table structure for `{prefix}import_sessions`
 --
 
-DROP TABLE IF EXISTS `{prefix}import_sessions`;
-CREATE TABLE IF NOT EXISTS `{prefix}import_sessions` (
+CREATE TABLE `{prefix}import_sessions` (
   `id_session` varchar(32) NOT NULL,
   `id_user` int(10) unsigned NOT NULL DEFAULT '0',
   `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
@@ -234,10 +275,9 @@ CREATE TABLE IF NOT EXISTS `{prefix}import_sessions` (
 -- Table structure for `{prefix}map_user_to_dict`
 --
 
-DROP TABLE IF EXISTS `{prefix}map_user_to_dict`;
-CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_dict` (
+CREATE TABLE `{prefix}map_user_to_dict` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `user_id` smallint(5) unsigned NOT NULL DEFAULT '1',
+  `user_id` int(10) unsigned NOT NULL DEFAULT '1',
   `dict_id` smallint(5) unsigned NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
@@ -248,8 +288,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_dict` (
 -- Table structure for `{prefix}map_user_to_term`
 --
 
-DROP TABLE IF EXISTS `{prefix}map_user_to_term`;
-CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_term` (
+CREATE TABLE `{prefix}map_user_to_term` (
   `user_id` int(10) unsigned NOT NULL DEFAULT '0',
   `term_id` int(10) unsigned NOT NULL DEFAULT '0',
   `dict_id` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -262,10 +301,9 @@ CREATE TABLE IF NOT EXISTS `{prefix}map_user_to_term` (
 -- Table structure for `{prefix}pages`
 --
 
-DROP TABLE IF EXISTS `{prefix}pages`;
-CREATE TABLE IF NOT EXISTS `{prefix}pages` (
+CREATE TABLE `{prefix}pages` (
   `id_page` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `id_user` smallint(5) unsigned NOT NULL DEFAULT '2',
+  `id_user` int(10) unsigned NOT NULL DEFAULT '2',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
   `id_parent` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -280,11 +318,23 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for `{prefix}pages_legacy_php`
+--
+
+CREATE TABLE `{prefix}pages_legacy_php` (
+  `id_page` int(10) unsigned NOT NULL,
+  `page_php_1` blob NOT NULL,
+  `page_php_2` blob NOT NULL,
+  PRIMARY KEY (`id_page`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for `{prefix}pages_phrase`
 --
 
-DROP TABLE IF EXISTS `{prefix}pages_phrase`;
-CREATE TABLE IF NOT EXISTS `{prefix}pages_phrase` (
+CREATE TABLE `{prefix}pages_phrase` (
   `id_page_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_page` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `id_lang` varchar(10) NOT NULL DEFAULT 'en-utf8',
@@ -301,8 +351,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}pages_phrase` (
 -- Table structure for `{prefix}search_results`
 --
 
-DROP TABLE IF EXISTS `{prefix}search_results`;
-CREATE TABLE IF NOT EXISTS `{prefix}search_results` (
+CREATE TABLE `{prefix}search_results` (
   `id_srch` varchar(32) NOT NULL DEFAULT '',
   `id_d` mediumint(8) unsigned NOT NULL DEFAULT '0',
   `srch_date` int(10) unsigned NOT NULL DEFAULT '0',
@@ -319,8 +368,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}search_results` (
 -- Table structure for `{prefix}sessions`
 --
 
-DROP TABLE IF EXISTS `{prefix}sessions`;
-CREATE TABLE IF NOT EXISTS `{prefix}sessions` (
+CREATE TABLE `{prefix}sessions` (
   `id_sess` char(32) NOT NULL,
   `id_user` int(10) unsigned NOT NULL DEFAULT '1',
   `is_remember` tinyint(1) unsigned NOT NULL DEFAULT '0',
@@ -336,8 +384,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}sessions` (
 -- Table structure for `{prefix}settings`
 --
 
-DROP TABLE IF EXISTS `{prefix}settings`;
-CREATE TABLE IF NOT EXISTS `{prefix}settings` (
+CREATE TABLE `{prefix}settings` (
   `settings_key` varchar(127) NOT NULL DEFAULT '',
   `settings_val` mediumblob NOT NULL,
   PRIMARY KEY (`settings_key`)
@@ -349,8 +396,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}settings` (
 -- Table structure for `{prefix}stat_dict`
 --
 
-DROP TABLE IF EXISTS `{prefix}stat_dict`;
-CREATE TABLE IF NOT EXISTS `{prefix}stat_dict` (
+CREATE TABLE `{prefix}stat_dict` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `hits` int(10) unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
@@ -362,8 +408,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}stat_dict` (
 -- Table structure for `{prefix}stat_search`
 --
 
-DROP TABLE IF EXISTS `{prefix}stat_search`;
-CREATE TABLE IF NOT EXISTS `{prefix}stat_search` (
+CREATE TABLE `{prefix}stat_search` (
   `id_stat_search` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_dict` int(10) unsigned NOT NULL DEFAULT '0',
   `id_field` smallint(3) NOT NULL DEFAULT '-1',
@@ -382,8 +427,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}stat_search` (
 -- Table structure for `{prefix}theme`
 --
 
-DROP TABLE IF EXISTS `{prefix}theme`;
-CREATE TABLE IF NOT EXISTS `{prefix}theme` (
+CREATE TABLE `{prefix}theme` (
   `id_theme` varchar(128) NOT NULL DEFAULT '',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `v1` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -402,8 +446,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme` (
 -- Table structure for `{prefix}theme_group`
 --
 
-DROP TABLE IF EXISTS `{prefix}theme_group`;
-CREATE TABLE IF NOT EXISTS `{prefix}theme_group` (
+CREATE TABLE `{prefix}theme_group` (
   `settings_key` varchar(128) NOT NULL DEFAULT '',
   `id_group` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `int_sort` mediumint(8) unsigned NOT NULL DEFAULT '0',
@@ -416,8 +459,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme_group` (
 -- Table structure for `{prefix}theme_settings`
 --
 
-DROP TABLE IF EXISTS `{prefix}theme_settings`;
-CREATE TABLE IF NOT EXISTS `{prefix}theme_settings` (
+CREATE TABLE `{prefix}theme_settings` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_theme` varchar(128) NOT NULL DEFAULT '',
   `date_modified` int(10) unsigned NOT NULL DEFAULT '0',
@@ -436,10 +478,9 @@ CREATE TABLE IF NOT EXISTS `{prefix}theme_settings` (
 -- Table structure for `{prefix}topics`
 --
 
-DROP TABLE IF EXISTS `{prefix}topics`;
-CREATE TABLE IF NOT EXISTS `{prefix}topics` (
+CREATE TABLE `{prefix}topics` (
   `id_topic` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `id_user` smallint(5) unsigned NOT NULL DEFAULT '2',
+  `id_user` int(10) unsigned NOT NULL DEFAULT '2',
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `int_sort` smallint(5) unsigned NOT NULL DEFAULT '10',
   `int_items` int(10) unsigned NOT NULL DEFAULT '0',
@@ -456,8 +497,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}topics` (
 -- Table structure for `{prefix}topics_phrase`
 --
 
-DROP TABLE IF EXISTS `{prefix}topics_phrase`;
-CREATE TABLE IF NOT EXISTS `{prefix}topics_phrase` (
+CREATE TABLE `{prefix}topics_phrase` (
   `id_topic_phrase` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_topic` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `id_lang` varchar(10) NOT NULL DEFAULT 'en-utf8',
@@ -472,8 +512,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}topics_phrase` (
 -- Table structure for `{prefix}users`
 --
 
-DROP TABLE IF EXISTS `{prefix}users`;
-CREATE TABLE IF NOT EXISTS `{prefix}users` (
+CREATE TABLE `{prefix}users` (
   `id_user` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `login` varbinary(128) NOT NULL,
   `password` varchar(255) NOT NULL,
@@ -483,11 +522,11 @@ CREATE TABLE IF NOT EXISTS `{prefix}users` (
   `date_reg` int(10) unsigned NOT NULL DEFAULT '0',
   `date_login` int(10) unsigned NOT NULL DEFAULT '0',
   `int_items` int(10) unsigned NOT NULL DEFAULT '0',
-  `user_fname` varbinary(64) NOT NULL,
-  `user_sname` varbinary(64) NOT NULL,
+  `user_fname` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_sname` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `user_email` varchar(255) NOT NULL,
-  `user_perm` blob NOT NULL,
-  `user_settings` blob NOT NULL,
+  `user_perm` JSON NOT NULL,
+  `user_settings` JSON NOT NULL,
   PRIMARY KEY (`id_user`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8;
 
@@ -497,8 +536,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}users` (
 -- Table structure for `{prefix}virtual_keyboard`
 --
 
-DROP TABLE IF EXISTS `{prefix}virtual_keyboard`;
-CREATE TABLE IF NOT EXISTS `{prefix}virtual_keyboard` (
+CREATE TABLE `{prefix}virtual_keyboard` (
   `id_profile` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `is_active` tinyint(1) unsigned NOT NULL DEFAULT '1',
   `is_index_page` tinyint(1) unsigned NOT NULL DEFAULT '1',
@@ -513,8 +551,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}virtual_keyboard` (
 -- Table structure for `{prefix}wordlist`
 --
 
-DROP TABLE IF EXISTS `{prefix}wordlist`;
-CREATE TABLE IF NOT EXISTS `{prefix}wordlist` (
+CREATE TABLE `{prefix}wordlist` (
   `word_text` varbinary(100) NOT NULL DEFAULT '',
   `word_id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`word_text`),
@@ -527,8 +564,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordlist` (
 -- Table structure for `{prefix}wordmap`
 --
 
-DROP TABLE IF EXISTS `{prefix}wordmap`;
-CREATE TABLE IF NOT EXISTS `{prefix}wordmap` (
+CREATE TABLE `{prefix}wordmap` (
   `word_id` int(10) unsigned NOT NULL DEFAULT '0',
   `term_id` int(10) unsigned NOT NULL DEFAULT '0',
   `dict_id` smallint(5) unsigned NOT NULL DEFAULT '0',
@@ -542,8 +578,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}wordmap` (
 -- Table structure for `{prefix}statuses`
 --
 
-DROP TABLE IF EXISTS `{prefix}statuses`;
-CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
+CREATE TABLE `{prefix}statuses` (
   `id_status` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `status_code` varchar(32) NOT NULL,
   `is_public` tinyint(1) unsigned NOT NULL DEFAULT '0',
@@ -561,8 +596,7 @@ CREATE TABLE IF NOT EXISTS `{prefix}statuses` (
 -- Table structure for `{prefix}status_history`
 --
 
-DROP TABLE IF EXISTS `{prefix}status_history`;
-CREATE TABLE IF NOT EXISTS `{prefix}status_history` (
+CREATE TABLE `{prefix}status_history` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_dict` smallint(5) unsigned NOT NULL DEFAULT '0',
   `id_term` int(10) unsigned NOT NULL DEFAULT '0',
@@ -575,11 +609,3 @@ CREATE TABLE IF NOT EXISTS `{prefix}status_history` (
   KEY `status` (`id_status`,`date_changed`),
   KEY `user` (`id_user`,`date_changed`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
-INSERT INTO `{prefix}statuses` (`id_status`, `status_code`, `is_public`, `is_system`, `int_sort`, `color`) VALUES
-(0, 'draft', 0, 1, 10, '#6c757d'),
-(2, 'in_review', 0, 1, 20, '#ffc107'),
-(4, 'approved', 0, 1, 30, '#17a2b8'),
-(1, 'published', 1, 1, 40, '#28a745'),
-(3, 'removed', 0, 1, 90, '#dc3545');

@@ -119,32 +119,27 @@ if ($gw_this['vars'][GW_LANG_I] == '') {
     }
 }
 $gw_this['vars']['is']['save_' . GW_LANG_I] = (isset($gw_this['cookie']['gw_is_save_' . GW_LANG_I]) && $gw_this['cookie']['gw_is_save_' . GW_LANG_I] == 1) ? 1 : 0;
-$gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $gw_this['vars'][GW_LANG_I]);
-$gw_this['vars']['lang_enc'] = preg_replace("/^([a-z0-9])+-/", '', $gw_this['vars']['lang_enc']);
+/* Remove the encoding only: the code may already be short and have a region, for example `pt-br` */
+$gw_this['vars'][GW_LANG_I] = preg_replace('/-(?:utf8|iso)$/', '', $gw_this['vars'][GW_LANG_I]);
+$gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $gw_this['vars']['lang_enc']);
 $gw_this['vars']['locale_name'] = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
 
 if (isset($gw_this['vars']['arPost']['locale_name'])) {
     $gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $gw_this['vars']['arPost']['locale_name']);
-    $gw_this['vars']['lang_enc'] = preg_replace("/^([a-z0-9])+-/", '', $gw_this['vars']['lang_enc']);
+    $gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $gw_this['vars']['lang_enc']);
     $gw_this['vars']['locale_name'] = $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc'];
-    /* 1.8.8: Save interface language selection */
-    gw_setcookie('gw_' . GW_LANG_I . $sys['token'], $gw_this['vars'][GW_LANG_I], $sys['time_now'] + $sys['time_sec_y'], $sys['server_dir']);
-    gw_setcookie('gw_is_save_' . GW_LANG_I . $sys['token'], 1, $sys['time_now'] + $sys['time_sec_y'], $sys['server_dir']);
 }
 
 
 /* Translation engine */
 $oL = new gwtk;
 $oL->setHomeDir($sys['path_locale']);
-$gw_this['vars']['ar_languages'] = $oL->getLanguages();
-/* Use the default interface language when the selected one is not installed */
+$oL->setPhraseLoader('gw_get_phrases');
+$oL->setLanguages(gw_get_translated_languages());
+$gw_this['vars']['ar_languages'] = gw_filter_active_interface_languages($oL->getLanguages());
+/* Use the default interface language when the selected one is not available */
 gw_fix_interface_locale($gw_this['vars'], $gw_this['vars']['ar_languages'], $sys['locale_name']);
 $oL->setLocale($gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
-$oL->applyCustomPhrases('admin', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
-$oL->applyCustomPhrases('err', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
-$oL->applyCustomPhrases('mail', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
-/* "Refresh image" for the CAPTCHA */
-$oL->applyCustomPhrases('options', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 /* Redirect URL */
 $url_admin = $sys['server_proto'] . $sys['server_host'] . $sys['page_admin'];
 #print $url_admin;
@@ -323,6 +318,7 @@ function gw_login_form($ar_vars, $ar_broken = [], $ar_req = [])
     return $str;
 }
 
+$guest_id = (int) $oSess->id_guest;
 /* Activation key */
 if ($gw_this['vars']['k']) {
     /* Password reset key lifetime, in seconds (24 hours) */
@@ -331,7 +327,7 @@ if ($gw_this['vars']['k']) {
     $sql = 'SELECT u.id_user, u.login, u.user_email, CONCAT(u.user_fname," ",u.user_sname) AS user_name ';
     $sql .= 'FROM `' . $oSess->db_table_users . '` AS u, `' . $sys['tbl_prefix'] . 'auth_restore` AS a  ';
     $sql .= 'WHERE a.auth_key = "' . gw_text_sql($gw_this['vars']['k']) . '" ';
-    $sql .= 'AND a.id_user = u.id_user ';
+    $sql .= 'AND a.id_user = u.id_user AND u.id_user <> ' . $guest_id . ' ';
     $sql .= 'AND a.date_created >= ' . (int)($sys['time_now_gmt_unix'] - $int_auth_key_ttl) . ' ';
     $sql .= 'LIMIT 1 ';
     $arSql = $oDb->sqlExec($sql);
@@ -414,13 +410,11 @@ if ($gw_this['vars']['post'] == '') {
         $arSql = [];
         if ($gw_this['vars']['arPost']['user_name'] || $gw_this['vars']['arPost']['user_email']) {
             $sql = 'SELECT id_user, user_email, CONCAT(user_fname," ",user_sname) as user_name, is_active ';
-            $sql .= 'FROM `' . $oSess->db_table_users . '` ';
+            $sql .= 'FROM `' . $oSess->db_table_users . '` WHERE id_user <> ' . $guest_id . ' ';
             if ($gw_this['vars']['arPost']['user_name']) {
-                $sql .= 'WHERE login = "' . gw_text_sql($gw_this['vars']['arPost']['user_name']) . '" ';
+                $sql .= 'AND login = "' . gw_text_sql($gw_this['vars']['arPost']['user_name']) . '" ';
             } else {
-                if ($gw_this['vars']['arPost']['user_email']) {
-                    $sql .= 'WHERE user_email = "' . gw_text_sql($gw_this['vars']['arPost']['user_email']) . '" ';
-                }
+                $sql .= 'AND user_email = "' . gw_text_sql($gw_this['vars']['arPost']['user_email']) . '" ';
             }
             $sql .= 'LIMIT 1 ';
             $arSql = $oDb->sqlExec($sql);
@@ -494,7 +488,7 @@ if ($gw_this['vars']['post'] == '') {
         $sql = 'SELECT u.* ';
         $sql .= 'FROM `' . $oSess->db_table_users . '` AS u ';
         $sql .= 'WHERE u.login = "' . gw_text_sql($gw_this['vars']['arPost']['user_name']) . '" ';
-        $sql .= 'LIMIT 1 ';
+        $sql .= 'AND u.id_user <> ' . $guest_id . ' LIMIT 1 ';
         $arSql = $oDb->sqlExec($sql);
         $arSql = isset($arSql[0]) ? $arSql[0] : [];
         /* Check password */
@@ -519,6 +513,13 @@ if ($gw_this['vars']['post'] == '') {
                 /* Load user settings */
                 $oSess->is_remember = 1;
                 $oSess->user_start($arSql['id_user'], 'merge');
+                /* Apply the saved profile language; reset the client when it is inactive */
+                gw_sync_profile_interface_locale(
+                    $gw_this['vars'],
+                    $gw_this['vars']['ar_languages'],
+                    $oSess->user_get('locale_name'),
+                    $sys['locale_name']
+                );
                 /* Remove old sessions for the user (if exists) */
                 if (!$arSql['is_multiple']) {
                     $sql = 'DELETE ';
@@ -555,6 +556,11 @@ if ($gw_this['vars']['post'] == '') {
             $gw_this['str_status'] = $oL->m('reason_20');
         }
     }
+}
+/* Save the interface language selection of the submitted login form */
+if (isset($gw_this['vars']['arPost']['locale_name'])) {
+    gw_setcookie('gw_' . GW_LANG_I . $sys['token'], $gw_this['vars'][GW_LANG_I], $sys['time_now'] + $sys['time_sec_y'], $sys['server_dir']);
+    gw_setcookie('gw_is_save_' . GW_LANG_I . $sys['token'], 1, $sys['time_now'] + $sys['time_sec_y'], $sys['server_dir']);
 }
 $oTpl->addVal('non::objLogin', $str_login);
 

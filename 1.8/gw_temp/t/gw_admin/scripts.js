@@ -293,6 +293,123 @@ function gw_submit_wait(form) {
 	}
 	return true;
 }
+/* Send a form with AJAX. The server runs the same save handler and answers
+   with JSON when the X-Requested-With header is present. */
+function gw_admin_ajax_form(form, submitter) {
+	var data = new FormData(form);
+	if (submitter && submitter.name) {
+		data.append(submitter.name, submitter.value);
+	}
+	var method = (form.getAttribute('method') || 'post').toUpperCase();
+	var action = form.getAttribute('action') || window.location.href;
+	return fetch(action, {
+		method: method,
+		body: data,
+		credentials: 'same-origin',
+		headers: {'X-Requested-With': 'XMLHttpRequest'}
+	}).then(function (response) {
+		var type = response.headers.get('Content-Type') || '';
+		if (type.indexOf('application/json') === -1) {
+			return {ok: false, json: false, status: response.status};
+		}
+		return response.json().then(function (payload) {
+			return {
+				ok: response.ok && payload && payload.status === 'ok',
+				json: true,
+				status: response.status,
+				data: payload
+			};
+		});
+	});
+}
+/* Show the quick-save status as a floating toast at the top side. */
+function gw_quick_save_status(form, text, isError) {
+	if (typeof gw_toast === 'function') {
+		if (text) {
+			gw_toast(text, isError);
+		}
+		return;
+	}
+	var holder = form.parentNode;
+	var box = holder ? holder.getElementsByClassName('gw-quick-save-status')[0] : null;
+	if (!box && holder) {
+		box = document.createElement('div');
+		box.className = 'gw-quick-save-status';
+		box.setAttribute('role', 'status');
+		box.setAttribute('aria-live', 'polite');
+		holder.appendChild(box);
+	}
+	if (!box) {
+		return;
+	}
+	box.className = 'gw-quick-save-status' + (isError ? ' is-error' : '');
+	box.textContent = text || '';
+	box.style.display = text ? '' : 'none';
+}
+/* Lock the quick-save button and show the same spinner as the login form. */
+function gw_quick_save_wait(button, is_waiting) {
+	if (!button) {
+		return;
+	}
+	button.disabled = is_waiting;
+	if (is_waiting) {
+		if ((' ' + button.className + ' ').indexOf(' is-waiting ') === -1) {
+			button.className += ' is-waiting';
+		}
+	} else {
+		button.className = button.className.replace(/\s*\bis-waiting\b/, '');
+	}
+}
+/* Submit normally when the answer is a page instead of JSON. */
+function gw_quick_save_fallback(form, submitter) {
+	if (submitter && submitter.name) {
+		var hidden = document.createElement('input');
+		hidden.type = 'hidden';
+		hidden.name = submitter.name;
+		hidden.value = submitter.value;
+		form.appendChild(hidden);
+	}
+	form.submit();
+}
+document.addEventListener('submit', function (event) {
+	var form = event.target;
+	if (!form || form.tagName !== 'FORM') {
+		return;
+	}
+	if (form.getAttribute('data-quick-sending')) {
+		event.preventDefault();
+		return;
+	}
+	if (!window.fetch || typeof FormData === 'undefined') {
+		return;
+	}
+	var submitter = event.submitter || null;
+	if (!submitter && document.activeElement && document.activeElement.form === form) {
+		submitter = document.activeElement;
+	}
+	if (!submitter || submitter.getAttribute('data-quick-save') !== '1') {
+		return;
+	}
+	event.preventDefault();
+	form.setAttribute('data-quick-sending', '1');
+	gw_quick_save_wait(submitter, true);
+	gw_quick_save_status(form, '', false);
+	gw_admin_ajax_form(form, submitter).then(function (result) {
+		form.removeAttribute('data-quick-sending');
+		gw_quick_save_wait(submitter, false);
+		if (!result.json) {
+			/* A normal page answer, such as validation errors. */
+			gw_quick_save_fallback(form, submitter);
+			return;
+		}
+		var data = result.data || {};
+		gw_quick_save_status(form, data.message || '', data.status !== 'ok');
+	}).catch(function () {
+		form.removeAttribute('data-quick-sending');
+		gw_quick_save_wait(submitter, false);
+		gw_quick_save_status(form, submitter.getAttribute('data-error') || '', true);
+	});
+});
 /* A page restored with the "Back" button keeps the locked state: unlock it */
 window.addEventListener('pageshow', function (e) {
 	if (!e.persisted) {

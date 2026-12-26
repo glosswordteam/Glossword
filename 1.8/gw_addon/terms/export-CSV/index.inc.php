@@ -182,7 +182,6 @@ function getFormCsv($vars, $runtime = 0, $arBroken = [], $arReq = [])
 global $oL, $gw_this, $oSess, $oDb, $oSqlQ, $oHtml, $sys, $arFields;
 $arReq = ['fmt'];
 // Language
-$oL->applyCustomPhrases('export_csv', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 // --------------------------------------------------------
 // split per lines
 $is_split = isset($arPost['is_split']) ? $arPost['is_split'] : 100;

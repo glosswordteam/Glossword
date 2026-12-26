@@ -35,13 +35,16 @@ function gw_get_virtual_keyboard($id_profile = false, $id_dict = false)
 
     if ($id_dict && $id_profile) {
         /* Per dictionary */
-        $arSql = $oDb->sqlRun($oSqlQ->getQ('get-vkbd-profile', $id_profile), $id_dict);
+        $arSql = $oDb->sqlExec($oSqlQ->getQ('get-vkbd-profile', $id_profile));
     } else {
         /* Default Virtual keyboard */
-        $arSql = $oDb->sqlRun($oSqlQ->getQ('get-vkbd-default'), 'st');
+        $arSql = $oDb->sqlExec($oSqlQ->getQ('get-vkbd-default'));
     }
 
     foreach ($arSql as $arV) {
+        if (!$arV['is_active']) {
+            continue;
+        }
         $ar_letters = explode(',', $arV['vkbd_letters']);
     }
 
@@ -71,6 +74,52 @@ function gw_get_note_afterpost($text, $status = 0)
         '<a href="#" onclick="gw_getElementById(\'note-afterpost\').style.display=\'none\';return false" style="font-size:120%;padding:0 5px;display:block;float:right">×</a>' .
         '<script type="text/javascript">/*<![CDATA[*/gwJS.FXfadeOpac(\'note-afterpost\');/*]]>*/</script>' .
         $text . '</div>';
+}
+
+/**
+ * Convert a notice with safe HTML links to plain text for a toast.
+ *
+ * @param mixed $text Notice HTML or plain text.
+ * @return string
+ */
+function gw_note_to_text($text)
+{
+    $text = is_scalar($text) ? (string) $text : '';
+    if ($text === '') {
+        return '';
+    }
+    $text = strip_tags($text);
+    $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = str_replace("\xC2\xA0", ' ', $text);
+    return trim(preg_replace('/\s+/', ' ', $text));
+}
+
+/**
+ * Queue one floating toast. A later toast pushes this one down.
+ *
+ * The message is plain text: the client inserts it with textContent.
+ *
+ * @param mixed $text Notice text.
+ * @param bool $is_ok False paints the toast as an error.
+ * @return string
+ */
+function gw_toast($text, $is_ok = true)
+{
+    $text = gw_note_to_text($text);
+    if ($text === '') {
+        return '';
+    }
+    $encoded = json_encode(
+        $text,
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
+    );
+    if ($encoded === false) {
+        return '';
+    }
+    $kind = $is_ok ? 'false' : 'true';
+
+    return '<script type="text/javascript">/*<![CDATA[*/gw_toast(' . $encoded . ',' . $kind . ');/*]]>*/</script>' .
+        '<noscript><p class="' . ($is_ok ? 'green' : 'red') . '">' . gw_htmlspecialchars_ltgt($text) . '</p></noscript>';
 }
 
 /**
@@ -582,8 +631,10 @@ function gw_get_xml_lang_maps(int $id_dict, string $dict_locale): array
 
     $abbr_table = gw_get_tbl_name('abbr');
     $phrase_table = gw_get_tbl_name('abbr_phrase');
-    $rows = $oDb->sqlExec("SELECT a.id_abbr, a.id_group, p.id_lang, p.abbr_short
+    $languages_table = gw_get_tbl_name('languages');
+    $rows = $oDb->sqlExec("SELECT a.id_abbr, a.id_group, l.locale_code, p.abbr_short
         FROM `$abbr_table` AS a JOIN `$phrase_table` AS p ON a.id_abbr = p.id_abbr
+        JOIN `$languages_table` AS l ON l.id_lang = p.id_lang
         WHERE a.is_active = 1 AND a.id_group IN (1, 2, 3, 4, 5) AND a.id_dict IN (0, $id_dict)
         ORDER BY p.id_abbr_phrase");
 
@@ -597,7 +648,7 @@ function gw_get_xml_lang_maps(int $id_dict, string $dict_locale): array
         }
         $id = sprintf('%03d', $row['id_abbr']);
         $tag = (int) $row['id_group'] === 4 ? 'trns' : 'abbr';
-        if ($row['id_lang'] === $locale) {
+        if ($row['locale_code'] === $locale) {
             $ids =& $locale_ids[$tag];
             $locale_labels[$tag][$id][] = $label;
         } else {

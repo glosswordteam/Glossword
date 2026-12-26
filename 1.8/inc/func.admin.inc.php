@@ -328,7 +328,6 @@ function gw_admin_menu($a, $t)
     foreach ($arMenu as $id_component => $arV)
 	{
 		/* for each component */
-        $oL->applyCustomPhrases('addon_' . $id_component, $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 		/* background color */
 		$int_menu_el % 2 ? ($bgcolor = $ar_theme['color_2']) : ($bgcolor = $ar_theme['color_1']);
 
@@ -410,6 +409,8 @@ function htmlspecialchars3($arQuery) {
 /**
  * Post query to database
  *
+ * An AJAX request gets a JSON answer and does not redirect.
+ *
  * @param    array  $arQuery   all database queries
  * @param    string $url       redirect to path if success
  * @param    bool   $debug     if true, display query and errors
@@ -450,7 +451,9 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
             if ($isSelect) {
                 continue;
             }
-
+            if (!empty($sys['is_ajax'])) {
+                gw_admin_finish_request($urlTo, 'error', GW_DEBUG ? ('DB ERROR: ' . $query) : '');
+            }
 
             return '<span class="xt red">DB ERROR:</span>' . htmlspecialchars3($arQuery);
         }
@@ -462,6 +465,9 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
 
     // Return status messages or redirect ofter post
     if ($isPostError) {
+        if (!empty($sys['is_ajax'])) {
+            gw_admin_finish_request($urlTo, 'error', GW_DEBUG ? 'DB ERROR' : '');
+        }
         return '<span class="xt red">DB ERROR:</span>' . $countQuery . htmlspecialchars3($arQuery);
     }
 
@@ -481,6 +487,10 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
     }
 
     /* */
+    if (!empty($sys['is_ajax'])) {
+        $oSess->user_close();
+        gw_admin_finish_request($urlTo, gw_admin_url_notice($urlTo, true) === '' ? 'ok' : 'error');
+    }
     if ($isPause) {
         global $strR;
         $strR .= '<div class="center"><p class="actions-third xw">'
@@ -490,7 +500,7 @@ function postQuery($arQuery, $url = '', $isDebug = 0, $isPause = 1, $lock = '')
     }
 
     $oSess->user_close();
-    gwtk_header(append_url($urlTo), $sys['is_delay_redirect']);
+    gw_admin_finish_request($urlTo);
 
     return true;
 }
@@ -702,6 +712,161 @@ function gw_tmp_clear($prefix = 'st')
 }
 
 
+/** Render translation progress without rounding an incomplete language up to 100%. */
+function gw_admin_translation_badge(int $translated, int $total, string $decimal_separator): string
+{
+    $percent = $total > 0 ? $translated * 100 / $total : 0;
+    $label = $translated < $total && round($percent, 1) === 100.0
+        ? '>' . number_format(99.9, 1, $decimal_separator, '') . '%'
+        : number_format($percent, 1, $decimal_separator, '') . '%';
+
+    return '<span class="tvs-language-count' . ($translated === 0 ? ' tvs-language-count-empty' : '') . '">'
+        . '<span>(</span>' . gw_htmlspecialchars_ltgt($label) . '<span>)</span></span>';
+}
+
+/**
+ * Return a language name in the interface locale, with the native name when it differs.
+ *
+ * @param array  $language         Row with locale_code, lang_name and lang_native.
+ * @param string $interface_locale Interface locale code, for example ru-utf8.
+ * @return string
+ */
+function gw_admin_language_label(array $language, string $interface_locale): string
+{
+    $language_locale = static fn (string $code): string => preg_replace('/-(?:utf8|iso)\z/i', '', trim($code));
+    $interface = $language_locale($interface_locale);
+    $label = (string) ($language['lang_name'] ?? '');
+    if ($interface !== '' && extension_loaded('intl')) {
+        $locale = $language_locale((string) ($language['locale_code'] ?? ''));
+        // These Glossword codes omit the variant identified by the stored name.
+        $locale = match ($locale) {
+            'en' => 'en-US',
+            'zh' => 'zh-Hans',
+            default => $locale,
+        };
+        $primary = $locale === '' ? '' : (string) \Locale::getPrimaryLanguage($locale);
+        if ($primary !== '') {
+            $primary_name = (string) \Locale::getDisplayLanguage($primary, $interface);
+            // ICU returns the language code itself when it has no display name.
+            if ($primary_name !== '' && $primary_name !== $primary) {
+                $localized = (string) \Locale::getDisplayName($locale, $interface);
+                if ($localized !== '') {
+                    $label = $localized;
+                }
+            }
+        }
+    }
+    $native = (string) ($language['lang_native'] ?? '');
+    if ($native !== '' && mb_strtolower($native, 'UTF-8') !== mb_strtolower($label, 'UTF-8')) {
+        $label .= ' — ' . $native;
+    }
+
+    return mb_ucfirst($label, 'UTF-8');
+}
+
+/**
+ * Build select options for languages, named in the interface locale and sorted by name.
+ *
+ * @param array  $rows             Rows with locale_code, lang_name and lang_native.
+ * @param string $interface_locale Interface locale code, for example ru-utf8.
+ * @param string $key_field        Column used as the option value.
+ * @return array<string,string> Value => language name.
+ */
+function gw_admin_language_options(array $rows, string $interface_locale, string $key_field = 'locale_code'): array
+{
+    $options = [];
+    foreach ($rows as $row) {
+        $key = (string) ($row[$key_field] ?? '');
+        if ($key === '') {
+            continue;
+        }
+        $options[$key] = gw_admin_language_label($row, $interface_locale);
+    }
+    $interface = preg_replace('/-(?:utf8|iso)\z/i', '', trim($interface_locale));
+    $collator = ($interface !== '' && extension_loaded('intl')) ? \Collator::create($interface) : null;
+    uksort($options, static function ($left, $right) use ($options, $collator): int {
+        $order = $collator?->compare($options[$left], $options[$right]);
+        if (!is_int($order)) {
+            $order = strcasecmp($options[$left], $options[$right]);
+        }
+
+        return $order !== 0 ? $order : ($left <=> $right);
+    });
+
+    return $options;
+}
+
+/**
+ * Active interface languages named in the interface locale, keyed by locale code.
+ *
+ * @return array<string,string>
+ */
+function gw_admin_active_languages(): array
+{
+    global $oSqlQ, $oDb, $oL;
+
+    $sql = $oSqlQ->getQ('get-active-languages');
+    if ($sql === '') {
+        return [];
+    }
+
+    return gw_admin_language_options($oDb->sqlExec($sql), $oL->getLocale());
+}
+
+/**
+ * Add an empty form row for every active language that has no description yet.
+ *
+ * @param array $rows  Phrase rows with id_lang.
+ * @param array $empty Empty phrase row without id_lang.
+ * @return array
+ */
+function gw_admin_add_language_rows(array $rows, array $empty): array
+{
+    $missing = array_diff_key(gw_admin_active_languages(), array_column($rows, null, 'id_lang'));
+    foreach (array_keys($missing) as $locale_code) {
+        $rows[] = $empty + ['id_lang' => $locale_code];
+    }
+
+    return $rows;
+}
+
+/**
+ * Active interface languages named in the interface locale, keyed by language id.
+ *
+ * @return array<int,string>
+ */
+function gw_admin_active_languages_by_id(): array
+{
+    global $oSqlQ, $oDb, $oL;
+
+    $sql = $oSqlQ->getQ('get-active-languages');
+    if ($sql === '') {
+        return [];
+    }
+
+    return gw_admin_language_options($oDb->sqlExec($sql), $oL->getLocale(), 'id_lang');
+}
+
+/**
+ * Render the shortcut to the interface languages editor, or a disabled button without permission.
+ *
+ * @param bool $is_allowed Whether the current user may edit language translations.
+ * @return string
+ */
+function gw_admin_languages_edit_button(bool $is_allowed): string
+{
+    global $oUrlBuilder, $oHtml, $oL;
+
+    if (!$is_allowed) {
+        return ' <span class="actions-third"><del>' . $oL->m('3_edit') . '</del></span>';
+    }
+
+    return ' <span class="actions-third">' . $oHtml->a(
+        $oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_LANGUAGES),
+        $oL->m('3_edit')
+    ) . '</span>';
+}
+
 /**
  * Get admin menu items available for current user permissions.
  *
@@ -776,6 +941,146 @@ function gw_get_export_hashed_name($filename)
     return substr($filename, 0, $pos) . '_' . gw_get_export_hash() . substr($filename, $pos);
 }
 
+/** Render the publication state as an existing-style link or, without a URL, a disabled button. */
+function gw_admin_published_control(bool $is_published, string $url = '', string $title = '', array $attrs = []): string
+{
+    global $oL;
+
+    $class = $is_published ? '' : 'submitdel';
+    $label = gw_htmlspecialchars_ltgt($oL->m($is_published ? 'is_1' : 'is_0'));
+    $extra = '';
+    foreach ($attrs as $name => $value) {
+        $extra .= ' ' . $name . '="' . gw_htmlspecialchars_ltgt((string)$value) . '"';
+    }
+    if ($url === '') {
+        return '<button type="button" class="' . $class . '" disabled title="'
+            . gw_htmlspecialchars_ltgt($title) . '"' . $extra . '>' . $label . '</button>';
+    }
+    $title_attr = $title === '' ? '' : ' title="' . gw_htmlspecialchars_ltgt($title) . '"';
+
+    return '<a class="' . $class . '" href="' . gw_htmlspecialchars_ltgt($url) . '"' . $title_attr . $extra . '>'
+        . $label . '</a>';
+}
+
+/** Render the publication state as a table cell. */
+function gw_admin_published_cell(bool $is_published, string $url = '', string $disabled_title = '', array $attrs = []): string
+{
+    return '<td class="actions-third" style="text-align:center">'
+        . gw_admin_published_control($is_published, $url, $disabled_title, $attrs) . '</td>';
+}
+
+/** Build data attributes for an AJAX publication toggle that updates the control in place. */
+function gw_admin_published_ajax_attrs(bool $is_published, string $url_on, string $url_off, string $title_on = '', string $title_off = ''): array
+{
+    global $oL;
+
+    return [
+        'data-published-toggle' => '1',
+        'data-state' => $is_published ? '1' : '0',
+        'data-url-on' => $url_on,
+        'data-url-off' => $url_off,
+        'data-label-on' => $oL->m('is_1'),
+        'data-label-off' => $oL->m('is_0'),
+        'data-title-on' => $title_on,
+        'data-title-off' => $title_off,
+    ];
+}
+
+/** Client-side handler that toggles a publication control in place via AJAX. */
+function gw_admin_published_toggle_script(): string
+{
+    return PHP_EOL . '<script type="text/javascript">/*<![CDATA[*/'
+        . '(function(){'
+        . 'if(!window.fetch){return;}'
+        . 'function apply(link,on){'
+        . 'link.setAttribute("data-state",on?"1":"0");'
+        . 'link.className=on?"":"submitdel";'
+        . 'link.textContent=link.getAttribute(on?"data-label-on":"data-label-off")||"";'
+        . 'var title=link.getAttribute(on?"data-title-on":"data-title-off")||"";'
+        . 'if(title){link.setAttribute("title",title);}else{link.removeAttribute("title");}'
+        . 'link.setAttribute("href",link.getAttribute(on?"data-url-off":"data-url-on")||"");'
+        . '}'
+        . 'document.addEventListener("click",function(event){'
+        . 'var link=event.target;'
+        . 'while(link&&link.tagName!=="A"){link=link.parentNode;}'
+        . 'if(!link||link.getAttribute("data-published-toggle")!=="1"){return;}'
+        . 'if(link.getAttribute("data-waiting")){return;}'
+        . 'event.preventDefault();'
+        . 'link.setAttribute("data-waiting","1");'
+        . 'fetch(link.getAttribute("href"),{credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}})'
+        . '.then(function(response){'
+        . 'var type=response.headers.get("Content-Type")||"";'
+        . 'if(type.indexOf("application/json")===-1){throw new Error("not json");}'
+        . 'return response.json();'
+        . '}).then(function(data){'
+        . 'link.removeAttribute("data-waiting");'
+        . 'if(!data||data.status!=="ok"){'
+        . 'if(data&&data.message&&typeof gw_toast==="function"){gw_toast(data.message,true);}'
+        . 'return;'
+        . '}'
+        . 'apply(link,link.getAttribute("data-state")!=="1");'
+        . '}).catch(function(){'
+        . 'link.removeAttribute("data-waiting");'
+        . 'window.location.href=link.getAttribute("href");'
+        . '});'
+        . '},false);'
+        . '})();'
+        . '/*]]>*/</script>';
+}
+
+/** Build data attributes for an AJAX "Default" toggle button. */
+function gw_admin_default_ajax_attrs(bool $is_active, string $url_on, string $url_off): array
+{
+    return [
+        'data-admin-default' => '1',
+        'data-state' => $is_active ? '1' : '0',
+        'data-url-on' => $url_on,
+        'data-url-off' => $url_off,
+    ];
+}
+
+/** Client-side handler for AJAX "Default" toggle buttons. */
+function gw_admin_default_toggle_script(): string
+{
+    return PHP_EOL . '<script type="text/javascript">/*<![CDATA[*/'
+        . '(function(){'
+        . 'if(!window.fetch){return;}'
+        . 'function set_state(link,on){'
+        . 'link.className=on?"btn-default-on":"btn-default-off";'
+        . 'link.setAttribute("data-state",on?"1":"0");'
+        . 'link.setAttribute("href",link.getAttribute(on?"data-url-off":"data-url-on")||link.getAttribute("href"));'
+        . '}'
+        . 'document.addEventListener("click",function(event){'
+        . 'var link=event.target;'
+        . 'while(link&&link.tagName!=="A"){link=link.parentNode;}'
+        . 'if(!link||link.getAttribute("data-admin-default")!=="1"){return;}'
+        . 'if(link.getAttribute("data-waiting")){return;}'
+        . 'event.preventDefault();'
+        . 'link.setAttribute("data-waiting","1");'
+        . 'fetch(link.getAttribute("href"),{credentials:"same-origin",headers:{"X-Requested-With":"XMLHttpRequest"}})'
+        . '.then(function(response){'
+        . 'var type=response.headers.get("Content-Type")||"";'
+        . 'if(type.indexOf("application/json")===-1){throw new Error("not json");}'
+        . 'return response.json();'
+        . '}).then(function(data){'
+        . 'link.removeAttribute("data-waiting");'
+        . 'if(!data||data.status!=="ok"){'
+        . 'if(data&&data.message&&typeof gw_toast==="function"){gw_toast(data.message,true);}'
+        . 'return;'
+        . '}'
+        . 'if(link.getAttribute("data-state")!=="1"){'
+        . 'var links=document.querySelectorAll("[data-admin-default]");'
+        . 'for(var i=0;i<links.length;i++){set_state(links[i],links[i]===link);}'
+        . '}else{set_state(link,false);}'
+        . '}).catch(function(){'
+        . 'link.removeAttribute("data-waiting");'
+        . 'window.location.href=link.getAttribute("href");'
+        . '});'
+        . '},false);'
+        . '})();'
+        . '/*]]>*/</script>';
+}
+
 /**
  * Check whether an administration request asks to change data.
  *
@@ -846,9 +1151,127 @@ function gw_admin_add_csrf_fields($html, $token)
 }
 
 /**
+ * Whether the current administration request expects a JSON response.
+ *
+ * Only the response format changes: routing, permissions and the form token
+ * stay the same. The client sends X-Requested-With: XMLHttpRequest.
+ *
+ * @return bool
+ */
+function gw_admin_is_ajax_request()
+{
+    return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+        && strcasecmp((string)$_SERVER['HTTP_X_REQUESTED_WITH'], 'XMLHttpRequest') === 0;
+}
+
+/**
+ * Read a notice from the redirect URL of a save request.
+ *
+ * @param string $url Redirect URL.
+ * @param bool $is_error Read error_afterpost instead of note_afterpost.
+ * @return string
+ */
+function gw_admin_url_notice($url, $is_error = false)
+{
+    $url = html_entity_decode((string)$url, ENT_QUOTES, 'UTF-8');
+    $pos = strpos($url, '?');
+    if ($pos === false) {
+        return '';
+    }
+    $query = substr($url, $pos + 1);
+    $hash = strpos($query, '#');
+    if ($hash !== false) {
+        $query = substr($query, 0, $hash);
+    }
+    parse_str($query, $vars);
+    $key = $is_error ? 'error_afterpost' : 'note_afterpost';
+    if (isset($vars[$key]) && is_string($vars[$key]) && trim($vars[$key]) !== '') {
+        return gw_note_to_text($vars[$key]);
+    }
+    return '';
+}
+
+/**
+ * Send a JSON response and stop the request.
+ *
+ * @param array $payload Response data.
+ * @param int $status_code HTTP status code.
+ * @return never
+ */
+function gw_admin_json_response(array $payload, $status_code = 200)
+{
+    http_response_code($status_code);
+    header('Content-Type: application/json; charset=UTF-8');
+    $encoded = json_encode(
+        $payload,
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
+    );
+    print ($encoded === false ? '{"status":"error","message":"","redirect":""}' : $encoded);
+    exit;
+}
+
+/**
+ * Finish a save request: JSON for an AJAX request, redirect otherwise.
+ *
+ * A normal request keeps the POST-redirect-GET flow. An AJAX request gets
+ * {status, message, redirect} and never navigates by itself.
+ *
+ * @param string $url Redirect URL on success.
+ * @param string $status 'ok' or 'error'.
+ * @param string $message Notice text; read from the URL when empty.
+ * @return never
+ */
+function gw_admin_finish_request($url = '', $status = 'ok', $message = '')
+{
+    global $sys, $oL;
+
+    $url = (string)$url;
+    if ($url === '') {
+        $url = (string)($sys['page_admin'] ?? '');
+    }
+    $is_error = ($status === 'error');
+    if (!empty($sys['is_ajax'])) {
+        $text = is_scalar($message) ? trim((string)$message) : '';
+        if ($text === '') {
+            $text = gw_admin_url_notice($url, $is_error);
+        }
+        if ($text === '' && is_object($oL)) {
+            $text = (string)$oL->m($is_error ? 'quick_save_error' : 'quick_saved');
+        }
+        gw_admin_json_response([
+            'status' => $is_error ? 'error' : 'ok',
+            'message' => $text,
+            'redirect' => str_replace('&amp;', '&', append_url($url)),
+        ]);
+    }
+
+    gwtk_header(append_url($url), $sys['is_delay_redirect'] ?? 0);
+}
+
+/**
+ * Make Quick save submit the form as a normal page request.
+ *
+ * Call it before saving when the save changes an identifier stored in the form:
+ * the page would keep the old one. The client submits the form normally when
+ * the answer is not JSON.
+ *
+ * @return void
+ */
+function gw_admin_require_page_submit()
+{
+    global $sys;
+
+    if (!empty($sys['is_ajax'])) {
+        header('Content-Type: text/html; charset=UTF-8');
+        exit;
+    }
+}
+
+/**
  * Stop a request that changes data but has no valid form token.
  *
  * Sends HTTP 403 with a short message and a link to the control panel.
+ * An AJAX request gets the same message as JSON.
  *
  * @return never
  */
@@ -856,6 +1279,13 @@ function gw_admin_reject_request()
 {
     global $oL, $sys;
     http_response_code(403);
+    if (!empty($sys['is_ajax'])) {
+        gw_admin_json_response([
+            'status' => 'error',
+            'message' => (string)$oL->m('reason_27'),
+            'redirect' => '',
+        ], 403);
+    }
     header('Content-Type: text/html; charset=UTF-8');
     print '<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>403</title></head><body>'
         . '<p>' . $oL->m('reason_27') . '</p>'
@@ -1016,7 +1446,7 @@ function gw_term_status_progress($counts, $dict_id)
         $label = htmlspecialchars($oL->m('status_' . $item['code']), ENT_QUOTES, 'UTF-8');
         $pct = $sum > 0 ? (int) round($n * 100 / $sum) : 0;
         if ($pct > 0) {
-            $bar .= '<span style="width:' . $pct . '%;background:' . $item['color'] . '" title="' . $label . ': ' . $n . '"></span>';
+            $bar .= '<span class="term-status-segment term-status-' . $item['code'] . '" style="width:' . $pct . '%" title="' . $label . ': ' . $n . '"></span>';
         }
         $href = $sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_SEARCH
             . '&id=' . (int) $dict_id . '&q=*&srch[in]=' . $item['search'] . '&t=dicts';

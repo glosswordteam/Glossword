@@ -9,8 +9,9 @@
  *
  * Usage:
  *      $oL = new gwtk;
- *      $oL->setHomeDir("locale");  // path to ./your_project/locale
- *      $oL->setLocale("ru-utf8");  // path to ./your_project/locale/ru-utf8/
+ *      $oL->setHomeDir("locale");  // path to files with custom phrases and stop words
+ *      $oL->setPhraseLoader('gw_get_phrases');
+ *      $oL->setLocale("ru-utf8");
  *      print $oL->m("variable_name");
  *      // set another language
  *      $oL->setLocale("en-utf8");
@@ -41,6 +42,9 @@ if (!defined('IS_CLASS_GWTK')) {
         private $_pathLocale  = 'en';
         private $_pathFile    = 'global';
         private $_pathEx      = 'php';
+        private $_phrase_loader = null;
+        private $_loaded_locale = '';
+        private $_languages = [];
         public  $varName      = 'lang'; /* for "names" mode only */
         public  $url_prefix   = 'il'; /* url parameter `&lang=' */
         public  $arMessages   = [];
@@ -86,20 +90,39 @@ if (!defined('IS_CLASS_GWTK')) {
         }
 
         /**
-         * Sets directory name for ./your_project/locale/$localename
+         * Set the function that reads all phrases of a locale.
          *
-         * @param string $localename Directory path name to phrases
-         * @see _getFileName();
+         * @param callable $loader fn(string $locale): array<string,string>
+         */
+        public function setPhraseLoader(callable $loader): void
+        {
+            $this->_phrase_loader = $loader;
+        }
+
+        /**
+         * Set the interface languages that have translations.
+         *
+         * @param array $languages Rows with locale_code, lang_name, lang_native and direction.
+         */
+        public function setLanguages(array $languages): void
+        {
+            $this->_languages = array_column($languages, null, 'locale_code');
+        }
+
+        /**
+         * Select a locale and load its phrases. Phrases of the current locale are not read again.
+         *
+         * @param string $localename Locale code, for example en-utf8.
          */
         public function setLocale($localename)
         {
+            if ($this->_loaded_locale === $localename) {
+                return;
+            }
             $this->_pathLocale = $localename;
-            $f                 = $this->_getFileName();
-            /* load language configuration */
-            if (file_exists($f)) {
-                global $tmp;
-                include($f);
-                $this->lang = ${$this->varName};
+            if ($this->_phrase_loader !== null) {
+                $this->lang = ($this->_phrase_loader)($localename);
+                $this->_loaded_locale = $localename;
             }
         }
 
@@ -217,68 +240,51 @@ if (!defined('IS_CLASS_GWTK')) {
         }
 
         /**
-         * Return localized message by phrase key.
+         * Return localized message by phrase key. Sequential %s and %d are filled as %1, %2, ...
          *
          * @param string $t Phrase key or constant name
-         * @param string $key Nested key for phrase variants
+         * @param mixed  ...$args Nested key, then replacement values for %1, %2, ...
          *
          * @return mixed
          */
-        public function m($t, $key = '')
+        public function m($t, ...$args)
         {
             $this->arMessages[] = $t;
 
+            $key = $args[0] ?? '';
             if (isset($this->lang[$t]) && is_array($this->lang[$t]) && $key !== '' && isset($this->lang[$t][$key])) {
-                return $this->lang[$t][$key];
+                $value = $this->lang[$t][$key];
+                $args = array_slice($args, 1);
+            } elseif (isset($this->lang[$t]) && !is_array($this->lang[$t])) {
+                $value = $this->lang[$t];
+            } else {
+                return $t;
             }
 
-            if (isset($this->lang[$t])) {
-                return $this->lang[$t];
+            if ($args === []) {
+                return $value;
             }
 
-            return $t;
+            // One pass keeps "%2" inside an inserted value. Phrases of the site owner may still have %s and %d.
+            $next = 0;
+            return preg_replace_callback(
+                '/%(?:(\d+)(?:\$[sd])?|[sd])/',
+                static function (array $match) use ($args, &$next): string {
+                    $n = isset($match[1]) ? (int) $match[1] - 1 : $next++;
+                    return isset($args[$n]) ? (string) $args[$n] : $match[0];
+                },
+                $value
+            );
         }
 
         /**
-         * Get available languages from language directory.
+         * Get interface languages that have translations.
          *
-         * Method returns only those language directories that:
-         * - exist in system language list
-         * - are real directories
-         * - are not links
-         *
-         * @return array
+         * @return array Locale code => display name.
          */
         public function getLanguages()
         {
-            $ar_return = [];
-            $ar_sys_lang = $this->languagelist();
-
-            if (!is_dir($this->_pathHomeDir) || !is_readable($this->_pathHomeDir)) {
-                return $ar_return;
-            }
-
-            $dir = opendir($this->_pathHomeDir);
-            if ($dir === false) {
-                return $ar_return;
-            }
-
-            while (($file_name = readdir($dir)) !== false) {
-                $path = $this->_pathHomeDir . '/' . $file_name;
-
-                if (!isset($ar_sys_lang[$file_name])) {
-                    continue;
-                }
-
-                if (!is_dir($path) || is_link($path)) {
-                    continue;
-                }
-
-                $ar_return[$file_name] = $ar_sys_lang[$file_name];
-            }
-
-            closedir($dir);
-
+            $ar_return = array_intersect_key($this->languagelist(), $this->_languages);
             asort($ar_return);
 
             return $ar_return;
@@ -329,7 +335,7 @@ if (!defined('IS_CLASS_GWTK')) {
                 'ka-utf8'        => 'a:5:{i:0;s:2:"ka";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:32:"Georgian - ქართული";i:4;a:3:{s:19:"thousands_separator";s:1:" ";s:17:"decimal_separator";s:1:",";s:14:"part_separator";s:1:" ";}}',
                 'ku-utf8'        => 'a:5:{i:0;s:2:"ku";i:1;s:3:"rtl";i:2;s:5:"UTF-8";i:3;s:27:"Kurdish - كوردی Kurdî";i:4;a:3:{s:19:"thousands_separator";s:1:",";s:17:"decimal_separator";s:1:".";s:14:"part_separator";s:1:" ";}}',
                 'ko-utf8'        => 'a:5:{i:0;s:2:"ko";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:18:"Korean - 한국어";i:4;a:3:{s:19:"thousands_separator";s:1:",";s:17:"decimal_separator";s:1:".";s:14:"part_separator";s:1:" ";}}',
-                'lt-utf8'        => 'a:5:{i:0;s:2:"lt";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:22:"Lithuanian - Lietuviø";i:4;a:3:{s:19:"thousands_separator";s:1:",";s:17:"decimal_separator";s:1:".";s:14:"part_separator";s:1:" ";}}',
+                'lt-utf8'        => 'a:5:{i:0;s:2:"lt";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:22:"Lithuanian - Lietuvių";i:4;a:3:{s:19:"thousands_separator";s:1:",";s:17:"decimal_separator";s:1:".";s:14:"part_separator";s:1:" ";}}',
                 'lv-utf8'        => 'a:5:{i:0;s:2:"lv";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:7:"Latvian";i:4;a:3:{s:19:"thousands_separator";s:1:",";s:17:"decimal_separator";s:1:".";s:14:"part_separator";s:2:". ";}}',
                 'mk-utf8'        => 'a:5:{i:0;s:2:"mk";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:10:"Macedonian";i:4;a:3:{s:19:"thousands_separator";s:1:".";s:17:"decimal_separator";s:1:",";s:14:"part_separator";s:2:". ";}}',
                 'ms-utf8'        => 'a:5:{i:0;s:2:"ms";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:14:"Malay - Melayu";i:4;a:3:{s:19:"thousands_separator";s:1:",";s:17:"decimal_separator";s:1:".";s:14:"part_separator";s:1:" ";}}',
@@ -357,6 +363,18 @@ if (!defined('IS_CLASS_GWTK')) {
                 'zh-utf8'        => 'a:5:{i:0;s:2:"zh";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:35:"Chinese Simplified - 中文(简体)";i:4;a:3:{s:19:"thousands_separator";s:1:".";s:17:"decimal_separator";s:1:",";s:14:"part_separator";s:2:". ";}}',
                 'zh-tw-utf8'     => 'a:5:{i:0;s:5:"zh-tw";i:1;s:3:"ltr";i:2;s:5:"UTF-8";i:3;s:36:"Chinese Traditional - 中文(繁体)";i:4;a:3:{s:19:"thousands_separator";s:1:".";s:17:"decimal_separator";s:1:",";s:14:"part_separator";s:2:". ";}}',
             ];
+
+            /* Languages known only to the registry use the common number format. */
+            foreach (array_diff_key($this->_languages, $a) as $locale_code => $language) {
+                $native = (string) $language['lang_native'];
+                $a[$locale_code] = serialize([
+                    preg_replace('/-(?:utf8|iso)\z/i', '', $locale_code),
+                    $language['direction'],
+                    'UTF-8',
+                    $language['lang_name'] . ($native === '' ? '' : ' - ' . $native),
+                    ['thousands_separator' => ',', 'decimal_separator' => '.', 'part_separator' => ' '],
+                ]);
+            }
 
             if ($param !== '') {
                 if (!isset($a[$this->_pathLocale])) {

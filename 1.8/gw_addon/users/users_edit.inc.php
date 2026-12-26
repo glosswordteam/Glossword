@@ -19,6 +19,11 @@ if (!defined('IN_GW')) {
 
 /* */
 /** @var gw_addon_users_admin $this */
+if ($this->gw_this['vars']['mode'] === self::LOGIN_AS_MODE) {
+    $this->_login_as();
+    return;
+}
+
 $this->str .= $this->_get_nav();
 
 /* Load user settings */
@@ -103,12 +108,20 @@ if ($this->gw_this['vars']['post'] == '') {
     /* */
     $arPost =& $this->gw_this['vars']['arPost'];
 
+    /* The avatar file is set by an upload only, never by the submitted form */
+    if (!is_array($arPost['user_settings'] ?? null)) {
+        $arPost['user_settings'] = [];
+    }
+    unset($arPost['user_settings']['avatar_img'], $arPost['user_settings']['avatar_img_x'], $arPost['user_settings']['avatar_img_y']);
+
     /* Fix on/off options */
     $arIsV = ['is_show_contact', 'is_send_notice'];
     foreach ($arIsV as $k => $v) {
         $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
     }
     $arBroken = [];
+    /* The reason why nothing is saved */
+    $error_note = $this->oL->m('1255');
 
     /* If someone edits other profile */
     $id_user = ($this->gw_this['vars']['w1'] != '') ? $this->gw_this['vars']['w1'] : $this->oSess->id_user;
@@ -120,11 +133,13 @@ if ($this->gw_this['vars']['post'] == '') {
         foreach ($arExistent as $k => $arV) {
             if (isset($arV['id_user']) && ($arV['id_user'] != $id_user)) {
                 $arBroken['login'] = true;
-                $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_15') . '</span></p>';
+                $error_note = $this->oL->m('reason_15');
+                $this->str .= '<p class="xr"><span class="red">' . $error_note . '</span></p>';
             }
         }
         if (!$arPost['login']) {
             $arBroken['login'] = true;
+            $error_note = $this->oL->m('1370');
         }
     }
     /* check e-mail */
@@ -134,7 +149,8 @@ if ($this->gw_this['vars']['post'] == '') {
             if (isset($arV['id_user']) && ($arV['id_user'] != $id_user)) {
                 $arBroken['user_email'] = true;
                 $bSuccess = false;
-                $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_18') . '</span></p>';
+                $error_note = $this->oL->m('reason_18');
+                $this->str .= '<p class="xr"><span class="red">' . $error_note . '</span></p>';
             }
         }
     }
@@ -143,12 +159,14 @@ if ($this->gw_this['vars']['post'] == '') {
     if (!empty($arPost['pass_new']) || !empty($arPost['pass_confirm'])) {
         if ($arPost['pass_new'] != $arPost['pass_confirm']) {
             $arBroken['pass_new'] = $arBroken['pass_confirm'] = true;
-            $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_14') . '</span></p>';
+            $error_note = $this->oL->m('reason_14');
+            $this->str .= '<p class="xr"><span class="red">' . $error_note . '</span></p>';
             $bSuccess = false;
         } else {
             if (strlen($arPost['pass_new']) > gw_session_1_9::PASSWORD_MAX_LENGTH) {
                 $arBroken['pass_new'] = $arBroken['pass_confirm'] = true;
-                $this->str .= '<p class="xr"><span class="red">' . $this->oL->m('reason_19') . '</span></p>';
+                $error_note = $this->oL->m('reason_19');
+                $this->str .= '<p class="xr"><span class="red">' . $error_note . '</span></p>';
                 $bSuccess = false;
             } else {
                 if ($this->gw_this['vars']['w1'] == $this->oSess->id_user) {
@@ -173,7 +191,7 @@ if ($this->gw_this['vars']['post'] == '') {
 #		$arPost = array_merge_clobber($arPost, $arSql);
 #		$arSql = $this->oSess->user_load_values($this->gw_this['vars']['w1']);
 
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form_user($arSql, 0, $arBroken, $ar_req_fields);
     }
     $file_location = '';
@@ -208,9 +226,7 @@ if ($this->gw_this['vars']['post'] == '') {
                         $bSuccess = false;
                     } else {
                         /* Remove old avatar after the new image is safely stored. */
-                        if (isset($ar_user['user_settings']['avatar_img']) && $ar_user['user_settings']['avatar_img'] != '') {
-                            @unlink($this->sys['path_temporary'] . '/a/' . $ar_user['user_settings']['avatar_img']);
-                        }
+                        $this->_remove_avatar_file($ar_user['user_settings']['avatar_img'] ?? '');
                         $arPost['user_settings']['avatar_img_x'] = $ar_img_size[0];
                         $arPost['user_settings']['avatar_img_y'] = $ar_img_size[1];
                         $arPost['user_settings']['avatar_img'] = $file_target;
@@ -243,7 +259,11 @@ if ($this->gw_this['vars']['post'] == '') {
             $access_revoked = $q1['is_active'] === 0;
         }
 
-        $q1['is_multiple'] = isset($arPost['is_multiple']) ? (int) $arPost['is_multiple'] : 0;
+        $is_multiple = (bool) $arSql['is_multiple'];
+        if ($this->_can_edit_simultaneous_access()) {
+            $is_multiple = in_array($arPost['is_multiple'] ?? null, [1, '1'], true);
+            $q1['is_multiple'] = (int) $is_multiple;
+        }
 
         /* Fix on/off options for user  */
         $ar_user_settings_on_off = ['is_dst', 'is_use_avatar', 'is_htmled'];
@@ -270,7 +290,7 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Change interface language */
         if ($this->sys['is_profile_owner']) {
             $this->gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $arPost['user_settings']['locale_name']);
-            $this->gw_this['vars']['lang_enc'] = preg_replace("/^([a-z0-9])+-/", '', $this->gw_this['vars']['lang_enc']);
+            $this->gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $this->gw_this['vars']['lang_enc']);
             $this->gw_this['vars']['locale_name'] = $this->gw_this['vars'][GW_LANG_I] . '-' . $this->gw_this['vars']['lang_enc'];
             $this->oL->setLocale($this->gw_this['vars'][GW_LANG_I] . '-' . $this->gw_this['vars']['lang_enc']);
         }
@@ -280,14 +300,16 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Import previously assigned settings */
         $arPost = gw_array_merge_clobber($arSql, $arPost);
 
-        /* Assigned dictionaries */
-        $arPost['user_settings']['dictionaries'] = isset($arPost['dictionaries']) ? $arPost['dictionaries'] : [];
+        /* Assigned dictionaries are changed only while managing another user; an own profile keeps the stored list */
+        $arPost['user_settings']['dictionaries'] = $this->ar_state['is_user_edit']
+            ? ($arPost['dictionaries'] ?? [])
+            : ($ar_user['user_settings']['dictionaries'] ?? []);
 
 #prn_r( $arPost['user_settings']  );
 
         /* Update avatar settings */
         if ($arPost['is_remove_avatar']) {
-            $this->oFunc->file_remove_f($this->sys['path_temporary'] . '/a/' . $arPost['user_settings']['avatar_img']);
+            $this->_remove_avatar_file($arPost['user_settings']['avatar_img'] ?? '');
             $arPost['user_settings']['avatar_img_x'] = 0;
             $arPost['user_settings']['avatar_img_y'] = 0;
             $arPost['user_settings']['avatar_img'] = '';
@@ -298,13 +320,12 @@ if ($this->gw_this['vars']['post'] == '') {
         if ($id_user != $this->oSess->id_user) {
             $permissions = [];
             foreach ((array) ($arPost['is_permissions'] ?? []) as $permission) {
-                if (is_string($permission)) {
+                if (is_string($permission) && $permission !== '') {
                     $permissions[strtoupper($permission)] = 1;
                 }
             }
-            $q1['user_perm'] = serialize($permissions);
-            $stored_permissions = unserialize($arSql['user_perm'], ['allowed_classes' => false]);
-            $stored_permissions = array_change_key_case(array_filter((array) $stored_permissions), CASE_UPPER);
+            $q1['user_perm'] = gw_user_settings_encode($permissions);
+            $stored_permissions = array_filter(gw_user_permissions_decode($arSql['user_perm']));
             $stored_dictionaries = (array) ($arSql['user_settings']['dictionaries'] ?? []);
             $dictionaries = (array) $arPost['user_settings']['dictionaries'];
             $permissions_changed = array_diff_key($permissions, $stored_permissions)
@@ -320,21 +341,21 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Update interface language */
         if ($this->sys['is_profile_owner']) {
             $gw_this['vars'][GW_LANG_I] = preg_replace("/-([a-z0-9])+$/", '', $arPost['user_settings']['locale_name']);
-            $gw_this['vars']['lang_enc'] = preg_replace("/^([a-z0-9])+-/", '', $arPost['user_settings']['locale_name']);
+            $gw_this['vars']['lang_enc'] = preg_replace("/^.*-/", '', $arPost['user_settings']['locale_name']);
 
             /* Save interface language, set cookie */
             gw_setcookie('gw_' . GW_LANG_I . $this->sys['token'], $gw_this['vars'][GW_LANG_I], $this->sys['time_now'] + $this->sys['time_sec_y'], $this->sys['server_dir'], '');
             gw_setcookie('gw_is_save_' . GW_LANG_I . $this->sys['token'], 1, $this->sys['time_now'] + $this->sys['time_sec_y'], $this->sys['server_dir'], '');
         }
 
-        $q1['user_settings'] = serialize($q1['user_settings']);
+        $q1['user_settings'] = gw_user_settings_encode($q1['user_settings']);
 
         $revoke_all_sessions = $permissions_changed || $access_revoked;
         if ($revoke_all_sessions) {
             $ar_q[] = 'START TRANSACTION';
         }
-        $ar_q[] = gw_sql_update($q1, $this->oSess->db_table_users, 'id_user = "' . (int) $id_user . '"');
-        if ($revoke_all_sessions || !$q1['is_multiple']) {
+        $ar_q[] = gw_sql_update($q1, $this->oSess->db_table_users, 'id_user = "' . (int) $id_user . '"', plain_columns: ['user_perm', 'user_settings']);
+        if ($revoke_all_sessions || !$is_multiple) {
             /* Keep the current session only for the existing simultaneous-access rule. */
             $sql_delete_sessions = 'DELETE FROM `' . $this->oSess->db_table_sessions . '` ';
             $sql_delete_sessions .= 'WHERE `id_user` = "' . (int) $id_user . '" ';
@@ -349,10 +370,10 @@ if ($this->gw_this['vars']['post'] == '') {
         }
 
         /* Redirect */
-        $this->str .= postQuery($ar_q, $url_to . '&note_afterpost=' . urlencode($this->oL->m('1332')), $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($ar_q, $url_to . '&note_afterpost=' . urlencode($this->oL->m('1332')), $this->sys['isDebugQ'], $this->sys['isPause']);
     } else {
         $ar_q = [];
-        $this->str .= postQuery($ar_q, $url_to . '&error_afterpost=' . urlencode($this->oL->m('1255')), $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($ar_q, $url_to . '&error_afterpost=' . urlencode($error_note), $this->sys['isDebugQ'], $this->sys['isPause']);
     }
 
     unset($arPost['is_send_notice']);

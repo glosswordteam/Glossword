@@ -62,6 +62,7 @@ class gw_addon_menumanager_admin extends gw_addon
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
         if ($this->gw_this['vars'][GW_ACTION] == 'edit') {
+            $oForm->Set('isButtonQuickSave', 1);
             $oForm->Set('isButtonDel', 1);
         }
 
@@ -79,7 +80,7 @@ class gw_addon_menumanager_admin extends gw_addon
             }
         }
         /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $str_form .= gw_get_form_title_nav($this->oL->m('1137'), $oForm->get_header_quick_save());
         $str_form .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
         $str_form .= '<tbody>';
@@ -305,6 +306,7 @@ gw_menumanager_get_option(\'menu-item-name\', gw_getElementById(\'arPost_id_acti
                 [
                     'is-sys-settings' => '1265',
                     'is-sys-mnt'      => '1313',
+                    'is-tvs'          => 'permission_tvs',
                 ],
             ];
             foreach ($ar_user_permissions as $k => $arV) {

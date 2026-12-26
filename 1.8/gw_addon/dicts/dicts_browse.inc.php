@@ -36,6 +36,7 @@ foreach ($arSql as $ar_dict_item) {
 
 /* The list of languages */
 $languagelist =& $this->gw_this['vars']['ar_languages'];
+$all_languages = $this->oL->languagelist();
 
 /* The map of topics */
 $ar =& $this->gw_this['ar_topics_list'];
@@ -176,15 +177,25 @@ foreach ($arDictMap as $tp => $arTopicDicts) {
             );
             $this->str .= '</td>';
             /* Interface language */
-            $this->str .= '<td class="xq" style="width:15%;text-align:center"><span class="gray">' . ($arV['lang'] ? $languagelist[$arV['lang']] : $languagelist[$this->sys['locale_name']]) . "</span></td>";
+            $lang_code = (string) ($arV['lang'] ?? '');
+            if ($lang_code !== '' && $lang_code !== '0') {
+                $lang_name = $languagelist[$lang_code] ?? $all_languages[$lang_code] ?? $lang_code;
+            } else {
+                $default_lang = $this->sys['locale_name'];
+                $lang_name = $languagelist[$default_lang] ?? $all_languages[$default_lang] ?? $default_lang;
+            }
+            $this->str .= '<td class="xq" style="width:15%;text-align:center"><span class="gray">' . gw_htmlspecialchars_ltgt($lang_name) . "</span></td>";
 
             /* 1.8.7: Turn on/off */
             $href_onoff = $this->sys['page_admin'] . '?' . GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&tid=' . $arV['id'] . '&id=' . $arV['id'] . '&w1=' . $this->gw_this['vars']['w1'] . '&' . gw_csrf_url_param();
             $this->str .= '<td class="actions-third" style="width:120px;white-space:nowrap;text-align:center">';
             if ($is_allow_terms) {
-                $this->str .= ($arV['is_active']
-                    ? $this->oHtml->a($href_onoff . '&mode=off', '<span class="green">' . $this->oL->m('is_1') . '</span>')
-                    : $this->oHtml->a($href_onoff . '&mode=on', '<span class="red">' . $this->oL->m('is_0') . '</span>', $this->oL->m('1057')));
+                $is_published = (bool) $arV['is_active'];
+                $this->str .= gw_admin_published_control(
+                    $is_published,
+                    $href_onoff . ($is_published ? '&mode=off' : '&mode=on'),
+                    $is_published ? '' : $this->oL->m('term_publish')
+                );
                 /* Assign or unassign the dictionary as the main page */
                 $is_default = ($int_main_dict_id === (int) $arV['id']);
                 $this->oHtml->setTag('a', 'class', $is_default ? 'btn-default-on' : 'btn-default-off');

@@ -34,7 +34,7 @@ class gw_addon_vkbd_admin extends gw_addon
         $this->init();
     }
 
-    /* */
+    /** Build the navigation and load the current keyboard profiles. */
     public function _get_nav()
     {
         /* The list of profiles */
@@ -44,7 +44,7 @@ class gw_addon_vkbd_admin extends gw_addon
             return '';
         }
 
-        $sqlRows = $this->oDb->sqlRun($sql, $this->component);
+        $sqlRows = $this->oDb->sqlExec($sql);
 
         $this->ar_profiles = [];
 
@@ -91,7 +91,9 @@ class gw_addon_vkbd_admin extends gw_addon
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
 
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+        $is_edit = ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT);
+        if ($is_edit) {
+            $oForm->Set('isButtonQuickSave', 1);
             $oForm->isButtonDel = 1;
             $oForm->Set('submitdelname', 'remove');
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
@@ -130,10 +132,7 @@ class gw_addon_vkbd_admin extends gw_addon
         }
 
         /* */
-        $strForm .= gw_get_form_title_nav(
-            $this->oL->m('1137'),
-            '<span style="float:right">' . $oForm->get_button('submit') . '</span>'
-        );
+        $strForm .= gw_get_form_title_nav($this->oL->m('1137'), $oForm->get_header_quick_save());
 
         $strForm .= '<fieldset class="admform"><legend class="xq">&#160;</legend>';
         $strForm .= '<table class="gw2TableFieldset" width="100%">';

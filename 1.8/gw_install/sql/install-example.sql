@@ -1,5 +1,4 @@
 
-DROP TABLE IF EXISTS `{prefix}dict_example`;
 CREATE TABLE `{prefix}dict_example` (
  `id` int(10) unsigned NOT NULL auto_increment,
  `id_user` int(10) unsigned NOT NULL default '2',

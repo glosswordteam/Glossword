@@ -138,9 +138,12 @@ if ($dict_table_name !== '' && preg_match('/^[a-zA-Z0-9_]+$/', $dict_table_name)
 }
 
 $this->str .= gw_tmp_clear($dict_id);
+$redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_DICTS, [
+    'note_afterpost' => $this->oL->m('2_success'),
+]);
 $this->str .= postQuery(
     $ar_query,
-    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_DICTS),
+    $redirect_url,
     $this->sys['isDebugQ'],
     $this->sys['isPause']
 );

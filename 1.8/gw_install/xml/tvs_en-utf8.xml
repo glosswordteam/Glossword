@@ -1,0 +1,916 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossword version="1.8.18">
+<tvs locale="en-utf8">
+	<entry key="000" topic="global"><![CDATA[-none-]]></entry>
+	<entry key="1001" topic="actions"><![CDATA[Send a message to Glossword Support Team]]></entry>
+	<entry key="1002" topic="actions"><![CDATA[Check for unused keywords]]></entry>
+	<entry key="1003" topic="actions"><![CDATA[Recount the number of terms for each dictionary]]></entry>
+	<entry key="1004" topic="actions"><![CDATA[Cache usage]]></entry>
+	<entry key="1005" topic="actions"><![CDATA[Merge dictionaries]]></entry>
+	<entry key="1006" topic="actions"><![CDATA[Clean search query cache]]></entry>
+	<entry key="1007" topic="actions"><![CDATA[Get HTML-code for search form]]></entry>
+	<entry key="1008" topic="admin"><![CDATA[Checking for unused keywords]]></entry>
+	<entry key="1009" topic="admin"><![CDATA[<p>This task will check the database for unused keywords. If any were found, you may remove them in order to save some kilobytes on disk and to add minor performance for search mechanism.</p>
+
+<p>The task requires major effort from database. The total execution time depends on the number of existent keywords. So be ready to wait a few minutes.</p>
+
+<p>Please note that unused keywords are helpful for adding future terms because the process of importing new terms works faster with existent keywords. Before this time, they only take bytes in database.</p>]]></entry>
+	<entry key="1010" topic="admin"><![CDATA[Total number of keywords]]></entry>
+	<entry key="1011" topic="admin"><![CDATA[The number of unused keywords]]></entry>
+	<entry key="1012" topic="admin"><![CDATA[The number of indexed keywords after optimization]]></entry>
+	<entry key="1013" topic="admin"><![CDATA[Actual database size, bytes]]></entry>
+	<entry key="1014" topic="admin"><![CDATA[Average saved size, bytes]]></entry>
+	<entry key="1015" topic="admin"><![CDATA[Average actual size after optimization, bytes]]></entry>
+	<entry key="1016" topic="admin"><![CDATA[Optimize the database?]]></entry>
+	<entry key="1017" topic="admin"><![CDATA[No keywords to remove]]></entry>
+	<entry key="1018" topic="admin"><![CDATA[Unused keywords were removed]]></entry>
+	<entry key="1019" topic="admin"><![CDATA[Database is optimized]]></entry>
+	<entry key="1020" topic="admin"><![CDATA[Search query cache, bytes]]></entry>
+	<entry key="1021" topic="admin"><![CDATA[The number of cached objects]]></entry>
+	<entry key="1022" topic="admin"><![CDATA[File cache, bytes]]></entry>
+	<entry key="1023" topic="actions"><![CDATA[Clear the cache?]]></entry>
+	<entry key="1024" topic="admin"><![CDATA[Attach the system information in order to get the most proper response.]]></entry>
+	<entry key="1025" topic="options"><![CDATA[Product version]]></entry>
+	<entry key="1026" topic="options"><![CDATA[PHP version]]></entry>
+	<entry key="1027" topic="options"><![CDATA[Operating system]]></entry>
+	<entry key="1028" topic="tht"><![CDATA[Database version]]></entry>
+	<entry key="1029" topic="options"><![CDATA[General issues]]></entry>
+	<entry key="1030" topic="options"><![CDATA[Configuration issues]]></entry>
+	<entry key="1031" topic="options"><![CDATA[Suggestions and requests]]></entry>
+	<entry key="1032" topic="options"><![CDATA[Customizing issues]]></entry>
+	<entry key="1033" topic="options"><![CDATA[Interface translation errors]]></entry>
+	<entry key="1034" topic="options"><![CDATA[Documentation errors]]></entry>
+	<entry key="1035" topic="actions"><![CDATA[Preview]]></entry>
+	<entry key="1036" topic="actions"><![CDATA[Send]]></entry>
+	<entry key="1037" topic="tht"><![CDATA[Permissions]]></entry>
+	<entry key="1038" topic="options"><![CDATA[Search is disabled]]></entry>
+	<entry key="1039" topic="options"><![CDATA[Keep whitespace characters]]></entry>
+	<entry key="1040" topic="options"><![CDATA[Convert escape sequences]]></entry>
+	<entry key="1041" topic="export_sql"><![CDATA[Use hexadecimal format]]></entry>
+	<entry key="1044" topic="options"><![CDATA[The compatibility of versions]]></entry>
+	<entry key="1046" topic="options"><![CDATA[Filter special characters]]></entry>
+	<entry key="1047" topic="options"><![CDATA[Filter stopwords]]></entry>
+	<entry key="1048" topic="options"><![CDATA[Sensitive to numbers [0-9]]]></entry>
+	<entry key="1049" topic="options"><![CDATA[Sensitive to diacritics [ā-ž]]]></entry>
+	<entry key="1050" topic="options"><![CDATA[Basic Latin]]></entry>
+	<entry key="1051" topic="options"><![CDATA[Diacritics]]></entry>
+	<entry key="1052" topic="options"><![CDATA[Halfwidth and Fullwidth Forms]]></entry>
+	<entry key="1053" topic="options"><![CDATA[Ideographic characters]]></entry>
+	<entry key="1054" topic="options"><![CDATA[Sensitive to alphanumeric [a-z0-9]]]></entry>
+	<entry key="1055" topic="options"><![CDATA[Sensitive to letters [a-z and letters from national alphabet]]]></entry>
+	<entry key="1056" topic="tdb"><![CDATA[Settings for internal search engine]]></entry>
+	<entry key="1058" topic="options"><![CDATA[Contents]]></entry>
+	<entry key="1059" topic="options"><![CDATA[Program code]]></entry>
+	<entry key="1060" topic="options"><![CDATA[Icon file]]></entry>
+	<entry key="1061" topic="tdb"><![CDATA[Content settings]]></entry>
+	<entry key="1062" topic="options"><![CDATA[The number of recently updated dictionaries]]></entry>
+	<entry key="1063" topic="options"><![CDATA[The number of dictionaries in the Top 10]]></entry>
+	<entry key="1064" topic="options"><![CDATA[Show the number of terms for each dictionary in the catalog]]></entry>
+	<entry key="1065" topic="options"><![CDATA[Show icons in the catalog]]></entry>
+	<entry key="1066" topic="options"><![CDATA[Show the dictionary short description in the catalog]]></entry>
+	<entry key="1068" topic="options"><![CDATA[Path to exported files]]></entry>
+	<entry key="1071" topic="global"><![CDATA[With selected]]></entry>
+	<entry key="1072" topic="actions"><![CDATA[Move to]]></entry>
+	<entry key="1073" topic="options"><![CDATA[Uniform resource identifier (URI)]]></entry>
+	<entry key="1074" topic="options"><![CDATA[Add subpage]]></entry>
+	<entry key="1075" topic="global"><![CDATA[<p><strong>Search help</strong></p>
+<ul>
+<li><p>Search queries are not sensitive to lowercase, uppercase, and diacritics.</p></li>
+
+<li><p>Default search method is ‘search within all keywords’. 
+You can refine your search by adding more words 
+to the search terms you have already entered.</p></li>
+
+<li><p>You may combine ‘*’ and ‘?’ with your query. For example:</p>
+<ul>
+<li>query ‘ab*’ returns all words beginning with letters ‘ab’.</li>
+<li>query ‘*ca’ returns all words ending in letters ‘ca’.</li>
+<li>query ‘t?me’ returns ‘time’, ‘tome’ and ‘tame’ entries.</li>
+</ul>
+&#160;
+</li>
+  
+<li><p>Some basic words like ‘the’, ‘is’, ‘to’ could be ignored by search engine 
+depending on dictionary settings.</p></li>
+
+</ul>]]></entry>
+	<entry key="1077" topic="options"><![CDATA[Subscribers]]></entry>
+	<entry key="1079" topic="err"><![CDATA[Errors]]></entry>
+	<entry key="1080" topic="options"><![CDATA[Subject]]></entry>
+	<entry key="1084" topic="options"><![CDATA[Select a dictionary]]></entry>
+	<entry key="1086" topic="admin"><![CDATA[There are no active subscriptions.]]></entry>
+	<entry key="1087" topic="actions"><![CDATA[Subscribe]]></entry>
+	<entry key="1090" topic="err"><![CDATA[Incorrect e-mail address. Try again.]]></entry>
+	<entry key="1093" topic="actions"><![CDATA[Unsubscribe]]></entry>
+	<entry key="1095" topic="actions"><![CDATA[Suggest a term]]></entry>
+	<entry key="1096" topic="options"><![CDATA[The number of terms per page in search results]]></entry>
+	<entry key="1097" topic="options"><![CDATA[The character used as a separator in &lt;title&gt;]]></entry>
+	<entry key="1098" topic="options"><![CDATA[The character used as a separator in breadcrumbs]]></entry>
+	<entry key="1099" topic="options"><![CDATA[Enable logging referring pages]]></entry>
+	<entry key="1100" topic="options"><![CDATA[Enable logging e-mail messages]]></entry>
+	<entry key="1101" topic="options"><![CDATA[Enable logging search queries]]></entry>
+	<entry key="1103" topic="options"><![CDATA[The time including current adjustment is]]></entry>
+	<entry key="1104" topic="global"><![CDATA[Time zone]]></entry>
+	<entry key="1105" topic="actions"><![CDATA[Send an e-mail]]></entry>
+	<entry key="1106" topic="tht"><![CDATA[Contact information]]></entry>
+	<entry key="1107" topic="status"><![CDATA[Viewing profile]]></entry>
+	<entry key="1108" topic="global"><![CDATA[Upload a new image from your computer]]></entry>
+	<entry key="1109" topic="global"><![CDATA[Your avatar must be no bigger than %1 by %2 pixels in size.
+Uploaded avatars from your computer must be no larger than %3 KB.]]></entry>
+	<entry key="1110" topic="options"><![CDATA[The following file types are allowed]]></entry>
+	<entry key="1111" topic="options"><![CDATA[Your current avatar]]></entry>
+	<entry key="1112" topic="global"><![CDATA[Editors]]></entry>
+	<entry key="1113" topic="global"><![CDATA[Any]]></entry>
+	<entry key="1114" topic="global"><![CDATA[Any]]></entry>
+	<entry key="1115" topic="global"><![CDATA[All dictionaries]]></entry>
+	<entry key="1116" topic="tdb"><![CDATA[Avatar settings]]></entry>
+	<entry key="1117" topic="options"><![CDATA[The image will be scaled down if it's too big in pixel size.]]></entry>
+	<entry key="1118" topic="options"><![CDATA[Automatically parse hyperlinks]]></entry>
+	<entry key="1119" topic="options"><![CDATA[Fields terminated by]]></entry>
+	<entry key="1120" topic="options"><![CDATA[Fields enclosed by]]></entry>
+	<entry key="1122" topic="options"><![CDATA[Definitions terminated by]]></entry>
+	<entry key="1123" topic="options"><![CDATA[Read first line]]></entry>
+	<entry key="1124" topic="options"><![CDATA[Selected dictionaries will be merged to]]></entry>
+	<entry key="1125" topic="options"><![CDATA[Select one or more dictionaries to merge.]]></entry>
+	<entry key="1126" topic="options"><![CDATA[To select multiple items use CTRL key and left mouse button.]]></entry>
+	<entry key="1127" topic="options"><![CDATA[Clear selected dictionaries after merging]]></entry>
+	<entry key="1128" topic="options"><![CDATA[The number of days in the cache of search queries]]></entry>
+	<entry key="1129" topic="options"><![CDATA[The number of days in the log of search queries]]></entry>
+	<entry key="1130" topic="options"><![CDATA[Maximum width, pixels]]></entry>
+	<entry key="1131" topic="options"><![CDATA[Maximum height, pixels]]></entry>
+	<entry key="1132" topic="options"><![CDATA[Maximum size]]></entry>
+	<entry key="1133" topic="options"><![CDATA[The maximum number of characters for each definition in the list of terms]]></entry>
+	<entry key="1135" topic="tdb"><![CDATA[Path names]]></entry>
+	<entry key="1136" topic="tdb"><![CDATA[Visual settings]]></entry>
+	<entry key="1137" topic="tdb"><![CDATA[General settings]]></entry>
+	<entry key="1138" topic="tdb"><![CDATA[System settings]]></entry>
+	<entry key="1139" topic="options"><![CDATA[Check for an existing term]]></entry>
+	<entry key="1140" topic="options"><![CDATA[Author]]></entry>
+	<entry key="1141" topic="addon_visual-themes"><![CDATA[Colors]]></entry>
+	<entry key="1142" topic="addon_visual-themes"><![CDATA[Variables]]></entry>
+	<entry key="1143" topic="addon_visual-themes"><![CDATA[Title page]]></entry>
+	<entry key="1144" topic="global"><![CDATA[Search results]]></entry>
+	<entry key="1145" topic="addon_visual-themes"><![CDATA[Embedded blocks]]></entry>
+	<entry key="1146" topic="addon_visual-themes"><![CDATA[Selecting a style will cause the imported style to be merged into an existing style, overwriting all settings.]]></entry>
+	<entry key="1147" topic="addon_visual-themes"><![CDATA[Merge into theme]]></entry>
+	<entry key="1148" topic="addon_visual-themes"><![CDATA[Create a new visual theme]]></entry>
+	<entry key="1149" topic="options"><![CDATA[Average speed]]></entry>
+	<entry key="1150" topic="options"><![CDATA[terms/second]]></entry>
+	<entry key="1151" topic="global"><![CDATA[Day of month]]></entry>
+	<entry key="1152" topic="options"><![CDATA[Imported values will completely replace existing values]]></entry>
+	<entry key="1153" topic="options"><![CDATA[Include the date of creation and modification]]></entry>
+	<entry key="1154" topic="options"><![CDATA[Show topic descriptions in the catalog]]></entry>
+	<entry key="1156" topic="addon_custom-pages"><![CDATA[Parent page]]></entry>
+	<entry key="1157" topic="addon_custom-pages"><![CDATA[Remove this page]]></entry>
+	<entry key="1158" topic="options"><![CDATA[Merge new values with existing values]]></entry>
+	<entry key="1159" topic="tdb"><![CDATA[Recent search queries]]></entry>
+	<entry key="1160" topic="tdb"><![CDATA[Popular search queries]]></entry>
+	<entry key="1168" topic="global"><![CDATA[Step]]></entry>
+	<entry key="1183" topic="global"><![CDATA[Continue to the next step.]]></entry>
+	<entry key="1185" topic="global"><![CDATA[Next step]]></entry>
+	<entry key="1212" topic="global"><![CDATA[OK]]></entry>
+	<entry key="1213" topic="global"><![CDATA[Remember selection]]></entry>
+	<entry key="1214" topic="global"><![CDATA[Mail messages]]></entry>
+	<entry key="1233" topic="global"><![CDATA[Not found]]></entry>
+	<entry key="1234" topic="global"><![CDATA[Found]]></entry>
+	<entry key="1254" topic="err"><![CDATA[Too many records. The maximum number: %1. You have inserted: %2.]]></entry>
+	<entry key="1255" topic="err"><![CDATA[No data]]></entry>
+	<entry key="1256" topic="options"><![CDATA[Enable links for terms in this field]]></entry>
+	<entry key="1257" topic="options"><![CDATA[Allowed creating and editing own topics]]></entry>
+	<entry key="1258" topic="options"><![CDATA[Allowed creating and editing own dictionaries]]></entry>
+	<entry key="1259" topic="options"><![CDATA[Allowed editing other users' terms]]></entry>
+	<entry key="1260" topic="options"><![CDATA[Allowed editing other users' dictionary settings]]></entry>
+	<entry key="1261" topic="options"><![CDATA[Allowed creating and editing own terms]]></entry>
+	<entry key="1262" topic="options"><![CDATA[Allowed creating and editing users' profiles]]></entry>
+	<entry key="1263" topic="options"><![CDATA[Allowed importing terms]]></entry>
+	<entry key="1264" topic="options"><![CDATA[Allowed exporting terms]]></entry>
+	<entry key="1265" topic="options"><![CDATA[Allowed editing program settings]]></entry>
+	<entry key="1266" topic="tht"><![CDATA[Backup]]></entry>
+	<entry key="1267" topic="options"><![CDATA[Term is complete]]></entry>
+	<entry key="1268" topic="options"><![CDATA[Incomplete terms]]></entry>
+	<entry key="1269" topic="global"><![CDATA[Confirmation code]]></entry>
+	<entry key="1270" topic="options"><![CDATA[As in the system settings]]></entry>
+	<entry key="1271" topic="options"><![CDATA[Add to search]]></entry>
+	<entry key="1272" topic="options"><![CDATA[By date]]></entry>
+	<entry key="1273" topic="options"><![CDATA[By name]]></entry>
+	<entry key="1274" topic="options"><![CDATA[Sorting]]></entry>
+	<entry key="1275" topic="options"><![CDATA[Share]]></entry>
+	<entry key="1276" topic="global"><![CDATA[Please take a look at this page. I believe that you will like it. 
+%1
+%2]]></entry>
+	<entry key="1277" topic="global"><![CDATA[An interesting page]]></entry>
+	<entry key="1278" topic="options"><![CDATA[Friend's e-mail]]></entry>
+	<entry key="1279" topic="options"><![CDATA[Refresh image]]></entry>
+	<entry key="1280" topic="options"><![CDATA[All letters are case insensitive (A = a).]]></entry>
+	<entry key="1281" topic="global"><![CDATA[Terms starting with ‘%1’]]></entry>
+	<entry key="1282" topic="global"><![CDATA[Terms defined in ‘%1’]]></entry>
+	<entry key="1283" topic="actions"><![CDATA[View term]]></entry>
+	<entry key="1284" topic="actions"><![CDATA[View keywords]]></entry>
+	<entry key="1285" topic="global"><![CDATA[No personal data will be stored.]]></entry>
+	<entry key="1286" topic="options"><![CDATA[As table]]></entry>
+	<entry key="1287" topic="options"><![CDATA[As list]]></entry>
+	<entry key="1288" topic="options"><![CDATA[Show]]></entry>
+	<entry key="1289" topic="global"><![CDATA[Profile name]]></entry>
+	<entry key="1291" topic="addon_custom-az"><![CDATA[Activate the profile]]></entry>
+	<entry key="1292" topic="addon_custom-az"><![CDATA[Letter]]></entry>
+	<entry key="1293" topic="addon_custom-az"><![CDATA[The default sorting order]]></entry>
+	<entry key="1294" topic="options"><![CDATA[History of changes]]></entry>
+	<entry key="1295" topic="actions"><![CDATA[Rollback]]></entry>
+	<entry key="1296" topic="options"><![CDATA[The number of days in the history of changes]]></entry>
+	<entry key="1297" topic="err"><![CDATA[No records found.]]></entry>
+	<entry key="1298" topic="options"><![CDATA[Removed terms]]></entry>
+	<entry key="1299" topic="options"><![CDATA[Save as file]]></entry>
+	<entry key="1300" topic="options"><![CDATA[Numeric only]]></entry>
+	<entry key="1301" topic="options"><![CDATA[Alphanumeric]]></entry>
+	<entry key="1302" topic="options"><![CDATA[Text]]></entry>
+	<entry key="1303" topic="options"><![CDATA[Link creation mode]]></entry>
+	<entry key="1304" topic="options"><![CDATA[Enable SEF (Search engine friendly URLs)]]></entry>
+	<entry key="1305" topic="actions"><![CDATA[Clear the history of changes]]></entry>
+	<entry key="1306" topic="addon_virtual-keyboards"><![CDATA[Letters]]></entry>
+	<entry key="1307" topic="addon_virtual-keyboards"><![CDATA[Enter letters separated by comma (example: Ä, Á, Ă)]]></entry>
+	<entry key="1308" topic="options"><![CDATA[Incomplete terms are marked by symbol ‘%1’]]></entry>
+	<entry key="1309" topic="options"><![CDATA[Sorting]]></entry>
+	<entry key="1310" topic="options"><![CDATA[Uppercase.]]></entry>
+	<entry key="1311" topic="options"><![CDATA[Don't type diacritical marks if you don't want them to affect sorting.]]></entry>
+	<entry key="1312" topic="options"><![CDATA[Allowed editing other users' topics]]></entry>
+	<entry key="1313" topic="options"><![CDATA[Allowed running maintenance tasks]]></entry>
+	<entry key="1314" topic="options"><![CDATA[Allowed changing e-mail address]]></entry>
+	<entry key="1315" topic="options"><![CDATA[Allowed changing login]]></entry>
+	<entry key="1316" topic="options"><![CDATA[Allowed changing password]]></entry>
+	<entry key="1317" topic="options"><![CDATA[Allowed creating and editing own pages]]></entry>
+	<entry key="1318" topic="options"><![CDATA[Allowed editing other users' pages]]></entry>
+	<entry key="1319" topic="options"><![CDATA[Menu manager]]></entry>
+	<entry key="1320" topic="options"><![CDATA[Published]]></entry>
+	<entry key="1321" topic="options"><![CDATA[File name]]></entry>
+	<entry key="1322" topic="options"><![CDATA[Translation string]]></entry>
+	<entry key="1323" topic="options"><![CDATA[Placement]]></entry>
+	<entry key="1324" topic="options"><![CDATA[Primary menu]]></entry>
+	<entry key="1325" topic="options"><![CDATA[Secondary menu]]></entry>
+	<entry key="1326" topic="options"><![CDATA[Hidden]]></entry>
+	<entry key="1327" topic="options"><![CDATA[Create a new]]></entry>
+	<entry key="1328" topic="options"><![CDATA[Icon]]></entry>
+	<entry key="1329" topic="options"><![CDATA[Add menu item]]></entry>
+	<entry key="1330" topic="options"><![CDATA[Add component]]></entry>
+	<entry key="1331" topic="global"><![CDATA[Component]]></entry>
+	<entry key="1332" topic="global"><![CDATA[Setting saved]]></entry>
+	<entry key="1333" topic="global"><![CDATA[Topics]]></entry>
+	<entry key="1334" topic="global"><![CDATA[Visual themes]]></entry>
+	<entry key="1335" topic="global"><![CDATA[Dictionaries]]></entry>
+	<entry key="1336" topic="global"><![CDATA[Abbreviations]]></entry>
+	<entry key="1337" topic="global"><![CDATA[Users]]></entry>
+	<entry key="1338" topic="global"><![CDATA[First name]]></entry>
+	<entry key="1339" topic="global"><![CDATA[Second Name]]></entry>
+	<entry key="1340" topic="global"><![CDATA[Summer Time/<acronym title="Daylight Saving Time">DST</acronym>]]></entry>
+	<entry key="1341" topic="global"><![CDATA[Select a profile]]></entry>
+	<entry key="1342" topic="err"><![CDATA[Session expired in case of inactivity.]]></entry>
+	<entry key="1343" topic="err"><![CDATA[Authorization required. Session does not exist.]]></entry>
+	<entry key="1344" topic="err"><![CDATA[You have logged out.]]></entry>
+	<entry key="1345" topic="err"><![CDATA[Authorization required. Session expired or does not exist.]]></entry>
+	<entry key="1346" topic="err"><![CDATA[Minutes passed: %1]]></entry>
+	<entry key="1347" topic="err"><![CDATA[Time to idle, minutes: %1]]></entry>
+	<entry key="1348" topic="err"><![CDATA[No items selected]]></entry>
+	<entry key="1349" topic="global"><![CDATA[Please provide your e-mail address or login name. An e-mail containing link to reset your current password will be sent to the e-mail address on record for your account.]]></entry>
+	<entry key="1350" topic="mail"><![CDATA[An automatic notification from site %1]]></entry>
+	<entry key="1351" topic="tdb"><![CDATA[E-mail settings]]></entry>
+	<entry key="1352" topic="options"><![CDATA[Prefix for subject]]></entry>
+	<entry key="1353" topic="global"><![CDATA[Sender]]></entry>
+	<entry key="1354" topic="options"><![CDATA[Receive system events]]></entry>
+	<entry key="1355" topic="options"><![CDATA[Allowed editing own profile]]></entry>
+	<entry key="1356" topic="options"><![CDATA[UTC Coordinated Universal Time]]></entry>
+	<entry key="1357" topic="tht"><![CDATA[Menu item]]></entry>
+	<entry key="1358" topic="tht"><![CDATA[System files]]></entry>
+	<entry key="1359" topic="options"><![CDATA[Merge identical terms]]></entry>
+	<entry key="1360" topic="options"><![CDATA[Publish imported terms]]></entry>
+	<entry key="1361" topic="options"><![CDATA[Allow simultaneous access]]></entry>
+	<entry key="1362" topic="actions"><![CDATA[My settings]]></entry>
+	<entry key="1363" topic="global"><![CDATA[Change Dictionary ID]]></entry>
+	<entry key="1364" topic="options"><![CDATA[Dictionary ID]]></entry>
+	<entry key="1365" topic="global"><![CDATA[Maximum execution time]]></entry>
+	<entry key="1366" topic="global"><![CDATA[Amount of consumed memory]]></entry>
+	<entry key="1367" topic="global"><![CDATA[Execution time]]></entry>
+	<entry key="1368" topic="global"><![CDATA[seconds]]></entry>
+	<entry key="1369" topic="options"><![CDATA[The task execution time]]></entry>
+	<entry key="1370" topic="err"><![CDATA[Incorrect fields found.]]></entry>
+	<entry key="1371" topic="global"><![CDATA[All terms]]></entry>
+	<entry key="1372" topic="global"><![CDATA[Select all terms in the dictionary?]]></entry>
+	<entry key="1373" topic="global"><![CDATA[Checked]]></entry>
+	<entry key="1374" topic="options"><![CDATA[Save in the history of changes]]></entry>
+	<entry key="1375" topic="global"><![CDATA[Send a new term for this dictionary.]]></entry>
+	<entry key="1376" topic="global"><![CDATA[Let us know about any bug you may have found.]]></entry>
+	<entry key="1377" topic="global"><![CDATA[Include this dictionary among your browser's search engines.]]></entry>
+	<entry key="1378" topic="global"><![CDATA[Display a printer-friendly version of this page.]]></entry>
+	<entry key="1379" topic="global"><![CDATA[Print]]></entry>
+	<entry key="1400" topic="global"><![CDATA[An admin user has access to all dictionaries.]]></entry>
+	<entry key="1401" topic="options"><![CDATA[Display by default]]></entry>
+	<entry key="1_nextd" topic="actions"><![CDATA[Next %1]]></entry>
+	<entry key="1_nextpage" topic="global"><![CDATA[Next]]></entry>
+	<entry key="1_prevd" topic="actions"><![CDATA[Prev %1]]></entry>
+	<entry key="1_prevpage" topic="actions"><![CDATA[Prev]]></entry>
+	<entry key="24_hours" topic="actions"><![CDATA[24 Hours]]></entry>
+	<entry key="2_continue" topic="actions"><![CDATA[Continue]]></entry>
+	<entry key="2_login" topic="global"><![CDATA[Registered authors]]></entry>
+	<entry key="2_page_17" topic="status"><![CDATA[Updating the term]]></entry>
+	<entry key="2_page_22" topic="global"><![CDATA[Changing password]]></entry>
+	<entry key="2_page_32" topic="status"><![CDATA[Browsing current subscriptions]]></entry>
+	<entry key="2_page__" topic="admin"><![CDATA[Control Panel Home]]></entry>
+	<entry key="2_page__srch" topic="status"><![CDATA[Searching...]]></entry>
+	<entry key="2_page_custom_az_browse" topic="status"><![CDATA[Browsing profiles]]></entry>
+	<entry key="2_page_custom_pages_browse" topic="addon_custom-pages"><![CDATA[The list of custom pages]]></entry>
+	<entry key="2_page_dict_browse" topic="tht"><![CDATA[The list of dictionaries]]></entry>
+	<entry key="2_page_sys_maintenance" topic="status"><![CDATA[System maintenance]]></entry>
+	<entry key="2_page_term_browse" topic="status"><![CDATA[The list of terms]]></entry>
+	<entry key="2_page_term_viewkeywords" topic="status"><![CDATA[Viewing a search keywords]]></entry>
+	<entry key="2_page_topic_browse" topic="addon_topics"><![CDATA[The list of topics]]></entry>
+	<entry key="2_page_user_browse" topic="status"><![CDATA[The list of users]]></entry>
+	<entry key="2_page_user_register" topic="mail"><![CDATA[New user registration]]></entry>
+	<entry key="2_page_virtual_keyboard_browse" topic="addon_virtual-keyboards"><![CDATA[The list of virtual keyboards]]></entry>
+	<entry key="2_success" topic="global"><![CDATA[Operation successfully completed.]]></entry>
+	<entry key="2_tip" topic="tht"><![CDATA[Tips]]></entry>
+	<entry key="3_add" topic="actions"><![CDATA[Add]]></entry>
+	<entry key="3_add_abbr" topic="actions"><![CDATA[Add an abbreviation]]></entry>
+	<entry key="3_add_defn" topic="actions"><![CDATA[Add a definition]]></entry>
+	<entry key="3_add_dict" topic="actions"><![CDATA[New dictionary]]></entry>
+	<entry key="3_add_subtopic" topic="addon_topics"><![CDATA[Add subtopic]]></entry>
+	<entry key="3_add_term" topic="actions"><![CDATA[Add a term]]></entry>
+	<entry key="3_add_topic" topic="addon_topics"><![CDATA[New topic]]></entry>
+	<entry key="3_add_trns" topic="actions"><![CDATA[Add a translation]]></entry>
+	<entry key="3_all_time" topic="global"><![CDATA[All time]]></entry>
+	<entry key="3_browse" topic="actions"><![CDATA[Browse]]></entry>
+	<entry key="3_cancel" topic="actions"><![CDATA[Cancel]]></entry>
+	<entry key="3_cfg" topic="actions"><![CDATA[Configuration]]></entry>
+	<entry key="3_change" topic="actions"><![CDATA[Change]]></entry>
+	<entry key="3_clean" topic="actions"><![CDATA[Clean]]></entry>
+	<entry key="3_copy" topic="actions"><![CDATA[Copy]]></entry>
+	<entry key="3_create" topic="actions"><![CDATA[Create]]></entry>
+	<entry key="3_down" topic="actions"><![CDATA[Down]]></entry>
+	<entry key="3_edit" topic="actions"><![CDATA[Edit]]></entry>
+	<entry key="3_export" topic="actions"><![CDATA[Export]]></entry>
+	<entry key="3_import" topic="actions"><![CDATA[Import]]></entry>
+	<entry key="3_login" topic="global"><![CDATA[Enter]]></entry>
+	<entry key="3_logout" topic="actions"><![CDATA[Logout]]></entry>
+	<entry key="3_maintenance" topic="actions"><![CDATA[Maintenance]]></entry>
+	<entry key="3_more" topic="actions"><![CDATA[More&#8230;]]></entry>
+	<entry key="3_next" topic="actions"><![CDATA[Next]]></entry>
+	<entry key="3_no" topic="global"><![CDATA[No]]></entry>
+	<entry key="3_password_lost" topic="global"><![CDATA[Lost your password?]]></entry>
+	<entry key="3_password_send" topic="global"><![CDATA[Send password]]></entry>
+	<entry key="3_profile" topic="global"><![CDATA[Profile]]></entry>
+	<entry key="3_property" topic="actions"><![CDATA[Properties]]></entry>
+	<entry key="3_register" topic="actions"><![CDATA[New account]]></entry>
+	<entry key="3_remove" topic="actions"><![CDATA[Remove]]></entry>
+	<entry key="3_remove_abbr" topic="actions"><![CDATA[Remove this abbreviation]]></entry>
+	<entry key="3_remove_defn" topic="actions"><![CDATA[Remove block]]></entry>
+	<entry key="3_remove_term" topic="actions"><![CDATA[Remove this term]]></entry>
+	<entry key="3_remove_topic" topic="addon_topics"><![CDATA[Remove this topic]]></entry>
+	<entry key="3_remove_trns" topic="actions"><![CDATA[Remove this translation]]></entry>
+	<entry key="3_reset" topic="actions"><![CDATA[Reset]]></entry>
+	<entry key="3_save" topic="actions"><![CDATA[Save]]></entry>
+	<entry key="3_send" topic="actions"><![CDATA[Send]]></entry>
+	<entry key="3_srch_submit" topic="global"><![CDATA[Search]]></entry>
+	<entry key="3_subscription" topic="admin"><![CDATA[Subscriptions]]></entry>
+	<entry key="3_tomain" topic="global"><![CDATA[to main page]]></entry>
+	<entry key="3_top" topic="global"><![CDATA[top of page]]></entry>
+	<entry key="3_undertopic" topic="addon_topics"><![CDATA[Parent topic]]></entry>
+	<entry key="3_up" topic="actions"><![CDATA[Up]]></entry>
+	<entry key="3_update" topic="actions"><![CDATA[Update]]></entry>
+	<entry key="3_yes" topic="global"><![CDATA[Yes]]></entry>
+	<entry key="9_remove" topic="global"><![CDATA[Are you sure?]]></entry>
+	<entry key="Default" topic="admin"><![CDATA[Default]]></entry>
+	<entry key="L_pages" topic="global"><![CDATA[Pages]]></entry>
+	<entry key="abbr" topic="global"><![CDATA[Abbreviation]]></entry>
+	<entry key="abbr_deleted" topic="global"><![CDATA[Abbreviation deleted]]></entry>
+	<entry key="abbr_long" topic="addon_abbr"><![CDATA[Long form]]></entry>
+	<entry key="abbr_short" topic="addon_abbr"><![CDATA[Short form]]></entry>
+	<entry key="action" topic="tht"><![CDATA[Action]]></entry>
+	<entry key="address" topic="global"><![CDATA[Address]]></entry>
+	<entry key="admin_host" topic="options"><![CDATA[Administrative host]]></entry>
+	<entry key="admin_proto" topic="options"><![CDATA[Administrative protocol]]></entry>
+	<entry key="admin_search_results" topic="status"><![CDATA[Search results]]></entry>
+	<entry key="admin_url" topic="options"><![CDATA[Path to administration page]]></entry>
+	<entry key="after_post" topic="options"><![CDATA[After&#160;posting…]]></entry>
+	<entry key="after_post_1" topic="options"><![CDATA[Update dictionary statistics]]></entry>
+	<entry key="after_post_3" topic="options"><![CDATA[Open the last search results]]></entry>
+	<entry key="allow_htmleditor" topic="options"><![CDATA[Use HTML-editor]]></entry>
+	<entry key="allow_letters" topic="options"><![CDATA[Show alphabetic toolbar (A-Z)]]></entry>
+	<entry key="allow_letters_second_row" topic="options"><![CDATA[Show the second row of the alphabetic toolbar (AA-ZZ)]]></entry>
+	<entry key="allow_showcontact" topic="options"><![CDATA[Show contact information]]></entry>
+	<entry key="allow_user" topic="options"><![CDATA[Access allowed]]></entry>
+	<entry key="alphabetic_order" topic="options"><![CDATA[Alphabetic order]]></entry>
+	<entry key="announce" topic="options"><![CDATA[Short description]]></entry>
+	<entry key="antonym" topic="global"><![CDATA[Antonym]]></entry>
+	<entry key="array_month_decl" topic="global"><![CDATA[January February March April May June July August September October November December]]></entry>
+	<entry key="array_month_long" topic="global"><![CDATA[January February March April May June July August September October November December]]></entry>
+	<entry key="array_month_short" topic="global"><![CDATA[Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec]]></entry>
+	<entry key="audio" topic="global"><![CDATA[Audio file]]></entry>
+	<entry key="bug_report" topic="global"><![CDATA[Report a bug]]></entry>
+	<entry key="bytes" topic="global"><![CDATA[bytes]]></entry>
+	<entry key="cache_is" topic="options"><![CDATA[Enable cache engine]]></entry>
+	<entry key="cache_lifetime" topic="options"><![CDATA[Cache expired in minutes (0 - never expired)]]></entry>
+	<entry key="cache_zlib" topic="options"><![CDATA[Use compression GZip to store/read cache files]]></entry>
+	<entry key="catalog" topic="tdb"><![CDATA[Catalog]]></entry>
+	<entry key="contact_email" topic="global"><![CDATA[Contact e-mail]]></entry>
+	<entry key="contact_name" topic="global"><![CDATA[Contact name]]></entry>
+	<entry key="custom" topic="addon_abbr"><![CDATA[Custom]]></entry>
+	<entry key="custom_az" topic="global"><![CDATA[Custom alphabetic order]]></entry>
+	<entry key="custom_az_empty" topic="addon_custom-az"><![CDATA[There are no alphabetical indexes yet.]]></entry>
+	<entry key="custom_page_deleted" topic="global"><![CDATA[Custom page deleted]]></entry>
+	<entry key="custom_page_handler" topic="addon_custom-pages"><![CDATA[Page handler]]></entry>
+	<entry key="custom_page_handler_catalog" topic="addon_custom-pages"><![CDATA[Dictionary catalog ({%block:catalog%})]]></entry>
+	<entry key="custom_page_handler_feedback" topic="addon_custom-pages"><![CDATA[Feedback form ({%block:feedback%})]]></entry>
+	<entry key="custom_page_handler_none" topic="addon_custom-pages"><![CDATA[Standard content page]]></entry>
+	<entry key="custom_page_handler_redirect_admin" topic="addon_custom-pages"><![CDATA[Redirect to admin panel]]></entry>
+	<entry key="custom_page_handler_top10" topic="addon_custom-pages"><![CDATA[Top 10 statistics blocks]]></entry>
+	<entry key="custom_pages" topic="global"><![CDATA[Custom pages]]></entry>
+	<entry key="date_created" topic="options"><![CDATA[Created at]]></entry>
+	<entry key="date_logged" topic="options"><![CDATA[Last logged date]]></entry>
+	<entry key="date_modif" topic="options"><![CDATA[Last modified]]></entry>
+	<entry key="date_register" topic="options"><![CDATA[Registered at]]></entry>
+	<entry key="default_lang" topic="options"><![CDATA[Default language]]></entry>
+	<entry key="definitions" topic="global"><![CDATA[Definitions]]></entry>
+	<entry key="defn" topic="global"><![CDATA[Definition]]></entry>
+	<entry key="descr" topic="global"><![CDATA[Description]]></entry>
+	<entry key="dict" topic="global"><![CDATA[Dictionary]]></entry>
+	<entry key="dict_in_progress" topic="global"><![CDATA[Dictionary is being filled]]></entry>
+	<entry key="dict_main_page" topic="global"><![CDATA[Main page]]></entry>
+	<entry key="dict_name" topic="options"><![CDATA[Title]]></entry>
+	<entry key="dictdump_custom" topic="export"><![CDATA[Custom number]]></entry>
+	<entry key="dictdump_files" topic="export"><![CDATA[Files]]></entry>
+	<entry key="dictdump_fmt" topic="export"><![CDATA[Output data format]]></entry>
+	<entry key="dictdump_list" topic="options"><![CDATA[From the list]]></entry>
+	<entry key="dictdump_split" topic="export"><![CDATA[Line splitting]]></entry>
+	<entry key="ed_bold" topic="html_editor"><![CDATA[bold]]></entry>
+	<entry key="ed_copyright" topic="html_editor"><![CDATA[copyright mark]]></entry>
+	<entry key="ed_degree" topic="html_editor"><![CDATA[degrees]]></entry>
+	<entry key="ed_dots" topic="html_editor"><![CDATA[dots]]></entry>
+	<entry key="ed_elochki" topic="html_editor"><![CDATA[quotes]]></entry>
+	<entry key="ed_em" topic="html_editor"><![CDATA[italic]]></entry>
+	<entry key="ed_eurosign" topic="html_editor"><![CDATA[euro sign]]></entry>
+	<entry key="ed_lapki" topic="html_editor"><![CDATA[quotes]]></entry>
+	<entry key="ed_nbsp" topic="html_editor"><![CDATA[non-breakable space]]></entry>
+	<entry key="ed_p" topic="html_editor"><![CDATA[paragraph]]></entry>
+	<entry key="ed_quot" topic="html_editor"><![CDATA[quotes]]></entry>
+	<entry key="ed_registered" topic="html_editor"><![CDATA[registered mark]]></entry>
+	<entry key="ed_tagclose" topic="html_editor"><![CDATA[tag close]]></entry>
+	<entry key="ed_tagopen" topic="html_editor"><![CDATA[tag open]]></entry>
+	<entry key="ed_trademark" topic="html_editor"><![CDATA[trademark]]></entry>
+	<entry key="ed_underline" topic="html_editor"><![CDATA[underline]]></entry>
+	<entry key="ed_xref" topic="options"><![CDATA[place link to a term]]></entry>
+	<entry key="enter_xml" topic="options"><![CDATA[Enter a valid XML-code]]></entry>
+	<entry key="error" topic="global"><![CDATA[Error]]></entry>
+	<entry key="fb_complete" topic="global"><![CDATA[Thank you for your feedback.]]></entry>
+	<entry key="fb_fill" topic="global"><![CDATA[Please, fill the form.]]></entry>
+	<entry key="feedback_save_error" topic="global"><![CDATA[Could not save the suggested term.]]></entry>
+	<entry key="fields_to_edit" topic="options"><![CDATA[Fields to edit]]></entry>
+	<entry key="file_choose" topic="global"><![CDATA[Choose file]]></entry>
+	<entry key="file_none" topic="global"><![CDATA[No file chosen]]></entry>
+	<entry key="flag_code" topic="addon_abbr"><![CDATA[Flag]]></entry>
+	<entry key="flag_code_help" topic="addon_abbr"><![CDATA[Country flag shown next to translation languages on the frontend. Leave empty for languages without a country (a neutral icon will be displayed).]]></entry>
+	<entry key="flag_country_ae" topic="addon_abbr"><![CDATA[United Arab Emirates]]></entry>
+	<entry key="flag_country_af" topic="addon_abbr"><![CDATA[Afghanistan]]></entry>
+	<entry key="flag_country_al" topic="addon_abbr"><![CDATA[Albania]]></entry>
+	<entry key="flag_country_am" topic="addon_abbr"><![CDATA[Armenia]]></entry>
+	<entry key="flag_country_ar" topic="addon_abbr"><![CDATA[Argentina]]></entry>
+	<entry key="flag_country_at" topic="addon_abbr"><![CDATA[Austria]]></entry>
+	<entry key="flag_country_au" topic="addon_abbr"><![CDATA[Australia]]></entry>
+	<entry key="flag_country_az" topic="addon_abbr"><![CDATA[Azerbaijan]]></entry>
+	<entry key="flag_country_ba" topic="addon_abbr"><![CDATA[Bosnia & Herzegovina]]></entry>
+	<entry key="flag_country_bd" topic="addon_abbr"><![CDATA[Bangladesh]]></entry>
+	<entry key="flag_country_be" topic="addon_abbr"><![CDATA[Belgium]]></entry>
+	<entry key="flag_country_bg" topic="addon_abbr"><![CDATA[Bulgaria]]></entry>
+	<entry key="flag_country_br" topic="addon_abbr"><![CDATA[Brazil]]></entry>
+	<entry key="flag_country_bw" topic="addon_abbr"><![CDATA[Botswana]]></entry>
+	<entry key="flag_country_by" topic="addon_abbr"><![CDATA[Belarus]]></entry>
+	<entry key="flag_country_ca" topic="addon_abbr"><![CDATA[Canada]]></entry>
+	<entry key="flag_country_ch" topic="addon_abbr"><![CDATA[Switzerland]]></entry>
+	<entry key="flag_country_cl" topic="addon_abbr"><![CDATA[Chile]]></entry>
+	<entry key="flag_country_cn" topic="addon_abbr"><![CDATA[China]]></entry>
+	<entry key="flag_country_co" topic="addon_abbr"><![CDATA[Colombia]]></entry>
+	<entry key="flag_country_cu" topic="addon_abbr"><![CDATA[Cuba]]></entry>
+	<entry key="flag_country_cy" topic="addon_abbr"><![CDATA[Cyprus]]></entry>
+	<entry key="flag_country_cz" topic="addon_abbr"><![CDATA[Czechia]]></entry>
+	<entry key="flag_country_de" topic="addon_abbr"><![CDATA[Germany]]></entry>
+	<entry key="flag_country_dk" topic="addon_abbr"><![CDATA[Denmark]]></entry>
+	<entry key="flag_country_ee" topic="addon_abbr"><![CDATA[Estonia]]></entry>
+	<entry key="flag_country_eg" topic="addon_abbr"><![CDATA[Egypt]]></entry>
+	<entry key="flag_country_es" topic="addon_abbr"><![CDATA[Spain]]></entry>
+	<entry key="flag_country_et" topic="addon_abbr"><![CDATA[Ethiopia]]></entry>
+	<entry key="flag_country_fi" topic="addon_abbr"><![CDATA[Finland]]></entry>
+	<entry key="flag_country_fr" topic="addon_abbr"><![CDATA[France]]></entry>
+	<entry key="flag_country_gb" topic="addon_abbr"><![CDATA[United Kingdom]]></entry>
+	<entry key="flag_country_ge" topic="addon_abbr"><![CDATA[Georgia]]></entry>
+	<entry key="flag_country_gr" topic="addon_abbr"><![CDATA[Greece]]></entry>
+	<entry key="flag_country_hr" topic="addon_abbr"><![CDATA[Croatia]]></entry>
+	<entry key="flag_country_hu" topic="addon_abbr"><![CDATA[Hungary]]></entry>
+	<entry key="flag_country_id" topic="addon_abbr"><![CDATA[Indonesia]]></entry>
+	<entry key="flag_country_ie" topic="addon_abbr"><![CDATA[Ireland]]></entry>
+	<entry key="flag_country_il" topic="addon_abbr"><![CDATA[Israel]]></entry>
+	<entry key="flag_country_in" topic="addon_abbr"><![CDATA[India]]></entry>
+	<entry key="flag_country_ir" topic="addon_abbr"><![CDATA[Iran]]></entry>
+	<entry key="flag_country_is" topic="addon_abbr"><![CDATA[Iceland]]></entry>
+	<entry key="flag_country_it" topic="addon_abbr"><![CDATA[Italy]]></entry>
+	<entry key="flag_country_jp" topic="addon_abbr"><![CDATA[Japan]]></entry>
+	<entry key="flag_country_ke" topic="addon_abbr"><![CDATA[Kenya]]></entry>
+	<entry key="flag_country_kg" topic="addon_abbr"><![CDATA[Kyrgyzstan]]></entry>
+	<entry key="flag_country_kr" topic="addon_abbr"><![CDATA[South Korea]]></entry>
+	<entry key="flag_country_kz" topic="addon_abbr"><![CDATA[Kazakhstan]]></entry>
+	<entry key="flag_country_lt" topic="addon_abbr"><![CDATA[Lithuania]]></entry>
+	<entry key="flag_country_lu" topic="addon_abbr"><![CDATA[Luxembourg]]></entry>
+	<entry key="flag_country_lv" topic="addon_abbr"><![CDATA[Latvia]]></entry>
+	<entry key="flag_country_ma" topic="addon_abbr"><![CDATA[Morocco]]></entry>
+	<entry key="flag_country_md" topic="addon_abbr"><![CDATA[Moldova]]></entry>
+	<entry key="flag_country_mk" topic="addon_abbr"><![CDATA[North Macedonia]]></entry>
+	<entry key="flag_country_mn" topic="addon_abbr"><![CDATA[Mongolia]]></entry>
+	<entry key="flag_country_mt" topic="addon_abbr"><![CDATA[Malta]]></entry>
+	<entry key="flag_country_mx" topic="addon_abbr"><![CDATA[Mexico]]></entry>
+	<entry key="flag_country_my" topic="addon_abbr"><![CDATA[Malaysia]]></entry>
+	<entry key="flag_country_ng" topic="addon_abbr"><![CDATA[Nigeria]]></entry>
+	<entry key="flag_country_nl" topic="addon_abbr"><![CDATA[Netherlands]]></entry>
+	<entry key="flag_country_no" topic="addon_abbr"><![CDATA[Norway]]></entry>
+	<entry key="flag_country_nz" topic="addon_abbr"><![CDATA[New Zealand]]></entry>
+	<entry key="flag_country_pe" topic="addon_abbr"><![CDATA[Peru]]></entry>
+	<entry key="flag_country_ph" topic="addon_abbr"><![CDATA[Philippines]]></entry>
+	<entry key="flag_country_pk" topic="addon_abbr"><![CDATA[Pakistan]]></entry>
+	<entry key="flag_country_pl" topic="addon_abbr"><![CDATA[Poland]]></entry>
+	<entry key="flag_country_pt" topic="addon_abbr"><![CDATA[Portugal]]></entry>
+	<entry key="flag_country_ro" topic="addon_abbr"><![CDATA[Romania]]></entry>
+	<entry key="flag_country_rs" topic="addon_abbr"><![CDATA[Serbia]]></entry>
+	<entry key="flag_country_ru" topic="addon_abbr"><![CDATA[Russia]]></entry>
+	<entry key="flag_country_sa" topic="addon_abbr"><![CDATA[Saudi Arabia]]></entry>
+	<entry key="flag_country_se" topic="addon_abbr"><![CDATA[Sweden]]></entry>
+	<entry key="flag_country_sg" topic="addon_abbr"><![CDATA[Singapore]]></entry>
+	<entry key="flag_country_si" topic="addon_abbr"><![CDATA[Slovenia]]></entry>
+	<entry key="flag_country_sk" topic="addon_abbr"><![CDATA[Slovakia]]></entry>
+	<entry key="flag_country_th" topic="addon_abbr"><![CDATA[Thailand]]></entry>
+	<entry key="flag_country_tj" topic="addon_abbr"><![CDATA[Tajikistan]]></entry>
+	<entry key="flag_country_tm" topic="addon_abbr"><![CDATA[Turkmenistan]]></entry>
+	<entry key="flag_country_tr" topic="addon_abbr"><![CDATA[Türkiye]]></entry>
+	<entry key="flag_country_tw" topic="addon_abbr"><![CDATA[Taiwan]]></entry>
+	<entry key="flag_country_tz" topic="addon_abbr"><![CDATA[Tanzania]]></entry>
+	<entry key="flag_country_ua" topic="addon_abbr"><![CDATA[Ukraine]]></entry>
+	<entry key="flag_country_us" topic="addon_abbr"><![CDATA[United States]]></entry>
+	<entry key="flag_country_uz" topic="addon_abbr"><![CDATA[Uzbekistan]]></entry>
+	<entry key="flag_country_vn" topic="addon_abbr"><![CDATA[Vietnam]]></entry>
+	<entry key="flag_country_za" topic="addon_abbr"><![CDATA[South Africa]]></entry>
+	<entry key="flag_none" topic="addon_abbr"><![CDATA[— No country (neutral icon)]]></entry>
+	<entry key="from_time" topic="options"><![CDATA[from]]></entry>
+	<entry key="id_abbr" topic="addon_abbr"><![CDATA[Abbreviation ID]]></entry>
+	<entry key="id_dict_help" topic="addon_abbr"><![CDATA[Dictionary, which the abbreviation will be used.]]></entry>
+	<entry key="id_group" topic="addon_abbr"><![CDATA[Group]]></entry>
+	<entry key="import_db_error" topic="global"><![CDATA[A database error interrupted writing the term.]]></entry>
+	<entry key="interface_language_active" topic="admin"><![CDATA[Active]]></entry>
+	<entry key="interface_language_code" topic="admin"><![CDATA[Locale code]]></entry>
+	<entry key="interface_language_code_in_use" topic="admin"><![CDATA[The locale code cannot be changed: topics, pages, dictionaries, or users already use it.]]></entry>
+	<entry key="interface_language_default_code_locked" topic="admin"><![CDATA[The locale code of the default interface language cannot be changed.]]></entry>
+	<entry key="interface_language_default_must_stay_active" topic="admin"><![CDATA[The default interface language must remain published.]]></entry>
+	<entry key="interface_language_direction" topic="admin"><![CDATA[Text direction]]></entry>
+	<entry key="interface_language_duplicate" topic="admin"><![CDATA[This locale code is already in use.]]></entry>
+	<entry key="interface_language_ltr" topic="admin"><![CDATA[Left to right]]></entry>
+	<entry key="interface_language_name" topic="admin"><![CDATA[Language name]]></entry>
+	<entry key="interface_language_native" topic="admin"><![CDATA[Native name]]></entry>
+	<entry key="interface_language_region" topic="admin"><![CDATA[Region code]]></entry>
+	<entry key="interface_language_remove_default" topic="admin"><![CDATA[The default interface language cannot be removed.]]></entry>
+	<entry key="interface_language_remove_has_content" topic="admin"><![CDATA[This language is used in topics, pages, dictionaries, or user profiles, so it cannot be removed. You can deactivate it instead.]]></entry>
+	<entry key="interface_language_remove_in_use" topic="admin"><![CDATA[This language has translations and cannot be removed. You can deactivate it instead.]]></entry>
+	<entry key="interface_language_rtl" topic="admin"><![CDATA[Right to left]]></entry>
+	<entry key="interface_languages" topic="admin"><![CDATA[Interface languages]]></entry>
+	<entry key="is_0" topic="global"><![CDATA[Off]]></entry>
+	<entry key="is_1" topic="global"><![CDATA[On]]></entry>
+	<entry key="is_abbr_long" topic="options"><![CDATA[Display long abbreviation form]]></entry>
+	<entry key="is_dict_as_index" topic="options"><![CDATA[Assign this dictionary as main page]]></entry>
+	<entry key="is_show_authors" topic="options"><![CDATA[Show the list of editors]]></entry>
+	<entry key="is_show_date_modified" topic="options"><![CDATA[Show modification date]]></entry>
+	<entry key="is_show_full" topic="options"><![CDATA[Show the full text of definitions instead of preview]]></entry>
+	<entry key="is_specialchars" topic="options"><![CDATA[Include special characters when checking for an existing term]]></entry>
+	<entry key="is_use_avatar" topic="options"><![CDATA[Use avatar]]></entry>
+	<entry key="kb" topic="global"><![CDATA[KB]]></entry>
+	<entry key="keywords" topic="options"><![CDATA[Keywords]]></entry>
+	<entry key="lang" topic="global"><![CDATA[Interface language]]></entry>
+	<entry key="lang_source" topic="options"><![CDATA[Source language]]></entry>
+	<entry key="languages" topic="addon_abbr"><![CDATA[Language names]]></entry>
+	<entry key="linguistics" topic="addon_abbr"><![CDATA[Linguistics]]></entry>
+	<entry key="log_search" topic="addon_log-search"><![CDATA[Search queries log]]></entry>
+	<entry key="log_search_found" topic="addon_log-search"><![CDATA[Popular queries with results]]></entry>
+	<entry key="log_search_not_found" topic="addon_log-search"><![CDATA[Popular queries without results]]></entry>
+	<entry key="log_search_recent" topic="addon_log-search"><![CDATA[Recent queries]]></entry>
+	<entry key="login" topic="global"><![CDATA[Login name]]></entry>
+	<entry key="login_host" topic="options"><![CDATA[Login host]]></entry>
+	<entry key="login_proto" topic="options"><![CDATA[Login protocol]]></entry>
+	<entry key="login_url" topic="options"><![CDATA[Path to login page]]></entry>
+	<entry key="mail_newpass" topic="mail"><![CDATA[<p>Hello {USERNAME}</p> <p>You have requested a new password be sent for your account on {SITENAME}.</p> <p>To use the new password click the link provided below: <br/> {U_ACTIVATE}</p>]]></entry>
+	<entry key="mail_newpass_subj" topic="mail"><![CDATA[New password activation]]></entry>
+	<entry key="mail_newuser" topic="mail"><![CDATA[<p>Hello {USERNAME}.</p>
+<p>Please keep this email for your records. Your account information:</p>
+<p>{LOGIN}: <b>{U_LOGIN}</b> <br />{PASSWORD}: <b>{U_PASSWORD}</b></p>
+<p>Use the following URL to log in: <br/>{LOGIN_URL}</p>
+<p>If you have any questions, contact to {CONTACT_EMAIL}.</p>]]></entry>
+	<entry key="mail_newuser_subj" topic="mail"><![CDATA[Welcome to site {SITENAME}]]></entry>
+	<entry key="maintenance_activity_days" topic="global"><![CDATA[%1 d]]></entry>
+	<entry key="maintenance_activity_hours" topic="global"><![CDATA[%1 h]]></entry>
+	<entry key="maintenance_activity_minutes" topic="global"><![CDATA[%1 min]]></entry>
+	<entry key="maintenance_activity_months" topic="global"><![CDATA[%1 mo]]></entry>
+	<entry key="maintenance_activity_years" topic="global"><![CDATA[%1 yr]]></entry>
+	<entry key="maintenance_session_current" topic="global"><![CDATA[Current session]]></entry>
+	<entry key="maintenance_session_ip" topic="global"><![CDATA[IP address]]></entry>
+	<entry key="maintenance_session_last_activity" topic="global"><![CDATA[Last activity]]></entry>
+	<entry key="maintenance_session_remove" topic="global"><![CDATA[Remove session]]></entry>
+	<entry key="maintenance_session_remove_failed" topic="global"><![CDATA[Could not remove the session.]]></entry>
+	<entry key="maintenance_session_time_left" topic="global"><![CDATA[Time left]]></entry>
+	<entry key="maintenance_session_user_agent" topic="global"><![CDATA[User-Agent]]></entry>
+	<entry key="maintenance_sessions" topic="global"><![CDATA[Active sessions]]></entry>
+	<entry key="maintenance_sessions_new" topic="global"><![CDATA[new!]]></entry>
+	<entry key="mb" topic="global"><![CDATA[MB]]></entry>
+	<entry key="message" topic="global"><![CDATA[Message]]></entry>
+	<entry key="min_srch_length" topic="options"><![CDATA[Minimum search string length]]></entry>
+	<entry key="month" topic="global"><![CDATA[Month]]></entry>
+	<entry key="mrk_new" topic="global"><![CDATA[new]]></entry>
+	<entry key="mrk_upd" topic="global"><![CDATA[updated]]></entry>
+	<entry key="not_published" topic="options"><![CDATA[Not published]]></entry>
+	<entry key="online" topic="global"><![CDATA[Online]]></entry>
+	<entry key="options" topic="options"><![CDATA[Options]]></entry>
+	<entry key="order" topic="tht"><![CDATA[Order]]></entry>
+	<entry key="overwrite" topic="options"><![CDATA[Overwrite existing values with the new ones]]></entry>
+	<entry key="page" topic="global"><![CDATA[Page]]></entry>
+	<entry key="page_fav" topic="global"><![CDATA[Add to favorites]]></entry>
+	<entry key="page_fav_help" topic="global"><![CDATA[To bookmark this term, press Ctrl+D (Command+D on Mac) or use your browser menu.]]></entry>
+	<entry key="page_fav_tooltip" topic="global"><![CDATA[Add this term to your browser's bookmarks.]]></entry>
+	<entry key="page_limit" topic="options"><![CDATA[The number of terms per page]]></entry>
+	<entry key="page_link_dict" topic="global"><![CDATA[Link to the dictionary]]></entry>
+	<entry key="page_link_term" topic="global"><![CDATA[Link to the term]]></entry>
+	<entry key="page_options" topic="global"><![CDATA[Page options]]></entry>
+	<entry key="page_refresh" topic="actions"><![CDATA[Refresh the page]]></entry>
+	<entry key="pass_confirm" topic="admin"><![CDATA[Confirm password]]></entry>
+	<entry key="pass_current" topic="admin"><![CDATA[Current password]]></entry>
+	<entry key="pass_new" topic="admin"><![CDATA[New password]]></entry>
+	<entry key="password" topic="global"><![CDATA[Password]]></entry>
+	<entry key="password_hide" topic="admin"><![CDATA[Hide password]]></entry>
+	<entry key="password_show" topic="admin"><![CDATA[Show password]]></entry>
+	<entry key="path_cache" topic="options"><![CDATA[Path to cached sql-queries]]></entry>
+	<entry key="path_log" topic="options"><![CDATA[Path to log-files]]></entry>
+	<entry key="period" topic="options"><![CDATA[Period]]></entry>
+	<entry key="permission_tvs" topic="options"><![CDATA[Allowed editing language translations]]></entry>
+	<entry key="phone" topic="global"><![CDATA[Phone number]]></entry>
+	<entry key="printversion" topic="global"><![CDATA[Print version]]></entry>
+	<entry key="prompt_lnk" topic="html_editor"><![CDATA[Enter a link (term for search)]]></entry>
+	<entry key="prompt_txt" topic="html_editor"><![CDATA[Enter text (this text will be linked)]]></entry>
+	<entry key="prompt_url" topic="html_editor"><![CDATA[Enter URL (Example: http://glossword.biz/)]]></entry>
+	<entry key="quick_save" topic="actions"><![CDATA[Quick save]]></entry>
+	<entry key="quick_save_error" topic="err"><![CDATA[Could not save the changes.]]></entry>
+	<entry key="quick_saved" topic="global"><![CDATA[Saved]]></entry>
+	<entry key="r_dict_averagehits" topic="tht"><![CDATA[Most popular dictionaries]]></entry>
+	<entry key="r_dict_newest" topic="tht"><![CDATA[Last added dictionaries]]></entry>
+	<entry key="r_dict_updated" topic="tht"><![CDATA[Recently updated dictionaries]]></entry>
+	<entry key="r_term_newest" topic="tht"><![CDATA[Last added terms]]></entry>
+	<entry key="r_term_updated" topic="tht"><![CDATA[Recently updated terms]]></entry>
+	<entry key="reason_1" topic="err"><![CDATA[Last topic. At least one topic should exist.]]></entry>
+	<entry key="reason_10" topic="err"><![CDATA[File `%1` not found.]]></entry>
+	<entry key="reason_11" topic="err"><![CDATA[Can't remove]]></entry>
+	<entry key="reason_12" topic="err"><![CDATA[No such topic]]></entry>
+	<entry key="reason_13" topic="err"><![CDATA[Permission denied]]></entry>
+	<entry key="reason_14" topic="err"><![CDATA[The new passwords doesn't match. Try again.]]></entry>
+	<entry key="reason_15" topic="err"><![CDATA[Selected login already exists. Try another one.]]></entry>
+	<entry key="reason_16" topic="err"><![CDATA[Current account disabled or awaiting for activation.]]></entry>
+	<entry key="reason_17" topic="err"><![CDATA[Can't send mail to %1.]]></entry>
+	<entry key="reason_18" topic="err"><![CDATA[That e-mail address cannot be used as it already exists.]]></entry>
+	<entry key="reason_19" topic="err"><![CDATA[Specified password is too long.]]></entry>
+	<entry key="reason_2" topic="err"><![CDATA[There are more topics inside this topic.]]></entry>
+	<entry key="reason_20" topic="err"><![CDATA[You have specified an incorrect username or an invalid password.]]></entry>
+	<entry key="reason_21" topic="err"><![CDATA[Sorry, but your account is currently inactive. Please contact the site administrator for more information.]]></entry>
+	<entry key="reason_22" topic="err"><![CDATA[A new password has been created. Activation key has been sent to the e-mail address on record for your account.]]></entry>
+	<entry key="reason_23" topic="err"><![CDATA[Wrong activation key.]]></entry>
+	<entry key="reason_24" topic="err"><![CDATA[Your account has been activated. Login and password were send to e-mail, chosen on registration page.]]></entry>
+	<entry key="reason_25" topic="err"><![CDATA[Term already exists]]></entry>
+	<entry key="reason_26" topic="err"><![CDATA[Term does not exist.]]></entry>
+	<entry key="reason_27" topic="err"><![CDATA[The action was not performed: the page is out of date. Reload the page and try again.]]></entry>
+	<entry key="reason_3" topic="err"><![CDATA[Dictionaries found in this topic.]]></entry>
+	<entry key="reason_4" topic="err"><![CDATA[No dictionaries found.]]></entry>
+	<entry key="reason_5" topic="err"><![CDATA[No matches.]]></entry>
+	<entry key="reason_7" topic="err"><![CDATA[No dictionaries found.]]></entry>
+	<entry key="reason_8" topic="err"><![CDATA[Function %1 not installed.]]></entry>
+	<entry key="reason_9" topic="err"><![CDATA[Incorrect]]></entry>
+	<entry key="recent" topic="tht"><![CDATA[Recently added]]></entry>
+	<entry key="requests_total" topic="global"><![CDATA[Requests total]]></entry>
+	<entry key="role_administrator" topic="global"><![CDATA[Administrator]]></entry>
+	<entry key="role_dict_editor" topic="global"><![CDATA[Dictionary editor]]></entry>
+	<entry key="role_editor" topic="global"><![CDATA[Editor]]></entry>
+	<entry key="role_moderator" topic="global"><![CDATA[Moderator]]></entry>
+	<entry key="root_topic" topic="global"><![CDATA[Root branch]]></entry>
+	<entry key="science" topic="addon_abbr"><![CDATA[Science]]></entry>
+	<entry key="sect_cache" topic="tdb"><![CDATA[Cache settings]]></entry>
+	<entry key="sect_edit_dict" topic="tdb"><![CDATA[Dictionary elements settings]]></entry>
+	<entry key="sect_login" topic="tdb"><![CDATA[Login settings]]></entry>
+	<entry key="securenote" topic="admin"><![CDATA[For internal use only]]></entry>
+	<entry key="see" topic="global"><![CDATA[See also]]></entry>
+	<entry key="select_format" topic="export"><![CDATA[Select data format]]></entry>
+	<entry key="select_off" topic="global"><![CDATA[Uncheck all]]></entry>
+	<entry key="select_on" topic="global"><![CDATA[Check all]]></entry>
+	<entry key="share_copy_link" topic="options"><![CDATA[Copy the link to this term:]]></entry>
+	<entry key="share_open_term" topic="options"><![CDATA[To share a term, open it and select Share.]]></entry>
+	<entry key="share_tooltip" topic="options"><![CDATA[Share or copy the link to this term.]]></entry>
+	<entry key="site_desc" topic="options"><![CDATA[Site description]]></entry>
+	<entry key="site_name" topic="options"><![CDATA[Site name]]></entry>
+	<entry key="sitemap_enable" topic="options"><![CDATA[Enable XML sitemap]]></entry>
+	<entry key="sitemap_url_note" topic="options"><![CDATA[Sitemap URL for robots.txt (Sitemap: …) and for search engine tools:]]></entry>
+	<entry key="size" topic="global"><![CDATA[Size]]></entry>
+	<entry key="speech" topic="addon_abbr"><![CDATA[Parts of speech]]></entry>
+	<entry key="sql_data" topic="export_sql"><![CDATA[Data]]></entry>
+	<entry key="sql_dict_descr" topic="export_sql"><![CDATA[Include dictionary description]]></entry>
+	<entry key="sql_dict_stats" topic="export_sql"><![CDATA[Include dictionary statistics]]></entry>
+	<entry key="sql_droptable" topic="export_sql"><![CDATA[Add &quot;DROP TABLE&quot;]]></entry>
+	<entry key="sql_keywords" topic="export_sql"><![CDATA[Include keywords for search engine]]></entry>
+	<entry key="sql_s_and_d" topic="export_sql"><![CDATA[Structure and data]]></entry>
+	<entry key="sql_structure" topic="export_sql"><![CDATA[Structure]]></entry>
+	<entry key="src" topic="global"><![CDATA[Source]]></entry>
+	<entry key="srch_-1" topic="global"><![CDATA[Search in terms and definitions]]></entry>
+	<entry key="srch_0" topic="global"><![CDATA[Search in definitions only]]></entry>
+	<entry key="srch_1" topic="global"><![CDATA[Search in terms only]]></entry>
+	<entry key="srch_2" topic="global"><![CDATA[Found in dictionaries]]></entry>
+	<entry key="srch_3" topic="global"><![CDATA[Search query]]></entry>
+	<entry key="srch_5" topic="global"><![CDATA[requests for month]]></entry>
+	<entry key="srch_6" topic="global"><![CDATA[search time]]></entry>
+	<entry key="srch_7" topic="options"><![CDATA[Unapproved terms]]></entry>
+	<entry key="srch_all" topic="global"><![CDATA[All dictionaries]]></entry>
+	<entry key="srch_dict" topic="options"><![CDATA[Search in dictionary]]></entry>
+	<entry key="srch_matches" topic="global"><![CDATA[Found]]></entry>
+	<entry key="srch_phrase" topic="global"><![CDATA[Search for]]></entry>
+	<entry key="srch_phrase_edit" topic="tdb"><![CDATA[Search a term for editing]]></entry>
+	<entry key="srch_selectdict" topic="options"><![CDATA[Select dictionary]]></entry>
+	<entry key="srch_strict" topic="global"><![CDATA[this dictionary only]]></entry>
+	<entry key="srch_topic" topic="options"><![CDATA[Search in topic]]></entry>
+	<entry key="srch_tryall" topic="global"><![CDATA[Try to <a href="%1">search all dictionaries</a>.]]></entry>
+	<entry key="srch_trydefn" topic="global"><![CDATA[Try to <a href="%1">search definitions</a> or <a href="%2">all dictionaries</a>.]]></entry>
+	<entry key="srch_tryterm" topic="global"><![CDATA[Try to <a href="%1">search terms</a>.]]></entry>
+	<entry key="stat_defn" topic="global"><![CDATA[Terms]]></entry>
+	<entry key="stat_dict" topic="global"><![CDATA[Dictionaries]]></entry>
+	<entry key="status" topic="global"><![CDATA[Status]]></entry>
+	<entry key="status_approved" topic="global"><![CDATA[Approved]]></entry>
+	<entry key="status_draft" topic="global"><![CDATA[Draft]]></entry>
+	<entry key="status_in_review" topic="global"><![CDATA[In review]]></entry>
+	<entry key="status_published" topic="global"><![CDATA[Published]]></entry>
+	<entry key="status_removed" topic="global"><![CDATA[Removed]]></entry>
+	<entry key="str_on_page" topic="global"><![CDATA[selected terms]]></entry>
+	<entry key="str_page_of_page" topic="global"><![CDATA[page %1 of %2]]></entry>
+	<entry key="syn" topic="global"><![CDATA[Synonym]]></entry>
+	<entry key="sys" topic="options"><![CDATA[System]]></entry>
+	<entry key="sysname" topic="options"><![CDATA[Database table name]]></entry>
+	<entry key="task_list" topic="global"><![CDATA[The list of tasks]]></entry>
+	<entry key="term" topic="global"><![CDATA[Term]]></entry>
+	<entry key="term_add_definition" topic="options"><![CDATA[Add Definition]]></entry>
+	<entry key="term_add_row" topic="options"><![CDATA[Add row]]></entry>
+	<entry key="term_after_return_search" topic="options"><![CDATA[After saving, you will be returned to the last search results.]]></entry>
+	<entry key="term_all_terms_in" topic="global"><![CDATA[All terms in]]></entry>
+	<entry key="term_antonyms_placeholder" topic="options"><![CDATA[Comma-separated antonyms...]]></entry>
+	<entry key="term_button_delete" topic="options"><![CDATA[Delete]]></entry>
+	<entry key="term_button_save_changes" topic="options"><![CDATA[Save Changes]]></entry>
+	<entry key="term_clear_selection" topic="global"><![CDATA[Clear selection]]></entry>
+	<entry key="term_edit_html" topic="options"><![CDATA[Edit HTML]]></entry>
+	<entry key="term_enable_links" topic="options"><![CDATA[Enable links]]></entry>
+	<entry key="term_html_preview" topic="options"><![CDATA[Rendered HTML preview]]></entry>
+	<entry key="term_html_source" topic="options"><![CDATA[HTML source]]></entry>
+	<entry key="term_move_to_dictionary" topic="global"><![CDATA[Move to dictionary…]]></entry>
+	<entry key="term_move_unavailable" topic="global"><![CDATA[No other dictionaries available]]></entry>
+	<entry key="term_page_of" topic="global"><![CDATA[%1-%2 of %3]]></entry>
+	<entry key="term_preview_html" topic="options"><![CDATA[Preview HTML]]></entry>
+	<entry key="term_publish" topic="global"><![CDATA[Publish]]></entry>
+	<entry key="term_save_add_another" topic="options"><![CDATA[Save &amp; Add Another]]></entry>
+	<entry key="term_see_also_placeholder" topic="options"><![CDATA[Comma-separated terms...]]></entry>
+	<entry key="term_select_dictionary" topic="global"><![CDATA[Select all in dictionary]]></entry>
+	<entry key="term_select_page" topic="global"><![CDATA[Select all on page]]></entry>
+	<entry key="term_selected" topic="global"><![CDATA[selected]]></entry>
+	<entry key="term_source_placeholder" topic="options"><![CDATA[Reference publication, manual, or URL...]]></entry>
+	<entry key="term_synonyms_placeholder" topic="options"><![CDATA[Comma-separated synonyms...]]></entry>
+	<entry key="term_transcription_placeholder" topic="options"><![CDATA[Pronunciation, e.g. /ˈɡlɒsəri/...]]></entry>
+	<entry key="term_unpublish" topic="global"><![CDATA[Unpublish]]></entry>
+	<entry key="term_usage_placeholder" topic="options"><![CDATA[One example per line...]]></entry>
+	<entry key="terms" topic="global"><![CDATA[Terms]]></entry>
+	<entry key="termsamount" topic="global"><![CDATA[The number of terms]]></entry>
+	<entry key="termsnewamount" topic="global"><![CDATA[New terms]]></entry>
+	<entry key="th_1" topic="tht"><![CDATA[Name]]></entry>
+	<entry key="th_3" topic="tht"><![CDATA[Hits average]]></entry>
+	<entry key="th_4" topic="tht"><![CDATA[Hits total]]></entry>
+	<entry key="th_5" topic="tht"><![CDATA[Last post]]></entry>
+	<entry key="theme_section_abbreviations" topic="global"><![CDATA[Abbreviations]]></entry>
+	<entry key="theme_section_crossrefs" topic="global"><![CDATA[Cross-references and links]]></entry>
+	<entry key="theme_section_keyboard" topic="global"><![CDATA[Virtual keyboard]]></entry>
+	<entry key="theme_section_layout" topic="global"><![CDATA[Layout and pagination]]></entry>
+	<entry key="theme_section_navigation" topic="global"><![CDATA[Navigation]]></entry>
+	<entry key="theme_section_other" topic="global"><![CDATA[Other variables]]></entry>
+	<entry key="theme_section_transcription" topic="global"><![CDATA[Transcription]]></entry>
+	<entry key="theme_section_translations" topic="global"><![CDATA[Translations and definitions]]></entry>
+	<entry key="till_time" topic="options"><![CDATA[till]]></entry>
+	<entry key="time_gmt" topic="global"><![CDATA[All times are GMT]]></entry>
+	<entry key="time_new" topic="options"><![CDATA[The number of days each dictionary is marked as new]]></entry>
+	<entry key="time_upd" topic="options"><![CDATA[The number of days each dictionary is marked as updated]]></entry>
+	<entry key="timeframe" topic="export"><![CDATA[Time frame]]></entry>
+	<entry key="tip001" topic="tol"><![CDATA[Export values which were added or updated during specified timeframe.]]></entry>
+	<entry key="tip002" topic="tol"><![CDATA[Separate terms with a new line.]]></entry>
+	<entry key="tip004" topic="tol"><![CDATA[Select directory name where HTML-templates are stored.]]></entry>
+	<entry key="tip005" topic="tol"><![CDATA[Select language for the dictionary interface. For multilingual dictionaries, select the default system language.]]></entry>
+	<entry key="tip006" topic="tol"><![CDATA[Select a topic from catalog.]]></entry>
+	<entry key="tip007" topic="tol"><![CDATA[Enter keywords. Separate each keyword with comma (,). Used for META-tag on the dictionary pages.]]></entry>
+	<entry key="tip008" topic="tol"><![CDATA[Enter description for the dictionary title page.]]></entry>
+	<entry key="tip009" topic="tol"><![CDATA[Enter announce text for the catalog.]]></entry>
+	<entry key="tip010" topic="tol"><![CDATA[Name the dictionary.]]></entry>
+	<entry key="tip011" topic="tol"><![CDATA[Check to validate XML-code.]]></entry>
+	<entry key="tip012" topic="tol"><![CDATA[Overwrite existent terms and definitions.]]></entry>
+	<entry key="tip013" topic="tol"><![CDATA[Additionally check terms with special characters like !, @, #, $ etc.]]></entry>
+	<entry key="tip014" topic="global"><![CDATA[%1 - updated last %2 days.]]></entry>
+	<entry key="tip015" topic="tol"><![CDATA[%1 - new last %2 days.]]></entry>
+	<entry key="tip016" topic="tol"><![CDATA[Create a new dictionary]]></entry>
+	<entry key="tip019" topic="tol"><![CDATA[Dictionary &#8594; Add &#8594; Fill the form, then click on &quot;Save&quot;.]]></entry>
+	<entry key="tip020" topic="tol"><![CDATA[Dictionary &#8594; Browse &#8594; Select dictionary from topic &#8594; Add a term &#8594; Fill the form, then click on &quot;Save&quot;.]]></entry>
+	<entry key="tip021" topic="tol"><![CDATA[Dictionary &#8594; Browse &#8594; Select dictionary from topic &#8594; Edit &#8594; check &quot;Published&quot; then click on &quot;Save&quot;.]]></entry>
+	<entry key="tip022" topic="tol"><![CDATA[You must confirm your current password if you wish to change it.]]></entry>
+	<entry key="tip023" topic="tol"><![CDATA[You only need to supply a new password if you want to change current.]]></entry>
+	<entry key="tip024" topic="tol"><![CDATA[You only need to confirm your password if you changed it above.]]></entry>
+	<entry key="tip025" topic="tol"><![CDATA[Enter a name to use as login. Non-latin characters are supported.]]></entry>
+	<entry key="tip026" topic="tol"><![CDATA[Keep whitespace characters; &amp;#009; will be saved.]]></entry>
+	<entry key="tip027" topic="tol"><![CDATA[Convert escape sequences into characters. \t will be converted into &amp;#009;.]]></entry>
+	<entry key="tip028" topic="tol"><![CDATA[Page title]]></entry>
+	<entry key="tip029" topic="tol"><![CDATA[Page short description. Used in the list of nested pages.]]></entry>
+	<entry key="tip030" topic="tol"><![CDATA[Page contents. Possible variables are:
+<ul class="noindent">
+<li><tt>{%block:page_descr%}</tt> - page short description;</li>
+<li><tt>{%subpages_cnt%}</tt> - the number of nested pages;</li>
+<li><tt>{%subpages_ul%}</tt> - the list of nested pages, titles only.</li>
+<li><tt>{%subpages_dl%}</tt> - the list of nested pages with short description;</li>
+</ul>]]></entry>
+	<entry key="tip031" topic="tol"><![CDATA[Page identifier, used with enabled <tt>mod_rewrite</tt>.]]></entry>
+	<entry key="tip032" topic="tol"><![CDATA[A custom PHP-code which should be executed for the page. For example:
+<ul class="noindent">
+<li><tt>print_r( $arV );</tt> - display all page settings.</li>
+<li><tt>print_r( $sys );</tt> - display all system settings.</li>
+<li><tt>$oTpl->addVal( 'v:custom_var', '123');</tt> - add text `123'
+if <tt>{%v:custom_var%}</tt> is presented in the page contents 
+or in the HTML-templates.</li>
+</ul>]]></entry>
+	<entry key="tip_custom_page_handler" topic="addon_custom-pages"><![CDATA[Built-in behavior for the page. You can also insert supported blocks directly into page contents: <tt>{%block:feedback%}</tt>, <tt>{%block:catalog%}</tt>, <tt>{%block:average_hits%}</tt>, <tt>{%block:dict_newest%}</tt>, <tt>{%block:dict_updated%}</tt>, <tt>{%block:search_last%}</tt>, <tt>{%block:user_top%}</tt>, <tt>{%block:term_updated%}</tt>.]]></entry>
+	<entry key="tip_is_multiple" topic="options"><![CDATA[If disabled, all sessions of the user are deleted on login.]]></entry>
+	<entry key="title_search" topic="tht"><![CDATA[Search terms]]></entry>
+	<entry key="today" topic="global"><![CDATA[Today]]></entry>
+	<entry key="topic" topic="global"><![CDATA[Topic]]></entry>
+	<entry key="topic_list" topic="global"><![CDATA[Topic list]]></entry>
+	<entry key="topic_removed" topic="global"><![CDATA[Topic deleted]]></entry>
+	<entry key="total" topic="global"><![CDATA[Total]]></entry>
+	<entry key="tpl_cache_bytes" topic="admin"><![CDATA[Compiled template cache, bytes]]></entry>
+	<entry key="tpl_export_format" topic="addon_visual-themes"><![CDATA[Format]]></entry>
+	<entry key="tpl_export_zip" topic="addon_visual-themes"><![CDATA[Template files (ZIP)]]></entry>
+	<entry key="tpl_export_zip_note" topic="addon_visual-themes"><![CDATA[Contains the page templates of the selected pages. Unpack the archive into the template files directory:]]></entry>
+	<entry key="tpl_file_note" topic="addon_visual-themes"><![CDATA[This template is loaded from a file. Edit the file; delete it to use the database version again.]]></entry>
+	<entry key="tpl_list" topic="tdb"><![CDATA[Template list]]></entry>
+	<entry key="tpl_path_error" topic="addon_visual-themes"><![CDATA[PHP cannot read the template files directory, so page templates are loaded from the database. Check the path_tpl_files setting, the directory permissions and open_basedir:]]></entry>
+	<entry key="tpl_source_db" topic="addon_visual-themes"><![CDATA[Database]]></entry>
+	<entry key="tpl_source_file" topic="addon_visual-themes"><![CDATA[File]]></entry>
+	<entry key="tpl_tip_db" topic="addon_visual-themes"><![CDATA[The template is read from the database and edited on this page.]]></entry>
+	<entry key="tpl_tip_file" topic="addon_visual-themes"><![CDATA[A page template can also be stored on disk as a file, for example: %1. Such templates are marked [File]. They are shown here read-only and are edited in the file. To get the files, use Export with the format Template files (ZIP).]]></entry>
+	<entry key="tpl_tip_path" topic="addon_visual-themes"><![CDATA[To keep the files outside the web root, set the directory in %1, for example: %2]]></entry>
+	<entry key="trns" topic="global"><![CDATA[Translation]]></entry>
+	<entry key="trsp" topic="global"><![CDATA[Transcription]]></entry>
+	<entry key="tvs_import_done" topic="addon_tvs"><![CDATA[Phrases in the file: %1. Changed: %2. Unchanged: %3.]]></entry>
+	<entry key="tvs_import_invalid" topic="addon_tvs"><![CDATA[This is not a valid Glossword translation file.]]></entry>
+	<entry key="tvs_import_skipped" topic="addon_tvs"><![CDATA[Skipped, because this version of Glossword does not have such phrases: %1.]]></entry>
+	<entry key="tvs_import_unknown_language" topic="addon_tvs"><![CDATA[The language of this file is not in the list of interface languages. Add the language first.]]></entry>
+	<entry key="tvs_no_complete_source" topic="addon_tvs"><![CDATA[No fully translated language]]></entry>
+	<entry key="tvs_no_match" topic="addon_tvs"><![CDATA[No phrases match the search.]]></entry>
+	<entry key="tvs_no_missing" topic="addon_tvs"><![CDATA[No untranslated phrases.]]></entry>
+	<entry key="tvs_no_second_language" topic="addon_tvs"><![CDATA[No second active language.]]></entry>
+	<entry key="tvs_not_found" topic="addon_tvs"><![CDATA[Phrase does not exist.]]></entry>
+	<entry key="tvs_nothing_to_save" topic="addon_tvs"><![CDATA[Nothing to save.]]></entry>
+	<entry key="tvs_phrase" topic="addon_tvs"><![CDATA[Phrase]]></entry>
+	<entry key="tvs_phrases" topic="addon_tvs"><![CDATA[Translation phrases]]></entry>
+	<entry key="tvs_saved" topic="addon_tvs"><![CDATA[Phrase saved.]]></entry>
+	<entry key="tvs_search" topic="addon_tvs"><![CDATA[Search phrases]]></entry>
+	<entry key="tvs_source" topic="addon_tvs"><![CDATA[Source text]]></entry>
+	<entry key="tvs_too_long" topic="addon_tvs"><![CDATA[Phrase text is too long.]]></entry>
+	<entry key="tvs_topic" topic="addon_tvs"><![CDATA[Topic]]></entry>
+	<entry key="tvs_translation" topic="addon_tvs"><![CDATA[Translation]]></entry>
+	<entry key="tvs_untranslated" topic="addon_tvs"><![CDATA[Untranslated only]]></entry>
+	<entry key="user" topic="global"><![CDATA[User]]></entry>
+	<entry key="user_affiliation" topic="global"><![CDATA[Organization, department]]></entry>
+	<entry key="user_dictionaries" topic="options"><![CDATA[Assigned dictionaries]]></entry>
+	<entry key="user_location" topic="global"><![CDATA[Country, city]]></entry>
+	<entry key="user_login_as" topic="options"><![CDATA[Sign in as this user]]></entry>
+	<entry key="user_notice" topic="options"><![CDATA[Send notice of registration]]></entry>
+	<entry key="user_notice_no_email" topic="err"><![CDATA[Enter an e-mail address to send the registration notice.]]></entry>
+	<entry key="user_profile" topic="tdb"><![CDATA[Profile information]]></entry>
+	<entry key="user_reginfo" topic="tdb"><![CDATA[Registration information]]></entry>
+	<entry key="user_remove_account" topic="global"><![CDATA[Remove account]]></entry>
+	<entry key="user_remove_confirmation_required" topic="global"><![CDATA[This action requires confirmation.]]></entry>
+	<entry key="user_remove_sessions" topic="global"><![CDATA[Remove sessions]]></entry>
+	<entry key="user_sessions_removed" topic="global"><![CDATA[User sessions have been removed.]]></entry>
+	<entry key="usg" topic="global"><![CDATA[Term usage]]></entry>
+	<entry key="validate" topic="options"><![CDATA[Validate]]></entry>
+	<entry key="virtual_keyboard" topic="global"><![CDATA[Virtual keyboard]]></entry>
+	<entry key="visual_theme" topic="options"><![CDATA[Visual theme]]></entry>
+	<entry key="visual_theme_deleted" topic="addon_visual-themes"><![CDATA[Visual theme deleted]]></entry>
+	<entry key="visual_theme_template_deleted" topic="addon_visual-themes"><![CDATA[Template deleted]]></entry>
+	<entry key="vkbd_deleted" topic="global"><![CDATA[Virtual keyboard deleted]]></entry>
+	<entry key="web_m_fb" topic="global"><![CDATA[Feedback]]></entry>
+	<entry key="web_m_top10" topic="global"><![CDATA[Top 10]]></entry>
+	<entry key="web_stat" topic="global"><![CDATA[Statistics]]></entry>
+	<entry key="week" topic="global"><![CDATA[Week]]></entry>
+	<entry key="xml_is_term_id" topic="options"><![CDATA[Term ID]]></entry>
+	<entry key="y_email" topic="global"><![CDATA[Your e-mail]]></entry>
+	<entry key="y_name" topic="global"><![CDATA[Your name]]></entry>
+	<entry key="yesterday" topic="global"><![CDATA[Yesterday]]></entry>
+</tvs>
+</glossword>

@@ -33,7 +33,9 @@ $this->str .= '</li></ul>';
 $this->str .= '</td>';
 $this->str .= '<td style="padding-left:1em;vertical-align:top">';
 
-if ($tid > 0) {
+if (empty($this->ar_profiles)) {
+    $this->str .= $this->_get_nav();
+} elseif ($tid > 0) {
     /* Display actions */
     $this->str .= $this->_get_nav();
 
@@ -70,8 +72,8 @@ if ($tid > 0) {
         $this->str .= '<td style="text-align:' . $this->sys['css_align_left'] . '">'
             . $o_form->field('input', 'arPost[az_value_lc][]', '')
             . '</td>';
-        $this->str .= '<td class="xt" style="text-align:' . $this->sys['css_align_left'] . '">';
-        $this->str .= '<input name="post" class="submitok" type="submit" value="' . $this->oL->m('3_save') . '" />';
+        $this->str .= '<td style="text-align:' . $this->sys['css_align_left'] . ';vertical-align:middle">';
+        $this->str .= '<button name="post" class="btn submitok btnsubmit" type="submit" value="' . gw_html_escape($this->oL->m('3_save')) . '">' . gw_html_escape($this->oL->m('3_save')) . '</button>';
         $this->str .= '</td>';
         $this->str .= '</tr></tfoot>';
     } else {

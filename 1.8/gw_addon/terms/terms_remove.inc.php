@@ -187,4 +187,5 @@ $this->str .= gw_tmp_clear($dict_id);
 
 /* Redirect to the next page */
 $str_url = gw_after_redirect_url($ar_post['after']);
-$this->str .= postQuery($ar_query, $str_url, $this->sys['isDebugQ'], 0);
+$str_url .= '&note_afterpost=' . urlencode($this->oL->m('2_success'));
+$this->str .= postQuery($ar_query, $str_url, $this->sys['isDebugQ'], $this->sys['isPause']);

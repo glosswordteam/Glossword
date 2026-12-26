@@ -44,6 +44,16 @@ class gw_addon_topic_admin extends gw_addon
             '</div>';
     }
 
+    /**
+     * Active interface languages named in the interface locale, keyed by locale code.
+     *
+     * @return array<string,string>
+     */
+    public function get_active_languages()
+    {
+        return gw_admin_active_languages();
+    }
+
     /** Render the add and edit topic forms with consistent field widths. */
     public function get_form_topic($vars, $runtime = 0, $ar_broken = [], $ar_req = [])
     {
@@ -68,8 +78,10 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->setTag('textarea', 'class', 'input75');
         $oForm->setTag('select', 'class', 'input75');
         $oForm->setTag('select', 'style', '');
-        if ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT) {
+        $is_edit_form = ($this->gw_this['vars'][GW_ACTION] == GW_A_EDIT);
+        if ($is_edit_form) {
             $oForm->isButtonDel = 1;
+            $oForm->Set('isButtonQuickSave', 1);
             $oForm->Set('submitdelname', 'remove');
             $oForm->Set('submitdel', $this->oL->m('3_remove'));
         }
@@ -84,30 +96,32 @@ class gw_addon_topic_admin extends gw_addon
                 $ar_broken_msg[$k] = '<span class="red"><b>' . $this->oL->m('reason_9') . '</b></span><br />';
             }
         }
-        /* */
-        $fieldname = 'topic';
-        $int_topics = sizeof($vars['topic']);
-
-        $str_form .= gw_get_form_title_nav($this->oL->m('1061'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        /* Topic descriptions are shown only for active languages, named in the interface locale. */
+        $ar_active_languages = $this->get_active_languages();
+        if ($ar_active_languages !== []) {
+            $ar_topic_rows = [];
+            foreach ((is_array($vars['topic']) ? $vars['topic'] : []) as $elK => $arV) {
+                $id_lang = (string) ($arV['id_lang'] ?? '');
+                if ($id_lang !== '' && !isset($ar_active_languages[$id_lang])) {
+                    continue;
+                }
+                $ar_topic_rows[$elK] = $arV;
+            }
+            $vars['topic'] = $ar_topic_rows;
+        }
+        /* Newly created installations may not have the language registry yet. */
+        $ar_language_labels = $ar_active_languages !== []
+            ? $ar_active_languages
+            : $this->gw_this['vars']['ar_languages'];
+        $str_form .= gw_get_form_title_nav($this->oL->m('1061'), $oForm->get_header_quick_save());
 
         foreach ($vars['topic'] as $elK => $arV) {
             $arV['topic_title'] = str_replace(['{', '}'], ['{%', '%}'], $arV['topic_title']);
             $arV['topic_descr'] = str_replace(['{', '}'], ['{%', '%}'], $arV['topic_descr']);
-            $tmp['strBtnRemove'] = '';
-            $tmp['strBtnAdd'] = '<input tabindex="7" type="submit" style="width:24px;height:24px" class="submitcancel" name="' .
-                'arControl[' . $fieldname . '][' . GW_A_ADD . '][' . $elK . '][0]" title="' .
-                $this->oL->m('3_add') . '" value="+"/>';
-            if ($int_topics > 1) {
-                $tmp['strBtnRemove'] = '<input tabindex="8" type="submit" style="width:24px;height:24px" class="submitdel" name="' .
-                    'arControl[' . $fieldname . '][' . GW_A_REMOVE . '][' . $elK . '][0]" title="' .
-                    $this->oL->m('3_remove_topic') . '" value="&#215;"/>';
-            }
-            $tmp['strHtmlTB'] = $tmp['strBtnRemove'] . $tmp['strBtnAdd'];
+            $ar_language_label = $ar_language_labels[$arV['id_lang']] ?? (string) $arV['id_lang'];
 
             $str_form .= '<fieldset class="admform" style="direction:' . $this->sys['css_dir_numbers'] . '">';
-            $str_form .= '<legend>&#160;';
-            $str_form .= $tmp['strHtmlTB'];
-            $str_form .= '</legend>';
+            $str_form .= '<legend class="xt gray"><span dir="auto">' . gw_htmlspecialchars_ltgt($ar_language_label) . '</span></legend>';
             $str_form .= '<div style="direction:' . $this->sys['css_dir_text'] . '">';
 
             $str_form .= '<table class="gw2TableFieldset" width="100%">';
@@ -122,10 +136,6 @@ class gw_addon_topic_admin extends gw_addon
             $str_form .= '<tr>' .
                 '<td class="' . $v_class_1 . '">' . $this->oL->m('announce') . ':</td>' .
                 '<td class="' . $v_class_2 . '">' . $oForm->field('textarea', 'arPre[topic][' . $elK . '][topic_descr]', gw_htmlspecialchars_ltgt($arV['topic_descr']), $this->oFunc->getFormHeight($arV['topic_descr'])) . '</td>' .
-                '</tr>';
-            $str_form .= '<tr>' .
-                '<td class="' . $v_class_1 . '">' . $this->oL->m('lang') . ':</td>' .
-                '<td class="' . $v_class_2 . '">' . $oForm->field('select', 'arPre[topic][' . $elK . '][id_lang]', $arV['id_lang'], 0, $this->gw_this['vars']['ar_languages']) . '</td>' .
                 '</tr>';
             $str_form .= '</tbody></table>';
             $str_form .= '</div>';
@@ -185,7 +195,7 @@ class gw_addon_topic_admin extends gw_addon
         $oForm->Set('formwidth', '100%');
         $oForm->Set('charset', 'UTF-8');
         /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('3_export'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $str_form .= gw_get_form_title_nav($this->oL->m('3_export'), '');
         $str_form .= '<table class="gw2TableFieldset" width="100%">';
         $str_form .= '<tr><td style="width:25%"></td><td></td></tr><tbody>';
 
@@ -335,7 +345,7 @@ class gw_addon_topic_admin extends gw_addon
             $oForm->Set('enctype', 'multipart/form-data');
         }
         /* */
-        $str_form .= gw_get_form_title_nav($this->oL->m('3_import'), '<span style="float:right">' . $oForm->get_button('submit') . '</span>');
+        $str_form .= gw_get_form_title_nav($this->oL->m('3_import'), '');
         $str_form .= '<table class="gw2TableFieldset gray" width="100%">';
         $str_form .= '<tbody>';
         $str_form .= '<tr><td style="width:1%"></td><td></td></tr><tbody>';
@@ -500,7 +510,7 @@ class gw_addon_topic_admin extends gw_addon
                 }
                 $this->str .= '</ul>';
             } else {
-                $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ']);
+                $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ'], $this->sys['isPause']);
             }
         }
         $strR .= $this->str;
@@ -571,7 +581,7 @@ class gw_addon_topic_admin extends gw_addon
             } else {
                 $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics` WHERE id_topic = "' . $this->gw_this['vars']['tid'] . '"';
                 $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics_phrase` WHERE id_topic = "' . $this->gw_this['vars']['tid'] . '"';
-                $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ'], 0);
+                $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->addon_name, $this->sys['isDebugQ'], $this->sys['isPause']);
             }
         }
         global $strR;

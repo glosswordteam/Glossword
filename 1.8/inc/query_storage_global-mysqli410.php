@@ -23,7 +23,7 @@ if (!defined('IN_GW')) {
 $tmp['ar_queries'] = [
     'get-vkbd-default'            => 'SELECT *
                                     FROM `' . $sys['tbl_prefix'] . 'virtual_keyboard`
-                                    WHERE `is_index_page` = "1"
+                                    WHERE `is_index_page` = "1" AND `is_active` = "1"
                                     LIMIT 1
 					',
     'get-vkbd-profile'            => 'SELECT *
@@ -150,17 +150,19 @@ $tmp['ar_queries'] = [
 						ORDER BY g.id_group, g.int_sort
 					',
     'get-abbr-code'               => 'SELECT a.id_group, a.id_abbr, a.flag_code, b.abbr_short, b.abbr_long
-						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a, `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b
-						WHERE a.id_abbr = b.id_abbr
-						AND a.is_active = "1"
-						AND b.id_lang = "%s"
+						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a
+						JOIN `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b ON a.id_abbr = b.id_abbr
+						JOIN `' . $sys['tbl_prefix'] . 'languages` AS l ON l.id_lang = b.id_lang
+						WHERE a.is_active = "1"
+						AND l.locale_code = "%s"
 						%s
 					',
     'get-abbr-list'               => 'SELECT a.id_abbr, b.abbr_short, b.abbr_long
-						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a, `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b
-						WHERE a.id_abbr = b.id_abbr
-						AND a.is_active = "1"
-						AND b.id_lang = "%s"
+						FROM `' . $sys['tbl_prefix'] . 'abbr` AS a
+						JOIN `' . $sys['tbl_prefix'] . 'abbr_phrase` AS b ON a.id_abbr = b.id_abbr
+						JOIN `' . $sys['tbl_prefix'] . 'languages` AS l ON l.id_lang = b.id_lang
+						WHERE a.is_active = "1"
+						AND l.locale_code = "%s"
 						%s
 						ORDER BY a.id_group DESC, b.id_lang ASC, b.abbr_short
 					',
@@ -258,7 +260,7 @@ $tmp['ar_queries'] = [
 						ORDER BY u.user_fname ASC, u.user_sname ASC, u.user_email ASC
 						%s
 					',
-    'get-users-settings'          => 'SELECT u.id_user, u.user_settings
+    'get-users-settings'          => 'SELECT u.id_user, CAST(u.user_settings AS BINARY) AS user_settings
 						FROM `' . $sys['tbl_prefix'] . 'users` AS u
 					',
     'get-users-by-dict_id'        => 'SELECT u.id_user, CONCAT(u.user_fname, " ", u.user_sname) AS user_name
@@ -287,6 +289,44 @@ $tmp['ar_queries'] = [
 						WHERE d.is_active = "1"
 						AND date_created <= %s
 						ORDER BY d.lang, d.title
+					',
+    /* Languages that may be used for content: active */
+    'get-active-languages'        => 'SELECT l.id_lang, l.locale_code, l.lang_name, l.lang_native
+						FROM `' . gw_get_tbl_name('languages') . '` AS l
+						WHERE l.is_active = 1
+						ORDER BY l.lang_name, l.locale_code
+					',
+    /* All phrases of a language; a missing text comes from the default language, then from English. */
+    'get-phrases'                 => 'SELECT p.phrase_key,
+						COALESCE(NULLIF(t1.tv_value, ""), NULLIF(t2.tv_value, ""), t3.tv_value) AS tv_value
+						FROM `' . gw_get_tbl_name('pid') . '` AS p
+						LEFT JOIN `' . gw_get_tbl_name('tvs') . '` AS t1 ON t1.id_pid = p.id_pid
+							AND t1.id_lang = (SELECT id_lang FROM `' . gw_get_tbl_name('languages') . '` WHERE locale_code = "%s")
+						LEFT JOIN `' . gw_get_tbl_name('tvs') . '` AS t2 ON t2.id_pid = p.id_pid
+							AND t2.id_lang = (SELECT id_lang FROM `' . gw_get_tbl_name('languages') . '` WHERE locale_code = "%s")
+						LEFT JOIN `' . gw_get_tbl_name('tvs') . '` AS t3 ON t3.id_pid = p.id_pid
+							AND t3.id_lang = (SELECT id_lang FROM `' . gw_get_tbl_name('languages') . '` WHERE locale_code = "%s")
+						WHERE COALESCE(NULLIF(t1.tv_value, ""), NULLIF(t2.tv_value, ""), t3.tv_value) <> ""
+					',
+    'get-translated-languages'    => 'SELECT l.locale_code, l.lang_name, l.lang_native, l.direction
+						FROM `' . gw_get_tbl_name('languages') . '` AS l
+						WHERE EXISTS (SELECT 1 FROM `' . gw_get_tbl_name('tvs') . '` AS tv
+							WHERE tv.id_lang = l.id_lang AND tv.tv_value <> "")
+					',
+    /* Installed languages, including inactive and incomplete ones. */
+    'get-languages'               => 'SELECT l.id_lang, l.locale_code, l.lang_name, l.lang_native
+						FROM `' . gw_get_tbl_name('languages') . '` AS l
+						ORDER BY l.lang_name, l.locale_code
+					',
+    /* Languages that may be used for content: active and fully translated */
+    'get-complete-languages'      => 'SELECT l.locale_code, l.lang_name, l.lang_native
+						FROM `' . gw_get_tbl_name('languages') . '` AS l
+						WHERE l.is_active = 1
+						AND (SELECT COUNT(*) FROM `' . gw_get_tbl_name('pid') . '`) > 0
+						AND (SELECT COUNT(*) FROM `' . gw_get_tbl_name('tvs') . '` AS tv
+							WHERE tv.id_lang = l.id_lang AND TRIM(tv.tv_value) <> "")
+							= (SELECT COUNT(*) FROM `' . gw_get_tbl_name('pid') . '`)
+						ORDER BY l.lang_name, l.locale_code
 					',
     /* XML sitemap: published terms of a dictionary */
     'get-sitemap-terms-info'      => 'SELECT COUNT(*) AS int_terms, MAX(date_modified) AS date_modified, MAX(date_created) AS date_created
@@ -448,7 +488,8 @@ $tmp['ar_queries'] = [
     'preview-abbr-select'         => 'SELECT JSON_OBJECTAGG(a.id_abbr, JSON_ARRAY(HEX(b.abbr_short), a.flag_code))
                          FROM `' . gw_get_tbl_name('abbr') . '` AS a
                          JOIN `' . gw_get_tbl_name('abbr_phrase') . '` AS b ON b.id_abbr = a.id_abbr
-                         WHERE a.is_active = "1" AND b.id_lang = "%s"
+                         JOIN `' . gw_get_tbl_name('languages') . '` AS l ON l.id_lang = b.id_lang
+                         WHERE a.is_active = "1" AND l.locale_code = "%s"
                     ',
     'cnt-term-with-preview-abbr' => 'SELECT term_count.n, (%s) AS preview_abbr
                         FROM (%s) AS term_count

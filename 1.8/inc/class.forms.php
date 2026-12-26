@@ -42,6 +42,8 @@ class gwForms {
     public $isButtonHelp        = 0;
     public $isButtonCancel      = 1;
     public $isButtonSubmit      = 1;
+    public $isButtonQuickSave   = 0;
+    public $submitquicksave     = '';
     public $onclickCancel       = 'history.back(-1);document.getElementById(\'vbcontrol\').style.visibility=\'hidden\'';
     public $onclickSubmit       = 'document.getElementById(\'vbcontrol\').style.visibility=\'hidden\'';
     public $str                 = '';
@@ -56,6 +58,7 @@ class gwForms {
     public $cnt_submit          = 0;
     public $cnt_cancel          = 0;
     public $cnt_delete          = 0;
+    public $cnt_quicksave       = 0;
 
     /**
      *
@@ -215,11 +218,19 @@ class gwForms {
                 }
                 $this->setTag('input', 'type', 'password');
                 $this->setTag('input', 'value', $value);
-                $this->setTag('input', 'class', 'input');
+                if (!isset($this->tags['input']['class']))
+                {
+                    $this->setTag('input', 'class', 'input');
+                }
                 $this->setTag('input', 'size', 20);
+                $input_class = isset($this->tags['input']['class']) ? $this->tags['input']['class'] : null;
                 $extras = $this->htmlParamValue($this->tags['input']);
                 $str = sprintf('<input%s />', $extras);
                 $this->unsetTag('input');
+                if ($input_class !== null)
+                {
+                    $this->setTag('input', 'class', $input_class);
+                }
                 break;
             case "input90":
                 $str .= sprintf(
@@ -387,14 +398,60 @@ class gwForms {
         $str .= '</form></div>';
         return $str;
     }
-    /* Get HTML-code for buttons */
-    public function get_button($b)
+    /**
+     * Build the header action with the Quick save button for edit forms.
+     *
+     * Edit forms set isButtonQuickSave to 1; the button is shown in the form
+     * header only and never in the bottom button row.
+     *
+     * @return string
+     */
+    public function get_header_quick_save()
+    {
+        if (!$this->isButtonQuickSave)
+        {
+            return '';
+        }
+        $button = $this->get_button('quicksave', 'submitok');
+        return $button === '' ? '' : '<span style="float:right">' . $button . '</span>';
+    }
+    /**
+     * Build the HTML of a form button.
+     *
+     * @param string $b Button kind: submit, quicksave, cancel, delete.
+     * @param string $class Optional extra CSS class added to the button.
+     * @return string
+     */
+    public function get_button($b, $class = '')
     {
         switch ($b)
         {
             case 'submit':
                 $this->cnt_submit++;
                 return '<input id="submit'.$this->cnt_submit.'" accesskey="S" tabindex="1" onclick="'.$this->onclickSubmit.'" type="submit" name="post" title="'.$this->submitok.' (CTRL+Enter)" value="'.$this->submitok.'" class="submitok" />';
+                break;
+            case 'quicksave':
+                $this->cnt_quicksave++;
+                $oL = $GLOBALS['oL'] ?? null;
+                $label = (string) $this->submitquicksave;
+                $error_label = '';
+                if (is_object($oL)) {
+                    if ($label === '') {
+                        $label = (string) $oL->m('quick_save');
+                    }
+                    $error_label = (string) $oL->m('quick_save_error');
+                }
+                if ($label === '') {
+                    return '';
+                }
+                $button_class = 'btn' . ($class !== '' ? ' ' . $class : '') . ' btnsubmit';
+                return '<button id="quicksave'.$this->cnt_quicksave.'" type="submit" name="post"'
+                    . ' value="'.gw_html_escape($label).'"'
+                    . ' data-quick-save="1" data-error="'.gw_html_escape($error_label).'"'
+                    . ' title="'.gw_html_escape($label).'" class="'.gw_html_escape($button_class).'">'
+                    . '<span class="gw-spinner" aria-hidden="true"></span>'
+                    . gw_html_escape($label)
+                    . '</button>';
                 break;
             case 'cancel':
                 $this->cnt_cancel++;

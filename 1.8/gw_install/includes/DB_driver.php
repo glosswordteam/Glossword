@@ -48,8 +48,8 @@ class CI_DB_driver
     public $database;
     public $dbdriver      = 'mysqli';
     public $dbprefix      = '';
-    public $char_set      = 'utf8';
-    public $dbcollat      = 'utf8_general_ci';
+    public $char_set      = 'utf8mb4';
+    public $dbcollat      = 'utf8mb4_unicode_ci';
     public $autoinit      = true; // Whether to automatically initialize the DB
     public $swap_pre      = '';
     public $port          = 3306;

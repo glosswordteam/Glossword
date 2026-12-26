@@ -35,7 +35,7 @@ if ($this->gw_this['vars']['post'] == '') {
     $arPost =& $this->gw_this['vars']['arPost'];
 
     /* Fix on/off options */
-    $arIsV = ['is_active'];
+    $arIsV = ['is_active', 'is_index_page'];
 
     foreach ($arIsV as $v) {
         $arPost[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
@@ -48,18 +48,25 @@ if ($this->gw_this['vars']['post'] == '') {
     if (empty($ar_broken)) {
         $q1 =& $arPost;
         $ar_query = [];
+        if ($arPost['is_index_page']) {
+            $ar_query[] = gw_sql_update(
+                ['is_index_page' => '0'],
+                $this->sys['tbl_prefix'] . 'virtual_keyboard',
+                'is_index_page = \'1\''
+            );
+        }
         $ar_query[] = gw_sql_insert($q1, $this->sys['tbl_prefix'] . 'virtual_keyboard');
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+            'note_afterpost' => $this->oL->m('2_success'),
+        ]);
         $this->str .= postQuery(
             $ar_query,
-            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-                'note_afterpost' => $this->oL->m('vkbd_created'),
-            ]),
+            $redirect_url,
             $this->sys['isDebugQ'],
-            0
+            $this->sys['isPause']
         );
     } else {
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form_vkbd($arPost, 1, $ar_broken, $ar_req_fields);
     }
 }
-

@@ -399,7 +399,7 @@ class gw_mini_site
      * @param string $host
      * @param string $user
      * @param string $password
-     * @param string $database
+     * @param string|null $database Null connects without selecting a database.
      *
      * @return mysqli|false
      */
@@ -665,7 +665,7 @@ class gw_mini_site
      *
      * @param string $filename
      *
-     * @return bool
+     * @return bool Whether all custom pages and translations were imported.
      */
     public function import_custom_pages_file($filename)
     {
@@ -675,8 +675,9 @@ class gw_mini_site
             return false;
         }
 
-        $this->oDb->truncate('pages');
-        $this->oDb->truncate('pages_phrase');
+        if (!$this->oDb->truncate('pages') || !$this->oDb->truncate('pages_phrase')) {
+            return false;
+        }
 
         foreach ($ar_data['custom_page'] as $custom_page_data) {
             $id_page = $custom_page_data['attributes']['id'];
@@ -726,7 +727,9 @@ class gw_mini_site
                                     $page_phrase_row['page_content'] = '';
                                 }
 
-                                $this->oDb->insert('pages_phrase', $page_phrase_row);
+                                if (!$this->oDb->insert('pages_phrase', $page_phrase_row)) {
+                                    return false;
+                                }
                             }
                         }
                         break;
@@ -750,14 +753,32 @@ class gw_mini_site
             $page_row['date_created'] = $this->g('time_gmt');
             $page_row['date_modified'] = $page_row['date_created'];
 
-            $this->oDb->insert('pages', $page_row);
+            if (!$this->oDb->insert('pages', $page_row)) {
+                return false;
+            }
         }
 
         return true;
     }
 
     /**
-     * Import visual theme from XML file.
+     * Return bundled visual-theme XML files in a stable order.
+     *
+     * The installer and updater import every file from this list and overwrite
+     * existing theme settings and template assets.
+     *
+     * @return string[]
+     */
+    public function get_visual_theme_files()
+    {
+        $files = glob(__DIR__ . '/../xml/visual-themes_*.xml') ?: [];
+        sort($files);
+
+        return $files;
+    }
+
+    /**
+     * Import or overwrite a visual theme from an XML file.
      *
      * @param string $filename
      *
@@ -837,109 +858,6 @@ class gw_mini_site
         return empty($q2) || $this->oDb->insert('theme_settings', $q2);
     }
 
-    /**
-     * Verify or refresh the bundled `gw_admin` header, footer, login, search templates, and assets (including the logo).
-     *
-     * @param bool $write Apply changes rather than checking for drift.
-     * @return bool True when the selected templates and assets match.
-     */
-    public function refresh_gw_admin_search_theme(bool $write = false): bool
-    {
-        $xml_path = __DIR__ . '/../xml/visual-themes_gw_admin_2012-09[Sep]-30.xml';
-        $target_keys = [
-            'binary' => ['admin.css', 'bg_logo.jpg', 'scripts.js', 'style.css'],
-            'settings' => ['tpl_footer_adm', 'tpl_header_adm', 'tpl_index_adm', 'tpl_login', 'tpl_search_results_adm'],
-        ];
-
-        if (!is_file($xml_path)) {
-            return false;
-        }
-        $ar_data = $this->_get_xml_import_data($xml_path, false);
-        if ($ar_data === false
-            || !isset($ar_data['style'][0]['value']['group'])
-            || !is_array($ar_data['style'][0]['value']['group'])
-        ) {
-            return false;
-        }
-        $found = ['binary' => [], 'settings' => []];
-        foreach ($ar_data['style'][0]['value']['group'] as $ar_group) {
-            $group = $ar_group['attributes']['id'] ?? '';
-            if (!isset($target_keys[$group])) {
-                continue;
-            }
-            foreach ($ar_group['value'] as $ar_block) {
-                foreach ($ar_block as $ar_setting) {
-                    $key = (string) ($ar_setting['attributes']['key'] ?? '');
-                    if (!in_array($key, $target_keys[$group], true)) {
-                        continue;
-                    }
-                    $value = (string) ($ar_setting['value'] ?? '');
-                    if ($value === '') {
-                        return false;
-                    }
-                    $value = $group === 'binary' ? hex2bin($value)
-                        : str_replace(['&lt;![CDATA[', ']]&gt;'], ['<![CDATA[', ']]>'], $value);
-                    if ($value === false) {
-                        return false;
-                    }
-                    $found[$group][$key] = $value;
-                }
-            }
-        }
-        foreach ($target_keys as $group => $keys) {
-            if (count($found[$group]) !== count($keys)) {
-                return false;
-            }
-        }
-        foreach ($found['settings'] as $key => $value) {
-            $where = [
-                'id_theme' => 'gw\_admin',
-                'settings_key' => str_replace('_', '\_', $key),
-            ];
-            $result = $this->oDb->get_where('theme_settings', $where);
-            if (!$result) {
-                return false;
-            }
-            $rows = $result->result_array();
-            $matches = $rows !== [];
-            foreach ($rows as $row) {
-                $matches = $matches && $row['settings_value'] === $value;
-            }
-            if ($matches) {
-                continue;
-            }
-            if (!$write) {
-                return false;
-            }
-            $setting = [
-                'settings_value' => $value,
-                'date_modified' => $this->g('time_gmt'),
-                'date_compiled' => 0,
-                'code' => '',
-                'code_i' => '',
-            ];
-            if (!($rows === [] ? $this->oDb->insert('theme_settings', $where + $setting)
-                : $this->oDb->update('theme_settings', $setting, $where))) {
-                return false;
-            }
-        }
-        $base_dir = $this->g('path_temp_app') . '/t/gw_admin';
-        if (!is_dir($base_dir) && (!$write || (!@mkdir($base_dir, 0777, true) && !is_dir($base_dir)))) {
-            return false;
-        }
-        foreach ($found['binary'] as $key => $value) {
-            $filename = $base_dir . '/' . $key;
-            $existing = @file_get_contents($filename);
-            if ($existing === $value) {
-                continue;
-            }
-            if (!$write || !$this->oFunc->file_put_contents($filename, $value, 'w')
-                || @file_get_contents($filename) !== $value) {
-                return false;
-            }
-        }
-        return true;
-    }
 
     /**
      * Import custom alphabetic order profile from XML file.
@@ -1019,7 +937,7 @@ class gw_mini_site
 
             default:
                 /* Check for locked installation. An unfinished update stays reachable. */
-                if (is_file($this->g('file_lock')) && $this->current_function !== 'update_1.8.12-current') {
+                if (is_file($this->g('file_lock')) && $this->current_function !== 'update_1.8.9-current') {
                     $lock_dir = realpath(dirname($this->g('file_lock')));
                     $real_filename = $lock_dir
                         ? $lock_dir . '/' . basename($this->g('file_lock'))
@@ -1030,7 +948,7 @@ class gw_mini_site
                         [
                             $this->g('file_index'),
                             'arg[target]' => 'update',
-                            'arg[action]' => '1.8.12-current',
+                            'arg[action]' => '1.8.9-current',
                             'arg[il]' => $this->gv['il'],
                         ],
                         [],

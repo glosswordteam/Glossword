@@ -63,7 +63,6 @@ if ($this->gw_this['vars']['post'] == '') {
         $str_mail_body .= '</xml>';
         $str_mail_body = gw_htmlspecialchars_ltgt($str_mail_body);
 
-        $this->oL->applyCustomPhrases('mail', $this->gw_this['vars'][GW_LANG_I] . '-' . $this->gw_this['vars']['lang_enc']);
 
         /* Start new messenger */
         $oMail = new tkit_mail('mail_feedback');
@@ -82,7 +81,7 @@ if ($this->gw_this['vars']['post'] == '') {
         )) {
             $this->str = '<br />' . $this->oL->m('fb_complete');
         } else {
-            $this->str .= sprintf('<br /><span class="red xu">' . $this->oL->m('reason_17') . '</span>', $v_mailto);
+            $this->str .= '<br /><span class="red xu">' . $this->oL->m('reason_17', $v_mailto) . '</span>';
             $this->str .= '<br /><br /><div class="xt">';
             $this->str .= $str_mail_body;
             $this->str .= '</div>';

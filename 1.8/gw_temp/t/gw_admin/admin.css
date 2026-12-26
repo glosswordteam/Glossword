@@ -30,6 +30,10 @@ td.logocell a, td.logocell a:visited { background: none; }
 }
 .admheader .actions-third a, .admheader .actions-third a:visited {
 	background: #d9d9d9 url("bg_button_cancel.png");
+	border-bottom: #b6b6b6 1px solid;
+	border-left: #eee 1px solid;
+	border-right: #b6b6b6 1px solid;
+	border-top: #eee 1px solid;
 }
 .admheader .actions-third a:hover {
 	color: #333;
@@ -211,15 +215,43 @@ div.actions-secondary {
 	white-space: nowrap;
 }
 
-.actions-third .submitcancel {
-	
+/* Action button state variants. All .actions-third button states are defined here. */
+.actions-third .submitdel,
+.actions-third .submitdel:visited {
+	background: #ffcac8 url("bg_button_del.png");
+	border-bottom: #dba6a4 1px solid;
+	border-left: #ffe8e7 1px solid;
+	border-right: #dba6a4 1px solid;
+	border-top: #ffe8e7 1px solid;
+	color: #000;
+}
+.actions-third .submitok,
+.actions-third .submitok:visited {
+	background: #ffd976 url("bg_button_ok.png");
+	border-bottom: #ffa452 1px solid;
+	border-left: #fff2a6 1px solid;
+	border-right: #ffa452 1px solid;
+	border-top: #fff2a6 1px solid;
+	color: #000;
+}
+.actions-third .submitcancel,
+.actions-third .submitcancel:visited {
+	background: #d9d9d9 url("bg_button_cancel.png");
+	border-bottom: #b6b6b6 1px solid;
+	border-left: #eee 1px solid;
+	border-right: #b6b6b6 1px solid;
+	border-top: #eee 1px solid;
+	color: #000;
 }
 
-.actions-third a:hover, .actions-third button:hover {
+.actions-third a:hover, .actions-third button:hover,
+.actions-third .submitdel:visited:hover,
+.actions-third .submitok:visited:hover,
+.actions-third .submitcancel:visited:hover {
 	text-decoration: none;
 	border: 1px solid #a5def6;
-	color: #077cae; 
-	background: #d1eefb url("bg_button_hover.png"); 
+	color: #077cae;
+	background: #d1eefb url("bg_button_hover.png");
 }
 
 .dictdetails{
@@ -475,12 +507,29 @@ div.actions-secondary {
 	height: 8px;
 	margin: 0 0 4px;
 	overflow: hidden;
-	border-radius: 4px;
+	border-radius: 0;
 	background: #eee;
 }
-.term-status-bar span {
+.term-status-bar .term-status-segment {
 	display: block;
+	box-sizing: border-box;
 	height: 8px;
+	border-left: 1px solid rgba(255, 255, 255, 0.8);
+}
+.term-status-bar .term-status-segment:first-child {
+	border-left: 0;
+}
+.term-status-draft {
+	background: linear-gradient(to bottom, #6c757d, #8a9299);
+}
+.term-status-in_review {
+	background: linear-gradient(to bottom, #ffc107, #ffd75a);
+}
+.term-status-approved {
+	background: linear-gradient(to bottom, #17a2b8, #43b7c8);
+}
+.term-status-published {
+	background: linear-gradient(to bottom, #28a745, #56b96b);
 }
 .term-status-counts {
 	display: flex;

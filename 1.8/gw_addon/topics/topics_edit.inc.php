@@ -64,7 +64,7 @@ if ($this->gw_this['vars']['mode'] == 'up' || $this->gw_this['vars']['mode'] == 
 					 WHERE id_topic = ' . $arV['id_topic'];
         $i += 10;
     }
-    $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'reset') {
     $i = 10;
@@ -77,21 +77,21 @@ if ($this->gw_this['vars']['mode'] == 'up' || $this->gw_this['vars']['mode'] == 
         );
         $i += 10;
     }
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'off') {
     $arKeys = gw_ctlg_get_tree($arParsed['ar'], $this->gw_this['vars']['tid']);
     $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'topics`
 						SET `is_active` = "0"
 						WHERE `id_topic` IN (' . implode(',', $arKeys) . ')';
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'on') {
     $arKeys = gw_ctlg_get_tree($arParsed['ar'], $this->gw_this['vars']['tid']);
     $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'topics`
 						SET `is_active` = "1"
 						WHERE `id_topic` IN (' . implode(',', $arKeys) . ')';
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET], $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 }
 
@@ -117,6 +117,22 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Change heading */
         $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) .
             ': ' . $this->oL->m('3_remove');
+
+        /* A topic with dictionaries in its subtree cannot be removed */
+        $ar_tree_keys = gw_ctlg_get_tree($arParsed['ar'], $this->gw_this['vars']['tid']);
+        $sql_ids = implode(', ', array_map('intval', $ar_tree_keys));
+        $ar_sql = $this->oDb->sqlExec(
+            'SELECT COUNT(*) AS n FROM `' . gw_get_tbl_name('dict') . '` WHERE `id_topic` IN (' . $sql_ids . ')'
+        );
+        if (!empty($ar_sql) && (int)$ar_sql[0]['n'] > 0) {
+            $this->str .= '<p class="xr"><span class="red">'
+                . $this->oL->m('reason_11')
+                . '</span> <br />'
+                . $this->oL->m('reason_3')
+                . '</p>';
+
+            return;
+        }
 
         $msg_error = '';
 
@@ -159,6 +175,10 @@ if ($this->gw_this['vars']['post'] == '') {
         $is_first = 0;
         $arParsed = gw_ParsePre($arParsed, $arPre);
     }
+    $arParsed['topic'] = gw_admin_add_language_rows(
+        (array) $arParsed['topic'],
+        ['id_topic_phrase' => '', 'topic_title' => '', 'topic_descr' => '']
+    );
     /* Not submitted */
     $this->str .= $this->get_form_topic($arParsed, $is_first, 0, $ar_req_fields);
 } else {
@@ -186,9 +206,32 @@ if ($this->gw_this['vars']['post'] == '') {
     }
 
     /* */
-    $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics_phrase` WHERE `id_topic` = "' . $this->gw_this['vars']['tid'] . '"';
+    /* Delete only the descriptions managed by the form: posted rows and active languages.
+       Descriptions of inactive languages stay in the database. */
+    $ar_delete_langs = [];
+    foreach ((is_array($arPre['topic']) ? $arPre['topic'] : []) as $ar_v) {
+        $lang_code = (string) ($ar_v['id_lang'] ?? '');
+        if ($lang_code !== '') {
+            $ar_delete_langs[$lang_code] = true;
+        }
+    }
+    foreach (array_keys($this->get_active_languages()) as $lang_code) {
+        $ar_delete_langs[(string) $lang_code] = true;
+    }
+    if ($ar_delete_langs !== []) {
+        $str_delete_langs = implode(', ', array_map(
+            static fn ($code) => '"' . gw_sql_escape($code) . '"',
+            array_keys($ar_delete_langs)
+        ));
+        $arQ[] = 'DELETE FROM `' . $this->sys['tbl_prefix'] . 'topics_phrase` WHERE `id_topic` = "'
+            . $this->gw_this['vars']['tid'] . '" AND `id_lang` IN (' . $str_delete_langs . ')';
+    }
     $id_topic_phrase = $this->oDb->NextId($this->sys['tbl_prefix'] . 'topics_phrase', 'id_topic_phrase');
-    foreach ($arPre['topic'] as $elK => $arV) {
+    foreach ((is_array($arPre['topic']) ? $arPre['topic'] : []) as $elK => $arV) {
+        /* Without a description the topic uses the default language */
+        if ($arV['id_topic_phrase'] == '' && trim($arV['topic_title'] . $arV['topic_descr']) === '') {
+            continue;
+        }
         $arV['topic_title'] = str_replace(['{%', '%}'], ['{', '}'], $arV['topic_title']);
         $arV['topic_descr'] = str_replace(['{%', '%}'], ['{', '}'], $arV['topic_descr']);
         $q2['topic_title'] = $arV['topic_title'];
@@ -199,5 +242,5 @@ if ($this->gw_this['vars']['post'] == '') {
         $arQ[] = gw_sql_insert($q2, $this->sys['tbl_prefix'] . 'topics_phrase', 'id_topic_phrase = "' . $arV['id_topic_phrase'] . '"');
     }
     $arQ[] = gw_sql_update($q1, $this->sys['tbl_prefix'] . 'topics', 'id_topic = "' . $this->gw_this['vars']['tid'] . '"');
-    $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery($arQ, 'a=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], $this->sys['isPause']);
 }

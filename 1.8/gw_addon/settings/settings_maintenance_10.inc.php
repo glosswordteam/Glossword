@@ -186,7 +186,7 @@ if ($this->gw_this['vars']['post'] == '') {
         $this->str .= html_array_to_table_multi(gw_do_task(12344, $arPost['id_new'], 0), 0);
         $this->str .= '</div>';
     } else {
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= gw_show_form($arPost, 1, $ar_broken, $ar_req_fields);
     }
 }

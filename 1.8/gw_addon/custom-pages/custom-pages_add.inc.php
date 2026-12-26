@@ -29,7 +29,11 @@ if ($this->gw_this['vars']['post'] == '') {
     /* Set default values */
     $cnt = 0;
 
-    foreach ($this->gw_this['vars']['ar_languages'] as $id_lang => $ar_v) {
+    $ar_languages = $this->get_active_languages();
+    if ($ar_languages === []) {
+        $ar_languages = $this->gw_this['vars']['ar_languages'];
+    }
+    foreach ($ar_languages as $id_lang => $ar_v) {
         $ar_parsed['page'][$cnt] = [
             'id_page_phrase' => 0,
             'page_title'     => '',
@@ -147,7 +151,7 @@ if ($this->gw_this['vars']['post'] == '') {
     }
 
     $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, GW_T_CUSTOMPAGE, [
-        'note_afterpost' => $this->oL->m('custom_page_created'),
+        'note_afterpost' => $this->oL->m('2_success'),
     ]);
 
     $this->str .= postQuery(

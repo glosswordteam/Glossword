@@ -32,7 +32,7 @@ switch ($this->gw_this['vars']['mode']) {
 						WHERE `id_theme` = "' . gw_text_sql($this->gw_this['vars']['tid']) . '"';
 
         /* 28 Sep 2010: Redirect with anchor to theme */
-        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], $this->sys['isPause']);
 
         return;
         break;
@@ -48,7 +48,7 @@ switch ($this->gw_this['vars']['mode']) {
 						WHERE `id_theme` = "' . gw_text_sql($this->gw_this['vars']['tid']) . '"';
 
         /* 28 Sep 2010: Redirect with anchor to theme */
-        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], $this->sys['isPause']);
 
         return;
         break;
@@ -110,7 +110,13 @@ switch ($this->gw_this['vars']['mode']) {
         $this->str .= '</ul>';
 
         /* Redirect to the list of themes and highlight copied theme */
-        $this->str .= postQuery($a_q, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $s_id_theme, $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery(
+            $a_q,
+            GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET]
+                . '&note_afterpost=' . urlencode($this->oL->m('2_success')) . '#theme-' . $s_id_theme,
+            $this->sys['isDebugQ'],
+            $this->sys['isPause']
+        );
 
         return;
         break;
@@ -123,7 +129,7 @@ switch ($this->gw_this['vars']['mode']) {
         $arQ[] = 'UPDATE `' . $this->sys['tbl_prefix'] . 'settings`
 						SET `settings_val` = "' . gw_text_sql($this->gw_this['vars']['tid']) . '"
 						WHERE `settings_key` = "visualtheme"';
-        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '#theme-' . $this->gw_this['vars']['tid'], $this->sys['isDebugQ'], $this->sys['isPause']);
 
         return;
         break;
@@ -137,6 +143,8 @@ $ar_req_fields = [];
 if ($this->gw_this['vars']['post'] == '') {
     /* Removing */
     if ($this->gw_this['vars']['remove']) {
+        /* Change heading */
+        $this->sys['id_current_status'] = $this->oL->m($this->ar_component['cname']) . ': ' . $this->oL->m('3_remove');
         $str_question = '<p class="xr red"><strong>' . $this->oL->m('9_remove') . '</strong></p>';
         $str_question .= $this->gw_this['vars']['tid'];
         if ($this->gw_this['vars']['w2']) {
@@ -209,9 +217,9 @@ if ($this->gw_this['vars']['post'] == '') {
                 '<dt><b>[' . $this->oL->m('tpl_source_db') . ']</b></dt>' .
                 '<dd>' . $this->oL->m('tpl_tip_db') . '</dd>' .
                 '<dt><b>[' . $this->oL->m('tpl_source_file') . ']</b></dt>' .
-                '<dd>' . sprintf($this->oL->m('tpl_tip_file'), '<code>' . $str_path . '</code>') .
-                ' ' . sprintf(
-                    $this->oL->m('tpl_tip_path'),
+                '<dd>' . $this->oL->m('tpl_tip_file', '<code>' . $str_path . '</code>') .
+                ' ' . $this->oL->m(
+                    'tpl_tip_path',
                     '<code>db_config.php</code>',
                     '<code>' . htmlspecialchars("\$sys['path_tpl_files'] = '../glossword_templates';", ENT_QUOTES) . '</code>'
                 ) . '</dd>' .
@@ -281,6 +289,9 @@ if ($this->gw_this['vars']['post'] == '') {
         if ($this->gw_this['vars']['tid'] == 'gw_admin') {
             $vars['is_active'] = 1;
         }
+        if (isset($vars['id_theme']) && $vars['id_theme'] !== $this->gw_this['vars']['tid']) {
+            gw_admin_require_page_submit();
+        }
         foreach ($vars as $k => $v) {
             $q1[$k] = $v;
         }
@@ -301,5 +312,12 @@ if ($this->gw_this['vars']['post'] == '') {
             $this->gw_this['vars']['tid'] = $q1['id_theme'];
         }
     }
-    $this->str .= postQuery($arQ, GW_ACTION . '=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->component . '&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'] . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
+    $this->str .= postQuery(
+        $arQ,
+        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+            'note_afterpost' => $this->oL->m('1332'),
+        ]),
+        $this->sys['isDebugQ'],
+        $this->sys['isPause']
+    );
 }

@@ -64,7 +64,7 @@ if ($this->gw_this['vars']['w2']) {
 #prn_r( $sql );
 #prn_r( $arQ );
     /* Redirect */
-    postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component, $this->sys['isDebugQ'], 0);
+    postQuery($arQ, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component, $this->sys['isDebugQ'], $this->sys['isPause']);
     return;
 }
 /* */
@@ -139,9 +139,9 @@ switch ($this->gw_this['vars']['w1']) {
                 unset($arPost['id_action_old']);
                 $q1 =& $arPost;
                 $ar_query[] = gw_sql_update($q1, $sql_table, $sql_where);
-                $this->str .= postQuery($ar_query, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
+                $this->str .= postQuery($ar_query, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], $this->sys['isPause']);
             } else {
-                $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+                $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
                 $this->str .= $this->get_form($arPost, 1, $ar_broken, $ar_req_fields);
             }
         }
@@ -207,6 +207,9 @@ switch ($this->gw_this['vars']['w1']) {
             $ar_broken = validatePostWalk($arPost, $ar_req_fields);
             if (empty($ar_broken)) {
                 /* No errors */
+                if ($arPost['id_action'] !== $arPost['id_action_old']) {
+                    gw_admin_require_page_submit();
+                }
                 /* At least one permission should exist! */
                 if (!isset($arPost['is_permissions'])) {
                     $arPost['is_permissions'] = ['is-sys-settings'];
@@ -232,11 +235,13 @@ switch ($this->gw_this['vars']['w1']) {
                 $ar_query[] = gw_sql_update($q1, $this->sys['tbl_prefix'] . 'component_map', '`id` = "' . $this->gw_this['vars']['tid'] . '"');
 #prn_r( $arPost );
 #prn_r( $ar_query );
-                $this->str .= postQuery($ar_query, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], 0);
+                $this->str .= postQuery($ar_query, GW_ACTION . '=' . GW_A_BROWSE . '&' . GW_TARGET . '=' . $this->component . '&note_afterpost=' . $this->oL->m('1332'), $this->sys['isDebugQ'], $this->sys['isPause']);
             } else {
-                $arPost['req_permission'] = $arPost['is_permissions'];
-                $arPost['req_permission'] = ':' . implode(':', $arPost['req_permission']) . ':';
-                $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+                if (!isset($arPost['is_permissions'])) {
+                    $arPost['is_permissions'] = ['is-sys-settings'];
+                }
+                $arPost['req_permission_map'] = ':' . implode(':', $arPost['is_permissions']) . ':';
+                $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
                 $this->str .= $this->get_form($arPost, 1, $ar_broken, $ar_req_fields);
             }
         }

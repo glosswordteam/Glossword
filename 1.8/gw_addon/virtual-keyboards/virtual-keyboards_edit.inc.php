@@ -17,8 +17,6 @@ if (!defined('IN_GW')) {
 
 /* Included from $oAddonAdm->alpha(); */
 
-$isPause = 0;
-$isDebugQ = 0;
 $table_virtual_keyboard = gw_get_tbl_name('virtual_keyboard');
 
 /* Page ID is not defined */
@@ -34,6 +32,24 @@ if (!$this->gw_this['vars'][GW_TARGET_ID]) {
         . '.inc.php';
 
     include_once($this->sys['path_component_action']);
+    return;
+}
+
+/* Publication is independent of which keyboard is selected for the index page. */
+$mode = $this->gw_this['vars']['mode'];
+if (in_array($mode, ['publish', 'unpublish'], true)) {
+    $profile_id = filter_var($this->gw_this['vars'][GW_TARGET_ID], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (!$this->oSess->is('is-sys-settings') || $profile_id === false) {
+        $this->str .= '<p class="xu">' . $this->oL->m('reason_13') . '</p>';
+        return;
+    }
+
+    $this->str .= postQuery(
+        [gw_sql_update(['is_active' => (int) ($mode === 'publish')], $table_virtual_keyboard, '`id_profile` = ' . $profile_id)],
+        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+        $this->sys['isDebugQ'],
+        $this->sys['isPause']
+    );
     return;
 }
 
@@ -55,11 +71,12 @@ if ($this->gw_this['vars']['mode'] == 'off') {
                     SET `is_index_page` = "0"
                     WHERE `id_profile` = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"';
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]);
     $this->str .= postQuery(
         $ar_query,
-        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]),
-        $isDebugQ,
-        $isPause
+        $redirect_url,
+        $this->sys['isDebugQ'],
+        $this->sys['isPause']
     );
     return;
 } elseif ($this->gw_this['vars']['mode'] == 'on') {
@@ -73,11 +90,12 @@ if ($this->gw_this['vars']['mode'] == 'off') {
                     SET `is_index_page` = "1"
                     WHERE `id_profile` = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"';
 
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]);
     $this->str .= postQuery(
         $ar_query,
-        $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, ['saved' => 1]),
-        $isDebugQ,
-        $isPause
+        $redirect_url,
+        $this->sys['isDebugQ'],
+        $this->sys['isPause']
     );
     return;
 }
@@ -145,18 +163,19 @@ if ($this->gw_this['vars']['post'] == '') {
             'id_profile = "' . $this->gw_this['vars'][GW_TARGET_ID] . '"'
         );
 
+        $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+            GW_TARGET_ID => $this->gw_this['vars'][GW_TARGET_ID],
+            'r' => time(),
+            'note_afterpost' => $this->oL->m('1332'),
+        ]);
         $this->str .= postQuery(
             $ar_query,
-            $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
-                GW_TARGET_ID => $this->gw_this['vars'][GW_TARGET_ID],
-                'r' => time(),
-                'note_afterpost' => $this->oL->m('1332'),
-            ]),
-            $isDebugQ,
-            $isPause
+            $redirect_url,
+            $this->sys['isDebugQ'],
+            $this->sys['isPause']
         );
     } else {
-        $this->oTpl->addVal('v:note_afterpost', gw_get_note_afterpost($this->oL->m(1370)));
+        $this->oTpl->addVal('v:note_afterpost', gw_toast($this->oL->m(1370), false));
         $this->str .= $this->get_form_vkbd($arPost, 1, $ar_broken, $ar_req_fields);
     }
 }

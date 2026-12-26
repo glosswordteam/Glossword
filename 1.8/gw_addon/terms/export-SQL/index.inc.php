@@ -203,7 +203,6 @@ $arReq = ['fmt'];
 // --------------------------------------------------------
 global $oL, $gw_this, $oSess, $oDb, $oSqlQ, $oHtml, $sys;
 // Language
-$oL->applyCustomPhrases('export_sql', $gw_this['vars'][GW_LANG_I] . '-' . $gw_this['vars']['lang_enc']);
 // --------------------------------------------------------
 // split per lines
 $is_split = isset($arPost['is_split']) ? $arPost['is_split'] : 100;

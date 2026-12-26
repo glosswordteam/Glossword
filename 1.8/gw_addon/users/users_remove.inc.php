@@ -32,12 +32,14 @@ if (!$this->ar_state['is_user_edit'] || $target_user_id <= $this->oSess->id_gues
 
 $remove_mode = $this->gw_this['vars']['remove'];
 if ($remove_mode === 'sessions') {
+    $ar_query = [gw_sql_delete($this->oSess->db_table_sessions, ['id_user' => $target_user_id])];
+    $redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [
+        'w1' => $target_user_id,
+        'note_afterpost' => $this->oL->m('user_sessions_removed'),
+    ]);
     $this->str .= postQuery(
-        [gw_sql_delete($this->oSess->db_table_sessions, ['id_user' => $target_user_id])],
-        $this->oUrlBuilder->build_admin_url(GW_A_EDIT, $this->component, [
-            'w1' => $target_user_id,
-            'note_afterpost' => $this->oL->m('user_sessions_removed'),
-        ]),
+        $ar_query,
+        $redirect_url,
         $this->sys['isDebugQ'],
         $this->sys['isPause']
     );
@@ -87,9 +89,12 @@ $ar_query[] = gw_sql_update(
     '`user_id` = ' . $target_user_id
 );
 
+$redirect_url = $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component, [
+    'note_afterpost' => $this->oL->m('2_success'),
+]);
 $this->str .= postQuery(
     $ar_query,
-    $this->oUrlBuilder->build_admin_url(GW_A_BROWSE, $this->component),
+    $redirect_url,
     $this->sys['isDebugQ'],
     $this->sys['isPause']
 );

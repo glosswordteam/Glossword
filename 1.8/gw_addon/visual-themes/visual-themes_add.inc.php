@@ -75,7 +75,20 @@ if ($this->gw_this['vars']['w2']) {
                 $arQ[] = gw_sql_insert($q3, $this->sys['tbl_prefix'] . 'theme_settings');
             }
         }
-        $this->str .= postQuery($arQ, 'a=' . GW_A_EDIT . '&' . GW_TARGET . '=' . $this->gw_this['vars'][GW_TARGET] . '&tid=' . $this->gw_this['vars']['tid'] . '&w1=' . $this->gw_this['vars']['w1'], $this->sys['isDebugQ'], 0);
+        $this->str .= postQuery(
+            $arQ,
+            $this->oUrlBuilder->build_admin_url(
+                GW_A_EDIT,
+                $this->gw_this['vars'][GW_TARGET],
+                [
+                    'tid' => $this->gw_this['vars']['tid'],
+                    'w1' => $this->gw_this['vars']['w1'],
+                    'note_afterpost' => $this->oL->m('2_success'),
+                ]
+            ),
+            $this->sys['isDebugQ'],
+            $this->sys['isPause']
+        );
     }
 }
 

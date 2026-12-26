@@ -75,7 +75,6 @@ if (!$this->gw_this['vars']['id']) {
 
 global $arDictParam, $oSess;
 /* Language */
-$this->oL->applyCustomPhrases('export', $this->gw_this['vars'][GW_LANG_I] . '-' . $this->gw_this['vars']['lang_enc']);
 
 $arPost =& $this->gw_this['vars']['arPost'];
 
@@ -134,5 +133,5 @@ if ($this->gw_this['vars']['post'] == '') {
     $filename = $this->sys['path_addon'] . '/' . $this->gw_this['vars'][GW_TARGET] . '/export-' . $vars['fmt'] . '/index.inc.php';
     file_exists($filename)
         ? include_once($filename)
-        : printf($oL->m('reason_10'), $filename);
+        : print $oL->m('reason_10', $filename);
 }
