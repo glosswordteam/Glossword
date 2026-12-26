@@ -312,7 +312,7 @@ if ($this->gw_this['vars']['w1'] == 'viewhistory') {
         return;
     }
     $id_dict = $arH['id_dict'];
-    $arKeywords = unserialize($arH['keywords']);
+    $arKeywords = gw_data_decode($arH['keywords']) ?? [];
     $cnt = 0;
     $arSql = $this->oDb->sqlExec($this->oSqlQ->getQ('get-term-by-id-adm', $arDictParam['tablename'], $arH['id_term']));
     $arSql = $arSql[0] ?? [];

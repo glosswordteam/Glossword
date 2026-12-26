@@ -3,6 +3,9 @@
 Context and working rules for AI coding assistants. Rules below apply to every
 task. The release-bump checklist is separate: read
 `.github/release-version-bump.md` only when starting a new release.
+Read `.github/security-checklist.md` before you write or review code that touches
+a mutating action, request data, SQL, HTML output, uploads, file paths, XML,
+serialized data, sign-in, redirects, or CI.
 
 ## Project
 
@@ -245,10 +248,15 @@ table-prefix concatenation with `gw_get_tbl_name()`, PHPDoc on the code you touc
 
 ## Review
 
+Every code review includes the matching sections of
+`.github/security-checklist.md`. Claude Code runs them with the
+`glossword-security-review` skill.
+
 When analyzing code, name the risk, the edge case, and a local split if one
 removes duplication. Keep the alternative inside the current architecture.
 
 Report real defects only: a mutating action without a permission or CSRF check,
-SQL or HTML that bypasses the helpers above, a missing schema touchpoint, a
+SQL or HTML that bypasses the helpers above, another violation of the security
+checklist with a real consequence, a missing schema touchpoint, a
 missing locale key, or a public parameter change the task did not ask for.
 Prefer a small fix over a rewrite proposal.

@@ -24,7 +24,8 @@ if (!class_exists('gwtkCache')) {
      * - No gzip support
      * - No legacy escaping/unescaping
      * - Atomic writes via temporary file + rename()
-     * - Any PHP value is stored and restored via serialize()/unserialize()
+     * - Scalars, nulls, and arrays are stored as JSON; files written by older
+     *   versions with serialize() are still read
      */
     class gwtkCache
     {
@@ -231,7 +232,9 @@ if (!class_exists('gwtkCache')) {
         }
 
         /**
-         * Save any PHP value into cache.
+         * Save a scalar, null, or array into cache.
+         *
+         * A value that JSON cannot represent exactly is not cached.
          *
          * @param mixed $content
          * @return bool
@@ -246,7 +249,15 @@ if (!class_exists('gwtkCache')) {
                 return false;
             }
 
-            $payload = serialize($content);
+            $payload = json_encode(
+                $content,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION
+            );
+            if ($payload === false) {
+                $this->query_array[] = 'Cannot encode cache: ' . $this->filename;
+
+                return false;
+            }
 
             $this->query_array[] = 'Save ' . $this->filename;
 
@@ -280,7 +291,7 @@ if (!class_exists('gwtkCache')) {
                 return null;
             }
 
-            return $this->safeUnserialize($payload);
+            return $this->decodePayload($payload);
         }
 
         /**
@@ -311,14 +322,14 @@ if (!class_exists('gwtkCache')) {
         }
 
         /**
-         * Unserialize cached payload safely.
+         * Decode a cached payload: JSON, or serialized data from older versions.
          *
          * Returns NULL on failure.
          *
          * @param string $payload
          * @return mixed
          */
-        private function safeUnserialize($payload)
+        private function decodePayload($payload)
         {
             if ($payload === '') {
                 $this->query_array[] = 'Empty cache payload: ' . $this->filename;
@@ -326,10 +337,15 @@ if (!class_exists('gwtkCache')) {
                 return null;
             }
 
-            $value = @unserialize($payload);
+            $value = json_decode($payload, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                return $value;
+            }
+
+            $value = @unserialize($payload, ['allowed_classes' => false]);
 
             if ($value === false && $payload !== 'b:0;') {
-                $this->query_array[] = 'Cannot unserialize cache: ' . $this->filename;
+                $this->query_array[] = 'Cannot decode cache: ' . $this->filename;
 
                 return null;
             }

@@ -67,7 +67,7 @@ if ($this->gw_this['vars']['mode'] == 'off') {
     $int_dict_id = (int) $this->gw_this['vars']['id'];
     $int_main_dict_id = 0;
     foreach ($this->gw_this['ar_dict_list'] as $ar_dict_item) {
-        $ar_dict_settings = @unserialize($ar_dict_item['dict_settings']);
+        $ar_dict_settings = gw_data_decode($ar_dict_item['dict_settings']);
         if (!empty($ar_dict_settings['is_dict_as_index'])) {
             $int_main_dict_id = (int) $ar_dict_item['id'];
             break;
@@ -77,7 +77,7 @@ if ($this->gw_this['vars']['mode'] == 'off') {
        current default turns it off. */
     $is_default_on = ($int_main_dict_id !== $int_dict_id);
     foreach ($this->gw_this['ar_dict_list'] as $ar_dict_item) {
-        $ar_dict_settings = @unserialize($ar_dict_item['dict_settings']);
+        $ar_dict_settings = gw_data_decode($ar_dict_item['dict_settings']);
         if (!is_array($ar_dict_settings)) {
             continue;
         }
@@ -88,7 +88,7 @@ if ($this->gw_this['vars']['mode'] == 'off') {
         }
         $ar_dict_settings['is_dict_as_index'] = $is_default;
         $arQ[] = gw_sql_update(
-            ['dict_settings' => serialize($ar_dict_settings)],
+            ['dict_settings' => gw_data_encode($ar_dict_settings)],
             gw_get_tbl_name('dict'),
             'id = "' . $int_item_id . '"'
         );
@@ -227,7 +227,7 @@ if ($this->gw_this['vars']['post'] == '') {
             $arDictNewSettings[$v] = isset($arPost[$v]) ? $arPost[$v] : 0;
         }
         /* */
-        $q['dict_settings'] = serialize($arDictNewSettings);
+        $q['dict_settings'] = gw_data_encode($arDictNewSettings);
         $q['id_topic'] = $arPost['id_topic'];
         $q['is_active'] = isset($arPost['is_active']) ? $arPost['is_active'] : 0;
         $q['lang'] = $arPost['lang'];
@@ -266,13 +266,13 @@ if ($this->gw_this['vars']['post'] == '') {
                 if ((int) $arDictItem['id'] === (int) $this->gw_this['vars']['id']) {
                     continue;
                 }
-                $arOtherSettings = @unserialize($arDictItem['dict_settings']);
+                $arOtherSettings = gw_data_decode($arDictItem['dict_settings']);
                 if (!is_array($arOtherSettings) || empty($arOtherSettings['is_dict_as_index'])) {
                     continue;
                 }
                 $arOtherSettings['is_dict_as_index'] = 0;
                 $arQ[] = gw_sql_update(
-                    ['dict_settings' => serialize($arOtherSettings)],
+                    ['dict_settings' => gw_data_encode($arOtherSettings)],
                     gw_get_tbl_name('dict'),
                     'id = "' . (int) $arDictItem['id'] . '"'
                 );

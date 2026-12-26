@@ -78,7 +78,7 @@ function gw_import_xml()
 		$arSql = $oDb->sqlExec($sql);
 		$arSql = isset($arSql[0]) ? $arSql[0] : [];
 
-		$gw_this['vars']['arPost'] = array_merge($gw_this['vars']['arPost'], unserialize($arSql['settings']));
+		$gw_this['vars']['arPost'] = array_merge($gw_this['vars']['arPost'], gw_data_decode($arSql['settings'] ?? '') ?? []);
 		$gw_this['vars']['int_items_total'] = $arSql['int_items_total'];
 		$gw_this['vars']['int_items_passed'] = $arSql['int_items_passed'];
 		$gw_this['vars']['date_start'] = $arSql['date_start'];
@@ -86,7 +86,7 @@ function gw_import_xml()
 		$file_location['size'] = $arSql['int_bytes'];
 		/* XML: Read data file */
 		$arSql['lines_raw'] = $oFunc->file_get_contents( $sys['path_temporary'].'/import-'.$gw_this['vars']['arPost']['id_session'] );
-		$ar_lines_raw = @unserialize($arSql['lines_raw']);
+		$ar_lines_raw = gw_data_decode($arSql['lines_raw']) ?? [];
 		unset($arSql);
 	}
 	else
@@ -96,13 +96,9 @@ function gw_import_xml()
 
 		/* Uploaded file name */
 		$xml_file = isset($file_location['tmp_name']) ? $file_location['tmp_name'] : '';
-		$xml_file_new = $sys['path_temporary'].'/'.urlencode($sys['time_now'].'-'.$file_location['name']);
-		if (is_uploaded_file($xml_file)
-			&& move_uploaded_file($xml_file, $xml_file_new)
-			)
+		if (is_uploaded_file($xml_file))
 		{
-			$gw_this['vars']['arPost']['xml'] = $oFunc->file_get_contents($xml_file_new);
-			unlink($xml_file_new);
+			$gw_this['vars']['arPost']['xml'] = $oFunc->file_get_contents($xml_file);
 		}
 
 		/* Fix header if there are single <line>'s only */
@@ -848,13 +844,13 @@ function gw_import_xml()
 			$q['int_items_total'] = $gw_this['vars']['int_items_total'];
 			$q['int_bytes'] = $gw_this['vars']['int_bytes'];
 			$q['filename'] = $file_location['name'];
-			$q['settings'] = serialize($gw_this['vars']['arPost']);
+			$q['settings'] = gw_data_encode($gw_this['vars']['arPost']);
 			$oDb->sqlExec( gw_sql_insert($q, $sys['tbl_prefix'].'import_sessions') );
 			$gw_this['vars']['id_session'] =& $q['id_session'];
 		}
 		$gw_this['vars']['int_items_left'] = $gw_this['vars']['int_items_total']-$gw_this['vars']['int_items_passed'];
 		/* Save next part */
-		$oFunc->file_put_contents( $sys['path_temporary'].'/import-'.$gw_this['vars']['id_session'], serialize($ar_lines_raw) );
+		$oFunc->file_put_contents( $sys['path_temporary'].'/import-'.$gw_this['vars']['id_session'], gw_data_encode($ar_lines_raw) );
 	}
 	/* XML: Remove a data file */
 	if (empty($gw_this['vars']['int_items_left']) && isset($gw_this['vars']['arPost']['id_session']))
@@ -1018,7 +1014,7 @@ function gw_import_csv()
 		$arSql = $oDb->sqlExec($sql);
 		$arSql = isset($arSql[0]) ? $arSql[0] : [];
 
-		$gw_this['vars']['arPost'] = array_merge($gw_this['vars']['arPost'], unserialize($arSql['settings']));
+		$gw_this['vars']['arPost'] = array_merge($gw_this['vars']['arPost'], gw_data_decode($arSql['settings'] ?? '') ?? []);
 		$gw_this['vars']['int_items_total'] = $arSql['int_items_total'];
 		$gw_this['vars']['int_items_passed'] = $arSql['int_items_passed'];
 		$gw_this['vars']['date_start'] = $arSql['date_start'];
@@ -1026,7 +1022,7 @@ function gw_import_csv()
 		$file_location['size'] = $arSql['int_bytes'];
 		/* CSV: Read data file */
 		$arSql['lines_raw'] = $oFunc->file_get_contents( $sys['path_temporary'].'/import-'.$gw_this['vars']['arPost']['id_session'] );
-		$arSql = @unserialize($arSql['lines_raw']);
+		$arSql = gw_data_decode($arSql['lines_raw']);
 		if (!empty($arSql))
 		{
 			list($arXML, $arDuplicates) = $arSql;
@@ -1039,13 +1035,9 @@ function gw_import_csv()
 		$oSess->user_set('import_is_read_first', $gw_this['vars']['arPost']['is_read_first']);
 		/* Uploaded file */
 		$xml_file = isset($file_location['tmp_name']) ? $file_location['tmp_name'] : '';
-		$xml_file_new = $sys['path_temporary'].'/'.urlencode($sys['time_now'].'-'.$file_location['name']);
-		if (is_uploaded_file($xml_file)
-			&& move_uploaded_file($xml_file, $xml_file_new)
-			)
+		if (is_uploaded_file($xml_file))
 		{
-			$gw_this['vars']['arPost']['csv'] = $oFunc->file_get_contents($xml_file_new);
-			unlink($xml_file_new);
+			$gw_this['vars']['arPost']['csv'] = $oFunc->file_get_contents($xml_file);
 		}
 
 #		prn_r( $gw_this['vars']['arPost']['csv'] );
@@ -1552,13 +1544,13 @@ function gw_import_csv()
 			$q['int_items_total'] = $gw_this['vars']['int_items_total'];
 			$q['int_bytes'] = $gw_this['vars']['int_bytes'];
 			$q['filename'] = $file_location['name'];
-			$q['settings'] = serialize($gw_this['vars']['arPost']);
+			$q['settings'] = gw_data_encode($gw_this['vars']['arPost']);
 			$oDb->sqlExec( gw_sql_insert($q, $sys['tbl_prefix'].'import_sessions') );
 			$gw_this['vars']['id_session'] =& $q['id_session'];
 		}
 		$gw_this['vars']['int_items_left'] = $gw_this['vars']['int_items_total']-$gw_this['vars']['int_items_passed'];
 		/* Save next part */
-		$oFunc->file_put_contents( $sys['path_temporary'].'/import-'.$gw_this['vars']['id_session'], serialize(array($arXML, $arDuplicates)) );
+		$oFunc->file_put_contents( $sys['path_temporary'].'/import-'.$gw_this['vars']['id_session'], gw_data_encode([$arXML, $arDuplicates]) );
 	}
 	/* CSV: Remove a data file */
 	if (empty($gw_this['vars']['int_items_left']) && isset($gw_this['vars']['arPost']['id_session']))

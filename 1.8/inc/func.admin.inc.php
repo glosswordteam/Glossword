@@ -1367,7 +1367,7 @@ function gw_term_status_counts($table_name, $dict_id = 0)
     if ($cache_path !== '' && is_file($cache_path)) {
         $age = time() - (int) @filemtime($cache_path);
         if ($age >= 0 && $age <= 300) {
-            $cached = @unserialize((string) @file_get_contents($cache_path), ['allowed_classes' => false]);
+            $cached = gw_data_decode(@file_get_contents($cache_path));
             if (is_array($cached) && count($cached) === 5) {
                 foreach ($empty_counts as $status_id => $value) {
                     $empty_counts[$status_id] = isset($cached[$status_id]) ? (int) $cached[$status_id] : 0;
@@ -1393,7 +1393,7 @@ function gw_term_status_counts($table_name, $dict_id = 0)
     if ($cache_path !== '') {
         $cache_dir = dirname($cache_path);
         if (is_dir($cache_dir) && is_writable($cache_dir)) {
-            @file_put_contents($cache_path, serialize($counts), LOCK_EX);
+            @file_put_contents($cache_path, gw_data_encode($counts), LOCK_EX);
         }
     }
     return $counts;
