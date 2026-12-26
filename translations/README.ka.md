@@ -11,6 +11,9 @@ Glossword არის უფასო, საკუთარ სერვერ
 პანელით შეგიძლიათ მართოთ ტერმინები, თემები და თარგმანები, ასევე
 შეცვალოთ საიტის იერსახე ვიზუალური თემებით.
 
+რა შეუძლია Glossword-ს დღეს, გაიგეთ ჩვენს
+[პრესრელიზებში](https://github.com/glosswordteam/Glossword/wiki/Press-releases) (ინგლისურად).
+
 - უახლესი გამოშვება: [1.8.18](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18)
 - წყაროს კოდის ჩამოტვირთვა: [1.8.18 ZIP არქივი](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip)
 

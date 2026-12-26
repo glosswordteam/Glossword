@@ -14,6 +14,9 @@ multilingual dictionaries, glossaries, and encyclopedias. Its web-based
 administration panel lets you manage terms, topics, and translations, and
 customize the site's appearance with visual themes.
 
+See what Glossword can do for you now in our
+[press releases](https://github.com/glosswordteam/Glossword/wiki/Press-releases).
+
 - Latest release: [1.8.18](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18)
 - Download source: [1.8.18 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip)
 

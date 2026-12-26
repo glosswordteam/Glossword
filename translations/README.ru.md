@@ -11,6 +11,9 @@ Glossword — бесплатное приложение для самостоя�
 разделами и переводами, а также настраивать внешний вид сайта с помощью
 визуальных тем.
 
+Что Glossword умеет сейчас, рассказываем в
+[пресс-релизах](https://github.com/glosswordteam/Glossword/wiki/Press-releases) (на английском).
+
 - Последний выпуск: [1.8.18](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18)
 - Скачать исходный код: [архив ZIP 1.8.18](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip)
 
