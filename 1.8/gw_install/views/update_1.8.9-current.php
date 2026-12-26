@@ -2285,6 +2285,7 @@ try {
         $query,
         $table,
         $quoted_table_name,
+        $read_setting,
         $convert_theme_templates
     ): void {
         // Match the maintenance recount: scheduled terms do not count before their publication date.
@@ -2314,6 +2315,10 @@ try {
             ['is_use_xhtml', 'is\\_use\\_xhtml'],
             false
         );
+        // 1.8.18: older installers added this setting twice. Keep the row that the settings page saves.
+        if ($read_setting('is\\_list\\_numbers') !== null) {
+            $query('DELETE FROM ' . $table('settings') . ' WHERE settings_key = ?', ['is\\_list_numbers'], false);
+        }
         // 1.8.17: the e-mail subject prefix carries its own separator and mail code no longer adds a space.
         // Store the space in a prefix that has none, so existing subjects keep it. Keys may be stored legacy-encoded.
         $query(

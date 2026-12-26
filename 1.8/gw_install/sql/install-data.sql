@@ -1342,7 +1342,6 @@ INSERT INTO `{prefix}settings` (`settings_key`, `settings_val`) VALUES
 ('is\\_list\\_announce', 0x30),
 ('is\\_list\\_images', 0x31),
 ('is\\_list\\_numbers', 0x31),
-('is\\_list_numbers', 0x31),
 ('is\\_log\\_gzip', 0x30),
 ('is\\_log\\_mail', 0x30),
 ('is\\_log\\_ref', 0x30),

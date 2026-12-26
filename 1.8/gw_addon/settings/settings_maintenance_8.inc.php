@@ -64,7 +64,12 @@ function gw_show_form()
     return $arStatus;
 }
 
-/* */
+/**
+ * Write one table to an SQL file of the backup.
+ *
+ * @param string $tablename Full table name.
+ * @return string HTML with the file name and size, or an error message.
+ */
 function gw_export_sqltable($tablename)
 {
     global $sys, $oDb, $oFunc, $oL;
@@ -91,11 +96,22 @@ function gw_export_sqltable($tablename)
     $arSql = $oDb->sqlExec($sql);
 
     $strQ .= ($arSql[0]['Create Table'] ?? '') . ';' . CRLF;
+    /* A hexadecimal literal in a numeric column would be restored as another number. */
+    $numeric_columns = [];
+    foreach ($oDb->sqlExec('SHOW COLUMNS FROM `' . $tablename . '`') as $column) {
+        if (preg_match('/^(?:(?:tiny|small|medium|big)?int|decimal|float|double)\b/i', $column['Type'])) {
+            $numeric_columns[] = $column['Field'];
+        }
+    }
     $fields = $is_users
         ? 'src.*, CAST(src.`user_perm` AS BINARY) AS `user_perm`, CAST(src.`user_settings` AS BINARY) AS `user_settings`'
         : 'src.*';
     $sql = 'SELECT SQL_BIG_RESULT ' . $fields . ' FROM `' . $tablename . '` AS src';
     $arSql = $oDb->sqlExec($sql);
+    if ($tablename === gw_get_tbl_name('settings')) {
+        /* One key can be stored in two encodings. Keep the row that the application uses, the last one. */
+        $arSql = array_column($arSql, null, 'settings_key');
+    }
     /* */
     foreach ($arSql as $arK => $arV) {
         $plain_columns = $is_users ? ['user_perm', 'user_settings'] : array_values(array_filter(
@@ -105,6 +121,7 @@ function gw_export_sqltable($tablename)
         foreach ($arV as $kV => $vV) {
             if (
                 !in_array($kV, $plain_columns, true)
+                && !in_array($kV, $numeric_columns, true)
                 && ($arV[$kV] != '')
                 && !preg_match('/^(?:id_|int_)|_id$/', $kV)
                 && preg_match('/(word_|abbr_|settings|code|topic|page_|character|term|defn)/', $kV)
