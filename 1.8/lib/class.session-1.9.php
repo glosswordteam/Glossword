@@ -61,17 +61,12 @@ class gw_session_1_9
     public $gc_probability = 4;
     /* Session will be expired in `n` seconds (3600 = 1 hour) */
     public $int_timeout = 3600;
-    public $time_changed;
     public $time_now_gmt_unix;
     /* Times used in META tag */
     public $time_refresh = 2;
     /* Messages */
-    public $msg_1             = 'Session expired in case of inactivity.';
     public $msg_2             = 'Authorization required. Session does not exist.';
     public $msg_3             = 'You have logged out.';
-    public $msg_4             = 'Authorization required. Session expired or does not exist.';
-    public $msg_5             = 'Passed: %s minutes';
-    public $msg_6             = 'Time to idle: %s minutes';
     public $db_table_users    = '';
     public $db_table_sessions = '';
 
@@ -105,12 +100,8 @@ class gw_session_1_9
     public function load_settings()
 	{
 		$vars = array(
-			'msg_1' => $this->oL->m('1342'),
 			'msg_2' => $this->oL->m('1343'),
 			'msg_3' => $this->oL->m('1344'),
-			'msg_4' => $this->oL->m('1345'),
-			'msg_5' => $this->oL->m('1346'),
-			'msg_6' => $this->oL->m('1347'),
 			'db_table_users' => $this->sys['tbl_prefix'].'users',
 			'db_table_sessions' => $this->sys['tbl_prefix'].'sessions',
 			'time_refresh' => 1,
@@ -363,8 +354,7 @@ class gw_session_1_9
 				/* Session expired in case of inactivity */
 				if ($this->_login_as_started_at === null && ($this->time_now_gmt_unix - $arSql['date_changed']) > $this->int_timeout)
 				{
-					$this->time_changed = $arSql['date_changed'];
-					$this->error(1);
+					$this->error();
 				}
 				$this->id_user = $arSql['id_user'];
 				$this->ar_sess['date_changed'] = $arSql['date_changed'];
@@ -799,25 +789,23 @@ class gw_session_1_9
 		return [];
 	}
 
-	/* Error handing */
+	/**
+	 * Remove session cookies and stop the request.
+	 *
+	 * An expired or missing session is redirected to the sign-in page, which
+	 * returns to the requested page. Other codes show a message first.
+	 *
+	 * @param int $error_code 0: authorization required, 2: session was not created, 3: signed out.
+	 * @return never
+	 */
 	public function error($error_code = 0)
 	{
-		
 		/* Remove cookies on eny error */
 		gw_setcookie( $this->sid.$this->sys['token'], $this->id_sess, $this->time_now - 2, $this->sys['server_dir'] );
 		gw_setcookie( $this->sid.'r'.$this->sys['token'], 1, $this->time_now - 2, $this->sys['server_dir'] );
 		$msg = '';
 		switch ($error_code)
 		{
-			case 1:
-				/* Session expired */
-				$msg = $this->msg_1;
-				$msg .= '<br />';
-				$msg .= sprintf( $this->msg_5, '<strong>'.intval(($this->time_now_gmt_unix - $this->time_changed) / 60).'</strong>.' );
-				$msg .= ' ';
-				$msg .= sprintf( $this->msg_6, '<strong>'.intval($this->int_timeout / 60).'</strong>.' );
-				$this->uri = base64_encode(isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '');
-			break;
 			case 2:
 				$msg = $this->msg_2;
 				$this->id_sess = '';
@@ -829,9 +817,10 @@ class gw_session_1_9
 			break;
 			default:
 				/* Authorization required. Session expired or does not exist. */
-				$msg = $this->msg_4;
 				$this->id_sess = '';
-				$this->uri = base64_encode(isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '');
+				$uri = base64_encode($_SERVER['QUERY_STRING'] ?? '');
+				$this->user_close();
+				gwtk_header($this->url_login . ($uri !== '' ? '?uri=' . rawurlencode($uri) : ''));
 			break;
 		}
 		/* Display HTML */
