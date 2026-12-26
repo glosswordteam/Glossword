@@ -10,6 +10,9 @@ diccionarios multilingües, glosarios y enciclopedias. Su panel de
 administración web permite gestionar términos, temas y traducciones, además
 de personalizar el aspecto del sitio con temas visuales.
 
+Descubre lo que Glossword puede hacer por ti ahora en nuestros
+[comunicados de prensa](https://github.com/glosswordteam/Glossword/wiki/Press-releases) (en inglés).
+
 - Última versión: [1.8.19](https://github.com/glosswordteam/Glossword/releases/tag/1.8.19)
 - Descargar el código fuente: [archivo ZIP 1.8.19](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.19.zip)
 

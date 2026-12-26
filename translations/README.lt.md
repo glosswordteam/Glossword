@@ -10,6 +10,9 @@ Glossword – nemokama, savarankiškai talpinama programa daugiakalbiams
 Žiniatinklio administravimo skydelyje galima tvarkyti terminus, temas ir
 vertimus bei keisti svetainės išvaizdą naudojant vizualines temas.
 
+Ką Glossword gali jums pasiūlyti dabar, skaitykite mūsų
+[pranešimuose spaudai](https://github.com/glosswordteam/Glossword/wiki/Press-releases) (anglų kalba).
+
 - Naujausia laida: [1.8.19](https://github.com/glosswordteam/Glossword/releases/tag/1.8.19)
 - Atsisiųsti išeities kodą: [1.8.19 ZIP archyvas](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.19.zip)
 
