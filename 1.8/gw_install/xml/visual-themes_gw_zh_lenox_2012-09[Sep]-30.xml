@@ -5,7 +5,7 @@
  theme_author="Glossword Team"
  theme_email="team@glossword.biz"
  theme_url="https://github.com/glosswordteam/Glossword"
- version="1.8.18">
+ version="1.8.19">
 	<group id="settings">
 		<setting key="color_1"><![CDATA[#FCF9EF]]></setting>
 		<setting key="color_2"><![CDATA[#FBF3DB]]></setting>

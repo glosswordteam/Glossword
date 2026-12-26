@@ -6,7 +6,7 @@ Glossword
 =========
 
 [![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white&style=flat-square)](#requirements)
-[![Glossword 1.8.18](https://img.shields.io/badge/version-1.8.18-blue?style=flat-square)](1.8/version.php)
+[![Glossword 1.8.19](https://img.shields.io/badge/version-1.8.19-blue?style=flat-square)](1.8/version.php)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white&style=flat-square)](docker-compose.yml)
 
 Glossword is a free, self-hosted application for creating and publishing
@@ -14,8 +14,8 @@ multilingual dictionaries, glossaries, and encyclopedias. Its web-based
 administration panel lets you manage terms, topics, and translations, and
 customize the site's appearance with visual themes.
 
-- Latest release: [1.8.18](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18)
-- Download source: [1.8.18 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip)
+- Latest release: [1.8.19](https://github.com/glosswordteam/Glossword/releases/tag/1.8.19)
+- Download source: [1.8.19 ZIP archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.19.zip)
 
 The source archive contains the full repository. The standalone application
 is in `1.8/`; upload the **contents** of that directory to your website's
@@ -40,7 +40,7 @@ Requirements
 Install
 -------
 
-1. Download and extract the [latest source archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip).
+1. Download and extract the [latest source archive](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.19.zip).
 2. Upload the contents of its `1.8/` directory to your website's document
    root. Do not expose the repository root as the website.
 3. Create an empty database and a database user with permission to
@@ -64,13 +64,13 @@ server. Keep the installer accessible only to the operator while it is
 unlocked. Glossword does not create or require a backup. The operator manages
 backups and recovery outside the application using tools of their choice.
 
-The 1.8.18 setup wizard directly updates any release from **1.8.9** through
-**1.8.17**. It checks the database schema and applies only the missing
-changes, so existing installations can update straight to 1.8.18:
+The 1.8.19 setup wizard directly updates any release from **1.8.9** through
+**1.8.18**. It checks the database schema and applies only the missing
+changes, so existing installations can update straight to 1.8.19:
 
-1. Upload the 1.8.18 files, preserving `db_config.php` and your custom files.
+1. Upload the 1.8.19 files, preserving `db_config.php` and your custom files.
 2. Delete `gw_temp/install_lock.txt`.
-3. Open `gw_install/index.php` and run **Update from 1.8.9 to 1.8.18**.
+3. Open `gw_install/index.php` and run **Update from 1.8.9 to 1.8.19**.
    Sign in with an administrator account when prompted and continue until the
    updater reports completion. If interrupted, reopen the same updater and
    continue from its saved progress. Until completion, the database version
@@ -96,7 +96,7 @@ your Glossword, PHP, and database versions, the steps to reproduce the
 problem, and any relevant error message. Do not post passwords, database
 credentials, or other private information.
 
-See the [1.8.18 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18)
+See the [1.8.19 release notes](https://github.com/glosswordteam/Glossword/releases/tag/1.8.19)
 for changes in this version.
 
 Local development with Docker

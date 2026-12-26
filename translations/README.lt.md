@@ -10,8 +10,8 @@ Glossword – nemokama, savarankiškai talpinama programa daugiakalbiams
 Žiniatinklio administravimo skydelyje galima tvarkyti terminus, temas ir
 vertimus bei keisti svetainės išvaizdą naudojant vizualines temas.
 
-- Naujausia laida: [1.8.18](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18)
-- Atsisiųsti išeities kodą: [1.8.18 ZIP archyvas](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip)
+- Naujausia laida: [1.8.19](https://github.com/glosswordteam/Glossword/releases/tag/1.8.19)
+- Atsisiųsti išeities kodą: [1.8.19 ZIP archyvas](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.19.zip)
 
 Išeities kodo archyve yra visa saugykla. Atskira programa yra kataloge
 `1.8/`; įkelkite šio katalogo **turinį** į savo svetainės dokumentų šakninį
@@ -29,7 +29,7 @@ Reikalavimai
 Diegimas
 --------
 
-1. Atsisiųskite ir išskleiskite [naujausios laidos išeities kodo archyvą](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip).
+1. Atsisiųskite ir išskleiskite [naujausios laidos išeities kodo archyvą](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.19.zip).
 2. Įkelkite katalogo `1.8/` turinį į svetainės dokumentų šakninį katalogą.
    Nepaverskite saugyklos šakninio katalogo vieša svetaine.
 3. Sukurkite tuščią MySQL duomenų bazę ir naudotoją, turintį teisę kurti bei
@@ -48,14 +48,14 @@ režimą. Kol vedlys atrakintas, leiskite juo naudotis tik operatoriui.
 Glossword nekuria atsarginių kopijų ir jų nereikalauja. Atsarginėmis kopijomis
 ir atkūrimu operatorius rūpinasi už programos ribų pasirinktomis priemonėmis.
 
-1.8.18 diegimo vedlys gali tiesiogiai atnaujinti bet kurią versiją nuo
-**1.8.9** iki **1.8.17**. Jis patikrina duomenų bazės schemą ir atlieka tik
+1.8.19 diegimo vedlys gali tiesiogiai atnaujinti bet kurią versiją nuo
+**1.8.9** iki **1.8.18**. Jis patikrina duomenų bazės schemą ir atlieka tik
 trūkstamus pakeitimus:
 
-1. Įkelkite 1.8.18 failus, išsaugodami `db_config.php` ir savo failus.
+1. Įkelkite 1.8.19 failus, išsaugodami `db_config.php` ir savo failus.
 2. Ištrinkite `gw_temp/install_lock.txt`.
 3. Atidarykite `gw_install/index.php` ir paleiskite
-   **Update from 1.8.9 to 1.8.18**. Paraginti prisijunkite administratoriaus
+   **Update from 1.8.9 to 1.8.19**. Paraginti prisijunkite administratoriaus
    paskyra ir tęskite, kol vedlys praneš apie pabaigą. Kol atnaujinimas
    nebaigtas, duomenų bazės versija nesikeičia ir programa nepaleidžiama.
    Atnaujinimui nutrūkus, vėl atidarykite vedlį ir tęskite nuo išsaugoto
@@ -82,7 +82,7 @@ Nurodykite Glossword, PHP ir MySQL versijas, problemos atkūrimo veiksmus ir
 reikšmingus klaidos pranešimus. Neskelbkite slaptažodžių, duomenų bazės
 prisijungimo duomenų ar kitos privačios informacijos.
 
-Šios versijos pakeitimus rasite [1.8.18 laidos pastabose](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18).
+Šios versijos pakeitimus rasite [1.8.19 laidos pastabose](https://github.com/glosswordteam/Glossword/releases/tag/1.8.19).
 
 Vietinė plėtra naudojant Docker
 -------------------------------

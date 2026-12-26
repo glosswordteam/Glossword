@@ -17,7 +17,8 @@ then bump the release version to `1.8.<NN>` in the same commit.
    idempotent; an update from the immediately previous release reuses the
    same flow. No other updater change is required.
 3. `1.8/gw_install/xml/visual-themes_*.xml` — set `version="1.8.<NN>"` in
-   every bundled visual theme file.
+   every bundled visual theme file, and in the `<glossword>` element of every
+   bundled translation `1.8/gw_install/xml/tvs_*.xml`.
 4. `README.markdown` and `translations/README.{es,ka,lt,ru}.md` — update the
    version badge, the "Latest release" and "Download source" links, the
    install step 1 download link, the update-wizard paragraph (supported

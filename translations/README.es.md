@@ -10,8 +10,8 @@ diccionarios multilingües, glosarios y enciclopedias. Su panel de
 administración web permite gestionar términos, temas y traducciones, además
 de personalizar el aspecto del sitio con temas visuales.
 
-- Última versión: [1.8.18](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18)
-- Descargar el código fuente: [archivo ZIP 1.8.18](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip)
+- Última versión: [1.8.19](https://github.com/glosswordteam/Glossword/releases/tag/1.8.19)
+- Descargar el código fuente: [archivo ZIP 1.8.19](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.19.zip)
 
 El archivo de código fuente contiene todo el repositorio. La aplicación
 independiente está en `1.8/`; sube el **contenido** de ese directorio a la
@@ -30,7 +30,7 @@ Requisitos
 Instalación
 -----------
 
-1. Descarga y extrae el [archivo de código fuente de la última versión](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.18.zip).
+1. Descarga y extrae el [archivo de código fuente de la última versión](https://github.com/glosswordteam/Glossword/archive/refs/tags/1.8.19.zip).
 2. Sube el contenido del directorio `1.8/` a la raíz de documentos de tu sitio.
    No expongas la raíz del repositorio como sitio web.
 3. Crea una base de datos MySQL vacía y un usuario con permisos para crear y
@@ -51,15 +51,15 @@ desbloqueado. Glossword no crea ni exige copias de seguridad: el operador
 gestiona las copias y la recuperación fuera de la aplicación con las
 herramientas que prefiera.
 
-El asistente de instalación de 1.8.18 actualiza directamente cualquier
-versión desde la **1.8.9** hasta la **1.8.17**. Comprueba el esquema de la base
+El asistente de instalación de 1.8.19 actualiza directamente cualquier
+versión desde la **1.8.9** hasta la **1.8.18**. Comprueba el esquema de la base
 de datos y aplica solo los cambios que faltan, por lo que se puede actualizar
-directamente a 1.8.18:
+directamente a 1.8.19:
 
-1. Sube los archivos de 1.8.18, conservando `db_config.php` y tus archivos
+1. Sube los archivos de 1.8.19, conservando `db_config.php` y tus archivos
    personalizados.
 2. Elimina `gw_temp/install_lock.txt`.
-3. Abre `gw_install/index.php` y ejecuta **Update from 1.8.9 to 1.8.18**.
+3. Abre `gw_install/index.php` y ejecuta **Update from 1.8.9 to 1.8.19**.
    Inicia sesión con una cuenta de administrador cuando se solicite y continúa
    hasta que el asistente indique que ha finalizado. Hasta que termine la
    actualización, la versión de la base de datos no cambia y la aplicación no
@@ -88,7 +88,7 @@ Incluye las versiones de Glossword, PHP y MySQL, los pasos para reproducir el
 problema y cualquier mensaje de error pertinente. No publiques contraseñas,
 credenciales de bases de datos ni otra información privada.
 
-Consulta las [notas de la versión 1.8.18](https://github.com/glosswordteam/Glossword/releases/tag/1.8.18)
+Consulta las [notas de la versión 1.8.19](https://github.com/glosswordteam/Glossword/releases/tag/1.8.19)
 para ver los cambios de esta versión.
 
 Desarrollo local con Docker
