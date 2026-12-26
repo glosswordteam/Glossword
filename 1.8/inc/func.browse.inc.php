@@ -1207,7 +1207,7 @@ function gw_get_dict_param($dictId)
     // For each dictionary
     foreach ($gw_this['ar_dict_list'] as $dictKey => $dictItem) {
         if ($dictItem[$compareTo] == $dictId) {
-            $dictItem['dict_settings'] = unserialize($dictItem['dict_settings']);
+            $dictItem['dict_settings'] = gw_data_decode($dictItem['dict_settings']);
 
             if (is_array($dictItem['dict_settings'])) {
                 // Merge dictionary settings into one array

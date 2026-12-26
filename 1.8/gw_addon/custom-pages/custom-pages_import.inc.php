@@ -61,16 +61,9 @@ if ($this->gw_this['vars']['post'] == '') {
 
     $arPost =& $this->gw_this['vars']['arPost'];
     $xml_file = isset($file_location['tmp_name']) ? $file_location['tmp_name'] : '';
-    $file_target = urlencode(time() . '_' . $file_location['name']);
 
-    /* Create a temporary file before moving upload. */
-    $this->oFunc->file_put_contents($this->sys['path_temporary'] . '/t/' . $file_target, '');
-
-    if (is_uploaded_file($xml_file)
-        && move_uploaded_file($xml_file, $this->sys['path_temporary'] . '/t/' . $file_target)
-    ) {
-        $arPost['xml'] = $this->oFunc->file_get_contents($this->sys['path_temporary'] . '/t/' . $file_target);
-        unlink($this->sys['path_temporary'] . '/t/' . $file_target);
+    if (is_uploaded_file($xml_file)) {
+        $arPost['xml'] = $this->oFunc->file_get_contents($xml_file);
     }
 
     /* Do import using DOM model. */
@@ -145,24 +138,15 @@ if ($this->gw_this['vars']['post'] == '') {
 
             switch ($page_node_tag) {
                 case 'parameters':
-                    $serialized_params = $oDom->get_content($xml_page_node);
-                    $ar_params = [];
-
-                    /* Import only serialized arrays and ignore legacy nested parent links. */
-                    if (!preg_match('/(^|[;{])(?:O|C):\d+:/', $serialized_params)) {
-                        $ar_params = @unserialize($serialized_params);
-                    }
-
-                    if (!is_array($ar_params)) {
-                        $ar_params = [];
-                    }
+                    /* JSON, or a serialized array in older files. Ignore legacy nested parent links. */
+                    $ar_params = gw_data_decode(trim((string) $oDom->get_content($xml_page_node))) ?? [];
 
                     foreach ($ar_params as $param_name => $param_value) {
                         if ($param_name == 'id_parent') {
                             continue;
                         }
 
-                        if (isset($ar_allowed_page_fields[$param_name])) {
+                        if (isset($ar_allowed_page_fields[$param_name]) && is_scalar($param_value)) {
                             $q_page[$param_name] = $param_value;
                         }
                     }

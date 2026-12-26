@@ -127,7 +127,7 @@ if ($this->gw_this['vars']['post'] == '') {
             'page_limit_search'        => 20,
             'ar_filter_stopwords'      => [],
         ];
-        $q['dict_settings'] = serialize($arDictNewSettings);
+        $q['dict_settings'] = gw_data_encode($arDictNewSettings);
         $q['id_topic'] = $arPost['id_topic'];
         $q['is_active'] = $arPost['is_active'];
         $q['lang'] = $arPost['lang'];

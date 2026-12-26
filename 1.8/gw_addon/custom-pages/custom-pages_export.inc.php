@@ -100,8 +100,8 @@ if (!isset($this->gw_this['vars']['arPost']['fmt'])) {
 
         $xml .= CRLF . '<custom_page id="' . $id_page . '">';
 
-        /* Serialize page parameters except legacy nested parent link. */
-        $xml .= CRLF . "\t" . '<parameters>' . $cdata(serialize($ar_page)) . '</parameters>';
+        /* Encode page parameters as JSON except legacy nested parent link. */
+        $xml .= CRLF . "\t" . '<parameters>' . $cdata(gw_data_encode($ar_page)) . '</parameters>';
         $xml .= CRLF . "\t" . '<page_handler>' . $cdata($page_handler) . '</page_handler>';
 
         /* Export page phrases. */

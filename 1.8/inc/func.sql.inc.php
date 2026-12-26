@@ -401,7 +401,7 @@ function gwAddTerm($arPre, $id_dict, $arStop, $in_term, $is_specialchars, $is_ov
         $qT['id_term'] = $id_old;
         $qT['id_dict'] = $arDictParam['id'];
         $qT['id_user'] = $oSess->id_user;
-        $qT['keywords'] = serialize($arKeywords);
+        $qT['keywords'] = gw_data_encode($arKeywords);
         unset($qT['id']);
 
         $queryA[] = gw_sql_insert($qT, $sys['tbl_prefix'] . 'history_terms', 1);
@@ -1402,6 +1402,52 @@ function gw_user_settings_decode(string $settings): array
 {
     $decoded = json_decode($settings, true);
     return is_array($decoded) ? $decoded : [];
+}
+
+/**
+ * Encode an array for storage in a database column, a temporary file, or an export.
+ *
+ * Broken UTF-8 is replaced, so that saving never fails because of one character.
+ * A backslash is written as `\u005c`: the text then has no sequence that
+ * gw_db_legacy_decode() changes, whether or not the column was escaped.
+ *
+ * @param array $data Scalars, nulls, and nested arrays.
+ * @return string JSON
+ */
+function gw_data_encode(array $data): string
+{
+    $json = json_encode(
+        $data,
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION
+        | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+    );
+    return strtr($json, ['\\\\' => '\u005c']);
+}
+
+/**
+ * Read an array stored by gw_data_encode() or, in older data, by serialize().
+ *
+ * @param mixed $data Stored text.
+ * @return array|null Null when the text is not an array or contains an object.
+ */
+function gw_data_decode($data): ?array
+{
+    if (!is_string($data) || $data === '') {
+        return null;
+    }
+    if (!str_starts_with($data, 'a:')) {
+        $decoded = json_decode($data, true);
+        return is_array($decoded) ? $decoded : null;
+    }
+    $decoded = @unserialize($data, ['allowed_classes' => false]);
+    if (!is_array($decoded)) {
+        return null;
+    }
+    $has_object = false;
+    array_walk_recursive($decoded, static function ($value) use (&$has_object) {
+        $has_object = $has_object || is_object($value);
+    });
+    return $has_object ? null : $decoded;
 }
 
 /** Normalize permission names and reject maps with unexpected flag values. */

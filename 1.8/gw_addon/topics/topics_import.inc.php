@@ -59,15 +59,8 @@ if ($this->gw_this['vars']['post'] == '') {
     $arPost =& $this->gw_this['vars']['arPost'];
     /* */
     $xml_file = isset($file_location['tmp_name']) ? $file_location['tmp_name'] : '';
-    $file_target = urlencode(time() . '_' . $file_location['name']);
-    /* Create directory */
-    $this->oFunc->file_put_contents($this->sys['path_temporary'] . '/t/' . $file_target, '');
-    if (is_uploaded_file($xml_file)
-        && move_uploaded_file($xml_file, $this->sys['path_temporary'] . '/t/' . $file_target)
-    ) {
-        $arPost['xml'] = $this->oFunc->file_get_contents($this->sys['path_temporary'] . '/t/' . $file_target);
-        /* remove uploaded file */
-        unlink($this->sys['path_temporary'] . '/t/' . $file_target);
+    if (is_uploaded_file($xml_file)) {
+        $arPost['xml'] = $this->oFunc->file_get_contents($xml_file);
     }
 #$this->sys['isDebugQ'] = 1;
     /* Do import using DOM model */

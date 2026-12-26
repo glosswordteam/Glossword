@@ -27,7 +27,7 @@ $arSql =& $this->gw_this['ar_dict_list'];
 /* The dictionary assigned as the site main page */
 $int_main_dict_id = 0;
 foreach ($arSql as $ar_dict_item) {
-    $ar_dict_settings = @unserialize($ar_dict_item['dict_settings']);
+    $ar_dict_settings = gw_data_decode($ar_dict_item['dict_settings']);
     if (!empty($ar_dict_settings['is_dict_as_index'])) {
         $int_main_dict_id = (int) $ar_dict_item['id'];
         break;

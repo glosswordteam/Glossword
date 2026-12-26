@@ -564,7 +564,7 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 		$tmp['arCache']['srch_settings']['time'] = sprintf( "%1.5f", $oTm->end() );
 
 		/* Encode search results */
-		$tmp['arCache']['srch_settings'] = serialize( $tmp['arCache']['srch_settings'] );
+		$tmp['arCache']['srch_settings'] = gw_data_encode( $tmp['arCache']['srch_settings'] );
 
 		/* ----------------------------------------------- */
 		/* Save search results */
@@ -572,7 +572,7 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 		$oDb->sqlExec( gw_sql_replace( $tmp['arCache'], $sys['tbl_prefix'] . 'search_results' ), '', 0 );
 	}
 
-	#prn_r( unserialize( $tmp['arCache']['srch_settings'] ), __LINE__ . ' ' . __FILE__ );
+	#prn_r( gw_data_decode( $tmp['arCache']['srch_settings'] ), __LINE__ . ' ' . __FILE__ );
 	#prn_r( $tmp['arResults'], __LINE__ . ' ' . __FILE__ );
 	#prn_r( $oDb->query_array );
 	#prn_r( $id_term_redirect );
@@ -590,7 +590,7 @@ function gw_search ( $q, $ar_dict_ids, $a_search_params )
 		$oDb->sqlExec( $sql );
 	}
 
-	/* Use the collected results; srch_settings has already been serialized. */
+	/* Use the collected results; srch_settings has already been encoded. */
 	if (GW_IS_BROWSE_WEB && $a_search_params['adv'] === 'phrase' && $tmp['arCache']['found'] === 1) {
 		$id_dict = array_key_first($tmp['arResults']);
 		$term_target = $id_term_redirect ?: $tmp['arResults'][$id_dict];
@@ -652,7 +652,7 @@ function gw_search_results ( $id_srch, $p, $id_dict = 0 )
 	$preview_abbr = gw_decode_preview_abbr($arSql['preview_abbr'] ?? null);
 	unset($arSql['preview_abbr']);
 	/* insert all settings into the common array */
-	$settings = @unserialize($arSql['srch_settings'] ?? '', ['allowed_classes' => false]);
+	$settings = gw_data_decode($arSql['srch_settings'] ?? '');
 	if (is_array($settings)) {
 		$arSql = array_merge($arSql, $settings);
 	}
