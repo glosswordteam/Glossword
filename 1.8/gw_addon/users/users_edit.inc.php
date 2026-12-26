@@ -300,8 +300,10 @@ if ($this->gw_this['vars']['post'] == '') {
         /* Import previously assigned settings */
         $arPost = gw_array_merge_clobber($arSql, $arPost);
 
-        /* Assigned dictionaries */
-        $arPost['user_settings']['dictionaries'] = isset($arPost['dictionaries']) ? $arPost['dictionaries'] : [];
+        /* Assigned dictionaries are changed only while managing another user; an own profile keeps the stored list */
+        $arPost['user_settings']['dictionaries'] = $this->ar_state['is_user_edit']
+            ? ($arPost['dictionaries'] ?? [])
+            : ($ar_user['user_settings']['dictionaries'] ?? []);
 
 #prn_r( $arPost['user_settings']  );
 
